@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import PlusField from './components/PlusField'
+import SubmitErode from './components/SubmitErode'
 import Logo from './components/Logo'
 import MobileNav from './components/MobileNav'
 import ScrollReveal from './components/ScrollReveal'
@@ -43,6 +44,8 @@ export default function LandingPage() {
         </Link>
         <MobileNav />
       </nav>
+
+      <SubmitErode />
 
       <div className="dir-stage" data-field-drive>
         <div className="dir-stage-canvas"><PlusField /></div>

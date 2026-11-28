@@ -141,6 +141,7 @@
 }
 
 .dir-h1 {
+  position: relative;   /* positioning context for the erosion canvas */
   /* Copied from .landing .hero h1 in landing-polish.css so the preview
      headline is identical to the live one. */
   font-size: clamp(2.75rem, 4.4vw, 4.25rem);
@@ -665,5 +666,71 @@
      takes the interactive try-it-yourself demo off phones entirely. */
   .dir .dir-sec.lcd {
     display: none;
+  }
+}
+
+
+.dir-erode-canvas {
+  position: absolute;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* ------------------------------------------------------------------
+   MOBILE HERO, REBUILT
+   The mark was sitting behind the copy at 88% scrim, so it read as
+   noise rather than as an object, and the top third of the screen was
+   dead. Now the copy is anchored to the bottom and the mark gets the
+   top band to itself, unobscured.
+   ------------------------------------------------------------------ */
+@media (max-width: 900px) {
+  .dir .dir-hero {
+    align-items: flex-end;
+    /* The nav is position:relative on mobile and sits in the flow at 73px,
+       so a 100svh hero starts below it and runs exactly that far past the
+       fold, which was cutting off the trust lines. 4.6rem is the nav's
+       height: 20px padding top and bottom plus the 22px wordmark plus the
+       hairline border. */
+    min-height: calc(100svh - 4.6rem);
+  }
+
+  .dir .dir-hero-inner {
+    padding-bottom: 2.25rem;
+  }
+
+  /* Clear at the top so the mark is actually visible, ramping to solid
+     under the copy so nothing competes with the text. */
+  .dir-stage .dir-hero::after {
+    /* The copy now starts at about 42% of the hero, so the scrim stays
+       fully clear until just above it rather than fading in over 200px
+       of empty space and wasting the band. */
+    background: linear-gradient(180deg,
+      rgba(7, 7, 8, 0.00) 0%,
+      rgba(7, 7, 8, 0.00) 32%,
+      rgba(7, 7, 8, 0.52) 37%,
+      rgba(7, 7, 8, 0.92) 41%,
+      rgba(7, 7, 8, 0.96) 50%,
+      rgba(7, 7, 8, 0.97) 100%);
+  }
+
+  /* One real action. Two identical slabs is the most templated pattern
+     in SaaS and it was the thing making this look like a starter kit. */
+  .dir .dir-actions {
+    gap: 0.9rem;
+  }
+
+  .dir .dir-ghost {
+    border: none;
+    background: none;
+    padding: 0;
+    width: auto;
+    align-self: center;
+    color: #a0a0a0;
+    font-weight: 500;
+    font-size: 0.9375rem;
+    text-decoration: underline;
+    text-underline-offset: 5px;
+    text-decoration-thickness: 1px;
+    text-decoration-color: rgba(255, 255, 255, 0.28);
   }
 }
