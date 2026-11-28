@@ -19,7 +19,7 @@ import { useEffect } from 'react'
  * Desktop and mobile both, and nothing at all under reduced motion.
  */
 
-const MAX_PARTICLES = 720
+const MAX_PARTICLES = 340
 const PAD = 130          // room above and to the right for drift
 
 type P = { x: number; y: number; vx: number; vy: number; life: number; max: number; r: number }
@@ -39,6 +39,7 @@ export default function SubmitErode() {
     if (!ctx) return
 
     let origins: { x: number; y: number }[] = []
+    let rScale = 1
     let dpr = 1
     let w = 0
     let h = 0
@@ -66,6 +67,7 @@ export default function SubmitErode() {
       const oy = er.top - hr.top + PAD
 
       const cs = getComputedStyle(em)
+      rScale = 0.55 + 0.45 * Math.min(1, (parseFloat(cs.fontSize) || 32) / 68)
       const font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} / ${cs.lineHeight} ${cs.fontFamily}`
 
       // Rasterise the word once, then read its pixels for emission points.
@@ -143,7 +145,7 @@ export default function SubmitErode() {
       p.vy = -(0.18 + Math.random() * 0.62)
       p.max = 58 + Math.random() * 78
       p.life = Math.random() * p.max
-      p.r = 0.8 + Math.random() * 2.1
+      p.r = (0.5 + Math.random() * 1.5) * rScale
     }
 
     let cancelled = false
@@ -165,7 +167,7 @@ export default function SubmitErode() {
 
         const t = p.life / p.max
         const a = t < 0.14 ? t / 0.14 : 1 - (t - 0.14) / 0.86
-        ctx.globalAlpha = Math.max(0, a)
+        ctx.globalAlpha = Math.max(0, a) * 0.82
         ctx.fillStyle = t > 0.55 ? '#ff8c5a' : '#ff6b35'
         ctx.beginPath()
         ctx.arc(p.x, p.y, p.r, 0, 6.283)
