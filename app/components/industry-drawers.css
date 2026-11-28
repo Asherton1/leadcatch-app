@@ -379,7 +379,10 @@
 
   /* 2. Its hover lift makes every strip jump as the cursor crosses the
      filmstrip. A panel that widens does not also need to rise. */
-  .dir .ind-card:hover { transform: none; }
+  /* direction-components.css loads after this file, so at equal
+     specificity its hover lift still won. It needs !important, not just
+     a more specific selector. */
+  .dir .ind-card:hover { transform: none !important; }
   .dir .ind-grid.ind-in .ind-card { transform: none; }
 
   /* 3. Its orange !important on the label painted all six strips as if
