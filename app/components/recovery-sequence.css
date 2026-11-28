@@ -395,3 +395,90 @@
   .rseq-chip.gone { display: none; }
   .rseq-meter i { transform: scaleX(0.84); }
 }
+
+
+/* ------------------------------------------------------------------
+   DESKTOP: split the pinned stage in two.
+   Everything used to sit in one centred 1080px column, which left the
+   cards as a 380px tile under the copy with most of the width unused.
+   The copy takes the left column and the cards get a column of their
+   own at roughly 560px, so the thing the section is actually about is
+   the biggest object on screen.
+
+   CSS only. The scrub writes translate3d(-50%, ...) to the cards, so
+   they stay absolutely positioned at left:50% of the stage and the
+   existing playhead keeps working untouched.
+
+   Scoped away from reduced motion, which unpins the section and lays
+   it out as a plain vertical narrative further up this file.
+   ------------------------------------------------------------------ */
+@media (min-width: 901px) and (prefers-reduced-motion: no-preference) {
+  .rseq-inner {
+    max-width: 1240px;
+    display: grid;
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1fr);
+    gap: 4.5rem;
+    align-items: center;
+    text-align: left;
+    padding: 6rem 2.5rem 3.5rem;
+  }
+
+  .rseq-copy { margin: 0; }
+  .rseq-eyebrow { margin-bottom: 0.9rem; }
+  .rseq-blocks { min-height: clamp(260px, 32vh, 340px); margin-bottom: 2.25rem; }
+  .rseq-title {
+    margin: 0 0 1.15rem;
+    max-width: 16ch;
+    font-size: clamp(2rem, 2.9vw, 3rem);
+  }
+  .rseq-body { margin: 0; max-width: 44ch; font-size: 1.0625rem; }
+  .rseq-rail { width: 100%; max-width: 360px; margin: 0; }
+
+  /* ---- the card stage ---- */
+  .rseq-stage { min-height: clamp(360px, 46vh, 450px); }
+
+  .rseq-card {
+    width: 100%;
+    /* The card is not border-box by default here, so width:100% plus the
+       padding pushed it 66px wider than its own column. */
+    box-sizing: border-box;
+    padding: 1.9rem 2rem;
+    border-radius: 22px;
+    border-color: rgba(255, 255, 255, 0.12);
+    background:
+      radial-gradient(110% 80% at 100% 0%, rgba(255, 107, 53, 0.10), transparent 62%),
+      linear-gradient(168deg, #17171a 0%, #0e0e10 100%);
+    box-shadow: 0 40px 110px rgba(0, 0, 0, 0.78);
+  }
+
+  /* A lit top edge, so a card reads as a surface rather than a panel. */
+  .rseq-card::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 1.75rem;
+    right: 1.75rem;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 107, 53, 0.55), transparent);
+    pointer-events: none;
+  }
+
+  /* ---- everything inside scales with the card ---- */
+  .rseq-form-head { padding-bottom: 1.1rem; margin-bottom: 1.15rem; }
+  .rseq-chip { font-size: 0.6875rem; }
+  .rseq-time { font-size: 0.8125rem; }
+
+  .rseq-field { padding: 0.82rem 0; }
+  .rseq-field-label { font-size: 0.6875rem; letter-spacing: 0.12em; }
+  .rseq-field-value { font-size: 1.0625rem; }
+
+  .rseq-card-title { font-size: 1.0625rem; margin-bottom: 1.2rem; }
+  .rseq-row { font-size: 0.9375rem; padding: 0.6rem 0; gap: 0.9rem; }
+  .rseq-row-icon { width: 32px; height: 32px; flex: 0 0 32px; border-radius: 9px; }
+  .rseq-row-icon svg { width: 16px; height: 16px; }
+  .rseq-pill { font-size: 0.625rem; padding: 0.3rem 0.6rem; border-radius: 6px; }
+
+  /* The intent score is the number the whole section builds to. */
+  .rseq-score { font-size: 2.75rem; }
+  .rseq-meter { height: 6px; }
+}
