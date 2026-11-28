@@ -109,10 +109,16 @@ export default function IndustryDrawers() {
       // Travel runs from the rail entering the lower third to it leaving
       // the upper third, so the first card is still whole when the
       // section is centred rather than already half gone.
-      const from = innerHeight * 0.92
-      const to = -r.height - innerHeight * 0.15
+      // Start once the rail is actually on screen. Beginning below the
+      // fold meant the first card had already slid 260px away before it
+      // could be seen.
+      const from = innerHeight * 0.8
+      const to = -r.height - innerHeight * 0.35
       const p = Math.min(1, Math.max(0, (from - r.top) / (from - to)))
-      target = p * Math.max(0, rail.scrollWidth - rail.clientWidth)
+      // Travel over a wider stretch of scroll, and only 75% of the way,
+      // leaving the last of it to a swipe. Together that is roughly half
+      // the sideways speed it had.
+      target = p * Math.max(0, rail.scrollWidth - rail.clientWidth) * 0.6
     }
 
     const tick = () => {

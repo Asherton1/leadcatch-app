@@ -189,6 +189,13 @@
     width: 280px;
     align-self: flex-start !important;
   }
+
+  /* Card height was following its own text, so the six ranged 210px to
+     233px and the row looked ragged. A floor on the trigger makes every
+     closed card identical; an opened one still grows below it. */
+  .ind-trigger {
+    min-height: 236px;
+  }
 }
 
 /* The wrapper must do nothing at all on desktop. */
