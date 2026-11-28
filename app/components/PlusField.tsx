@@ -144,7 +144,7 @@ export default function PlusField({ driveSelector = '[data-field-drive]' }: { dr
       // arm tips run just off frame. With the three-quarter turn above the
       // silhouette is no longer a symmetric plus, so that reads as the
       // object overflowing rather than as a cropped cross.
-      const target = aspect < 1 ? 1.36 : 1.7667
+      const target = aspect < 1 ? 1.50 : 1.7667
       return target / (Math.tan((FOV * Math.PI) / 360) * Math.min(1, aspect))
     }
 
@@ -152,12 +152,17 @@ export default function PlusField({ driveSelector = '[data-field-drive]' }: { dr
     // three-quarter view instead of sitting nearly face-on. Positive Y
     // sends the right-hand side away from the camera, which is what
     // reads as "turned to the right".
-    const baseRotX = small ? 0.17 : 0.1
-    const baseRotY = small ? 0.40 : -0.24
+    const baseRotX = small ? 0.13 : 0.1
+    const baseRotY = small ? 0.30 : -0.24
 
     const group = new THREE.Group()
     group.rotation.set(baseRotX, baseRotY, 0)
     group.position.x = small ? 0 : 0.78
+    // Lift it into the clear band on phones. At this distance the mark
+    // fills only about half the visible height, so there is room to raise
+    // it well clear of the headline without cropping the top arm. 0.85
+    // world units is roughly 120px on a 393x852 screen.
+    group.position.y = small ? 0.85 : 0
     scene.add(group)
 
     // ---- seed the plus ------------------------------------------------
@@ -366,9 +371,14 @@ export default function PlusField({ driveSelector = '[data-field-drive]' }: { dr
       // no cursor and the pointer listener is disabled there, so without this
       // the mark only has its internal churn and reads as frozen. These
       // amplitudes are in the same range a moving cursor produces.
-      const sway = small ? 0.22 : 0.035
-      const tilt = small ? 0.14 : 0.025
-      group.rotation.y = baseRotY + ptr.x + p * 1.15 + Math.sin(t * 0.160) * sway * idle
+      // Phones get a slow full revolution rather than an oscillating sway.
+      // A continuous spin reads as rotation, so the mark never looks
+      // deformed even as it passes edge-on; an oscillation at a steep
+      // angle just looks like a bent shape. 0.23 rad/s is one turn every
+      // 27 seconds. Scroll still drives the break and recovery on top.
+      const spinY = small ? t * 0.23 : Math.sin(t * 0.160) * 0.035
+      const tilt = small ? 0.09 : 0.025
+      group.rotation.y = baseRotY + ptr.x + p * 1.15 + spinY * idle
       group.rotation.x = baseRotX + ptr.y * 0.7 - p * 0.14 + Math.cos(t * 0.113) * tilt * idle
       camera.position.z = baseZ - p * 0.45
 
