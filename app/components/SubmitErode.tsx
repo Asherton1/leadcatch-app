@@ -179,9 +179,17 @@ export default function SubmitErode() {
       rt = setTimeout(() => { if (build()) parts.forEach(spawn) }, 220)
     }
 
+    // build() fails when it samples no glyph pixels at all, which is what
+    // happened on phones: the shifted word fell past the canvas bottom and
+    // the effect gave up for good. Retry a few times rather than bail
+    // silently, so a layout that settles late can still recover.
+    let tries = 0
     const start = () => {
       if (cancelled || started) return
-      if (!build()) return
+      if (!build()) {
+        if (++tries < 6) rt = setTimeout(start, 400)
+        return
+      }
       started = true
       h1.appendChild(canvas)
       for (let i = 0; i < MAX_PARTICLES; i++) {
