@@ -82,9 +82,30 @@ const INDUSTRIES: Industry[] = [
 ]
 
 export default function IndustryDrawers() {
+  // Mobile keeps the accordion. Desktop is a filmstrip where exactly one
+  // panel is open at a time, so it needs its own piece of state: which
+  // panel is expanded, never none.
   const [open, setOpen] = useState<string | null>(null)
+  const [active, setActive] = useState<string>(INDUSTRIES[0].slug)
 
   const railRef = useRef<HTMLDivElement | null>(null)
+  const gridRef = useRef<HTMLDivElement | null>(null)
+
+  // Panels stagger up as the section arrives. One-shot: it must not
+  // replay on every scroll past, which reads as a glitch.
+  useEffect(() => {
+    const grid = gridRef.current
+    if (!grid) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      grid.classList.add('ind-in')
+      return
+    }
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) { grid.classList.add('ind-in'); io.disconnect() }
+    }, { threshold: 0.12 })
+    io.observe(grid)
+    return () => io.disconnect()
+  }, [])
 
   // On a phone the six cards are a horizontal rail instead of a 1,362px
   // vertical stack, and vertical scrolling drives them sideways. Not
@@ -151,16 +172,23 @@ export default function IndustryDrawers() {
 
   return (
     <div className="ind-rail" ref={railRef}>
-    <div className="ind-grid">
-      {INDUSTRIES.map(ind => {
+    <div className="ind-grid" ref={gridRef}>
+      {INDUSTRIES.map((ind, i) => {
         const isOpen = open === ind.slug
+        const isActive = active === ind.slug
         return (
-          <div className={'ind-card' + (isOpen ? ' ind-open' : '')} key={ind.slug}>
+          <div
+            className={'ind-card' + (isOpen ? ' ind-open' : '') + (isActive ? ' ind-active' : '')}
+            key={ind.slug}
+            style={{ ['--i' as string]: i }}
+            onMouseEnter={() => setActive(ind.slug)}
+          >
             <button
               className="ind-trigger"
               type="button"
               aria-expanded={isOpen}
-              onClick={() => setOpen(isOpen ? null : ind.slug)}
+              onFocus={() => setActive(ind.slug)}
+              onClick={() => { setActive(ind.slug); setOpen(isOpen ? null : ind.slug) }}
             >
               <span className="ind-tag">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ff6b35" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{ind.icon}</svg>
@@ -176,7 +204,7 @@ export default function IndustryDrawers() {
               </span>
             </button>
 
-            <div className="ind-drawer" style={{ gridTemplateRows: isOpen ? '1fr' : '0fr' }}>
+            <div className="ind-drawer">
               <div className="ind-drawer-inner">
                 <div className="ind-drawer-body">
                   {ind.detail.map((d, i) => <p key={i}>{d}</p>)}

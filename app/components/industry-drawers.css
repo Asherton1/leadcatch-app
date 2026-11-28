@@ -202,3 +202,156 @@
 @media (min-width: 901px) {
   .ind-rail { display: contents; }
 }
+
+
+/* The drawer's open state was an inline style. It is a class now, so the
+   desktop rules below can own it without fighting inline specificity. */
+.ind-card.ind-open .ind-drawer { grid-template-rows: 1fr; }
+
+
+/* ------------------------------------------------------------------
+   DESKTOP: a filmstrip, not six equal cards.
+   Five panels stand as vertical-label strips and one is open at full
+   height; hover or keyboard focus moves which. Deliberately not a
+   pinned scrub, since that is the recovery sequence's move and doing it
+   twice would make the page feel like one trick repeated.
+   ------------------------------------------------------------------ */
+@media (min-width: 901px) {
+  .ind-grid {
+    display: flex;
+    grid-template-columns: none;
+    max-width: 1240px;
+    gap: 0.625rem;
+    padding: 0 2rem;
+    margin-top: 3.5rem;
+    height: 34rem;
+    align-items: stretch !important;
+  }
+
+  .ind-card {
+    flex: 0 1 5.75rem;
+    min-width: 5.75rem;
+    flex-grow: 0;
+    border-radius: 1.25rem;
+    opacity: 0;
+    transform: translateY(28px);
+    transition: flex-grow .62s cubic-bezier(.22,1,.36,1),
+                border-color .3s ease, box-shadow .3s ease;
+  }
+
+  /* Staggered arrival, fired once when the section comes into view. */
+  .ind-grid.ind-in .ind-card {
+    opacity: 1;
+    transform: none;
+    transition: flex-grow .62s cubic-bezier(.22,1,.36,1),
+                opacity .6s ease calc(var(--i) * 70ms),
+                transform .7s cubic-bezier(.22,1,.36,1) calc(var(--i) * 70ms),
+                border-color .3s ease, box-shadow .3s ease;
+  }
+
+  .ind-card.ind-active {
+    flex-grow: 1;
+    border-color: rgba(255,107,53,0.32);
+    background:
+      radial-gradient(120% 90% at 100% 0%, rgba(255,107,53,0.16), transparent 60%),
+      linear-gradient(150deg, #1f1b19 0%, #171615 55%, #121212 100%);
+    box-shadow: 0 1px 0 rgba(255,255,255,0.06) inset,
+                0 20px 60px rgba(0,0,0,0.45);
+  }
+  .ind-card.ind-active::before { opacity: 1; }
+
+  .ind-card:not(.ind-active) .ind-trigger { height: 100%; }
+
+  /* ---- collapsed strip ---- */
+  .ind-card:not(.ind-active) .ind-trigger {
+    align-items: center;
+    justify-content: flex-start;
+    padding: 1.6rem 0.4rem;
+    gap: 1.1rem;
+  }
+  .ind-card:not(.ind-active) .ind-tag {
+    writing-mode: vertical-rl;
+    margin: 0;
+    gap: 0.9rem;
+    font-size: 0.7rem;
+    letter-spacing: 0.17em;
+    color: #b4b4b4;
+    white-space: nowrap;
+    transition: color .25s ease;
+  }
+  .ind-card:not(.ind-active):hover .ind-tag { color: #ff6b35; }
+  .ind-card:not(.ind-active) .ind-headline,
+  .ind-card:not(.ind-active) .ind-value,
+  .ind-card:not(.ind-active) .ind-more,
+  .ind-card:not(.ind-active) .ind-drawer { display: none; }
+
+  /* ---- the open panel ---- */
+  .ind-card.ind-active .ind-trigger {
+    padding: 2.4rem 2.5rem 0.75rem;
+    flex: 0 0 auto;
+  }
+  .ind-card.ind-active .ind-tag { margin-bottom: 1.15rem; font-size: 0.72rem; }
+  .ind-card.ind-active .ind-headline {
+    font-size: 1.85rem;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+    margin-bottom: 0.85rem;
+    max-width: 20ch;
+  }
+  .ind-card.ind-active .ind-value {
+    font-size: 1rem;
+    line-height: 1.6;
+    color: #c9c9c9;
+    max-width: 46ch;
+    flex: 0 0 auto;
+    margin-bottom: 0;
+  }
+  .ind-card.ind-active .ind-more { display: none; }
+  .ind-card.ind-active .ind-drawer { grid-template-rows: 1fr; }
+  .ind-card.ind-active .ind-drawer-body {
+    padding: 1.3rem 2.5rem 2.2rem;
+    border-top: none;
+    margin-top: 0;
+    max-width: 62ch;
+  }
+  .ind-card.ind-active .ind-drawer-body p { font-size: 0.9rem; line-height: 1.75; }
+
+  /* The panel is a fixed height so it never jumps between industries,
+     which leaves slack under the shorter ones. Let the drawer take that
+     slack and sit the link on the floor of the panel, so the gap reads as
+     composition rather than as something missing. */
+  .ind-card.ind-active .ind-drawer { flex: 1 1 auto; }
+  .ind-card.ind-active .ind-drawer-inner { display: flex; }
+  .ind-card.ind-active .ind-drawer-body {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+  }
+  .ind-card.ind-active .ind-link {
+    font-size: 0.9rem;
+    margin-top: auto;
+    align-self: flex-start;
+  }
+
+  /* Content arrives a beat after the panel starts widening, so it reads
+     as the panel opening rather than text snapping into place. */
+  @keyframes indPanelIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: none; }
+  }
+  .ind-card.ind-active .ind-headline    { animation: indPanelIn .50s cubic-bezier(.22,1,.36,1) .14s both; }
+  .ind-card.ind-active .ind-value       { animation: indPanelIn .50s cubic-bezier(.22,1,.36,1) .22s both; }
+  .ind-card.ind-active .ind-drawer-body { animation: indPanelIn .55s cubic-bezier(.22,1,.36,1) .30s both; }
+}
+
+@media (min-width: 901px) and (prefers-reduced-motion: reduce) {
+  .ind-card,
+  .ind-grid.ind-in .ind-card {
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .ind-card.ind-active .ind-headline,
+  .ind-card.ind-active .ind-value,
+  .ind-card.ind-active .ind-drawer-body { animation: none !important; }
+}
