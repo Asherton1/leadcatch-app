@@ -355,3 +355,53 @@
   .ind-card.ind-active .ind-value,
   .ind-card.ind-active .ind-drawer-body { animation: none !important; }
 }
+
+
+/* ------------------------------------------------------------------
+   Answering direction-components.css.
+   That file restyles .dir .ind-card for the old tile treatment, at a
+   higher specificity than the rules above and in places with
+   !important. Three of its rules break the filmstrip outright, so they
+   are answered here rather than edited there, which would change the
+   cards everywhere including the mobile rail.
+   ------------------------------------------------------------------ */
+@media (min-width: 901px) {
+  /* 1. Its transition list wins on specificity and does not mention
+     flex-grow, so the panel was snapping open instead of widening. */
+  .dir .ind-card {
+    transition:
+      flex-grow .62s cubic-bezier(.22,1,.36,1),
+      opacity .6s ease calc(var(--i) * 70ms),
+      transform .7s cubic-bezier(.22,1,.36,1) calc(var(--i) * 70ms),
+      border-color .3s ease,
+      box-shadow .3s ease !important;
+  }
+
+  /* 2. Its hover lift makes every strip jump as the cursor crosses the
+     filmstrip. A panel that widens does not also need to rise. */
+  .dir .ind-card:hover { transform: none; }
+  .dir .ind-grid.ind-in .ind-card { transform: none; }
+
+  /* 3. Its orange !important on the label painted all six strips as if
+     active, which destroys the one-open hierarchy the layout depends on. */
+  .dir .ind-card:not(.ind-active) .ind-tag { color: #b4b4b4 !important; }
+  .dir .ind-card:not(.ind-active):hover .ind-tag { color: #ff6b35 !important; }
+
+  /* The open panel keeps its own surface and wash. */
+  .dir .ind-card { border-radius: 1.25rem !important; }
+  .dir .ind-card.ind-active {
+    background:
+      radial-gradient(120% 90% at 100% 0%, rgba(255,107,53,0.16), transparent 60%),
+      linear-gradient(150deg, #1f1b19 0%, #171615 55%, #121212 100%) !important;
+    border-color: rgba(255,107,53,0.34) !important;
+  }
+  /* Its ::before is a full-bleed sheen, so leave that to hover only and
+     let the gradient above carry the open panel on its own. */
+  .dir .ind-card.ind-active::before { opacity: 0; }
+  .dir .ind-card.ind-active .ind-headline { line-height: 1.2 !important; }
+  .dir .ind-card.ind-active .ind-value { color: #c9c9c9 !important; }
+}
+
+@media (min-width: 901px) and (prefers-reduced-motion: reduce) {
+  .dir .ind-card { transition: none !important; }
+}
