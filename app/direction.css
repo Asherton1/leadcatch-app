@@ -169,7 +169,7 @@
 .dir-primary {
   /* Exactly .cta-primary from landing.css. */
   background: var(--d-orange);
-  color: #000000;
+  color: #ffffff;
   font-weight: 700;
   font-size: 0.9375rem;
   padding: 1rem 2.5rem;

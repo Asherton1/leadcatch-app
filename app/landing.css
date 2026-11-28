@@ -125,7 +125,7 @@
 
 .nav-cta:hover {
   background: var(--orange);
-  color: #000;
+  color: #fff;
   box-shadow: 0 4px 20px var(--orange-glow);
 }
 
@@ -254,7 +254,7 @@
 .cta-primary {
   background: var(--orange);
   border: none;
-  color: #000000;
+  color: #ffffff;
   padding: 1rem 2.5rem;
   border-radius: 0.625rem;
   font-family: var(--font-geist-sans), sans-serif;
@@ -719,7 +719,7 @@
 .pricing-cta-primary {
   background: var(--orange);
   border: 1px solid var(--orange);
-  color: #000000;
+  color: #ffffff;
   box-shadow: 0 4px 20px var(--orange-glow);
 }
 
@@ -1294,7 +1294,7 @@
   .nav-mobile-menu a:last-child { border-bottom: none; }
   .nav-mobile-cta {
     background: #ff6b35 !important;
-    color: #000 !important;
+    color: #fff !important;
     font-weight: 700 !important;
     text-align: center;
     padding: 0.875rem !important;
@@ -1416,7 +1416,7 @@
 }
 .enterprise-submit {
   background: #ff6b35;
-  color: #000;
+  color: #fff;
   font-weight: 700;
   padding: 0.875rem;
   border-radius: 8px;
@@ -4576,7 +4576,7 @@
 }
 .partners-submit {
   background: #ff6b35;
-  color: #000;
+  color: #fff;
   font-weight: 700;
   padding: 1rem;
   border-radius: 8px;
@@ -4856,7 +4856,7 @@
 .audit-form-input:focus { border-bottom-color: #ff6b35; }
 .audit-form-submit {
   background: #ff6b35;
-  color: #000;
+  color: #fff;
   font-weight: 700;
   padding: 1rem;
   border-radius: 8px;

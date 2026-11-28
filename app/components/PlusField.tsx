@@ -140,12 +140,23 @@ export default function PlusField({ driveSelector = '[data-field-drive]' }: { dr
     let baseZ = 5.4
     const fitZ = (aspect: number) => {
       // Half-extent we want visible, so the mark never touches an edge.
-      const target = aspect < 1 ? 1.5893 : 1.7667
+      // 1.36 puts the mark at about 107% of the visible half-width, so the
+      // arm tips run just off frame. With the three-quarter turn above the
+      // silhouette is no longer a symmetric plus, so that reads as the
+      // object overflowing rather than as a cropped cross.
+      const target = aspect < 1 ? 1.36 : 1.7667
       return target / (Math.tan((FOV * Math.PI) / 360) * Math.min(1, aspect))
     }
 
+    // On a phone there is no cursor to turn it, so it gets a fixed
+    // three-quarter view instead of sitting nearly face-on. Positive Y
+    // sends the right-hand side away from the camera, which is what
+    // reads as "turned to the right".
+    const baseRotX = small ? 0.17 : 0.1
+    const baseRotY = small ? 0.40 : -0.24
+
     const group = new THREE.Group()
-    group.rotation.set(0.1, -0.24, 0)
+    group.rotation.set(baseRotX, baseRotY, 0)
     group.position.x = small ? 0 : 0.78
     scene.add(group)
 
@@ -357,8 +368,8 @@ export default function PlusField({ driveSelector = '[data-field-drive]' }: { dr
       // amplitudes are in the same range a moving cursor produces.
       const sway = small ? 0.22 : 0.035
       const tilt = small ? 0.14 : 0.025
-      group.rotation.y = -0.24 + ptr.x + p * 1.15 + Math.sin(t * 0.160) * sway * idle
-      group.rotation.x = 0.1 + ptr.y * 0.7 - p * 0.14 + Math.cos(t * 0.113) * tilt * idle
+      group.rotation.y = baseRotY + ptr.x + p * 1.15 + Math.sin(t * 0.160) * sway * idle
+      group.rotation.x = baseRotX + ptr.y * 0.7 - p * 0.14 + Math.cos(t * 0.113) * tilt * idle
       camera.position.z = baseZ - p * 0.45
 
       renderer.render(scene, camera)
