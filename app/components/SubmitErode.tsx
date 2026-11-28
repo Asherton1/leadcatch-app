@@ -16,18 +16,17 @@ import { useEffect } from 'react'
  * Emission is weighted toward the right-hand side of the word so it reads
  * as being eaten away from the end rather than evaporating uniformly.
  *
- * Phones only for now, and nothing at all under reduced motion.
+ * Desktop and mobile both, and nothing at all under reduced motion.
  */
 
-const MAX_PARTICLES = 240
-const PAD = 90           // room above and to the right for drift
+const MAX_PARTICLES = 720
+const PAD = 130          // room above and to the right for drift
 
 type P = { x: number; y: number; vx: number; vy: number; life: number; max: number; r: number }
 
 export default function SubmitErode() {
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    if (!window.matchMedia('(max-width: 900px)').matches) return
 
     const h1 = document.querySelector<HTMLElement>('.dir-h1')
     const em = h1?.querySelector<HTMLElement>('em')
@@ -82,20 +81,38 @@ export default function SubmitErode() {
       octx.fillText(em.textContent || '', ox, oy)
 
       const img = octx.getImageData(0, 0, off.width, off.height).data
+      const W = off.width
+      const alphaAt = (x: number, y: number) =>
+        x < 0 || y < 0 || x >= W || y >= off.height ? 0 : img[(y * W + x) * 4 + 3]
+
       origins = []
-      const step = Math.max(2, Math.round(2 * dpr))
+      // The headline is 68px on desktop but 32px on a phone. A fixed step
+      // samples the small type too coarsely and the same few points get
+      // reused visibly, so sample finer when the glyphs are smaller.
+      const fontPx = parseFloat(cs.fontSize) || 32
+      const step = fontPx < 48 ? Math.max(2, Math.round(dpr)) : Math.max(2, Math.round(2 * dpr))
+      const k = step * 2
       for (let py = 0; py < off.height; py += step) {
-        for (let px = 0; px < off.width; px += step) {
-          if (img[(py * off.width + px) * 4 + 3] > 140) {
-            origins.push({ x: px / dpr, y: py / dpr })
-          }
+        for (let px = 0; px < W; px += step) {
+          if (alphaAt(px, py) <= 140) continue
+          // A pixel with a transparent neighbour is on the outline.
+          const edge =
+            alphaAt(px + k, py) <= 140 || alphaAt(px - k, py) <= 140 ||
+            alphaAt(px, py + k) <= 140 || alphaAt(px, py - k) <= 140
+          // Outline pixels get weighted in three times over interior ones.
+          const reps = edge ? 3 : 1
+          for (let i = 0; i < reps; i++) origins.push({ x: px / dpr, y: py / dpr })
         }
       }
       if (!origins.length) return false
 
       // Weight toward the trailing edge so the word erodes from its end.
-      const minX = Math.min(...origins.map(o => o.x))
-      const maxX = Math.max(...origins.map(o => o.x))
+      let minX = Infinity
+      let maxX = -Infinity
+      for (const o of origins) {
+        if (o.x < minX) minX = o.x
+        if (o.x > maxX) maxX = o.x
+      }
       const span = Math.max(1, maxX - minX)
       origins = origins.flatMap(o => {
         const bias = (o.x - minX) / span
@@ -110,11 +127,11 @@ export default function SubmitErode() {
       const o = origins[(Math.random() * origins.length) | 0]
       p.x = o.x
       p.y = o.y
-      p.vx = 0.08 + Math.random() * 0.5
-      p.vy = -(0.12 + Math.random() * 0.46)
-      p.max = 70 + Math.random() * 90
+      p.vx = 0.14 + Math.random() * 0.75
+      p.vy = -(0.18 + Math.random() * 0.62)
+      p.max = 58 + Math.random() * 78
       p.life = Math.random() * p.max
-      p.r = 0.5 + Math.random() * 1.3
+      p.r = 0.8 + Math.random() * 2.1
     }
 
     if (!build()) return
@@ -143,7 +160,7 @@ export default function SubmitErode() {
 
         const t = p.life / p.max
         const a = t < 0.14 ? t / 0.14 : 1 - (t - 0.14) / 0.86
-        ctx.globalAlpha = Math.max(0, a) * 0.85
+        ctx.globalAlpha = Math.max(0, a)
         ctx.fillStyle = t > 0.55 ? '#ff8c5a' : '#ff6b35'
         ctx.beginPath()
         ctx.arc(p.x, p.y, p.r, 0, 6.283)
