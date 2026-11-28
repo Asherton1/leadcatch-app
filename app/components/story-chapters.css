@@ -1,0 +1,210 @@
+/* ------------------------------------------------------------------
+   The story, laid out as a read rather than a set of accordions.
+   A sticky index on the left tracks position; the chapters on the
+   right are always open.
+   ------------------------------------------------------------------ */
+
+.sc {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 2rem;
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 4.5rem;
+  align-items: start;
+}
+
+/* ---------- index ---------- */
+
+.sc-index {
+  position: sticky;
+  top: 7.5rem;
+  align-self: start;
+}
+
+.sc-index-title {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #ff6b35;
+  margin: 0 0 1.4rem;
+}
+
+.sc-index-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-left: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.sc-index-item a {
+  display: flex;
+  align-items: baseline;
+  gap: 0.7rem;
+  padding: 0.62rem 0 0.62rem 1rem;
+  margin-left: -1px;
+  border-left: 1px solid transparent;
+  text-decoration: none;
+  transition: border-color .3s ease, color .3s ease;
+}
+
+.sc-index-num {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.6875rem;
+  color: #4e4e56;
+  font-variant-numeric: tabular-nums;
+  transition: color .3s ease;
+}
+
+.sc-index-label {
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  color: #6f6f78;
+  transition: color .3s ease;
+}
+
+.sc-index-item.is-active a { border-left-color: #ff6b35; }
+.sc-index-item.is-active .sc-index-num { color: #ff6b35; }
+.sc-index-item.is-active .sc-index-label { color: #ffffff; }
+
+.sc-index-item:hover .sc-index-label { color: #c8c8ce; }
+
+/* ---------- chapters ---------- */
+
+.sc-chapters {
+  display: flex;
+  flex-direction: column;
+  gap: 5.5rem;
+}
+
+.sc-chapter { scroll-margin-top: 7rem; }
+
+.sc-chapter-head {
+  position: relative;
+  margin-bottom: 1.6rem;
+  padding-top: 0.25rem;
+}
+
+/* An oversized ghost numeral, so each chapter has a visual anchor
+   without another box on the page. */
+.sc-chapter-num {
+  position: absolute;
+  top: -1.6rem;
+  left: -0.4rem;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 5.5rem;
+  font-weight: 700;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.035);
+  letter-spacing: -0.04em;
+  pointer-events: none;
+  user-select: none;
+}
+
+.sc-chapter-eyebrow {
+  position: relative;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+  color: #ff6b35;
+  margin: 0 0 0.7rem;
+}
+
+.sc-chapter-title {
+  position: relative;
+  font-size: clamp(1.5rem, 2.5vw, 2.1rem);
+  font-weight: 800;
+  line-height: 1.22;
+  letter-spacing: -0.03em;
+  color: #fff;
+  margin: 0;
+  max-width: 20ch;
+  text-wrap: balance;
+}
+
+.sc-chapter-body p {
+  font-size: 1.0625rem;
+  line-height: 1.78;
+  color: #a4a4ac;
+  margin: 0 0 1.15rem;
+  max-width: 62ch;
+}
+
+.sc-chapter-body p:last-child { margin-bottom: 0; }
+.sc-chapter-body em { color: #d8d8de; font-style: italic; }
+
+/* A single line that lands on its own, for the beats the story turns on. */
+.sc-chapter-body p.sc-beat {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #ffffff;
+  margin-top: 1.6rem;
+  padding-left: 1.1rem;
+  border-left: 2px solid #ff6b35;
+}
+
+.sc-link {
+  color: #ff6b35;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(255, 107, 53, 0.35);
+  transition: border-color .2s ease;
+}
+.sc-link:hover { border-bottom-color: #ff6b35; }
+
+/* ---------- mobile ---------- */
+
+@media (max-width: 900px) {
+  .sc {
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+    padding: 0 1.25rem;
+  }
+
+  /* The sticky rail has nowhere to sit on a phone, so the index becomes
+     a plain horizontal scroller above the story. */
+  .sc-index {
+    position: static;
+    margin: 0 -1.25rem;
+    padding: 0 1.25rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .sc-index::-webkit-scrollbar { display: none; }
+
+  .sc-index-title { margin-bottom: 0.9rem; }
+
+  .sc-index-list {
+    display: flex;
+    gap: 0.5rem;
+    border-left: 0;
+    width: max-content;
+  }
+  .sc-index-item a {
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.55rem 0.85rem;
+    margin: 0;
+    border-left: 0;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 0.6rem;
+    white-space: nowrap;
+  }
+  .sc-index-item.is-active a {
+    border-color: rgba(255, 107, 53, 0.45);
+    background: rgba(255, 107, 53, 0.07);
+  }
+
+  .sc-chapters { gap: 3.5rem; }
+  .sc-chapter-num { font-size: 3.75rem; top: -1rem; }
+  .sc-chapter-title { max-width: 100%; font-size: 1.4rem; }
+  .sc-chapter-body p { font-size: 1rem; line-height: 1.72; max-width: 100%; }
+  .sc-chapter-body p.sc-beat { font-size: 1.1rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sc-index-item a,
+  .sc-index-num,
+  .sc-index-label { transition: none; }
+}

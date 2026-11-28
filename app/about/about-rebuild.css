@@ -1,0 +1,359 @@
+/* ==================================================================
+   ABOUT, REBUILT
+   The old page centred everything and hid the story behind six
+   accordions. This is the same material as an editorial read: left
+   aligned, credibility first, nothing collapsed.
+
+   Everything is scoped under .ab so the remaining about.css rules
+   cannot reach it, and so nothing here leaks into other pages.
+   ================================================================== */
+
+.ab {
+  background: #0a0a0a;
+  color: #fff;
+}
+
+.ab .ab-eyebrow {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #ff6b35;
+  margin: 0 0 1rem;
+}
+
+.ab .ab-muted { color: #5e5e66; }
+
+/* ---------------- 1. hero ---------------- */
+
+.ab .ab-hero {
+  position: relative;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  padding: 9rem 0 5.5rem;
+  background:
+    radial-gradient(90% 70% at 18% 0%, rgba(255, 107, 53, 0.07), transparent 62%),
+    #0a0a0a;
+}
+
+.ab .ab-hero-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 2rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.85fr);
+  gap: 4.5rem;
+  align-items: center;
+  text-align: left;
+}
+
+.ab .ab-hero-headline {
+  font-size: clamp(2.25rem, 4.6vw, 4rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  margin: 0 0 1.5rem;
+  max-width: 15ch;
+  text-wrap: balance;
+}
+
+.ab .ab-hero-sub {
+  font-size: 1.125rem;
+  line-height: 1.75;
+  color: #a0a0a0;
+  margin: 0;
+  max-width: 50ch;
+}
+
+/* the founder, present in the first view rather than a section down */
+.ab .ab-founder {
+  background: linear-gradient(168deg, #17171a 0%, #0e0e10 100%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 20px;
+  padding: 1.9rem;
+  box-shadow: 0 34px 90px rgba(0, 0, 0, 0.6);
+  position: relative;
+  overflow: hidden;
+}
+
+.ab .ab-founder::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 1.75rem; right: 1.75rem;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 107, 53, 0.55), transparent);
+}
+
+.ab .ab-founder-photo {
+  width: 92px;
+  height: 92px;
+  border-radius: 14px;
+  overflow: hidden;
+  margin-bottom: 1.25rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.ab .ab-founder-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.ab .ab-founder-role {
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #ff6b35;
+  margin: 0 0 0.4rem;
+}
+
+.ab .ab-founder-name {
+  font-size: 1.375rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin: 0 0 0.45rem;
+  color: #fff;
+}
+
+.ab .ab-founder-loc {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.8125rem;
+  color: #8a8a92;
+  margin: 0 0 1.1rem;
+}
+.ab .ab-founder-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: #4ade80;
+  flex: 0 0 6px;
+}
+
+.ab .ab-founder-line {
+  font-size: 0.9375rem;
+  line-height: 1.7;
+  color: #a4a4ac;
+  margin: 0;
+}
+
+/* ---------------- 2. proof ---------------- */
+
+.ab .ab-proof {
+  padding: 5.5rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.ab .ab-proof-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 2rem;
+  text-align: left;
+}
+
+.ab .ab-proof-headline {
+  font-size: clamp(1.75rem, 3vw, 2.6rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+  margin: 0 0 1.1rem;
+  color: #fff;
+}
+
+.ab .ab-proof-lede {
+  font-size: 1.0625rem;
+  line-height: 1.78;
+  color: #a0a0a0;
+  margin: 0 0 3rem;
+  max-width: 68ch;
+}
+
+/* StatCounter keeps its own markup; this just re-homes it left. */
+.ab .ab-proof-inner .about-stats,
+.ab .ab-proof-inner .about-stat-grid { margin-left: 0; margin-right: 0; }
+
+/* ---------------- 3. story ---------------- */
+
+.ab .ab-story {
+  padding: 6rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  background:
+    radial-gradient(70% 50% at 85% 10%, rgba(255, 107, 53, 0.05), transparent 60%),
+    #0a0a0a;
+}
+
+/* ---------------- 4. the person ---------------- */
+
+.ab .ab-person {
+  padding: 5rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.ab .ab-person-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 2rem;
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 4.5rem;
+  align-items: start;
+  text-align: left;
+}
+
+.ab .ab-person-inner .ab-eyebrow { margin: 0.4rem 0 0; }
+
+.ab .ab-person-body p {
+  font-size: 1.0625rem;
+  line-height: 1.8;
+  color: #a4a4ac;
+  margin: 0 0 1.2rem;
+  max-width: 62ch;
+}
+.ab .ab-person-body p:last-child { margin-bottom: 0; }
+
+/* ---------------- 5. principles ---------------- */
+
+.ab .ab-principles {
+  padding: 5.5rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.ab .ab-principles-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 2rem;
+  text-align: left;
+}
+
+.ab .ab-principles-headline {
+  font-size: clamp(1.75rem, 3vw, 2.6rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+  margin: 0 0 3rem;
+  color: #fff;
+}
+
+.ab .ab-principles-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.ab .ab-principle {
+  position: relative;
+  padding: 2rem 1.75rem 1.9rem;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 18px;
+  background: linear-gradient(170deg, rgba(23,23,26,0.92) 0%, rgba(13,13,16,0.92) 100%);
+  transition: border-color .3s ease, transform .3s ease;
+}
+.ab .ab-principle:hover {
+  border-color: rgba(255, 107, 53, 0.28);
+  transform: translateY(-3px);
+}
+
+.ab .ab-principle-num {
+  display: block;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.75rem;
+  color: #ff6b35;
+  margin-bottom: 1.4rem;
+  letter-spacing: 0.08em;
+}
+
+.ab .ab-principle-title {
+  font-size: 1.1875rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #fff;
+  margin: 0 0 0.7rem;
+}
+
+.ab .ab-principle-desc {
+  font-size: 0.9375rem;
+  line-height: 1.72;
+  color: #9a9aa2;
+  margin: 0;
+}
+
+/* ---------------- 6. cta ---------------- */
+
+.ab .ab-cta { padding: 6rem 0; }
+
+.ab .ab-cta-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 2rem;
+  text-align: left;
+}
+
+.ab .ab-cta-headline {
+  font-size: clamp(2rem, 3.6vw, 3rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  margin: 0 0 1rem;
+  color: #fff;
+}
+
+.ab .ab-cta-sub {
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  color: #8a8a92;
+  margin: 0 0 2rem;
+  max-width: 48ch;
+}
+
+.ab .ab-cta-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: #ff6b35;
+  text-decoration: none;
+  transition: gap .25s ease;
+}
+.ab .ab-cta-link:hover { gap: 1rem; }
+.ab .ab-cta-arrow { transition: transform .25s ease; }
+
+/* ---------------- mobile ---------------- */
+
+@media (max-width: 900px) {
+  .ab .ab-hero { padding: 6.5rem 0 3.5rem; }
+  .ab .ab-hero-inner {
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+    padding: 0 1.25rem;
+  }
+  .ab .ab-hero-headline { max-width: 100%; }
+  .ab .ab-hero-sub { font-size: 1.0625rem; max-width: 100%; }
+
+  .ab .ab-founder { padding: 1.5rem; }
+  .ab .ab-founder-photo { width: 76px; height: 76px; }
+
+  .ab .ab-proof,
+  .ab .ab-person,
+  .ab .ab-principles { padding: 3.5rem 0; }
+  .ab .ab-story { padding: 3.5rem 0; }
+  .ab .ab-cta { padding: 4rem 0; }
+
+  .ab .ab-proof-inner,
+  .ab .ab-principles-inner,
+  .ab .ab-cta-inner { padding: 0 1.25rem; }
+
+  .ab .ab-proof-lede { font-size: 1rem; max-width: 100%; margin-bottom: 2rem; }
+
+  .ab .ab-person-inner {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+    padding: 0 1.25rem;
+  }
+  .ab .ab-person-body p { font-size: 1rem; max-width: 100%; }
+
+  .ab .ab-principles-grid { grid-template-columns: 1fr; gap: 0.875rem; }
+  .ab .ab-principle { padding: 1.5rem 1.4rem; }
+  .ab .ab-principles-headline { margin-bottom: 2rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ab .ab-principle,
+  .ab .ab-cta-link,
+  .ab .ab-cta-arrow { transition: none !important; }
+  .ab .ab-principle:hover { transform: none; }
+}
