@@ -146,17 +146,10 @@ export default function SubmitErode() {
       p.r = 0.8 + Math.random() * 2.1
     }
 
-    if (!build()) return
-    h1.appendChild(canvas)
-    for (let i = 0; i < MAX_PARTICLES; i++) {
-      const p: P = { x: 0, y: 0, vx: 0, vy: 0, life: 0, max: 1, r: 1 }
-      spawn(p)
-      parts.push(p)
-    }
-
+    let cancelled = false
+    let started = false
     let visible = true
     const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting }, { threshold: 0 })
-    io.observe(h1)
 
     const tick = () => {
       raf = requestAnimationFrame(tick)
@@ -180,16 +173,53 @@ export default function SubmitErode() {
       }
       ctx.globalAlpha = 1
     }
-    tick()
-
     let rt: ReturnType<typeof setTimeout>
     const onResize = () => {
       clearTimeout(rt)
       rt = setTimeout(() => { if (build()) parts.forEach(spawn) }, 220)
     }
-    window.addEventListener('resize', onResize)
+
+    const start = () => {
+      if (cancelled || started) return
+      if (!build()) return
+      started = true
+      h1.appendChild(canvas)
+      for (let i = 0; i < MAX_PARTICLES; i++) {
+        const p: P = { x: 0, y: 0, vx: 0, vy: 0, life: 0, max: 1, r: 1 }
+        spawn(p)
+        parts.push(p)
+      }
+      io.observe(h1)
+      window.addEventListener('resize', onResize)
+      tick()
+    }
+
+    // The headline rises in from translateY(105%) with a 0.26s delay over
+    // 1.05s. Measuring the <em> at mount therefore read its position
+    // mid-flight and pinned every spawn point about a line-height too low,
+    // for good, since only a resize rebuilt it. That is why the particles
+    // looked like they came off the baseline on desktop and vanished into
+    // the paragraph on phones. Wait for the webfont and for that animation
+    // to finish, then measure the settled position.
+    const settle = async () => {
+      try {
+        await (document as { fonts?: { ready?: Promise<unknown> } }).fonts?.ready
+      } catch {
+        // font loading API is optional; fall through and measure anyway
+      }
+      const anims = em.parentElement?.getAnimations?.() ?? []
+      if (anims.length) {
+        await Promise.race([
+          Promise.all(anims.map(a => a.finished.catch(() => undefined))),
+          new Promise(res => setTimeout(res, 2500)),
+        ])
+      }
+      start()
+    }
+    void settle()
 
     return () => {
+      cancelled = true
       cancelAnimationFrame(raf)
       clearTimeout(rt)
       io.disconnect()
