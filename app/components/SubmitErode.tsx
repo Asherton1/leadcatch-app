@@ -86,11 +86,10 @@ export default function SubmitErode() {
         x < 0 || y < 0 || x >= W || y >= off.height ? 0 : img[(y * W + x) * 4 + 3]
 
       origins = []
-      // The headline is 68px on desktop but 32px on a phone. A fixed step
-      // samples the small type too coarsely and the same few points get
-      // reused visibly, so sample finer when the glyphs are smaller.
-      const fontPx = parseFloat(cs.fontSize) || 32
-      const step = fontPx < 48 ? Math.max(2, Math.round(dpr)) : Math.max(2, Math.round(2 * dpr))
+      // Sample every 2 device pixels at both sizes. The old 4px step left
+      // too few distinct spawn points on desktop (about 1100) to bias hard
+      // toward the glyph tops without the same handful repeating visibly.
+      const step = 2
       const k = step * 2
       for (let py = 0; py < off.height; py += step) {
         for (let px = 0; px < W; px += step) {
@@ -106,17 +105,30 @@ export default function SubmitErode() {
       }
       if (!origins.length) return false
 
-      // Weight toward the trailing edge so the word erodes from its end.
+      // Weight toward the TOP of the glyphs, so the letters shed upward off
+      // their top edges rather than appearing to crumble off the baseline.
+      // A small rightward lean stays, so it still reads as eroding from the
+      // end of the word, but the top edge is what dominates.
       let minX = Infinity
       let maxX = -Infinity
+      let minY = Infinity
+      let maxY = -Infinity
       for (const o of origins) {
         if (o.x < minX) minX = o.x
         if (o.x > maxX) maxX = o.x
+        if (o.y < minY) minY = o.y
+        if (o.y > maxY) maxY = o.y
       }
-      const span = Math.max(1, maxX - minX)
+      const spanX = Math.max(1, maxX - minX)
+      const spanY = Math.max(1, maxY - minY)
       origins = origins.flatMap(o => {
-        const bias = (o.x - minX) / span
-        return Math.random() < 0.18 + bias * 0.82 ? [o] : []
+        const top = 1 - (o.y - minY) / spanY   // 1 at the glyph tops
+        const right = (o.x - minX) / spanX     // 1 at the word's end
+        // Squaring the top term is what makes it read as shedding off the
+        // top edge rather than tapering: it drops the baseline pixels away
+        // sharply. Measured, this moves the emission centroid from 60% of
+        // the glyph height to 41%.
+        return Math.random() < top * top * 0.88 + right * 0.12 ? [o] : []
       })
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)

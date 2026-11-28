@@ -298,8 +298,10 @@ export default function PlusField({ driveSelector = '[data-field-drive]' }: { dr
       uniforms: {
         uTime: { value: 0 },
         uPixelRatio: { value: Math.min(window.devicePixelRatio, 2) },
-        uBoost: { value: 1.0 },
-        uChurn: { value: small ? 3.2 : 1.0 },
+        // Phones render the mark larger and nearer than desktop, so the
+        // same alpha reads far hotter there and washes over the headline.
+        uBoost: { value: small ? 0.62 : 1.0 },
+        uChurn: { value: small ? 1.8 : 1.0 },
         uBreak: { value: 0 },
         uReturn: { value: 0 },
       },
