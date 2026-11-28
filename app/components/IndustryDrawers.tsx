@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import './industry-drawers.css'
 
 type Industry = {
@@ -84,7 +84,67 @@ const INDUSTRIES: Industry[] = [
 export default function IndustryDrawers() {
   const [open, setOpen] = useState<string | null>(null)
 
+  const railRef = useRef<HTMLDivElement | null>(null)
+
+  // On a phone the six cards are a horizontal rail instead of a 1,362px
+  // vertical stack, and vertical scrolling drives them sideways. Not
+  // pinned on purpose: a pin would ADD scroll and the point is to remove
+  // it, so the travel rides the height the section already has.
+  //
+  // This drives native scrollLeft rather than a transform, so a thumb can
+  // still swipe the rail. A transform cannot be swiped, and a horizontal
+  // card rail that refuses to swipe feels broken on a phone.
+  useEffect(() => {
+    const rail = railRef.current
+    if (!rail) return
+    if (!window.matchMedia('(max-width: 900px)').matches) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    let raf = 0
+    let target = 0
+    let userHeld = 0
+
+    const read = () => {
+      const r = rail.getBoundingClientRect()
+      // Travel runs from the rail entering the lower third to it leaving
+      // the upper third, so the first card is still whole when the
+      // section is centred rather than already half gone.
+      const from = innerHeight * 0.92
+      const to = -r.height - innerHeight * 0.15
+      const p = Math.min(1, Math.max(0, (from - r.top) / (from - to)))
+      target = p * Math.max(0, rail.scrollWidth - rail.clientWidth)
+    }
+
+    const tick = () => {
+      raf = requestAnimationFrame(tick)
+      if (Date.now() < userHeld) return          // their swipe wins
+      const cur = rail.scrollLeft
+      const next = cur + (target - cur) * 0.1
+      if (Math.abs(next - cur) > 0.3) rail.scrollLeft = next
+    }
+
+    // Any touch hands control over for a moment so the two do not fight.
+    const hold = () => { userHeld = Date.now() + 2500 }
+
+    read()
+    rail.scrollLeft = target
+    tick()
+    addEventListener('scroll', read, { passive: true })
+    addEventListener('resize', read)
+    rail.addEventListener('touchstart', hold, { passive: true })
+    rail.addEventListener('touchmove', hold, { passive: true })
+
+    return () => {
+      cancelAnimationFrame(raf)
+      removeEventListener('scroll', read)
+      removeEventListener('resize', read)
+      rail.removeEventListener('touchstart', hold)
+      rail.removeEventListener('touchmove', hold)
+    }
+  }, [])
+
   return (
+    <div className="ind-rail" ref={railRef}>
     <div className="ind-grid">
       {INDUSTRIES.map(ind => {
         const isOpen = open === ind.slug
@@ -124,6 +184,7 @@ export default function IndustryDrawers() {
           </div>
         )
       })}
+    </div>
     </div>
   )
 }

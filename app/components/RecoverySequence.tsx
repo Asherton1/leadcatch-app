@@ -201,7 +201,9 @@ export default function RecoverySequence() {
       const st = ScrollTrigger.create({
         trigger: section,
         start: 'top top',
-        end: () => `+=${LAST * 115}%`,
+        // 115% per step made this section 4,773px, a third of the whole
+        // page. 65% keeps every bit of the scrub and gives back ~1,700px.
+        end: () => `+=${LAST * 65}%`,
         pin,
         pinSpacing: true,
         scrub: 0.55,

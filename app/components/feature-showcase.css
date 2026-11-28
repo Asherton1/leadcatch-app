@@ -327,7 +327,9 @@
   .fs-grid {
     grid-template-columns: 1fr;
     border-top: 0;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    /* No closing rule under the last tab. Each .fs-tab already carries a
+       border-top, so a border-bottom here just left a stray line hanging
+       under Response Guard. */
     margin-top: 2rem;
   }
 

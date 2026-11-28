@@ -149,3 +149,49 @@
   .ind-grid { align-items: start !important; }
   .ind-card { align-self: start !important; }
 }
+
+
+/* ------------------------------------------------------------------
+   MOBILE: a horizontal rail instead of a 1,362px vertical stack.
+   Six cards at 210px stacked is the second-tallest block on the page.
+   Side by side they cost one card's height and vertical scrolling
+   drives them across. Deliberately NOT pinned: pinning would add
+   scroll, and the point is to remove it.
+   ------------------------------------------------------------------ */
+@media (max-width: 900px) {
+  .ind-rail {
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    margin: 2rem -1.25rem 0;
+    padding: 0 1.25rem;
+  }
+
+  .ind-rail::-webkit-scrollbar { display: none; }
+
+  .ind-grid {
+    display: flex;
+    grid-template-columns: none;
+    width: max-content;
+    max-width: none;
+    gap: 0.875rem;
+    margin: 0;
+    padding: 0;
+    /* flex-start, not stretch, so an opened card grows on its own
+       instead of dragging all six to the same height. */
+    align-items: flex-start !important;
+    will-change: transform;
+  }
+
+  .ind-card {
+    flex: 0 0 280px;
+    width: 280px;
+    align-self: flex-start !important;
+  }
+}
+
+/* The wrapper must do nothing at all on desktop. */
+@media (min-width: 901px) {
+  .ind-rail { display: contents; }
+}
