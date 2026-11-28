@@ -107,6 +107,7 @@
 .dir-hero {
   position: relative;
   min-height: 100vh;
+  min-height: 100svh;
   display: flex;
   align-items: center;
   overflow: hidden;
@@ -479,9 +480,11 @@
   position: sticky;
   top: 0;
   height: 100vh;
+  height: 100svh;
   z-index: 0;
   pointer-events: none;
   margin-bottom: -100vh;
+  margin-bottom: -100svh;
 }
 
 .dir-stage-canvas .intent-field { position: absolute; inset: 0; }
@@ -490,7 +493,7 @@
 .dir-stage > .rseq { position: relative; z-index: 1; }
 
 /* Hero sits fully in the field. */
-.dir-stage .dir-hero { background: transparent; min-height: 100vh; }
+.dir-stage .dir-hero { background: transparent; min-height: 100vh; min-height: 100svh; }
 .dir-stage .dir-hero::after {
   /* The object is solid now, not a diffuse cloud, so the copy column
      needs a harder floor under it or the headline fights the highlights. */
@@ -586,9 +589,13 @@
     max-width: 100%;
   }
 
+  /* Live computes 12.8px here, because landing.css has
+     `.hero-subtitle { font-size: 0.8rem !important }` at <=480 which beats
+     the 1.0625rem landing-polish.css intends. 12.8px is unreadable body
+     copy on a phone, so this uses the size the design actually intended. */
   .dir-sub {
-    font-size: 0.8rem;
-    line-height: 1.6;
+    font-size: 1.0625rem;
+    line-height: 1.65;
   }
 
   .dir-h2 {
@@ -598,7 +605,7 @@
   }
 
   .dir-lede {
-    font-size: 0.95rem;
+    font-size: 1rem;
     line-height: 1.65;
     color: #b4b4b4;
   }
@@ -616,4 +623,47 @@
   .dir-stage .dir-manifesto { background: rgba(13, 13, 13, 0.90); }
   .dir-stage .rseq { background: rgba(10, 10, 10, 0.88); }
   .dir-stage .lc-footer { background: rgba(8, 8, 10, 0.80); }
+}
+
+
+/* ------------------------------------------------------------------
+   MOBILE HERO CORRECTIONS
+   ------------------------------------------------------------------ */
+@media (max-width: 900px) {
+  /* The nav sat 48px in from each edge, which pushed the wordmark and the
+     menu button toward each other. 16px gives them the full width. */
+  .dir .lc-nav {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  /* 56px tall buttons read as slabs on a phone. Full width is right for
+     thumbs, the height was not. */
+  .dir .dir-actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.625rem;
+    width: 100%;
+  }
+
+  .dir .dir-primary,
+  .dir .dir-ghost {
+    padding: 0.8rem 1.25rem;
+    text-align: center;
+    width: 100%;
+  }
+
+  /* The two trust lines are one flex row with a 3rem gap. On a phone they
+     wrap, and that 3rem becomes a yawning vertical gap between them. */
+  .dir .dir-legend {
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+  }
+
+  /* Asked for: the live-capture section is removed on mobile. Note this
+     takes the interactive try-it-yourself demo off phones entirely. */
+  .dir .dir-sec.lcd {
+    display: none;
+  }
 }

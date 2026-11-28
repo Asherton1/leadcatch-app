@@ -40,6 +40,7 @@ const VERT = `
   uniform float uPixelRatio;
   uniform float uBreak;
   uniform float uReturn;
+  uniform float uChurn;
 
   varying float vKept;
   varying float vAlpha;
@@ -60,14 +61,14 @@ const VERT = `
     // move almost together, so the surface holds while regions churn
     // against each other. Wavelength is roughly a third of the mark.
     vec3 h = aHome;
-    p.x += sin(uTime * 0.370 + h.y * 6.1 + h.z * 3.7) * 0.026;
-    p.y += cos(uTime * 0.310 + h.x * 5.7 + h.z * 4.3) * 0.026;
-    p.z += sin(uTime * 0.230 + h.x * 4.9 + h.y * 5.3) * 0.030;
+    p.x += sin(uTime * 0.370 + h.y * 6.1 + h.z * 3.7) * 0.026 * uChurn;
+    p.y += cos(uTime * 0.310 + h.x * 5.7 + h.z * 4.3) * 0.026 * uChurn;
+    p.z += sin(uTime * 0.230 + h.x * 4.9 + h.y * 5.3) * 0.030 * uChurn;
 
     // A slower, longer swell underneath, so the churn never settles into a
     // recognisable pattern. No two of these frequencies share a period.
-    p.x += sin(uTime * 0.131 + h.y * 1.9) * 0.016;
-    p.y += cos(uTime * 0.097 + h.x * 1.7) * 0.016;
+    p.x += sin(uTime * 0.131 + h.y * 1.9) * 0.016 * uChurn;
+    p.y += cos(uTime * 0.097 + h.x * 1.7) * 0.016 * uChurn;
 
     // The grey is lost for good. The orange is only ever on loan.
     float fly = uBreak * (1.0 - uReturn * aKept);
@@ -281,7 +282,8 @@ export default function PlusField({ driveSelector = '[data-field-drive]' }: { dr
       uniforms: {
         uTime: { value: 0 },
         uPixelRatio: { value: Math.min(window.devicePixelRatio, 2) },
-        uBoost: { value: small ? 2.0 : 1.0 },
+        uBoost: { value: 1.0 },
+        uChurn: { value: small ? 3.2 : 1.0 },
         uBreak: { value: 0 },
         uReturn: { value: 0 },
       },
@@ -341,7 +343,7 @@ export default function PlusField({ driveSelector = '[data-field-drive]' }: { dr
       const t = (performance.now() - t0) / 1000
       p += (progress - p) * 0.075
 
-      mat.uniforms.uTime.value = reduced ? 0 : t
+      mat.uniforms.uTime.value = reduced ? t * 0.35 : t
       mat.uniforms.uBreak.value = smooth(0.10, 0.32, p)
       mat.uniforms.uReturn.value = smooth(0.28, 0.52, p)
 
@@ -349,8 +351,14 @@ export default function PlusField({ driveSelector = '[data-field-drive]' }: { dr
       ptr.y += (ptr.ty - ptr.y) * 0.05
       // A slow sway on top. Rigid, so it cannot smear anything.
       const idle = reduced ? 0 : 1
-      group.rotation.y = -0.24 + ptr.x + p * 1.15 + Math.sin(t * 0.080) * 0.035 * idle
-      group.rotation.x = 0.1 + ptr.y * 0.7 - p * 0.14 + Math.cos(t * 0.057) * 0.025 * idle
+      // Most of the visible motion on desktop is cursor parallax. A phone has
+      // no cursor and the pointer listener is disabled there, so without this
+      // the mark only has its internal churn and reads as frozen. These
+      // amplitudes are in the same range a moving cursor produces.
+      const sway = small ? 0.22 : 0.035
+      const tilt = small ? 0.14 : 0.025
+      group.rotation.y = -0.24 + ptr.x + p * 1.15 + Math.sin(t * 0.160) * sway * idle
+      group.rotation.x = 0.1 + ptr.y * 0.7 - p * 0.14 + Math.cos(t * 0.113) * tilt * idle
       camera.position.z = baseZ - p * 0.45
 
       renderer.render(scene, camera)

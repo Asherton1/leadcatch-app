@@ -21,6 +21,7 @@
 
 .rseq-pin {
   min-height: 100vh;
+  min-height: 100svh;
   display: flex;
   align-items: center;
   overflow: hidden;
@@ -315,16 +316,46 @@
   will-change: transform;
 }
 
-/* ---------- Mobile and reduced motion ---------- */
-/* No pin, no playhead. The five steps become a plain vertical
-   narrative and every card is simply present and readable. */
+/* ---------- Mobile ---------- */
+/* The pinned, scrubbed composition runs on phones too. Only the sizing
+   and padding change; the structure does not, or the pin has nothing to
+   hold. The budget at 393x852: 96 top + 48 bottom padding, ~66 for the
+   eyebrow and counter, 221 for the copy well, 38 for the rail and 281
+   for the card stage, which is about 750 of 852. */
 
-@media (max-width: 900px), (prefers-reduced-motion: reduce) {
+@media (max-width: 900px) {
+  .rseq-inner {
+    max-width: 100%;
+    padding: 5rem 1.25rem 2.5rem;
+  }
+
+  .rseq-blocks { min-height: clamp(180px, 25vh, 240px); margin-bottom: 1.25rem; }
+
+  .rseq-title { max-width: 100%; }
+  .rseq-body  { max-width: 100%; }
+
+  .rseq-rail { width: min(240px, 70%); margin-bottom: 1.75rem; }
+
+  .rseq-stage { min-height: clamp(230px, 31vh, 290px); }
+
+  .rseq-card {
+    width: 100%;
+    padding: 1.1rem;
+    border-radius: 14px;
+  }
+
+  .rseq-field { padding: 0.45rem 0; }
+  .rseq-field-value { font-size: 0.8125rem; }
+  .rseq-score { font-size: 1.35rem; }
+}
+
+/* ---------- Reduced motion ---------- */
+/* No pin and no playhead: the five steps become a plain vertical
+   narrative with every card simply present and readable. */
+
+@media (prefers-reduced-motion: reduce) {
   .rseq-pin { min-height: 0; display: block; overflow: visible; }
 
-  /* display:contents lets the copy blocks and the cards become siblings
-     of one flex column, so each step can sit directly above the card it
-     is talking about instead of all five blocks then all four cards. */
   .rseq-inner {
     padding: 3.5rem 1.25rem;
     text-align: left;
@@ -335,11 +366,9 @@
 
   .rseq-eyebrow { order: 0; margin: 0; }
   .rseq-count { display: none; }
-  .rseq-copy { display: contents; }
-  .rseq-blocks { display: contents; }
-  .rseq-stage { display: contents; }
+  .rseq-copy, .rseq-blocks, .rseq-stage { display: contents; }
 
-  .rseq-block { position: static; opacity: 1; transform: none; filter: none; }
+  .rseq-block { position: static; opacity: 1 !important; transform: none !important; filter: none !important; }
   .rseq-block:nth-of-type(1) { order: 1; }
   .rseq-block:nth-of-type(2) { order: 3; }
   .rseq-block:nth-of-type(3) { order: 4; }
@@ -349,9 +378,9 @@
   .rseq-card {
     position: static;
     width: 100%;
-    transform: none;
-    opacity: 1;
-    filter: none;
+    transform: none !important;
+    opacity: 1 !important;
+    filter: none !important;
     margin: 0;
   }
   .rseq-card:nth-of-type(1) { order: 2; }
@@ -359,19 +388,10 @@
   .rseq-card:nth-of-type(3) { order: 7; }
   .rseq-card:nth-of-type(4) { order: 9; }
 
-  .rseq-title {
-    max-width: 100%;
-    margin: 0 0 0.75rem;
-  }
-
+  .rseq-title { max-width: 100%; margin: 0 0 0.75rem; }
   .rseq-body { margin: 0; max-width: 100%; }
   .rseq-rail { display: none; }
-
   .rseq-form { filter: none; }
   .rseq-chip.gone { display: none; }
   .rseq-meter i { transform: scaleX(0.84); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .rseq-block, .rseq-card { opacity: 1 !important; transform: none !important; filter: none !important; }
 }
