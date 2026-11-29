@@ -122,7 +122,7 @@ export default function StoryChapters() {
 
     const blocks = Array.from(wrap.querySelectorAll<HTMLElement>('.sc-block'))
     const ghosts = Array.from(wrap.querySelectorAll<HTMLElement>('.sc-ghost'))
-    const dots = Array.from(rail.querySelectorAll<HTMLElement>('.sc-dot'))
+    const dots = Array.from(rail.querySelectorAll<HTMLElement>('.sc-dot-mark'))
     const labels = Array.from(rail.querySelectorAll<HTMLElement>('.sc-dot-label'))
     const fill = rail.querySelector<HTMLElement>('.sc-rail-fill')
     const count = section.querySelector<HTMLElement>('.sc-count b')
@@ -158,9 +158,15 @@ export default function StoryChapters() {
       for (let i = 0; i < dots.length; i++) {
         const near = 1 - Math.min(1, Math.abs(s - i))
         const passed = clamp01(s - i + 1)
+        // The scale goes on the mark, not on .sc-dot. The label is a child
+        // of the dot, so scaling the dot scaled the label with it and the
+        // active chapter's caption rendered at twice the size.
         dots[i].style.transform = `scale(${(1 + near * 1.05).toFixed(3)})`
         dots[i].style.opacity = String(0.3 + passed * 0.7)
-        if (labels[i]) labels[i].style.color = `rgba(255,255,255,${(0.3 + near * 0.7).toFixed(3)})`
+        // Only the chapter you are on shows its caption. Measured on live,
+        // the five captions total 784px of text on a 420px rail, so they
+        // can never all be shown without colliding.
+        if (labels[i]) labels[i].style.opacity = Math.max(0, near * 2 - 1).toFixed(3)
       }
 
       const n = Math.min(LAST, Math.round(s))
@@ -237,6 +243,7 @@ export default function StoryChapters() {
                 className="sc-dot"
                 style={{ left: `${(i / LAST) * 100}%` }}
               >
+                <i className="sc-dot-mark" aria-hidden="true" />
                 <span className="sc-dot-label">{c.eyebrow}</span>
               </span>
             ))}

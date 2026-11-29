@@ -150,12 +150,22 @@
   border-radius: 2px;
 }
 
+/* The dot is only an anchor. The visible mark is a child, so the scale
+   written to it on each frame cannot also scale the caption. */
 .sc-dot {
   position: absolute;
   top: 50%;
+  width: 0;
+  height: 0;
+}
+
+.sc-dot-mark {
+  position: absolute;
+  left: -3.5px;
+  top: -3.5px;
+  display: block;
   width: 7px;
   height: 7px;
-  margin: -3.5px 0 0 -3.5px;
   border-radius: 50%;
   background: #ff6b35;
   opacity: 0.3;
@@ -170,7 +180,9 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
   white-space: nowrap;
-  color: rgba(255, 255, 255, 0.3);
+  color: #fff;
+  /* Shown one at a time, driven from the playhead. */
+  opacity: 0;
 }
 
 /* ---------- mobile ---------- */
