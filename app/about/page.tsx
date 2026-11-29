@@ -6,7 +6,7 @@ import Footer from '../components/Footer'
 import RelatedPages from '../components/RelatedPages'
 import StatCounter from '../components/StatCounter'
 import StoryChapters from '../components/StoryChapters'
-import PlusField from '../components/PlusField'
+import RingField from '../components/RingField'
 import '../blog/blog.css'
 import '../landing.css'
 import '../direction.css'
@@ -63,14 +63,15 @@ export default function AboutPage() {
       <ScrollReveal />
 
       {/*
-        The same stage the homepage runs on. PlusField renders into the
-        sticky canvas and reads its scroll progress from [data-field-drive],
-        so the mark lives behind the whole page and reacts to the scroll
-        exactly as it does on the homepage. Sections sit above it at z-index
-        1 and carry translucent backgrounds so it glows through.
+        The same stage the homepage runs on, but a different object on it.
+        RingField is the plus mark's particle system seeded as a torus, so
+        the page shares the homepage's texture, orange reclaim and scroll
+        response without reusing the logo as wallpaper. Sections sit above
+        it at z-index 1 and carry translucent backgrounds so it glows
+        through.
       */}
       <div className="dir-stage" data-field-drive>
-        <div className="dir-stage-canvas"><PlusField /></div>
+        <div className="dir-stage-canvas"><RingField /></div>
 
         {/* 1. WHO. The claim and the person making it, in one view. */}
         <section className="ab-hero">
