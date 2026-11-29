@@ -150,40 +150,9 @@
   border-radius: 2px;
 }
 
-/* The dot is only an anchor. The visible mark is a child, so the scale
-   written to it on each frame cannot also scale the caption. */
-.sc-dot {
-  position: absolute;
-  top: 50%;
-  width: 0;
-  height: 0;
-}
-
-.sc-dot-mark {
-  position: absolute;
-  left: -3.5px;
-  top: -3.5px;
-  display: block;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #ff6b35;
-  opacity: 0.3;
-}
-
-.sc-dot-label {
-  position: absolute;
-  top: 1.1rem;
-  left: 0;
-  transform: translateX(-50%);
-  font-size: 0.625rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  color: #fff;
-  /* Shown one at a time, driven from the playhead. */
-  opacity: 0;
-}
+/* The thread in the page margin carries navigation now, so the rail is
+   just a progress line. Five captions on a 420px rail never fitted
+   anyway: they measured 784px of text and three always collided. */
 
 /* ---------- mobile ---------- */
 
@@ -198,9 +167,6 @@
   .sc-block-body p { font-size: 0.9375rem; line-height: 1.68; margin-bottom: 0.75rem; }
 
   .sc-rail { width: 100%; }
-  /* Labels under five dots collide at phone width; the counter in the
-     header already says which chapter you are in. */
-  .sc-dot-label { display: none; }
 }
 
 /* ---------- reduced motion: no pin, no scrub, everything readable ---------- */

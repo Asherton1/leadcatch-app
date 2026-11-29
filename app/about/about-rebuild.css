@@ -1,475 +1,276 @@
 /* ==================================================================
-   ABOUT, REBUILT
-   The old page centred everything and hid the story behind six
-   accordions. This is the same material as an editorial read: left
-   aligned, credibility first, nothing collapsed.
+   ABOUT — TYPE LED
+   No particle field. That is the product page's signature, and running
+   it here made both pages say the same thing with this one having less
+   reason to. This page carries itself on typography and one drawn
+   thread in the margin.
 
    Everything is scoped under .ab so the remaining about.css rules
-   cannot reach it, and so nothing here leaks into other pages.
+   cannot reach it, and nothing here leaks into other pages.
    ================================================================== */
 
 .ab {
   background: #0a0a0a;
   color: #fff;
+  position: relative;
 }
 
 .ab .ab-eyebrow {
   font-size: 0.6875rem;
   font-weight: 700;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
   color: #ff6b35;
-  margin: 0 0 1rem;
+  margin: 0 0 1.25rem;
 }
 
-.ab .ab-muted { color: #5e5e66; }
+.ab .ab-muted { color: #51515a; }
+
+/* One shared measure for every section, with room on the left for the
+   thread to live in its own margin. */
+.ab .ab-wrap {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 2.5rem 0 7rem;
+}
+
+.ab section { position: relative; }
 
 /* ---------------- 1. hero ---------------- */
 
 .ab .ab-hero {
-  position: relative;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-  padding: 9rem 0 5.5rem;
-  background:
-    radial-gradient(90% 70% at 18% 0%, rgba(255, 107, 53, 0.07), transparent 62%),
-    #0a0a0a;
-}
-
-.ab .ab-hero-inner {
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 0 2rem;
-  display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.85fr);
-  gap: 4.5rem;
-  align-items: center;
-  text-align: left;
+  padding: 11rem 0 7rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
 }
 
 .ab .ab-hero-headline {
-  font-size: clamp(2.25rem, 4.6vw, 4rem);
+  font-size: clamp(2.75rem, 7vw, 6rem);
   font-weight: 800;
-  line-height: 1.05;
-  letter-spacing: -0.04em;
-  margin: 0 0 1.5rem;
-  max-width: 15ch;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  margin: 0 0 2.25rem;
+  max-width: 13ch;
   text-wrap: balance;
 }
 
 .ab .ab-hero-sub {
-  font-size: 1.125rem;
-  line-height: 1.75;
-  color: #a0a0a0;
+  font-size: clamp(1.0625rem, 1.5vw, 1.3125rem);
+  line-height: 1.7;
+  color: #9a9aa2;
   margin: 0;
-  max-width: 50ch;
+  max-width: 52ch;
 }
 
-/* the founder, present in the first view rather than a section down */
+/* The founder sits as a credit line under the statement, not as a card
+   floating beside it. Type led means the person is set, not framed. */
 .ab .ab-founder {
-  background: linear-gradient(168deg, #17171a 0%, #0e0e10 100%);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 20px;
-  padding: 1.9rem;
-  box-shadow: 0 34px 90px rgba(0, 0, 0, 0.6);
-  position: relative;
-  overflow: hidden;
-}
-
-.ab .ab-founder::after {
-  content: '';
-  position: absolute;
-  top: 0; left: 1.75rem; right: 1.75rem;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(255, 107, 53, 0.55), transparent);
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  margin-top: 3.5rem;
+  padding-top: 2rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  max-width: 52ch;
 }
 
 .ab .ab-founder-photo {
-  width: 92px;
-  height: 92px;
-  border-radius: 14px;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
   overflow: hidden;
-  margin-bottom: 1.25rem;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  flex: 0 0 54px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
 }
 .ab .ab-founder-img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-.ab .ab-founder-role {
-  font-size: 0.625rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: #ff6b35;
-  margin: 0 0 0.4rem;
-}
+.ab .ab-founder-text { min-width: 0; }
 
 .ab .ab-founder-name {
-  font-size: 1.375rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  margin: 0 0 0.45rem;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin: 0;
   color: #fff;
 }
 
-.ab .ab-founder-loc {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
+.ab .ab-founder-meta {
   font-size: 0.8125rem;
-  color: #8a8a92;
-  margin: 0 0 1.1rem;
-}
-.ab .ab-founder-dot {
-  width: 6px; height: 6px; border-radius: 50%;
-  background: #4ade80;
-  flex: 0 0 6px;
+  line-height: 1.5;
+  color: #74747c;
+  margin: 0.2rem 0 0;
 }
 
 .ab .ab-founder-line {
   font-size: 0.9375rem;
-  line-height: 1.7;
-  color: #a4a4ac;
-  margin: 0;
+  line-height: 1.75;
+  color: #8e8e96;
+  margin: 1.25rem 0 0;
+  max-width: 52ch;
 }
 
 /* ---------------- 2. proof ---------------- */
 
 .ab .ab-proof {
-  padding: 5.5rem 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  padding: 7rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
 }
 
-.ab .ab-proof-inner {
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 0 2rem;
-  text-align: left;
-}
-
-.ab .ab-proof-headline {
-  font-size: clamp(1.75rem, 3vw, 2.6rem);
+.ab .ab-proof-headline,
+.ab .ab-principles-headline {
+  font-size: clamp(1.9rem, 4vw, 3.4rem);
   font-weight: 800;
-  line-height: 1.15;
-  letter-spacing: -0.035em;
-  margin: 0 0 1.1rem;
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+  margin: 0 0 1.5rem;
   color: #fff;
+  max-width: 16ch;
 }
 
 .ab .ab-proof-lede {
   font-size: 1.0625rem;
-  line-height: 1.78;
-  color: #a0a0a0;
-  margin: 0 0 3rem;
-  max-width: 68ch;
+  line-height: 1.8;
+  color: #9a9aa2;
+  margin: 0 0 3.5rem;
+  max-width: 62ch;
 }
-
-/* StatCounter keeps its own markup; this just re-homes it left. */
-.ab .ab-proof-inner .about-stats,
-.ab .ab-proof-inner .about-stat-grid { margin-left: 0; margin-right: 0; }
 
 /* ---------------- 3. story ---------------- */
 
 .ab .ab-story {
-  padding: 6rem 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-  background:
-    radial-gradient(70% 50% at 85% 10%, rgba(255, 107, 53, 0.05), transparent 60%),
-    #0a0a0a;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
 }
 
 /* ---------------- 4. the person ---------------- */
 
 .ab .ab-person {
-  padding: 5rem 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  padding: 7rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
 }
-
-.ab .ab-person-inner {
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 0 2rem;
-  display: grid;
-  grid-template-columns: 220px minmax(0, 1fr);
-  gap: 4.5rem;
-  align-items: start;
-  text-align: left;
-}
-
-.ab .ab-person-inner .ab-eyebrow { margin: 0.4rem 0 0; }
 
 .ab .ab-person-body p {
-  font-size: 1.0625rem;
-  line-height: 1.8;
-  color: #a4a4ac;
-  margin: 0 0 1.2rem;
-  max-width: 62ch;
+  font-size: clamp(1.125rem, 1.7vw, 1.4375rem);
+  line-height: 1.68;
+  color: #b4b4bc;
+  margin: 0 0 1.5rem;
+  max-width: 54ch;
+  letter-spacing: -0.012em;
 }
 .ab .ab-person-body p:last-child { margin-bottom: 0; }
 
 /* ---------------- 5. principles ---------------- */
 
 .ab .ab-principles {
-  padding: 5.5rem 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-}
-
-.ab .ab-principles-inner {
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 0 2rem;
-  text-align: left;
-}
-
-.ab .ab-principles-headline {
-  font-size: clamp(1.75rem, 3vw, 2.6rem);
-  font-weight: 800;
-  line-height: 1.15;
-  letter-spacing: -0.035em;
-  margin: 0 0 3rem;
-  color: #fff;
+  padding: 7rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
 }
 
 .ab .ab-principles-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.25rem;
+  gap: 3rem 2.5rem;
+  margin-top: 3.5rem;
 }
 
-.ab .ab-principle {
-  position: relative;
-  padding: 2rem 1.75rem 1.9rem;
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  border-radius: 18px;
-  background: linear-gradient(170deg, rgba(23,23,26,0.92) 0%, rgba(13,13,16,0.92) 100%);
-  transition: border-color .3s ease, transform .3s ease;
-}
-.ab .ab-principle:hover {
-  border-color: rgba(255, 107, 53, 0.28);
-  transform: translateY(-3px);
+/* Set, not boxed. Cards would be three more panels on a page whose
+   whole argument is that it does not need them. */
+.ab .ab-principle { position: relative; padding-top: 1.5rem; }
+
+.ab .ab-principle::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2.25rem;
+  height: 2px;
+  background: #ff6b35;
 }
 
 .ab .ab-principle-num {
   display: block;
   font-family: var(--font-geist-mono), ui-monospace, monospace;
-  font-size: 0.75rem;
-  color: #ff6b35;
-  margin-bottom: 1.4rem;
-  letter-spacing: 0.08em;
+  font-size: 0.6875rem;
+  color: #5e5e66;
+  letter-spacing: 0.1em;
+  margin-bottom: 1rem;
 }
 
 .ab .ab-principle-title {
-  font-size: 1.1875rem;
+  font-size: 1.25rem;
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.022em;
   color: #fff;
-  margin: 0 0 0.7rem;
+  margin: 0 0 0.75rem;
 }
 
 .ab .ab-principle-desc {
   font-size: 0.9375rem;
-  line-height: 1.72;
-  color: #9a9aa2;
+  line-height: 1.75;
+  color: #8e8e96;
   margin: 0;
 }
 
 /* ---------------- 6. cta ---------------- */
 
-.ab .ab-cta { padding: 6rem 0; }
-
-.ab .ab-cta-inner {
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 0 2rem;
-  text-align: left;
-}
+.ab .ab-cta { padding: 8rem 0; }
 
 .ab .ab-cta-headline {
-  font-size: clamp(2rem, 3.6vw, 3rem);
+  font-size: clamp(2.25rem, 5vw, 4rem);
   font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.035em;
-  margin: 0 0 1rem;
+  line-height: 1.02;
+  letter-spacing: -0.042em;
+  margin: 0 0 1.25rem;
   color: #fff;
+  max-width: 14ch;
 }
 
 .ab .ab-cta-sub {
   font-size: 1.0625rem;
   line-height: 1.7;
-  color: #8a8a92;
-  margin: 0 0 2rem;
-  max-width: 48ch;
+  color: #74747c;
+  margin: 0 0 2.5rem;
+  max-width: 46ch;
 }
 
 .ab .ab-cta-link {
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
-  font-size: 1.0625rem;
+  font-size: 1.1875rem;
   font-weight: 700;
   color: #ff6b35;
   text-decoration: none;
   transition: gap .25s ease;
 }
-.ab .ab-cta-link:hover { gap: 1rem; }
-.ab .ab-cta-arrow { transition: transform .25s ease; }
+.ab .ab-cta-link:hover { gap: 1.1rem; }
 
-/* ---------------- mobile ---------------- */
+/* ---------------- responsive ---------------- */
+
+@media (max-width: 1180px) {
+  .ab .ab-wrap { padding: 0 2rem 0 3.25rem; }
+}
 
 @media (max-width: 900px) {
-  .ab .ab-hero { padding: 6.5rem 0 3.5rem; }
-  .ab .ab-hero-inner {
-    grid-template-columns: 1fr;
-    gap: 2.5rem;
-    padding: 0 1.25rem;
-  }
-  .ab .ab-hero-headline { max-width: 100%; }
-  .ab .ab-hero-sub { font-size: 1.0625rem; max-width: 100%; }
+  .ab .ab-wrap { padding: 0 1.25rem 0 2.25rem; }
 
-  .ab .ab-founder { padding: 1.5rem; }
-  .ab .ab-founder-photo { width: 76px; height: 76px; }
-
+  .ab .ab-hero { padding: 6.5rem 0 4rem; }
   .ab .ab-proof,
   .ab .ab-person,
-  .ab .ab-principles { padding: 3.5rem 0; }
-  .ab .ab-story { padding: 3.5rem 0; }
-  .ab .ab-cta { padding: 4rem 0; }
+  .ab .ab-principles { padding: 4rem 0; }
+  .ab .ab-cta { padding: 5rem 0; }
 
-  .ab .ab-proof-inner,
-  .ab .ab-principles-inner,
-  .ab .ab-cta-inner { padding: 0 1.25rem; }
+  .ab .ab-hero-headline { max-width: 100%; }
+  .ab .ab-hero-sub { max-width: 100%; }
+  .ab .ab-proof-headline,
+  .ab .ab-principles-headline,
+  .ab .ab-cta-headline { max-width: 100%; }
+  .ab .ab-proof-lede { max-width: 100%; margin-bottom: 2.5rem; }
 
-  .ab .ab-proof-lede { font-size: 1rem; max-width: 100%; margin-bottom: 2rem; }
+  .ab .ab-founder { margin-top: 2.5rem; padding-top: 1.5rem; }
+  .ab .ab-person-body p { max-width: 100%; }
 
-  .ab .ab-person-inner {
-    grid-template-columns: 1fr;
-    gap: 1.25rem;
-    padding: 0 1.25rem;
-  }
-  .ab .ab-person-body p { font-size: 1rem; max-width: 100%; }
-
-  .ab .ab-principles-grid { grid-template-columns: 1fr; gap: 0.875rem; }
-  .ab .ab-principle { padding: 1.5rem 1.4rem; }
-  .ab .ab-principles-headline { margin-bottom: 2rem; }
+  .ab .ab-principles-grid { grid-template-columns: 1fr; gap: 2.25rem; margin-top: 2.5rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ab .ab-principle,
-  .ab .ab-cta-link,
-  .ab .ab-cta-arrow { transition: none !important; }
-  .ab .ab-principle:hover { transform: none; }
-}
-
-
-/* ==================================================================
-   THE PAGE NOW SITS ON THE HOMEPAGE'S PARTICLE STAGE
-   PlusField renders into .dir-stage-canvas behind everything and reads
-   its scroll progress from [data-field-drive], exactly as on the
-   homepage. Sections lift above it and go translucent so the mark
-   glows through rather than being covered by a flat panel.
-   ================================================================== */
-
-.ab .dir-stage > section,
-.ab .dir-stage > .sc,
-.ab .dir-stage > .lc-footer { position: relative; z-index: 1; }
-
-/* Hero sits fully in the field, full height, like the homepage hero. */
-.ab .ab-hero {
-  background: transparent;
-  min-height: 100vh;
-  min-height: 100svh;
-  display: flex;
-  align-items: center;
-  padding: 7rem 0 4rem;
-  border-bottom: 0;
-}
-
-/* A hard floor under the copy column so the headline never fights the
-   bright side of the mark. Same shape as the homepage hero scrim. */
-.ab .ab-hero::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  /* An ellipse over the copy rather than a full-height wall, so the
-     skyline on the horizon stays visible under it. */
-  background: radial-gradient(135% 78% at 16% 44%,
-    rgba(7, 7, 8, 0.97) 0%,
-    rgba(7, 7, 8, 0.90) 36%,
-    rgba(7, 7, 8, 0.45) 64%,
-    rgba(7, 7, 8, 0.12) 82%,
-    transparent 94%);
-}
-
-.ab .ab-hero-inner { width: 100%; }
-
-/* The rest let the object through without losing contrast. */
-.ab .ab-proof,
-.ab .ab-person,
-.ab .ab-principles { background: rgba(9, 9, 11, 0.68); }
-.ab .ab-cta { background: rgba(13, 13, 16, 0.72); }
-.ab .sc { background: rgba(10, 10, 12, 0.70); }
-
-/* The founder card has the mark behind it now, so it needs a solid
-   back of its own rather than a translucent one. */
-.ab .ab-founder {
-  background:
-    radial-gradient(120% 90% at 100% 0%, rgba(255, 107, 53, 0.12), transparent 60%),
-    linear-gradient(168deg, #17171a 0%, #0e0e10 100%);
-  backdrop-filter: blur(6px);
-}
-
-@media (max-width: 900px) {
-  .ab .ab-hero { padding: 5.5rem 0 3rem; }
-  /* On a phone the mark sits above the copy rather than beside it, so
-     the scrim has to run top to bottom instead of left to right. */
-  .ab .ab-hero::after {
-    background: linear-gradient(180deg,
-      rgba(7, 7, 8, 0.92) 0%,
-      rgba(7, 7, 8, 0.62) 38%,
-      rgba(7, 7, 8, 0.72) 70%,
-      rgba(7, 7, 8, 0.94) 100%);
-  }
-}
-
-/* Reduced motion: no pinning, so the story is a plain stacked read and
-   the hero does not need to hold a full viewport. */
-@media (prefers-reduced-motion: reduce) {
-  .ab .ab-hero { min-height: 0; padding: 6rem 0 3.5rem; }
-  .ab .sc { padding: 4rem 0; }
-}
-
-
-/* ------------------------------------------------------------------
-   The story reads over the field, so it needs the same floor the hero
-   has. Without it the dispersed particles sit on top of the body copy
-   and the chapter is hard to read while it is moving.
-   ------------------------------------------------------------------ */
-.ab .sc { background: rgba(10, 10, 12, 0.78); }
-
-.ab .sc-pin { position: relative; }
-
-.ab .sc-pin::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: linear-gradient(90deg,
-    rgba(7, 7, 8, 0.94) 0%,
-    rgba(7, 7, 8, 0.86) 34%,
-    rgba(7, 7, 8, 0.42) 64%,
-    rgba(7, 7, 8, 0.10) 86%,
-    transparent 100%);
-}
-
-@media (max-width: 900px) {
-  /* The copy runs the full width on a phone, so the floor has to as
-     well, shaped top to bottom instead of left to right. */
-  .ab .sc-pin::before {
-    background: linear-gradient(180deg,
-      rgba(7, 7, 8, 0.88) 0%,
-      rgba(7, 7, 8, 0.80) 30%,
-      rgba(7, 7, 8, 0.80) 72%,
-      rgba(7, 7, 8, 0.92) 100%);
-  }
+  .ab .ab-cta-link { transition: none; }
 }

@@ -122,8 +122,6 @@ export default function StoryChapters() {
 
     const blocks = Array.from(wrap.querySelectorAll<HTMLElement>('.sc-block'))
     const ghosts = Array.from(wrap.querySelectorAll<HTMLElement>('.sc-ghost'))
-    const dots = Array.from(rail.querySelectorAll<HTMLElement>('.sc-dot-mark'))
-    const labels = Array.from(rail.querySelectorAll<HTMLElement>('.sc-dot-label'))
     const fill = rail.querySelector<HTMLElement>('.sc-rail-fill')
     const count = section.querySelector<HTMLElement>('.sc-count b')
 
@@ -160,20 +158,6 @@ export default function StoryChapters() {
       const frac = clamp01(s / LAST)
       if (fill) fill.style.transform = `scaleX(${frac.toFixed(4)})`
 
-      for (let i = 0; i < dots.length; i++) {
-        const near = 1 - Math.min(1, Math.abs(s - i))
-        const passed = clamp01(s - i + 1)
-        // The scale goes on the mark, not on .sc-dot. The label is a child
-        // of the dot, so scaling the dot scaled the label with it and the
-        // active chapter's caption rendered at twice the size.
-        dots[i].style.transform = `scale(${(1 + near * 1.05).toFixed(3)})`
-        dots[i].style.opacity = String(0.3 + passed * 0.7)
-        // Only the chapter you are on shows its caption. Measured on live,
-        // the five captions total 784px of text on a 420px rail, so they
-        // can never all be shown without colliding.
-        if (labels[i]) labels[i].style.opacity = Math.max(0, near * 2 - 1).toFixed(3)
-      }
-
       const n = Math.min(LAST, Math.round(s))
       if (n !== lastCount && count) {
         count.textContent = String(n + 1).padStart(2, '0')
@@ -182,7 +166,7 @@ export default function StoryChapters() {
     }
 
     const clearInline = () => {
-      ;[...blocks, ...ghosts, ...dots, ...labels].forEach(el => el.removeAttribute('style'))
+      ;[...blocks, ...ghosts].forEach(el => el.removeAttribute('style'))
       if (fill) fill.removeAttribute('style')
     }
 
@@ -242,16 +226,6 @@ export default function StoryChapters() {
             <span className="sc-rail-track" aria-hidden="true">
               <i className="sc-rail-fill" />
             </span>
-            {CHAPTERS.map((c, i) => (
-              <span
-                key={c.id}
-                className="sc-dot"
-                style={{ left: `${(i / LAST) * 100}%` }}
-              >
-                <i className="sc-dot-mark" aria-hidden="true" />
-                <span className="sc-dot-label">{c.eyebrow}</span>
-              </span>
-            ))}
           </div>
         </div>
       </div>
