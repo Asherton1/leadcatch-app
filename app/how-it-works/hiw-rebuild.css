@@ -1,0 +1,240 @@
+/* ==================================================================
+   HOW IT WORKS — REBUILD
+
+   The old page was a centred hero over a photo, then eight identical
+   two-column rows, then a centred setup block and a centred CTA. The
+   rows were the problem: the page's whole argument is that nothing
+   you own sees the first three steps, and eight rows of the same
+   shape cannot make a blank land.
+
+   The flow now lives in FlowConsole (a sticky console that holds
+   while the steps scroll past it). Everything else on the page is
+   set left, in the same editorial language as the About page, so the
+   site's important pages read as one voice.
+
+   Scoped under .hiw2 so the 35KB of legacy how-it-works.css that
+   still loads cannot reach any of it.
+   ================================================================== */
+
+/* .hiw-page sets font-family: 'Inter', which is not loaded anywhere in
+   this app, so the whole page was rendering in the system fallback
+   while the rest of the site is Geist. */
+.hiw2 {
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, sans-serif;
+  background: #0a0a0a;
+  color: #fff;
+}
+
+.hiw2 .hiw2-wrap {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 2.5rem;
+}
+
+.hiw2 .hiw2-eyebrow {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #ff6b35;
+  margin: 0 0 1.25rem;
+}
+
+.hiw2 .hiw2-muted { color: #51515a; }
+
+/* ---------------- hero ---------------- */
+
+.hiw2 .hiw2-hero {
+  padding: 10rem 0 5.5rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.hiw2 .hiw2-headline {
+  font-size: clamp(2.5rem, 6vw, 5.25rem);
+  font-weight: 800;
+  line-height: 1.0;
+  letter-spacing: -0.045em;
+  margin: 0 0 2rem;
+  max-width: 17ch;
+  text-wrap: balance;
+}
+
+.hiw2 .hiw2-sub {
+  font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
+  line-height: 1.7;
+  color: #9a9aa2;
+  margin: 0;
+  max-width: 54ch;
+}
+
+/* ---------------- the flow ---------------- */
+
+.hiw2 .hiw2-flow {
+  padding: 5rem 0 6rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+/* ---------------- setup ---------------- */
+
+.hiw2 .hiw2-setup {
+  padding: 7rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.hiw2 .hiw2-h2 {
+  font-size: clamp(2rem, 4.2vw, 3.25rem);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+  margin: 0 0 1.25rem;
+  max-width: 20ch;
+  text-wrap: balance;
+}
+
+.hiw2 .hiw2-lede {
+  font-size: 1.0625rem;
+  line-height: 1.75;
+  color: #9a9aa2;
+  margin: 0 0 2.75rem;
+  max-width: 48ch;
+}
+
+.hiw2 .hiw2-code {
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 14px;
+  background: linear-gradient(168deg, #141417 0%, #0d0d0f 100%);
+  overflow: hidden;
+  max-width: 820px;
+}
+
+.hiw2 .hiw2-code-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0.75rem 1.05rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.hiw2 .hiw2-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.13);
+  flex: 0 0 8px;
+}
+
+.hiw2 .hiw2-code-file {
+  margin-left: 0.6rem;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  color: #5e5e66;
+}
+
+.hiw2 .hiw2-code code {
+  display: block;
+  padding: 1.35rem 1.25rem;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.8125rem;
+  line-height: 1.7;
+  color: #d4d4da;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.hiw2 .hiw2-compat {
+  margin: 1.5rem 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.7;
+  color: #6f6f78;
+  max-width: 52ch;
+}
+
+/* ---------------- cta ---------------- */
+
+.hiw2 .hiw2-cta { padding: 7.5rem 0; }
+
+.hiw2 .hiw2-cta-h {
+  font-size: clamp(2.25rem, 5vw, 4rem);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.042em;
+  margin: 0 0 1.25rem;
+  max-width: 16ch;
+  text-wrap: balance;
+}
+
+.hiw2 .hiw2-cta-sub {
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  color: #74747c;
+  margin: 0 0 2.5rem;
+  max-width: 46ch;
+}
+
+.hiw2 .hiw2-cta-row {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  flex-wrap: wrap;
+}
+
+/* Dark text on the orange, not white. White on #ff6b35 measures
+   2.84:1, which fails WCAG AA for text at any size; #0a0a0a on the
+   same orange is about 9.5:1. Same brand colour, legible button. */
+.hiw2 .hiw2-cta-primary {
+  display: inline-flex;
+  align-items: center;
+  padding: 1.05rem 1.9rem;
+  border-radius: 10px;
+  background: #ff6b35;
+  color: #0a0a0a;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  transition: background .25s ease, transform .25s ease;
+}
+.hiw2 .hiw2-cta-primary:hover {
+  background: #ff8255;
+  transform: translateY(-2px);
+}
+
+.hiw2 .hiw2-cta-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: #ff6b35;
+  text-decoration: none;
+  transition: gap .25s ease;
+}
+.hiw2 .hiw2-cta-link:hover { gap: 1rem; }
+
+/* ---------------- responsive ---------------- */
+
+@media (max-width: 900px) {
+  .hiw2 .hiw2-wrap { padding: 0 1.25rem; }
+
+  .hiw2 .hiw2-hero { padding: 6.5rem 0 3.5rem; }
+  .hiw2 .hiw2-flow { padding: 3.5rem 0 4rem; }
+  .hiw2 .hiw2-setup { padding: 4rem 0; }
+  .hiw2 .hiw2-cta { padding: 4.5rem 0; }
+
+  .hiw2 .hiw2-headline,
+  .hiw2 .hiw2-h2,
+  .hiw2 .hiw2-cta-h { max-width: 100%; }
+  .hiw2 .hiw2-sub,
+  .hiw2 .hiw2-lede,
+  .hiw2 .hiw2-cta-sub { max-width: 100%; }
+
+  .hiw2 .hiw2-lede { margin-bottom: 2rem; }
+  .hiw2 .hiw2-cta-row { gap: 1.5rem; }
+  .hiw2 .hiw2-cta-primary { width: 100%; justify-content: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hiw2 .hiw2-cta-primary,
+  .hiw2 .hiw2-cta-link { transition: none; }
+}

@@ -1,0 +1,295 @@
+/* ------------------------------------------------------------------
+   HOW IT WORKS — THE CONSOLE
+   Steps scroll on the left, one console holds on the right. The page
+   argues that your systems see nothing while a real person types, so
+   the console stays empty for three steps and then fills. A panel
+   that refuses to change is the argument.
+   ------------------------------------------------------------------ */
+
+.fc {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 2.5rem;
+}
+
+.fc-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 4rem;
+  padding-bottom: 1.1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  margin-bottom: 1rem;
+}
+
+.fc-head-l,
+.fc-head-r {
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #ff6b35;
+}
+.fc-head-r { color: #5e5e66; }
+
+.fc-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 4rem;
+  align-items: start;
+}
+
+/* ---------- the steps ---------- */
+
+.fc-step {
+  padding: 3.25rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  opacity: 0.38;
+  transition: opacity .45s ease;
+}
+.fc-step:last-child { border-bottom: 0; }
+.fc-step.is-active { opacity: 1; }
+
+.fc-num {
+  display: block;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+  color: #5e5e66;
+  margin-bottom: 1rem;
+  transition: color .45s ease;
+}
+.fc-step.is-active .fc-num { color: #ff6b35; }
+
+.fc-title {
+  font-size: clamp(1.4rem, 2.3vw, 1.95rem);
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: -0.03em;
+  color: #fff;
+  margin: 0 0 0.9rem;
+  max-width: 18ch;
+  text-wrap: balance;
+}
+
+.fc-body {
+  font-size: 1.0625rem;
+  line-height: 1.75;
+  color: #9a9aa2;
+  margin: 0;
+  max-width: 46ch;
+}
+
+/* The inline panel is for phones only. */
+.fc-inline-panel { display: none; }
+
+/* ---------- the console ---------- */
+
+.fc-stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  display: flex;
+  align-items: center;
+}
+
+.fc-stage-inner {
+  position: relative;
+  width: 100%;
+  min-height: 300px;
+}
+
+.fc-panel {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(10px);
+  transition: opacity .4s ease, transform .5s cubic-bezier(.22,1,.36,1), visibility .4s;
+}
+
+.fc-panel.is-on {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+
+.fc-panel > * { width: 100%; }
+
+/* ---------- empty states ---------- */
+
+.fc-empty { width: 100%; }
+
+.fc-empty-label {
+  display: block;
+  margin-top: 1rem;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: #6f6f78;
+}
+
+/* ---------- the filled card ---------- */
+
+.fc-card {
+  background: linear-gradient(168deg, #17171a 0%, #0e0e10 100%);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 18px;
+  padding: 1.5rem 1.6rem;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+}
+
+.fc-card-win { border-color: rgba(74, 222, 128, 0.28); }
+
+.fc-card-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #c8c8ce;
+  padding-bottom: 0.9rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.fc-pip {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: #ff6b35;
+  flex: 0 0 6px;
+}
+.fc-pip-green { background: #4ade80; }
+
+.fc-rows { display: flex; flex-direction: column; }
+
+.fc-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem 0;
+  font-size: 0.875rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+.fc-row:last-child { border-bottom: 0; }
+.fc-row span:first-child { color: #6f6f78; }
+.fc-row span:last-child { color: #fff; text-align: right; }
+
+/* score */
+.fc-score { display: flex; align-items: baseline; gap: 0.75rem; margin-bottom: 1.1rem; }
+.fc-score-num {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 2.75rem;
+  font-weight: 700;
+  color: #ff6b35;
+  letter-spacing: -0.03em;
+}
+.fc-score-tag {
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #ff6b35;
+  border: 1px solid rgba(255, 107, 53, 0.3);
+  background: rgba(255, 107, 53, 0.1);
+  border-radius: 5px;
+  padding: 0.2rem 0.45rem;
+}
+
+.fc-bars { display: flex; flex-direction: column; gap: 0.8rem; }
+.fc-bar { font-size: 0.8125rem; color: #8a8a92; }
+.fc-bar span { display: block; margin-bottom: 0.35rem; }
+.fc-bar i {
+  display: block;
+  height: 4px;
+  border-radius: 4px;
+  background: #ff6b35;
+  opacity: 0.85;
+}
+
+/* channels */
+.fc-chans { display: flex; flex-direction: column; gap: 0.55rem; }
+.fc-chan {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.875rem;
+  color: #6f6f78;
+  padding: 0.5rem 0;
+}
+.fc-chan.on { color: #fff; }
+.fc-toggle {
+  width: 30px; height: 17px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  position: relative;
+  flex: 0 0 30px;
+}
+.fc-toggle::after {
+  content: '';
+  position: absolute;
+  top: 3px; left: 3px;
+  width: 11px; height: 11px;
+  border-radius: 50%;
+  background: #6f6f78;
+  transition: transform .25s ease, background .25s ease;
+}
+.fc-chan.on .fc-toggle { background: rgba(255, 107, 53, 0.3); }
+.fc-chan.on .fc-toggle::after { transform: translateX(13px); background: #ff6b35; }
+
+/* win */
+.fc-win { display: flex; flex-direction: column; gap: 0.4rem; }
+.fc-win-num {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: #4ade80;
+  letter-spacing: -0.03em;
+}
+.fc-win-label { font-size: 0.875rem; color: #8a8a92; }
+
+/* ---------- foot ---------- */
+
+.fc-foot {
+  margin: 3.5rem 0 0;
+  padding-top: 2rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  color: #c8c8ce;
+  max-width: 54ch;
+}
+
+/* ---------- phones ---------- */
+
+@media (max-width: 900px) {
+  .fc { padding: 0 1.25rem; }
+
+  /* No column to hold a console beside the text, so each step carries
+     its own panel underneath it and the sticky stage stands down. */
+  .fc-head { grid-template-columns: 1fr; gap: 0; }
+  .fc-head-r { display: none; }
+
+  .fc-grid { grid-template-columns: 1fr; gap: 0; }
+  .fc-stage { display: none; }
+
+  .fc-step { padding: 2.5rem 0; opacity: 1; }
+  .fc-title { font-size: 1.35rem; max-width: 100%; }
+  .fc-body { font-size: 1rem; max-width: 100%; }
+
+  .fc-inline-panel { display: block; margin-top: 1.5rem; }
+  .fc-card { padding: 1.25rem 1.3rem; }
+  .fc-score-num { font-size: 2.25rem; }
+  .fc-win-num { font-size: 2rem; }
+
+  .fc-foot { margin-top: 2.5rem; font-size: 1rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fc-step,
+  .fc-num,
+  .fc-panel { transition: none !important; }
+  .fc-step { opacity: 1; }
+}
