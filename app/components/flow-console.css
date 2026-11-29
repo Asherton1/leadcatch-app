@@ -12,9 +12,11 @@
   padding: 0 2.5rem;
 }
 
+/* Same tracks as .fc-grid, so the right-hand label sits over the
+   console and not a few pixels off it. */
 .fc-head {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1fr);
   gap: 4rem;
   padding-bottom: 1.1rem;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
@@ -33,10 +35,19 @@
 
 .fc-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1fr);
   gap: 4rem;
   align-items: start;
 }
+
+/* A sticky element releases when its container's bottom edge reaches
+   its own bottom edge, so a 100svh console inside a column of steps
+   stops being sticky a full viewport before the last step is read: it
+   slid away during 07 and 08, which are the payoff. This runway keeps
+   the column taller than the last step needs, so the console is still
+   centred when you reach $8,400. The closing line lives in the column
+   for the same reason, so the runway is not dead space. */
+.fc-steps { padding-bottom: 22vh; }
 
 /* ---------- the steps ---------- */
 
@@ -138,6 +149,19 @@
   border-radius: 18px;
   padding: 1.5rem 1.6rem;
   box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+}
+
+/* The console is the thing you look at, so on a desktop it is set
+   larger than a sidebar card would be. */
+@media (min-width: 901px) {
+  .fc-card { padding: 2rem 2.1rem; border-radius: 22px; }
+  .fc-card-head { font-size: 0.6875rem; padding-bottom: 1.1rem; margin-bottom: 1.25rem; }
+  .fc-row { font-size: 0.9375rem; padding: 0.75rem 0; }
+  .fc-score-num { font-size: 3.5rem; }
+  .fc-win-num { font-size: 3.25rem; }
+  .fc-bar { font-size: 0.875rem; }
+  .fc-chan { font-size: 0.9375rem; padding: 0.6rem 0; }
+  .fc-empty-label { font-size: 0.9375rem; margin-top: 1.25rem; }
 }
 
 .fc-card-win { border-color: rgba(74, 222, 128, 0.28); }
@@ -253,7 +277,7 @@
 /* ---------- foot ---------- */
 
 .fc-foot {
-  margin: 3.5rem 0 0;
+  margin: 3.25rem 0 0;
   padding-top: 2rem;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
   font-size: 1.0625rem;
@@ -274,6 +298,7 @@
 
   .fc-grid { grid-template-columns: 1fr; gap: 0; }
   .fc-stage { display: none; }
+  .fc-steps { padding-bottom: 0; }
 
   .fc-step { padding: 2.5rem 0; opacity: 1; }
   .fc-title { font-size: 1.35rem; max-width: 100%; }

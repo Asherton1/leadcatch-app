@@ -2,6 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react'
 import EmptyPanel from './EmptyPanel'
+// EmptyPanel's own .ep-* styles live in split-flow.css. CallFlow imports
+// that file too, so it stays whether or not SplitFlow does.
+import './split-flow.css'
 import './flow-console.css'
 
 /**
@@ -207,6 +210,13 @@ export default function FlowConsole() {
               <div className="fc-inline-panel">{s.panel}</div>
             </div>
           ))}
+
+          {/* Inside the scrolling column, not after the grid, so the
+              console is still beside you when you read it. */}
+          <p className="fc-foot">
+            The first three steps are the whole problem. Every tool you own
+            starts counting at step four.
+          </p>
         </div>
 
         {/* The console. Sticky, so it holds while the steps go past and
@@ -224,11 +234,6 @@ export default function FlowConsole() {
           </div>
         </div>
       </div>
-
-      <p className="fc-foot">
-        The first three steps are the whole problem. Every tool you own starts
-        counting at step four.
-      </p>
     </div>
   )
 }
