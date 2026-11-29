@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import './story-thread.css'
 
 /**
@@ -35,13 +35,8 @@ export default function StoryThread() {
   const [progress, setProgress] = useState(0)
   const [passed, setPassed] = useState<boolean[]>(() => MARKS.map(() => false))
   const [offsets, setOffsets] = useState<number[]>(() => MARKS.map((_, i) => i / (MARKS.length - 1)))
-  const pathRef = useRef<SVGPathElement | null>(null)
-  const [len, setLen] = useState(1000)
 
   useEffect(() => {
-    const path = pathRef.current
-    if (path) setLen(path.getTotalLength())
-
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setProgress(1)
       setPassed(MARKS.map(() => true))
@@ -115,11 +110,20 @@ export default function StoryThread() {
   return (
     <div className="thr" aria-hidden="true">
       <svg className="thr-svg" viewBox="0 0 40 1000" preserveAspectRatio="none">
-        <path className="thr-track" d={PATH} ref={pathRef} />
+        <path className="thr-track" d={PATH} />
+        {/*
+          pathLength normalises the path to 1, so the dash maths stops
+          depending on the geometry. getTotalLength() returns user units
+          (~1005 here) while vector-effect: non-scaling-stroke computes
+          dashes in screen space (~905), so the pattern wrapped and drew
+          the tail of the previous dash at the bottom of the line while
+          the head drew at the top.
+        */}
         <path
           className="thr-draw"
           d={PATH}
-          style={{ strokeDasharray: len, strokeDashoffset: len * (1 - progress) }}
+          pathLength={1}
+          style={{ strokeDasharray: 1, strokeDashoffset: 1 - progress }}
         />
       </svg>
 
