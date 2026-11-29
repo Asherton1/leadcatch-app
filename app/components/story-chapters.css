@@ -2,7 +2,7 @@
    THE STORY, PINNED
    Same grammar as the recovery sequence on the homepage: one chapter
    holds the viewport, the playhead crossfades between them, the rail
-   fills. Five chapters cost about 3.3 screens of scroll instead of the
+   Five chapters cost about 3.3 screens of scroll instead of the
    six that the open vertical version took.
    ------------------------------------------------------------------ */
 
@@ -128,31 +128,11 @@
 }
 .sc-link:hover { border-bottom-color: #ff6b35; }
 
-/* ---------- progress rail ---------- */
-
-.sc-rail {
-  position: relative;
-  width: min(420px, 100%);
-  height: 2px;
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 2px;
-}
-
-.sc-rail-track { position: absolute; inset: 0; border-radius: 2px; overflow: hidden; }
-
-.sc-rail-fill {
-  display: block;
-  width: 100%;
-  height: 100%;
-  background: #ff6b35;
-  transform-origin: 0 50%;
-  transform: scaleX(0);
-  border-radius: 2px;
-}
-
-/* The thread in the page margin carries navigation now, so the rail is
-   just a progress line. Five captions on a 420px rail never fitted
-   anyway: they measured 784px of text and three always collided. */
+/* The rail that used to sit here is gone. The thread in the page
+   margin is the one progress indicator now; a second bar at the foot of
+   this section was a third one, and on a phone it read as a stray
+   orange line above the next heading. The 01/05 counter in the header
+   still says which chapter you are on. */
 
 /* ---------- mobile ---------- */
 
@@ -166,7 +146,6 @@
   .sc-block-body { max-width: 100%; }
   .sc-block-body p { font-size: 0.9375rem; line-height: 1.68; margin-bottom: 0.75rem; }
 
-  .sc-rail { width: 100%; }
 }
 
 /* ---------- reduced motion: no pin, no scrub, everything readable ---------- */
@@ -191,7 +170,6 @@
     visibility: visible !important;
   }
   .sc-ghost { display: none; }
-  .sc-rail { display: none; }
   .sc-link { transition: none; }
 }
 

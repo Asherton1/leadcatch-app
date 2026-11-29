@@ -95,8 +95,15 @@ export default function StoryThread() {
     const ro = new ResizeObserver(() => onScroll())
     ro.observe(document.body)
 
+    // Measured on live: the very first read after mount can land while
+    // the pinned section is still being set up and report a document
+    // height more than twice the real one, which leaves the line short
+    // until the next scroll. Re-read a few times while it settles.
+    const settle = [120, 400, 900, 1800, 3000].map(ms => setTimeout(onScroll, ms))
+
     return () => {
       cancelAnimationFrame(raf)
+      settle.forEach(clearTimeout)
       ro.disconnect()
       removeEventListener('scroll', onScroll)
       removeEventListener('resize', onScroll)

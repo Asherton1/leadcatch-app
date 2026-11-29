@@ -72,15 +72,28 @@
 
 /* Narrower screens have no margin to spare: the thread keeps its line
    against the edge and drops the captions. */
+/* Narrow screens have no horizontal lane for a caption, so it turns and
+   runs down the margin beside the line instead of being dropped. There
+   is only one caption now, so it fits where six never could. */
 @media (max-width: 1180px) {
   .thr { left: 0.75rem; width: 24px; }
   .thr-svg { width: 24px; }
-  .thr-tip-label { display: none; }
+
+  .thr-tip {
+    flex-direction: column;
+    gap: 0.5rem;
+    transform: translate(-50%, -30%);
+  }
+  .thr-tip-label {
+    writing-mode: vertical-rl;
+    letter-spacing: 0.14em;
+    font-size: 0.5rem;
+  }
 }
 
 @media (max-width: 900px) {
-  .thr { left: 0.35rem; width: 16px; }
-  .thr-svg { width: 16px; }
+  .thr { left: 0.5rem; width: 20px; }
+  .thr-svg { width: 20px; }
   .thr-tip-dot { width: 5px; height: 5px; flex-basis: 5px; }
 }
 

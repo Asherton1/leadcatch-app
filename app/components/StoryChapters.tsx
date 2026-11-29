@@ -16,7 +16,7 @@ ScrollTrigger.config({ ignoreMobileResize: true })
  * which was honest but ran the page to eleven screens on a phone and
  * needed a tab strip to navigate. This is the homepage's own grammar
  * instead: one chapter holds the viewport, scroll advances the playhead,
- * the copy crossfades with directional travel and the rail fills.
+ * the copy crossfades with directional travel as it goes.
  *
  * Chapters are written to fit a single phone viewport. That constraint
  * is the point, it is what turns six screens of prose into three.
@@ -111,18 +111,15 @@ export default function StoryChapters() {
   const sectionRef = useRef<HTMLDivElement | null>(null)
   const pinRef = useRef<HTMLDivElement | null>(null)
   const blocksRef = useRef<HTMLDivElement | null>(null)
-  const railRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
     const section = sectionRef.current
     const pin = pinRef.current
     const wrap = blocksRef.current
-    const rail = railRef.current
-    if (!section || !pin || !wrap || !rail) return
+    if (!section || !pin || !wrap) return
 
     const blocks = Array.from(wrap.querySelectorAll<HTMLElement>('.sc-block'))
     const ghosts = Array.from(wrap.querySelectorAll<HTMLElement>('.sc-ghost'))
-    const fill = rail.querySelector<HTMLElement>('.sc-rail-fill')
     const count = section.querySelector<HTMLElement>('.sc-count b')
 
     let lastCount = -1
@@ -155,9 +152,6 @@ export default function StoryChapters() {
         }
       }
 
-      const frac = clamp01(s / LAST)
-      if (fill) fill.style.transform = `scaleX(${frac.toFixed(4)})`
-
       const n = Math.min(LAST, Math.round(s))
       if (n !== lastCount && count) {
         count.textContent = String(n + 1).padStart(2, '0')
@@ -167,7 +161,6 @@ export default function StoryChapters() {
 
     const clearInline = () => {
       ;[...blocks, ...ghosts].forEach(el => el.removeAttribute('style'))
-      if (fill) fill.removeAttribute('style')
     }
 
     const mm = gsap.matchMedia()
@@ -222,11 +215,6 @@ export default function StoryChapters() {
             ))}
           </div>
 
-          <div className="sc-rail" ref={railRef}>
-            <span className="sc-rail-track" aria-hidden="true">
-              <i className="sc-rail-fill" />
-            </span>
-          </div>
         </div>
       </div>
     </div>
