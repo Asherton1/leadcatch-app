@@ -190,15 +190,23 @@ export default function SkylineField({ driveSelector = '[data-field-drive]' }: {
     scene.add(group)
 
     // ---- seed the skyline ----------------------------------------------
+    // Desktop gets a wider city. Spreading the centres further apart and
+    // widening each building by rather less keeps the gaps from opening
+    // up, and leaves Reunion Tower's ball a circle instead of stretching
+    // it the way a group scale on x would.
+    const SPREAD = small ? 1 : 1.45
+    const HW_GAIN = 1 + (SPREAD - 1) * 0.55
+    const BX = (x: number) => x * SPREAD
+    const BW = (hw: number) => hw * HW_GAIN
     const topAt = (b: Box, px: number) => {
       if (b.topR === undefined) return b.top
-      const f = (px - (b.x - b.hw)) / (b.hw * 2)
+      const f = (px - (BX(b.x) - BW(b.hw))) / (BW(b.hw) * 2)
       return b.top + (b.topR - b.top) * Math.min(1, Math.max(0, f))
     }
 
     // Area weighted, so a mast does not get as many points as a tower.
     const areas = BUILDINGS.map(b =>
-      (b.hw * 2) * (((b.top + (b.topR ?? b.top)) / 2) - GROUND))
+      (BW(b.hw) * 2) * (((b.top + (b.topR ?? b.top)) / 2) - GROUND))
     const areaTotal = areas.reduce((a, c) => a + c, 0)
     const pickBox = (): Box => {
       let r = Math.random() * areaTotal
@@ -211,7 +219,7 @@ export default function SkylineField({ driveSelector = '[data-field-drive]' }: {
 
     const inPlane = (): [number, number] => {
       const b = pickBox()
-      const x = b.x + (Math.random() * 2 - 1) * b.hw
+      const x = BX(b.x) + (Math.random() * 2 - 1) * BW(b.hw)
       return [x, GROUND + Math.random() * (topAt(b, x) - GROUND)]
     }
 
@@ -219,20 +227,20 @@ export default function SkylineField({ driveSelector = '[data-field-drive]' }: {
     // base sits on the ground line and drawing it would fence the city in.
     const onPerimeter = (): [number, number] => {
       const b = pickBox()
-      const hl = topAt(b, b.x - b.hw) - GROUND
-      const hr = topAt(b, b.x + b.hw) - GROUND
-      const roof = Math.hypot(b.hw * 2, hr - hl)
+      const hl = topAt(b, BX(b.x) - BW(b.hw)) - GROUND
+      const hr = topAt(b, BX(b.x) + BW(b.hw)) - GROUND
+      const roof = Math.hypot(BW(b.hw) * 2, hr - hl)
       const per = hl + hr + roof
       let d = Math.random() * per
-      if (d < hl) return [b.x - b.hw, GROUND + d]
+      if (d < hl) return [BX(b.x) - BW(b.hw), GROUND + d]
       d -= hl
       if (d < roof) {
         const f = d / roof
-        const x = b.x - b.hw + f * b.hw * 2
+        const x = BX(b.x) - BW(b.hw) + f * BW(b.hw) * 2
         return [x, topAt(b, x)]
       }
       d -= roof
-      return [b.x + b.hw, GROUND + d]
+      return [BX(b.x) + BW(b.hw), GROUND + d]
     }
 
     const onBall = (): [number, number, number] => {
@@ -240,7 +248,7 @@ export default function SkylineField({ driveSelector = '[data-field-drive]' }: {
       const v = Math.acos(2 * Math.random() - 1)
       const rr = BALL.r * (0.84 + Math.random() * 0.16)
       return [
-        BALL.x + rr * Math.sin(v) * Math.cos(u),
+        BX(BALL.x) + rr * Math.sin(v) * Math.cos(u),
         BALL.y + rr * Math.cos(v),
         rr * Math.sin(v) * Math.sin(u),
       ]

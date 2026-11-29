@@ -435,3 +435,39 @@
   .ab .ab-hero { min-height: 0; padding: 6rem 0 3.5rem; }
   .ab .sc { padding: 4rem 0; }
 }
+
+
+/* ------------------------------------------------------------------
+   The story reads over the field, so it needs the same floor the hero
+   has. Without it the dispersed particles sit on top of the body copy
+   and the chapter is hard to read while it is moving.
+   ------------------------------------------------------------------ */
+.ab .sc { background: rgba(10, 10, 12, 0.78); }
+
+.ab .sc-pin { position: relative; }
+
+.ab .sc-pin::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(90deg,
+    rgba(7, 7, 8, 0.94) 0%,
+    rgba(7, 7, 8, 0.86) 34%,
+    rgba(7, 7, 8, 0.42) 64%,
+    rgba(7, 7, 8, 0.10) 86%,
+    transparent 100%);
+}
+
+@media (max-width: 900px) {
+  /* The copy runs the full width on a phone, so the floor has to as
+     well, shaped top to bottom instead of left to right. */
+  .ab .sc-pin::before {
+    background: linear-gradient(180deg,
+      rgba(7, 7, 8, 0.88) 0%,
+      rgba(7, 7, 8, 0.80) 30%,
+      rgba(7, 7, 8, 0.80) 72%,
+      rgba(7, 7, 8, 0.92) 100%);
+  }
+}

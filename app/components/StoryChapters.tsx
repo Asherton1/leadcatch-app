@@ -137,17 +137,22 @@ export default function StoryChapters() {
         // Opacity reaches zero at |d| = 0.5 and neighbours are 1 apart,
         // so at most one chapter is ever legible. A linear crossfade
         // leaves two stacked at half opacity, which cannot be read.
-        const op = 1 - smoothstep(0.42, 0.5, k)
+        const op = 1 - smoothstep(0.44, 0.5, k)
         const b = blocks[i]
         b.style.opacity = op.toFixed(4)
-        b.style.transform = `translate3d(0, ${(-d * 44).toFixed(2)}px, 0) scale(${(1 - k * 0.015).toFixed(4)})`
-        b.style.filter = op > 0.995 ? 'none' : `blur(${((1 - op) * 6).toFixed(2)}px)`
+        // Travel only, no scale. Scaling live text makes it swim during
+        // the swap, and at 44px the slide read as a jump rather than a
+        // hand-off. Easing the travel instead of moving it linearly is
+        // what makes the chapter arrive rather than slide past.
+        const travel = -Math.sign(d) * ease(Math.min(1, Math.abs(d))) * 26
+        b.style.transform = `translate3d(0, ${travel.toFixed(2)}px, 0)`
+        b.style.filter = op > 0.995 ? 'none' : `blur(${((1 - op) * 2.4).toFixed(2)}px)`
         b.style.visibility = op < 0.004 ? 'hidden' : 'visible'
         b.style.pointerEvents = op > 0.5 ? 'auto' : 'none'
 
         if (ghosts[i]) {
           ghosts[i].style.opacity = (op * 0.06).toFixed(4)
-          ghosts[i].style.transform = `translate3d(0, ${(-d * 72).toFixed(2)}px, 0)`
+          ghosts[i].style.transform = `translate3d(0, ${(travel * 1.5).toFixed(2)}px, 0)`
           ghosts[i].style.visibility = op < 0.004 ? 'hidden' : 'visible'
         }
       }
