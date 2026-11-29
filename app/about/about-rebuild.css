@@ -390,12 +390,14 @@
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: linear-gradient(90deg,
-    #070708 0%,
-    #070708 28%,
-    rgba(7, 7, 8, 0.88) 44%,
-    rgba(7, 7, 8, 0.30) 64%,
-    transparent 80%);
+  /* An ellipse over the copy rather than a full-height wall, so the
+     skyline on the horizon stays visible under it. */
+  background: radial-gradient(135% 78% at 16% 44%,
+    rgba(7, 7, 8, 0.97) 0%,
+    rgba(7, 7, 8, 0.90) 36%,
+    rgba(7, 7, 8, 0.45) 64%,
+    rgba(7, 7, 8, 0.12) 82%,
+    transparent 94%);
 }
 
 .ab .ab-hero-inner { width: 100%; }

@@ -186,7 +186,10 @@ export default function SkylineField({ driveSelector = '[data-field-drive]' }: {
     // fills only about half the visible height, so there is room to raise
     // it well clear of the headline without cropping the top arm. 0.85
     // world units is roughly 120px on a 393x852 screen.
-    group.position.y = small ? 0.85 : 0
+    // A skyline belongs on the horizon. Centred, it sat behind the copy
+    // scrim on one side and the founder card on the other, so the only
+    // part of it visible was the strip between them.
+    group.position.y = small ? -0.42 : -0.85
     scene.add(group)
 
     // ---- seed the skyline ----------------------------------------------
@@ -194,7 +197,7 @@ export default function SkylineField({ driveSelector = '[data-field-drive]' }: {
     // widening each building by rather less keeps the gaps from opening
     // up, and leaves Reunion Tower's ball a circle instead of stretching
     // it the way a group scale on x would.
-    const SPREAD = small ? 1 : 1.45
+    const SPREAD = small ? 1 : 1.75
     const HW_GAIN = 1 + (SPREAD - 1) * 0.55
     const BX = (x: number) => x * SPREAD
     const BW = (hw: number) => hw * HW_GAIN
