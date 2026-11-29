@@ -29,43 +29,72 @@
   color: #ff6b35;
 }
 
+/* One track with a pill that slides, not five loose boxes. Location
+   count is a scale, so the control reads as one. The thumb is moved by
+   its own width times the index, which needs no measuring and cannot
+   drift when the type reflows. */
 .pr-choices {
-  display: flex;
-  gap: 0.6rem;
-  flex-wrap: wrap;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr));
+  padding: 4px;
+  border-radius: 15px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.012));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  width: fit-content;
+  max-width: 100%;
+}
+
+.pr-thumb {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc((100% - 8px) / var(--n, 5));
+  border-radius: 11px;
+  background: linear-gradient(180deg, rgba(255, 107, 53, 0.22), rgba(255, 107, 53, 0.11));
+  border: 1px solid rgba(255, 107, 53, 0.55);
+  box-shadow:
+    0 0 0 1px rgba(255, 107, 53, 0.07),
+    0 10px 26px rgba(255, 107, 53, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transform: translateX(calc(var(--i, 0) * 100%));
+  /* a touch of overshoot, so it lands rather than arrives */
+  transition: transform .46s cubic-bezier(.34, 1.32, .64, 1);
+  pointer-events: none;
 }
 
 .pr-choice {
+  position: relative;
+  z-index: 1;
   min-width: 4.25rem;
-  padding: 0.95rem 1rem;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 0.85rem 1.1rem;
+  border: 0;
+  border-radius: 11px;
   background: transparent;
-  color: #8a8a92;
+  color: #74747c;
   font-family: inherit;
-  font-size: 1.0625rem;
+  font-size: 1.1875rem;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;
   cursor: pointer;
-  transition: border-color .2s ease, color .2s ease,
-              background .2s ease, transform .2s ease;
+  transition: color .28s ease, transform .28s ease;
 }
 
-.pr-choice:hover {
-  border-color: rgba(255, 255, 255, 0.26);
-  color: #fff;
-}
+.pr-choice:hover { color: #c8c8ce; }
 
 .pr-choice.is-on {
-  border-color: #ff6b35;
-  background: rgba(255, 107, 53, 0.1);
   color: #ff6b35;
   transform: translateY(-1px);
 }
 
 .pr-choice:focus-visible {
   outline: 2px solid #ff6b35;
-  outline-offset: 3px;
+  outline-offset: -2px;
+  border-radius: 11px;
 }
 
 /* ---------- the answer ---------- */
@@ -102,13 +131,16 @@
   color: #6f6f78;
 }
 
-/* billing toggle */
+/* Same track as the location picker, one size down, so the two
+   controls on this page read as the same family. */
 .pr-billing {
   display: inline-flex;
   padding: 3px;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(255, 255, 255, 0.025);
+  border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.012));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
 .pr-bill {
@@ -128,7 +160,11 @@
   white-space: nowrap;
 }
 .pr-bill:hover { color: #c8c8ce; }
-.pr-bill.is-on { background: rgba(255, 255, 255, 0.08); color: #fff; }
+.pr-bill.is-on {
+  background: rgba(255, 255, 255, 0.09);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  color: #fff;
+}
 .pr-bill:focus-visible { outline: 2px solid #ff6b35; outline-offset: 2px; }
 
 .pr-save {
@@ -323,7 +359,8 @@
   .pr { padding: 0 1.25rem; }
 
   .pr-ask { padding-bottom: 2rem; }
-  .pr-choice { flex: 1 1 0; min-width: 3.25rem; padding: 0.85rem 0.5rem; }
+  .pr-choices { width: 100%; }
+  .pr-choice { min-width: 0; padding: 0.8rem 0.25rem; font-size: 1.0625rem; }
 
   .pr-plan { padding-top: 2.25rem; }
   .pr-plan-head { gap: 1.25rem; margin-bottom: 1.25rem; }
@@ -340,6 +377,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .pr-choice,
+  .pr-thumb,
   .pr-bill,
   .pr-cta,
   .pr-feat-name,

@@ -88,7 +88,13 @@ export default function PlanResolver() {
       {/* ---- the one question ---- */}
       <div className="pr-ask">
         <p className="pr-ask-label" id="pr-ask-label">How many locations do you run?</p>
-        <div className="pr-choices" role="radiogroup" aria-labelledby="pr-ask-label">
+        <div
+          className="pr-choices"
+          role="radiogroup"
+          aria-labelledby="pr-ask-label"
+          style={{ '--n': CHOICES.length, '--i': locations - 1 } as React.CSSProperties}
+        >
+          <span className="pr-thumb" aria-hidden="true" />
           {CHOICES.map(n => (
             <button
               key={n}

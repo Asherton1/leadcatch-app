@@ -1,0 +1,256 @@
+/* ==================================================================
+   ENTERPRISE — REBUILD
+
+   Same editorial language as /about, /how-it-works and /pricing. The
+   ladder itself reuses plan-resolver.css so the control is literally
+   the same one the pricing page uses, not a lookalike.
+
+   Scoped under .ent2. The 18KB of enterprise.css still loads for the
+   feature matrix and the inquiry form, which keep their own markup;
+   the overrides at the bottom bring those two into line.
+   ================================================================== */
+
+.ent2 {
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, sans-serif;
+  background: #0a0a0a;
+  color: #fff;
+  min-height: 100vh;
+}
+
+.ent2 .ent2-wrap {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 2.5rem;
+}
+
+.ent2 .ent2-eyebrow {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #ff6b35;
+  margin: 0 0 1.25rem;
+}
+
+.ent2 .ent2-muted { color: #51515a; }
+
+.ent2 .ent2-h2 {
+  font-size: clamp(2rem, 4.2vw, 3.25rem);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+  margin: 0 0 1.25rem;
+  max-width: 20ch;
+  text-wrap: balance;
+}
+
+.ent2 .ent2-lede {
+  font-size: 1.0625rem;
+  line-height: 1.75;
+  color: #9a9aa2;
+  margin: 0 0 2.5rem;
+  max-width: 52ch;
+}
+
+/* ---------------- hero ---------------- */
+
+.ent2 .ent2-hero {
+  padding: 10rem 0 5rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.ent2 .ent2-headline {
+  font-size: clamp(2.5rem, 6vw, 5.25rem);
+  font-weight: 800;
+  line-height: 1.0;
+  letter-spacing: -0.045em;
+  margin: 0 0 2rem;
+  max-width: 15ch;
+  text-wrap: balance;
+}
+
+.ent2 .ent2-sub {
+  font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
+  line-height: 1.7;
+  color: #9a9aa2;
+  margin: 0;
+  max-width: 56ch;
+}
+
+/* ---------------- ladder ---------------- */
+
+.ent2 .ent2-ladder {
+  padding: 5rem 0 6rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+/* ---------------- roi ---------------- */
+
+.ent2 .ent2-roi {
+  padding: 7rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.ent2 .ent2-figures {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2.5rem;
+  margin: 0;
+  padding-top: 2.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.ent2 .ent2-figure { margin: 0; }
+
+.ent2 .ent2-figure-num {
+  font-size: clamp(2rem, 3.8vw, 3.25rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  color: #fff;
+  margin: 0 0 0.75rem;
+}
+
+/* The total is the one that matters, so it is the one in the brand
+   colour. Four orange numbers in a row would say nothing. */
+.ent2 .ent2-figure-sum .ent2-figure-num { color: #ff6b35; }
+
+.ent2 .ent2-figure-label {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: #8a8a92;
+  max-width: 22ch;
+}
+
+.ent2 .ent2-fineprint {
+  margin: 3rem 0 0;
+  font-size: 0.875rem;
+  line-height: 1.75;
+  color: #6f6f78;
+  max-width: 76ch;
+}
+
+/* ---------------- concierge ---------------- */
+
+.ent2 .ent2-concierge {
+  padding: 7rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.ent2 .ent2-phone {
+  display: inline-block;
+  font-size: clamp(1.75rem, 3.5vw, 2.75rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: #ff6b35;
+  text-decoration: none;
+  transition: opacity .2s ease;
+}
+.ent2 .ent2-phone:hover { opacity: 0.75; }
+
+/* ---------------- voices ---------------- */
+
+.ent2 .ent2-voices {
+  padding: 7rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.ent2 .ent2-quotes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3rem;
+  margin-top: 1rem;
+}
+
+/* Set, not carded. Three bordered boxes is the shape of a testimonial
+   row on every other site. */
+.ent2 .ent2-quote {
+  margin: 0;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.ent2 .ent2-quote p {
+  margin: 0 0 1.5rem;
+  font-size: 1rem;
+  line-height: 1.7;
+  color: #c8c8ce;
+}
+
+.ent2 .ent2-quote footer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 0.875rem;
+}
+.ent2 .ent2-quote strong { color: #fff; font-weight: 700; }
+.ent2 .ent2-quote span { color: #6f6f78; }
+
+/* ---------------- the two sections keeping their own markup ------- */
+
+/* The feature matrix and the inquiry form still render the classes
+   enterprise.css styles. These bring their frames into line with the
+   rest of the page rather than restyling them line by line. */
+.ent2 .enterprise-matrix,
+.ent2 .enterprise-contact {
+  background: transparent;
+  border-top: 0;
+}
+
+.ent2 .enterprise-matrix-inner,
+.ent2 .enterprise-contact-inner {
+  max-width: 1240px;
+  padding-left: 2.5rem;
+  padding-right: 2.5rem;
+}
+
+.ent2 .enterprise-matrix-headline,
+.ent2 .enterprise-contact-headline {
+  font-size: clamp(2rem, 4.2vw, 3.25rem);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.ent2 .enterprise-matrix-eyebrow,
+.ent2 .enterprise-contact-eyebrow {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #ff6b35;
+}
+
+/* ---------------- responsive ---------------- */
+
+@media (max-width: 1100px) {
+  .ent2 .ent2-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ent2 .ent2-quotes { grid-template-columns: 1fr; gap: 2.25rem; }
+}
+
+@media (max-width: 900px) {
+  .ent2 .ent2-wrap { padding: 0 1.25rem; }
+  .ent2 .enterprise-matrix-inner,
+  .ent2 .enterprise-contact-inner { padding-left: 1.25rem; padding-right: 1.25rem; }
+
+  .ent2 .ent2-hero { padding: 6.5rem 0 3.5rem; }
+  .ent2 .ent2-ladder { padding: 3.5rem 0 4rem; }
+  .ent2 .ent2-roi,
+  .ent2 .ent2-concierge,
+  .ent2 .ent2-voices { padding: 4.5rem 0; }
+
+  .ent2 .ent2-headline,
+  .ent2 .ent2-h2 { max-width: 100%; }
+  .ent2 .ent2-sub,
+  .ent2 .ent2-lede { max-width: 100%; }
+
+  .ent2 .ent2-figures { grid-template-columns: 1fr; gap: 2rem; padding-top: 2rem; }
+  .ent2 .ent2-figure-label { max-width: 100%; }
+  .ent2 .ent2-fineprint { margin-top: 2.25rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ent2 .ent2-phone { transition: none; }
+}

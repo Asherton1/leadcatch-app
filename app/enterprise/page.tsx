@@ -8,96 +8,10 @@ import RelatedPages from '../components/RelatedPages'
 import '../blog/blog.css'
 import '../landing.css'
 import './enterprise.css'
+import EnterpriseLadder from '../components/EnterpriseLadder'
+import { TIERS } from './tier-data'
+import './enterprise-rebuild.css'
 
-const STRIPE_LINKS = {
-  group:   '/signup?plan=group',
-  starter: '#enterprise-inquiry',
-  growth:  '#enterprise-inquiry',
-  scale:   'https://buy.stripe.com/5kQaEZ3I13CX8wtfDzd7q08',
-  custom:  '#enterprise-inquiry',
-}
-
-const TIERS = [
-  {
-    key: 'group',
-    name: 'Group',
-    price: '$897',
-    locations: '2 to 4 locations',
-    headline: 'For practices that outgrew a single site.',
-    href: STRIPE_LINKS.group,
-    bullets: [
-      'Everything in Pro, across every location',
-      'One rolled-up dashboard across all sites',
-      'Per-location reporting and analytics',
-      'Custom-branded recovery emails per site',
-      'White-glove onboarding and installation',
-      'BAA included',
-      'Dedicated account manager',
-    ],
-  },
-  {
-    key: 'starter',
-    name: 'Enterprise',
-    price: '$1,997',
-    locations: '5 to 8 locations',
-    headline: 'For groups stepping into multi-location.',
-    href: STRIPE_LINKS.starter,
-    bullets: [
-      'Everything in Group',
-      'Priority support',
-      'AI voice callback across all locations',
-      'Free Form Audit reports for your clients',
-    ],
-  },
-  {
-    key: 'growth',
-    name: 'Enterprise',
-    price: '$3,997',
-    locations: '9 to 16 locations',
-    headline: 'For established multi-location practices.',
-    featured: true,
-    href: STRIPE_LINKS.growth,
-    bullets: [
-      'Everything in Starter',
-      'Quarterly executive review with founder',
-      'Custom AI agent voice per region',
-      'Priority API access',
-      'Slack Connect channel with our team',
-    ],
-  },
-  {
-    key: 'scale',
-    name: 'Enterprise',
-    price: '$6,997',
-    locations: '17 to 30 locations',
-    headline: 'For franchise systems and large groups.',
-    href: STRIPE_LINKS.scale,
-    bullets: [
-      'Everything in Growth',
-      'Custom AI voice agent per location',
-      'Executive roll-up reports',
-      'Dedicated success engineer',
-      'Custom integration builds',
-      'Monthly strategy calls with founder',
-      'Multi-region call routing',
-    ],
-  },
-  {
-    key: 'custom',
-    name: 'Custom',
-    price: 'Custom',
-    locations: '31+ locations',
-    headline: 'For enterprise systems and franchises with national reach.',
-    href: STRIPE_LINKS.custom,
-    bullets: [
-      'Everything in Scale',
-      'White-label dashboard with your branding',
-      'Custom integrations (any platform)',
-      'Executive SLA with named contacts',
-      'Quarterly business reviews',
-    ],
-  },
-]
 
 type TierFlags = [boolean, boolean, boolean, boolean]
 interface FeatureGroup {
@@ -225,7 +139,7 @@ function EnterpriseInquirySection() {
         <p className="enterprise-contact-eyebrow">Start the conversation</p>
         <h2 className="enterprise-contact-headline">Every enterprise deployment is custom-scoped.</h2>
         <p className="enterprise-contact-desc">
-          Share your operational details — number of locations, current tools, integration needs, timeline — and our enterprise team will respond within 24 hours with a tailored proposal.
+          Share your operational details, including number of locations, current tools, integration needs and timeline, and our enterprise team will respond within 24 hours with a tailored proposal.
         </p>
 
         <form onSubmit={handleSubmit} className="enterprise-form">
@@ -317,134 +231,117 @@ function EnterpriseInquirySection() {
   )
 }
 
+// The feature matrix describes the four tiers above Group, so the
+// mobile cards must walk the same four in the same order as the
+// columns. Walking all five shifted every card by one.
+const MATRIX_TIERS = TIERS.slice(1)
+
 export default function EnterprisePage() {
   return (
-    <div className="landing" style={{ minHeight: '100vh', background: '#0a0a0a' }}>
+    <div className="enterprise-page ent2">
       <BlogNav />
       <ScrollReveal />
 
-      {/* HERO */}
-      <div className="canon-hero">
-        <div className="canon-hero-inner">
-          <p className="canon-hero-eyebrow">Enterprise</p>
-          <h1 className="canon-hero-headline">Built for groups recovering more leads in a week than most tools recover all year.</h1>
-          <p className="canon-hero-sub">Custom-priced for multi-location practices, franchise systems, and high-volume operations.</p>
+      <section className="ent2-hero">
+        <div className="ent2-wrap">
+          <p className="ent2-eyebrow">Enterprise</p>
+          <h1 className="ent2-headline">
+            Recovery across <span className="ent2-muted">every location you run.</span>
+          </h1>
+          <p className="ent2-sub">
+            Past four locations a deployment stops being a plan and starts being a
+            rollout. Pricing is set by footprint, installation is done for you, and
+            the BAA is executed up front rather than on request.
+          </p>
         </div>
-      </div>
+      </section>
+
+      <section className="ent2-ladder">
+        <EnterpriseLadder />
+      </section>
 
       {/* ROI ANCHOR */}
-      <section className="enterprise-roi reveal">
-        <div className="enterprise-roi-inner">
-          <p className="enterprise-roi-eyebrow">The ROI math at scale</p>
-          <h2 className="enterprise-roi-headline">Run the arithmetic on your own numbers.</h2>
-          <p className="enterprise-roi-intro">Here is the shape of it for a thirty-location group. Swap in what you know about your own business and the method holds.</p>
-          <div className="enterprise-roi-grid">
-            <div className="enterprise-roi-cell">
-              <div className="enterprise-roi-num">30</div>
-              <div className="enterprise-roi-label">Locations</div>
+      <section className="ent2-roi reveal">
+        <div className="ent2-wrap">
+          <p className="ent2-eyebrow">The ROI math at scale</p>
+          <h2 className="ent2-h2">
+            Run the arithmetic <span className="ent2-muted">on your own numbers.</span>
+          </h2>
+          <p className="ent2-lede">
+            Here is the shape of it for a thirty-location group. Swap in what you
+            know about your own business and the method holds.
+          </p>
+
+          <dl className="ent2-figures">
+            <div className="ent2-figure">
+              <dt className="ent2-figure-num">30</dt>
+              <dd className="ent2-figure-label">Locations</dd>
             </div>
-            <div className="enterprise-roi-cell">
-              <div className="enterprise-roi-num">60</div>
-              <div className="enterprise-roi-label">Abandoned inquiries per location each month</div>
+            <div className="ent2-figure">
+              <dt className="ent2-figure-num">60</dt>
+              <dd className="ent2-figure-label">Abandoned inquiries per location each month</dd>
             </div>
-            <div className="enterprise-roi-cell">
-              <div className="enterprise-roi-num">$4,000</div>
-              <div className="enterprise-roi-label">Average case value for this example</div>
+            <div className="ent2-figure">
+              <dt className="ent2-figure-num">$4,000</dt>
+              <dd className="ent2-figure-label">Average case value for this example</dd>
             </div>
-            <div className="enterprise-roi-cell enterprise-roi-cell-highlight">
-              <div className="enterprise-roi-num">$8.64M</div>
-              <div className="enterprise-roi-label">At a 10% recovery rate, annually</div>
+            <div className="ent2-figure ent2-figure-sum">
+              <dt className="ent2-figure-num">$8.64M</dt>
+              <dd className="ent2-figure-label">At a 10% recovery rate, annually</dd>
             </div>
-          </div>
-          <p className="enterprise-roi-fineprint">30 locations &times; 60 inquiries &times; 12 months &times; 10% recovered &times; $4,000 = $8,640,000. The recovery rate is the one number we cannot know for you, and it depends on your follow-up more than on our software. We have used ten percent here because it is conservative, not because it is a result we are claiming.</p>
+          </dl>
+
+          <p className="ent2-fineprint">
+            30 locations &times; 60 inquiries &times; 12 months &times; 10% recovered
+            &times; $4,000 = $8,640,000. The recovery rate is the one number we cannot
+            know for you, and it depends on your follow-up more than on our software.
+            We have used ten percent here because it is conservative, not because it
+            is a result we are claiming.
+          </p>
         </div>
       </section>
 
       {/* TIER CARDS */}
       {/* CONCIERGE LINE — Pre-tier authority builder */}
-      <section className="enterprise-concierge-band reveal">
-        <div className="enterprise-concierge-band-inner">
-          <p className="enterprise-concierge-eyebrow">Talk it through directly</p>
-          <h3 className="enterprise-concierge-headline">
-            Want to scope a custom deployment? Call our concierge.
-          </h3>
-          <p className="enterprise-concierge-desc">
-            Marissa, our AI Concierge, picks up 24/7 — she will text you a custom proposal in 60 seconds based on your locations, integrations, and timeline.
+      <section className="ent2-concierge reveal">
+        <div className="ent2-wrap">
+          <p className="ent2-eyebrow">Talk it through directly</p>
+          <h2 className="ent2-h2">
+            Want to scope a deployment? <span className="ent2-muted">Call the concierge.</span>
+          </h2>
+          <p className="ent2-lede">
+            Marissa, our AI concierge, picks up 24/7. She will text you a custom
+            proposal in 60 seconds based on your locations, integrations and timeline.
           </p>
-          <a href="tel:+18886060630" className="enterprise-concierge-cta">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: '0.5rem', verticalAlign: 'middle' }}>
-              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
-            </svg>
-            (888) 606-0630
-          </a>
+          <a href="tel:+18886060630" className="ent2-phone">(888) 606-0630</a>
         </div>
       </section>
 
-      <section className="enterprise-tiers reveal">
-        <div className="enterprise-tiers-inner">
-          <p className="enterprise-tiers-eyebrow">Plans that scale with you</p>
-          <h2 className="enterprise-tiers-headline">Every plan is bespoke. Pricing scales with your locations and integration needs.</h2>
-
-          <div className="enterprise-tiers-grid">
-            {TIERS.map(tier => (
-              <div
-                key={tier.key}
-                className={`enterprise-tier-card ${tier.featured ? 'enterprise-tier-card-featured' : ''} ${tier.key === 'custom' ? 'enterprise-tier-card-custom' : ''}`}
-              >
-                {tier.featured && <div className="enterprise-tier-badge">Most popular</div>}
-                <div className="enterprise-tier-name">{tier.name}</div>
-                <div className="enterprise-tier-locations">{tier.locations}</div>
-                <div className="enterprise-tier-price">
-                  {tier.price !== 'Custom' && <span className="enterprise-tier-price-currency">$</span>}
-                  <span className="enterprise-tier-price-amount">{tier.price.replace('$','').replace('+','')}</span>
-                  {tier.price.includes('+') && <span className="enterprise-tier-price-plus">+</span>}
-                  {tier.price !== 'Custom' && <span className="enterprise-tier-price-period">/ mo</span>}
-                </div>
-                <p className="enterprise-tier-headline">{tier.headline}</p>
-                <ul className="enterprise-tier-bullets">
-                  {tier.bullets.map(b => <li key={b}>{b}</li>)}
-                </ul>
-                <a className="enterprise-tier-cta" href={tier.href}>
-                  {tier.price === 'Custom' ? 'Talk to us' : 'Start your 7-day trial'} →
-                </a>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
 
       {/* TESTIMONIALS — Trust signals before deep-dive matrix */}
-      <section className="enterprise-testimonials reveal">
-        <div className="enterprise-testimonials-inner">
-          <p className="enterprise-testimonials-eyebrow">From operations teams like yours</p>
-          <h2 className="enterprise-testimonials-headline">From the people using it.</h2>
+      <section className="ent2-voices reveal">
+        <div className="ent2-wrap">
+          <p className="ent2-eyebrow">From operations teams like yours</p>
+          <h2 className="ent2-h2">From the people <span className="ent2-muted">using it.</span></h2>
 
-          <div className="enterprise-testimonials-grid">
-            <blockquote className="enterprise-testimonial-card">
-              <p className="enterprise-testimonial-quote">
-                As a healthcare practice, every qualified lead matters. ReCapture showed us exactly who was falling through the cracks on our intake forms. The dashboard is clean, the data is actionable, and the setup took less than two minutes.
-              </p>
-              <footer className="enterprise-testimonial-author">
+          <div className="ent2-quotes">
+            <blockquote className="ent2-quote">
+              <p>As a healthcare practice, every qualified lead matters. ReCapture showed us exactly who was falling through the cracks on our intake forms. The dashboard is clean, the data is actionable, and the setup took less than two minutes.</p>
+              <footer>
                 <strong>David M.</strong>
                 <span>ESD Health</span>
               </footer>
             </blockquote>
-
-            <blockquote className="enterprise-testimonial-card">
-              <p className="enterprise-testimonial-quote">
-                We were leaving real money on the table every month — high-intent prospects starting forms and disappearing before submitting. ReCapture gave us visibility we never had, and the recovery emails started landing leads back in our pipeline within the first week. The ROI math was obvious by week two.
-              </p>
-              <footer className="enterprise-testimonial-author">
+            <blockquote className="ent2-quote">
+              <p>We were leaving real money on the table every month, high-intent prospects starting forms and disappearing before submitting. ReCapture gave us visibility we never had, and the recovery emails started landing leads back in our pipeline within the first week. The ROI math was obvious by week two.</p>
+              <footer>
                 <strong>Sarah K.</strong>
                 <span>Practice Director, DFW</span>
               </footer>
             </blockquote>
-
-            <blockquote className="enterprise-testimonial-card">
-              <p className="enterprise-testimonial-quote">
-                We run lead gen across multiple verticals and the drop-off between form views and submissions was always a black box. ReCapture opened that box. Now we see every lead that touches a form — and the ROI data makes reporting to stakeholders effortless.
-              </p>
-              <footer className="enterprise-testimonial-author">
+            <blockquote className="ent2-quote">
+              <p>We run lead gen across multiple verticals and the drop-off between form views and submissions was always a black box. ReCapture opened that box. Now we see every lead that touches a form, and the ROI data makes reporting to stakeholders effortless.</p>
+              <footer>
                 <strong>Michael T.</strong>
                 <span>3Con Partners</span>
               </footer>
@@ -463,8 +360,8 @@ export default function EnterprisePage() {
           <div className="enterprise-matrix-desktop">
             <div className="enterprise-matrix-header">
               <div className="enterprise-matrix-header-feature">Feature</div>
-              <div className="enterprise-matrix-header-tier">Starter</div>
-              <div className="enterprise-matrix-header-tier">Growth</div>
+              <div className="enterprise-matrix-header-tier">Multi</div>
+              <div className="enterprise-matrix-header-tier">Network</div>
               <div className="enterprise-matrix-header-tier">Scale</div>
               <div className="enterprise-matrix-header-tier">Custom</div>
             </div>
@@ -493,7 +390,7 @@ export default function EnterprisePage() {
 
           {/* Mobile: per-tier stacked cards */}
           <div className="enterprise-matrix-mobile">
-            {TIERS.map((tier, ti) => (
+            {MATRIX_TIERS.map((tier, ti) => (
               <div key={tier.key} className={`enterprise-matrix-mcard ${tier.featured ? 'enterprise-matrix-mcard-featured' : ''}`}>
                 <div className="enterprise-matrix-mcard-name">{tier.name}</div>
                 <div className="enterprise-matrix-mcard-locations">{tier.locations}</div>

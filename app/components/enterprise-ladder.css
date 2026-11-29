@@ -1,0 +1,63 @@
+/* ------------------------------------------------------------------
+   ENTERPRISE LADDER
+
+   Everything structural comes from plan-resolver.css, which the
+   pricing page uses too. Only the differences live here: the choices
+   are ranges rather than single digits, so they need more room, and
+   there are two labels the pricing page has no use for.
+   ------------------------------------------------------------------ */
+
+.el .el-choice {
+  min-width: 5.5rem;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.9375rem;
+  letter-spacing: 0.01em;
+}
+
+.el .el-tag {
+  padding: 0.22rem 0.5rem;
+  border: 1px solid rgba(255, 107, 53, 0.3);
+  border-radius: 5px;
+  background: rgba(255, 107, 53, 0.1);
+  font-size: 0.5625rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #ff6b35;
+  white-space: nowrap;
+}
+
+.el .el-aside {
+  margin: 1.5rem 0 0;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: #6f6f78;
+}
+.el .el-aside a {
+  color: #8a8a92;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(255, 255, 255, 0.25);
+  transition: color .2s ease, text-decoration-color .2s ease;
+}
+.el .el-aside a:hover {
+  color: #ff6b35;
+  text-decoration-color: rgba(255, 107, 53, 0.5);
+}
+
+/* These lists run to seven items at most, so two columns leave a
+   ragged short second column. One reads better. */
+.el .el-feats { columns: 1; max-width: 44rem; }
+
+@media (max-width: 900px) {
+  .el .el-choice {
+    min-width: 0;
+    flex: 1 1 auto;
+    font-size: 0.8125rem;
+    padding: 0.8rem 0.4rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .el .el-aside a { transition: none; }
+}
