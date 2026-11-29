@@ -6811,3 +6811,33 @@ select.audit-form-input option {
 @media (max-width: 520px) {
   .fa-msg { font-size: 0.82rem; max-width: 92%; }
 }
+
+
+/* ── Canon hero: the headline and the sub are separate elements ──────
+   Twelve pages were putting the sub-paragraph inside the <h1> as a
+   grey span, so on /why-us a 4-word headline and a 44-word paragraph
+   both rendered at 48px and the h1 alone stood 442px tall. The sub
+   moves to .canon-hero-sub, which already existed in this file at a
+   sensible 17px and was simply never used. These rules tune what is
+   left behind. */
+.canon-hero-headline {
+  max-width: 820px;
+  margin-bottom: 1.5rem;
+  text-wrap: balance;
+}
+
+/* Pricing has its own hero and had the same fault; it had no sub rule
+   at all, so this is the missing half. */
+.pricing-hero-v2-sub {
+  font-family: var(--font-geist-sans), sans-serif;
+  font-size: 1.0625rem;
+  font-weight: 400;
+  line-height: 1.7;
+  color: #888;
+  max-width: 640px;
+  margin: 0 auto;
+}
+.pricing-hero-v2-headline {
+  max-width: 760px;
+  text-wrap: balance;
+}

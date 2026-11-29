@@ -29,10 +29,8 @@ export default function AuditPage() {
       <section className="canon-hero">
         <div className="canon-hero-inner">
           <p className="canon-hero-eyebrow">Complimentary audit</p>
-          <h1 className="canon-hero-headline">
-            <span className="canon-hero-headline-primary">Let me look at what your account is actually doing.</span>{' '}
-            <span className="canon-hero-headline-muted">You get a teardown of what is working and what is not, and a written strategy for what I would change. No charge, and nothing attached to it.</span>
-          </h1>
+          <h1 className="canon-hero-headline">Let me look at what your account is actually doing.</h1>
+          <p className="canon-hero-sub">You get a teardown of what is working and what is not, and a written strategy for what I would change. No charge, and nothing attached to it.</p>
         </div>
       </section>
 

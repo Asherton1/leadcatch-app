@@ -327,10 +327,8 @@ export default function EnterprisePage() {
       <div className="canon-hero">
         <div className="canon-hero-inner">
           <p className="canon-hero-eyebrow">Enterprise</p>
-          <h1 className="canon-hero-headline">
-            <span className="canon-hero-headline-primary">Built for groups recovering more leads in a week than most tools recover all year.</span>{' '}
-            <span className="canon-hero-headline-muted">Custom-priced for multi-location practices, franchise systems, and high-volume operations.</span>
-          </h1>
+          <h1 className="canon-hero-headline">Built for groups recovering more leads in a week than most tools recover all year.</h1>
+          <p className="canon-hero-sub">Custom-priced for multi-location practices, franchise systems, and high-volume operations.</p>
         </div>
       </div>
 

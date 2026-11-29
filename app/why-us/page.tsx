@@ -117,10 +117,8 @@ export default function WhyUsPage() {
       <section className="canon-hero">
         <div className="canon-hero-inner">
           <p className="canon-hero-eyebrow">Why Us</p>
-          <h1 className="canon-hero-headline">
-            <span className="canon-hero-headline-primary">Built for multi-location businesses.</span>{' '}
-            <span className="canon-hero-headline-muted">Podium and GoHighLevel are built around the leads that reach you. Neither captures what someone typed into a form before abandoning it, because neither sits inside the form. That is the gap ReCapture was built for, across every location and every form you run.</span>
-          </h1>
+          <h1 className="canon-hero-headline">Built for multi-location businesses.</h1>
+          <p className="canon-hero-sub">Podium and GoHighLevel are built around the leads that reach you. Neither captures what someone typed into a form before abandoning it, because neither sits inside the form. That is the gap ReCapture was built for, across every location and every form you run.</p>
         </div>
       </section>
 

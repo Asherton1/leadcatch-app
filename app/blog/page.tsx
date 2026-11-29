@@ -42,10 +42,8 @@ export default function BlogIndex() {
       <section className="canon-hero">
         <div className="canon-hero-inner">
           <p className="canon-hero-eyebrow">Insights</p>
-          <h1 className="canon-hero-headline">
-            <span className="canon-hero-headline-primary">Straight talk on lead recovery.</span>{' '}
-            <span className="canon-hero-headline-muted">Form abandonment, revenue optimization, and the leads most businesses don&apos;t know they&apos;re losing.</span>
-          </h1>
+          <h1 className="canon-hero-headline">Straight talk on lead recovery.</h1>
+          <p className="canon-hero-sub">Form abandonment, revenue optimization, and the leads most businesses don&apos;t know they&apos;re losing.</p>
         </div>
       </section>
 

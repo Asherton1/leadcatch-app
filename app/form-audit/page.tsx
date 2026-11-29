@@ -60,10 +60,8 @@ export default function FormAuditPage() {
       <section className="canon-hero">
         <div className="canon-hero-inner">
           <p className="canon-hero-eyebrow">Free Form Audit</p>
-          <h1 className="canon-hero-headline">
-            <span className="canon-hero-headline-primary">See the exact dollar amount your contact form is costing you. </span>
-            <span className="canon-hero-headline-muted">60-second analysis. Industry-specific. Delivered to your inbox.</span>
-          </h1>
+          <h1 className="canon-hero-headline">See the exact dollar amount your contact form is costing you.</h1>
+          <p className="canon-hero-sub">60-second analysis. Industry-specific. Delivered to your inbox.</p>
         </div>
 
         {submitted ? (

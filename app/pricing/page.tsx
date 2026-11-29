@@ -21,10 +21,8 @@ export default function PricingPage() {
       <div className="pricing-hero-v2">
         <div className="pricing-hero-v2-inner">
           <p className="pricing-hero-v2-eyebrow">Pricing</p>
-          <h1 className="pricing-hero-v2-headline">
-            <span className="pricing-hero-v2-headline-primary">Plans that pay for themselves.</span>{' '}
-            <span className="pricing-hero-v2-headline-muted">A single recovered lead from a med spa, dental practice, or property management company can be worth $1,500 to $10,000.</span>
-          </h1>
+          <h1 className="pricing-hero-v2-headline">Plans that pay for themselves.</h1>
+          <p className="pricing-hero-v2-sub">A single recovered lead from a med spa, dental practice, or property management company can be worth $1,500 to $10,000.</p>
         </div>
       </div>
 

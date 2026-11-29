@@ -32,10 +32,8 @@ export default function PaidMediaPage() {
       <section className="canon-hero">
         <div className="canon-hero-inner">
           <p className="canon-hero-eyebrow">Consulting</p>
-          <h1 className="canon-hero-headline">
-            <span className="canon-hero-headline-primary">Somebody has to actually be in the account.</span>{' '}
-            <span className="canon-hero-headline-muted">I run Google and Meta campaigns for businesses where one client is worth thousands. No account team, no coordinator relaying messages. You email me, I am the one in the account.</span>
-          </h1>
+          <h1 className="canon-hero-headline">Somebody has to actually be in the account.</h1>
+          <p className="canon-hero-sub">I run Google and Meta campaigns for businesses where one client is worth thousands. No account team, no coordinator relaying messages. You email me, I am the one in the account.</p>
         </div>
       </section>
 

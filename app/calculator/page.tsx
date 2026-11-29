@@ -98,10 +98,8 @@ export default function CalculatorPage() {
       <section className="canon-hero">
         <div className="canon-hero-inner">
           <p className="canon-hero-eyebrow">ROI Estimator</p>
-          <h1 className="canon-hero-headline">
-            <span className="canon-hero-headline-primary">How much revenue are your forms losing?</span>{' '}
-            <span className="canon-hero-headline-muted">Studies show 60 to 74% of people who start a form never finish it. For high-ticket businesses, that translates to thousands in lost revenue every month. Enter your numbers and see the real cost.</span>
-          </h1>
+          <h1 className="canon-hero-headline">How much revenue are your forms losing?</h1>
+          <p className="canon-hero-sub">Studies show 60 to 74% of people who start a form never finish it. For high-ticket businesses, that translates to thousands in lost revenue every month. Enter your numbers and see the real cost.</p>
         </div>
       </section>
 

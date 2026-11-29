@@ -148,10 +148,8 @@ export default async function ShortLinkPage({ params }: PageProps) {
         <div className="canon-hero">
           <div className="canon-hero-inner">
             <p className="canon-hero-eyebrow">Link expired</p>
-            <h1 className="canon-hero-headline">
-              <span className="canon-hero-headline-primary">This link has expired.</span>{' '}
-              <span className="canon-hero-headline-muted">Visit our pricing page or start a free trial below.</span>
-            </h1>
+            <h1 className="canon-hero-headline">This link has expired.</h1>
+            <p className="canon-hero-sub">Visit our pricing page or start a free trial below.</p>
             <div className="canon-hero-ctas" style={{ marginTop: '2rem' }}>
               <a className="canon-cta-primary" href="/pricing">View pricing</a>
               <a className="canon-cta-secondary" href="/start-trial">Start your 7-day free trial</a>

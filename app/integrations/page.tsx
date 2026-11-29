@@ -184,10 +184,8 @@ export default function IntegrationsPage() {
       <section className="canon-hero int-hero">
         <div className="canon-hero-inner">
           <p className="canon-hero-eyebrow">Integrations</p>
-          <h1 className="canon-hero-headline">
-            <span className="canon-hero-headline-primary">Connect ReCapture to everything.</span>{' '}
-            <span className="canon-hero-headline-muted">Your recovered leads flow directly into the tools your team already uses. No copy-pasting. No manual imports. Real-time sync from the moment a lead is captured.</span>
-          </h1>
+          <h1 className="canon-hero-headline">Connect ReCapture to everything.</h1>
+          <p className="canon-hero-sub">Your recovered leads flow directly into the tools your team already uses. No copy-pasting. No manual imports. Real-time sync from the moment a lead is captured.</p>
         </div>
       </section>
 

@@ -117,10 +117,8 @@ export default function TestForm() {
         <section className="canon-hero">
           <div className="canon-hero-inner">
             <p className="canon-hero-eyebrow">Live Demo</p>
-            <h1 className="canon-hero-headline">
-              <span className="canon-hero-headline-primary">See ReCapture live in action.</span>{' '}
-              <span className="canon-hero-headline-muted">Start typing in the form below and watch the dashboard update with your information in real time. This is exactly what happens inside your ReCapture dashboard when someone abandons your form. The difference is, now you see them.</span>
-            </h1>
+            <h1 className="canon-hero-headline">See ReCapture live in action.</h1>
+            <p className="canon-hero-sub">Start typing in the form below and watch the dashboard update with your information in real time. This is exactly what happens inside your ReCapture dashboard when someone abandons your form. The difference is, now you see them.</p>
           </div>
         </section>
 

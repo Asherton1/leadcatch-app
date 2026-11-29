@@ -68,10 +68,8 @@ export default function PartnersPage() {
       <section className="canon-hero">
         <div className="canon-hero-inner">
           <p className="canon-hero-eyebrow">Partner Program</p>
-          <h1 className="canon-hero-headline">
-            <span className="canon-hero-headline-primary">For agencies running ads </span>
-            <span className="canon-hero-headline-muted">for high-ticket service businesses.</span>
-          </h1>
+          <h1 className="canon-hero-headline">For agencies running ads</h1>
+          <p className="canon-hero-sub">for high-ticket service businesses.</p>
           <p className="canon-hero-sub">
             You drive the traffic. We catch what falls. You get paid for both.
           </p>
