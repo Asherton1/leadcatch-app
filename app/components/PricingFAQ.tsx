@@ -5,7 +5,7 @@ import { useState } from 'react'
 const faqs = [
   {
     q: 'What does ReCapture actually do?',
-    a: 'ReCapture watches every form on your site and detects when a visitor starts filling it out but leaves without submitting. We capture the email and partial info they entered, score the lead, and (on Pro) automatically reach out via SMS, email, or AI voice callback within 60 seconds — recovering revenue that would otherwise vanish.',
+    a: 'ReCapture watches every form on your site and detects when a visitor starts filling it out but leaves without submitting. We capture the email and partial info they entered, score the lead, and (on Pro) automatically reach out via SMS, email, or AI voice callback within 60 seconds, recovering revenue that would otherwise vanish.',
   },
   {
     q: 'How does the AI voice callback work?',
@@ -13,7 +13,7 @@ const faqs = [
   },
   {
     q: 'Does it work with my existing forms?',
-    a: 'Yes. ReCapture works with any HTML form — Webflow, WordPress, Squarespace, custom-built sites, marketing landing pages, anything. Setup is a single line of JavaScript. No form rebuilds, no plugins, no API integration required.',
+    a: 'Yes. ReCapture works with any HTML form: Webflow, WordPress, Squarespace, custom-built sites, marketing landing pages, anything. Setup is a single line of JavaScript. No form rebuilds, no plugins, no API integration required.',
   },
   {
     q: 'What happens during the 7-day trial?',
@@ -21,7 +21,7 @@ const faqs = [
   },
   {
     q: 'Can we use ReCapture if we handle PHI?',
-    a: 'ReCapture is HIPAA-ready by design across all plans — our subprocessor stack and architecture support healthcare deployments. Business Associate Agreements (BAAs) are executed for Enterprise customers upon signed contract. If you handle Protected Health Information, contact hello@userecapture.com to discuss Enterprise deployment.',
+    a: 'ReCapture is HIPAA-ready by design across all plans. Our subprocessor stack and architecture support healthcare deployments. Business Associate Agreements (BAAs) are executed for Enterprise customers upon signed contract. If you handle Protected Health Information, contact hello@userecapture.com to discuss Enterprise deployment.',
   },
   {
     q: 'What if I have multiple websites?',

@@ -1,0 +1,218 @@
+/* ==================================================================
+   PRICING — REBUILD
+
+   Same editorial language as /about and /how-it-works, so the pages a
+   buyer actually reads sound like one site. The plans themselves live
+   in PlanResolver; everything here is the writing around them.
+
+   Scoped under .pr2 so the pricing rules still sitting in landing.css
+   cannot reach any of it.
+   ================================================================== */
+
+.pr2 {
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, sans-serif;
+  background: #0a0a0a;
+  color: #fff;
+  min-height: 100vh;
+}
+
+.pr2 .pr2-wrap {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 2.5rem;
+}
+
+.pr2 .pr2-eyebrow {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #ff6b35;
+  margin: 0 0 1.25rem;
+}
+
+.pr2 .pr2-muted { color: #51515a; }
+
+.pr2 .pr2-h2 {
+  font-size: clamp(2rem, 4.2vw, 3.25rem);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+  margin: 0 0 1.25rem;
+  max-width: 20ch;
+  text-wrap: balance;
+}
+
+.pr2 .pr2-lede {
+  font-size: 1.0625rem;
+  line-height: 1.75;
+  color: #9a9aa2;
+  margin: 0 0 2.5rem;
+  max-width: 50ch;
+}
+
+/* ---------------- hero ---------------- */
+
+.pr2 .pr2-hero {
+  padding: 10rem 0 5rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.pr2 .pr2-headline {
+  font-size: clamp(2.5rem, 6vw, 5.25rem);
+  font-weight: 800;
+  line-height: 1.0;
+  letter-spacing: -0.045em;
+  margin: 0 0 2rem;
+  max-width: 15ch;
+  text-wrap: balance;
+}
+
+.pr2 .pr2-sub {
+  font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
+  line-height: 1.7;
+  color: #9a9aa2;
+  margin: 0;
+  max-width: 56ch;
+}
+
+/* ---------------- plans ---------------- */
+
+.pr2 .pr2-plans {
+  padding: 5rem 0 6rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+/* ---------------- the math ---------------- */
+
+.pr2 .pr2-math {
+  padding: 7rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+/* Set as figures, not plotted on a spine. The old version ran these up
+   a dotted timeline, which is a lot of apparatus for three numbers. */
+.pr2 .pr2-figures {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3rem;
+  margin: 0;
+  padding-top: 2.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.pr2 .pr2-figure { margin: 0; }
+
+.pr2 .pr2-figure-num {
+  font-size: clamp(2.25rem, 4.5vw, 3.5rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  color: #ff6b35;
+  margin: 0 0 0.75rem;
+}
+
+.pr2 .pr2-figure-label {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: #8a8a92;
+  max-width: 24ch;
+}
+
+/* ---------------- promises ---------------- */
+
+.pr2 .pr2-promises {
+  padding: 7rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.pr2 .pr2-promise-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2.75rem 3rem;
+  margin-top: 1rem;
+}
+
+/* Set, not boxed. A six-up of bordered cards is the shape every other
+   SaaS pricing page uses for this. */
+.pr2 .pr2-promise { position: relative; padding-top: 1.35rem; }
+
+.pr2 .pr2-promise::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2.25rem;
+  height: 1px;
+  background: #ff6b35;
+}
+
+.pr2 .pr2-promise-title {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #fff;
+  margin: 0 0 0.5rem;
+}
+
+.pr2 .pr2-promise-desc {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  color: #8a8a92;
+  max-width: 32ch;
+}
+
+/* ---------------- faq hand-off ---------------- */
+
+.pr2 .pr2-faq { padding: 7rem 0; }
+
+.pr2 .pr2-faq .pr2-lede { margin-bottom: 2rem; }
+
+.pr2 .pr2-faq-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 1.1875rem;
+  font-weight: 700;
+  color: #ff6b35;
+  text-decoration: none;
+  transition: gap .25s ease;
+}
+.pr2 .pr2-faq-link:hover { gap: 1.1rem; }
+
+/* ---------------- responsive ---------------- */
+
+@media (max-width: 1100px) {
+  .pr2 .pr2-promise-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 900px) {
+  .pr2 .pr2-wrap { padding: 0 1.25rem; }
+
+  .pr2 .pr2-hero { padding: 6.5rem 0 3.5rem; }
+  .pr2 .pr2-plans { padding: 3.5rem 0 4rem; }
+  .pr2 .pr2-math,
+  .pr2 .pr2-promises,
+  .pr2 .pr2-faq { padding: 4.5rem 0; }
+
+  .pr2 .pr2-headline,
+  .pr2 .pr2-h2 { max-width: 100%; }
+  .pr2 .pr2-sub,
+  .pr2 .pr2-lede { max-width: 100%; }
+
+  .pr2 .pr2-figures {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    padding-top: 2rem;
+  }
+  .pr2 .pr2-figure-label { max-width: 100%; }
+
+  .pr2 .pr2-promise-grid { grid-template-columns: 1fr; gap: 2rem; }
+  .pr2 .pr2-promise-desc { max-width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pr2 .pr2-faq-link { transition: none; }
+}

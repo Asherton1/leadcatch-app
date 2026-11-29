@@ -4,82 +4,107 @@ import BlogNav from '../components/BlogNav'
 import ScrollReveal from '../components/ScrollReveal'
 import Footer from '../components/Footer'
 import RelatedPages from '../components/RelatedPages'
-import PricingSection from '../components/PricingSection'
-import MathSection from '../components/MathSection'
-import Link from 'next/link'
+import PlanResolver from '../components/PlanResolver'
 import PricingFAQ from '../components/PricingFAQ'
+import Link from 'next/link'
 import '../blog/blog.css'
 import '../landing.css'
+import './pricing-rebuild.css'
 
+const PROMISES = [
+  ['7-day free trial', 'Full access for seven days. No card gymnastics.'],
+  ['No setup fees', 'Nothing to pay before the trial ends.'],
+  ['Cancel anytime', 'No long-term contract on any plan.'],
+  ['HIPAA-ready data handling', 'Contact fields only. Sensitive fields excluded at the code level.'],
+  ['BAA on request', 'Available on any plan, included on Enterprise.'],
+  ['US-based support', 'Real people, same-day on anything blocking.'],
+]
 
 export default function PricingPage() {
   return (
-    <div className="landing" style={{ minHeight: '100vh', background: '#0a0a0a' }}>
+    <div className="pricing-page pr2">
       <BlogNav />
       <ScrollReveal />
 
-      <div className="pricing-hero-v2">
-        <div className="pricing-hero-v2-inner">
-          <p className="pricing-hero-v2-eyebrow">Pricing</p>
-          <h1 className="pricing-hero-v2-headline">Plans that pay for themselves.</h1>
-          <p className="pricing-hero-v2-sub">A single recovered lead from a med spa, dental practice, or property management company can be worth $1,500 to $10,000.</p>
+      <section className="pr2-hero">
+        <div className="pr2-wrap">
+          <p className="pr2-eyebrow">Pricing</p>
+          <h1 className="pr2-headline">
+            Plans that pay <span className="pr2-muted">for themselves.</span>
+          </h1>
+          <p className="pr2-sub">
+            A single recovered lead from a med spa, dental practice, or property
+            management company can be worth $1,500 to $10,000. Pricing runs on one
+            number: how many locations you have.
+          </p>
         </div>
-      </div>
+      </section>
 
+      <section className="pr2-plans">
+        <PlanResolver />
+      </section>
 
+      <section className="pr2-math reveal">
+        <div className="pr2-wrap">
+          <p className="pr2-eyebrow">The math</p>
+          <h2 className="pr2-h2">
+            One recovered inquiry <span className="pr2-muted">covers the month.</span>
+          </h2>
+          <p className="pr2-lede">
+            Pro costs $397 a month. Here is what a single inquiry is worth in the
+            categories we work in most.
+          </p>
 
-
-
-      <MathSection />
-
-      <div style={{ marginTop: "0" }}>
-        <div className="reveal"><PricingSection /></div>
-      </div>
-
-      <section className="pricing-baseline reveal">
-        <div className="pricing-baseline-inner">
-          <p className="pricing-baseline-eyebrow">Included in every plan</p>
-          <h2 className="pricing-baseline-headline">Real things, in writing. No asterisks. No hidden fees.</h2>
-
-          <div className="pricing-baseline-grid">
-            <div className="pricing-baseline-cell">
-              <div className="pricing-baseline-title">7-day free trial</div>
-              <div className="pricing-baseline-desc">Full access for 7 days.</div>
+          <dl className="pr2-figures">
+            <div className="pr2-figure">
+              <dt className="pr2-figure-num">$2,800</dt>
+              <dd className="pr2-figure-label">Average med spa client</dd>
             </div>
-            <div className="pricing-baseline-cell">
-              <div className="pricing-baseline-title">No setup fees</div>
-              <div className="pricing-baseline-desc">No credit card gymnastics.</div>
+            <div className="pr2-figure">
+              <dt className="pr2-figure-num">$1,900</dt>
+              <dd className="pr2-figure-label">Average dental patient</dd>
             </div>
-            <div className="pricing-baseline-cell">
-              <div className="pricing-baseline-title">Cancel anytime</div>
-              <div className="pricing-baseline-desc">No long-term contracts.</div>
+            <div className="pr2-figure">
+              <dt className="pr2-figure-num">$3,200</dt>
+              <dd className="pr2-figure-label">Average property management lease, per year</dd>
             </div>
-            <div className="pricing-baseline-cell">
-              <div className="pricing-baseline-title">HIPAA-ready data handling</div>
-              <div className="pricing-baseline-desc">Compliant from day one.</div>
-            </div>
-            <div className="pricing-baseline-cell">
-              <div className="pricing-baseline-title">BAA on Enterprise</div>
-              <div className="pricing-baseline-desc">For healthcare practices.</div>
-            </div>
-            <div className="pricing-baseline-cell">
-              <div className="pricing-baseline-title">US-based support</div>
-              <div className="pricing-baseline-desc">Real humans. Real response.</div>
-            </div>
+          </dl>
+        </div>
+      </section>
+
+      <section className="pr2-promises reveal">
+        <div className="pr2-wrap">
+          <p className="pr2-eyebrow">Included in every plan</p>
+          <h2 className="pr2-h2">
+            Real things, in writing. <span className="pr2-muted">No asterisks.</span>
+          </h2>
+
+          <div className="pr2-promise-grid">
+            {PROMISES.map(([title, desc]) => (
+              <div className="pr2-promise" key={title}>
+                <h3 className="pr2-promise-title">{title}</h3>
+                <p className="pr2-promise-desc">{desc}</p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
-            <section style={{ padding: '5rem 1.5rem', borderTop: '1px solid rgba(255,255,255,0.06)' }}>
-        <div style={{ maxWidth: '620px', margin: '0 auto' }}>
-          <Link href="/faq" className="pricing-faq-card" style={{ display: 'block', textDecoration: 'none', background: '#111', border: '1px solid #1e1e1e', borderRadius: '16px', padding: '2.5rem 2rem', textAlign: 'center' }}>
-            <p style={{ fontSize: '0.6875rem', fontWeight: 600, letterSpacing: '0.2em', textTransform: 'uppercase', color: '#ff6b35', margin: '0 0 1rem' }}>FAQ</p>
-            <h2 style={{ fontSize: '1.5rem', fontWeight: 700, color: '#fff', margin: '0 0 0.75rem', letterSpacing: '-0.02em' }}>Still have questions?</h2>
-            <p style={{ fontSize: '1rem', color: '#888', lineHeight: 1.6, margin: '0 0 1.5rem' }}>Setup, the AI voice callback, compliance, billing. Every answer, searchable, in one place.</p>
-            <span className="pricing-faq-card-cta" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', color: '#ff6b35', fontWeight: 600, fontSize: '0.95rem' }}>Browse the full FAQ <span aria-hidden="true">&rarr;</span></span>
+      <PricingFAQ />
+
+      <section className="pr2-faq reveal">
+        <div className="pr2-wrap">
+          <h2 className="pr2-h2">Still have questions?</h2>
+          <p className="pr2-lede">
+            Billing, data handling, what happens at the end of the trial. It is all
+            written down.
+          </p>
+          <Link href="/faq" className="pr2-faq-link">
+            Browse the full FAQ <span aria-hidden="true">&rarr;</span>
           </Link>
         </div>
       </section>
+
       <RelatedPages page="pricing" />
       <Footer />
     </div>
