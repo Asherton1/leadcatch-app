@@ -1,24 +1,24 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import './story-thread.css'
 
 /**
- * The thread.
+ * The thread: a scroll progress line down the margin with the page's
+ * sections marked on it.
  *
- * A scroll progress line down the margin, with the sections marked on
- * it. Two earlier attempts got the relationship between those wrong.
+ * The line is straight on purpose. It used to wander sideways, which
+ * looked better in isolation and caused both of the bugs that took
+ * this through four rewrites: the dots sat at a fixed x while the line
+ * moved, so they were never on it, and the path's arc length stopped
+ * being proportional to its height, so every position had to be solved
+ * for instead of simply computed. Straight means a dot at y sits on
+ * the line at y, by construction, and the ink at fraction p ends at
+ * height p. Nothing to get wrong.
  *
- * First the ink was measured to the bottom of the viewport, so it
- * reached a section's mark a whole screen before you got there. Then
- * the marks were moved to ride their sections, which fixed the
- * alignment but meant the ink ended at a target that travels upward as
- * you read, so the progress line ran backwards.
- *
- * The reading line is what reconciles them. Marks sit at fixed
- * positions in the page, the ink grows with scroll and never retreats,
- * and because the ink is measured to the point on screen where you
- * actually read, it arrives at a mark exactly as that section does.
+ * The ink is measured to the reading line rather than to the bottom of
+ * the viewport, so it reaches a section's dot exactly as that section
+ * arrives, not a screen early.
  */
 
 type Section = { id: string; label: string }
@@ -32,38 +32,19 @@ const SECTIONS: Section[] = [
   { id: 'ab-cta', label: 'Start' },
 ]
 
-// Where on screen you are considered to be reading. The ink is measured
-// to here, and a section becomes current when its top crosses it.
+// Where on screen you count as reading. The ink is measured to here,
+// and a section becomes current when its top crosses it.
 const READ_LINE = 0.42
-
-const PATH = 'M20 0 C20 90 8 140 8 220 C8 300 32 350 32 430 C32 510 10 560 10 640 C10 720 30 770 30 850 C30 920 20 960 20 1000'
 
 type Mark = { label: string; pct: number; active: boolean }
 
 export default function StoryThread() {
   const [ink, setInk] = useState(0)
   const [marks, setMarks] = useState<Mark[]>([])
-  const pathRef = useRef<SVGPathElement | null>(null)
 
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     let raf = 0
-
-    // Where along the path a given fraction of the strip's height sits.
-    // The path wanders sideways, so its arc length is not proportional
-    // to its height and a straight ratio leaves the ink short.
-    const fracAtHeight = (path: SVGPathElement, hFrac: number) => {
-      const L = path.getTotalLength()
-      const targetY = hFrac * 1000
-      let lo = 0
-      let hi = L
-      for (let i = 0; i < 18; i++) {
-        const mid = (lo + hi) / 2
-        if (path.getPointAtLength(mid).y < targetY) lo = mid
-        else hi = mid
-      }
-      return L > 0 ? lo / L : 0
-    }
 
     const read = () => {
       raf = 0
@@ -74,30 +55,30 @@ export default function StoryThread() {
       )
       if (docH <= 0) return
 
-      // Fixed positions in the page. 0.02 keeps the first one clear of
-      // the very top edge, where it would sit under the nav and read as
-      // missing.
+      // Fixed positions in the page. The floor keeps the first dot clear
+      // of the nav, where it sat invisible and the index looked like it
+      // was missing its first entry.
       const rows = SECTIONS.map(s => {
         const el = document.querySelector<HTMLElement>('.' + s.id)
         const top = el ? el.getBoundingClientRect().top + scrollY : 0
-        return { label: s.label, pct: Math.min(0.97, Math.max(0.02, top / docH)), active: false }
+        return {
+          label: s.label,
+          pct: Math.min(0.97, Math.max(0.025, top / docH)),
+          active: false,
+        }
       })
 
-      // Progress measured to the reading line, so it lands on a mark as
-      // that section reaches the point you read at.
       const atBottom = scrollY + vh >= docH - 2
       const p = atBottom
         ? 1
         : Math.min(1, Math.max(0, (scrollY + vh * READ_LINE) / docH))
 
-      // Current section is the last mark the ink has reached.
       let activeIdx = 0
       for (let i = 0; i < rows.length; i++) if (p >= rows[i].pct) activeIdx = i
       rows[activeIdx].active = true
 
       setMarks(rows)
-      const path = pathRef.current
-      if (path) setInk(fracAtHeight(path, p))
+      setInk(p)
     }
 
     if (reduced) {
@@ -128,18 +109,10 @@ export default function StoryThread() {
 
   return (
     <div className="thr" aria-hidden="true">
-      <svg className="thr-svg" viewBox="0 0 40 1000" preserveAspectRatio="none">
-        <path className="thr-track" d={PATH} />
-        {/* pathLength normalises the path, so the dash maths does not
-            depend on the geometry, the viewBox scale or the stroke mode. */}
-        <path
-          className="thr-draw"
-          d={PATH}
-          ref={pathRef}
-          pathLength={1}
-          style={{ strokeDasharray: 1, strokeDashoffset: 1 - ink }}
-        />
-      </svg>
+      {/* The line. A plain element, not an SVG path: it is straight, so
+          height is the only thing that needs to be right. */}
+      <span className="thr-track" />
+      <span className="thr-ink" style={{ height: `${ink * 100}%` }} />
 
       <div className="thr-marks">
         {marks.map(m => (

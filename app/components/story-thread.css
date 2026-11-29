@@ -1,11 +1,16 @@
 /* ------------------------------------------------------------------
    THE THREAD
-   A margin index. Each label sits beside its own section and travels
-   with it; the ink is drawn down to the label of the section you are
-   in, so the line and the labels cannot disagree.
+   A scroll progress line down the margin with the page's sections
+   marked on it.
+
+   Everything hangs off one vertical axis, --thr-x. The line sits on
+   it, every dot sits on it, so a dot cannot drift off the line no
+   matter what else changes. That was the bug in every earlier version:
+   the line was a wandering SVG path and the dots had a fixed offset.
    ------------------------------------------------------------------ */
 
 .thr {
+  --thr-x: 20px;
   position: fixed;
   left: 2.25rem;
   top: 0;
@@ -15,91 +20,85 @@
   pointer-events: none;
 }
 
-.thr-svg {
-  position: absolute;
-  inset: 0;
-  width: 40px;
-  height: 100%;
-}
-
 .thr-track,
-.thr-draw {
-  fill: none;
-  stroke-width: 1;
-  vector-effect: non-scaling-stroke;
-  stroke-linecap: round;
+.thr-ink {
+  position: absolute;
+  top: 0;
+  left: var(--thr-x);
+  width: 1px;
+  transform: translateX(-0.5px);
+  border-radius: 1px;
 }
 
-.thr-track { stroke: rgba(255, 255, 255, 0.10); }
-
-.thr-draw {
-  stroke: #ff6b35;
-  filter: drop-shadow(0 0 5px rgba(255, 107, 53, 0.45));
+.thr-track {
+  bottom: 0;
+  background: rgba(255, 255, 255, 0.10);
 }
 
-/* ---------- the labels ---------- */
+.thr-ink {
+  background: #ff6b35;
+  box-shadow: 0 0 6px rgba(255, 107, 53, 0.45);
+}
+
+/* ---------- the marks ---------- */
 
 .thr-marks { position: absolute; inset: 0; }
 
 .thr-mk {
   position: absolute;
-  left: 0;
-  width: 40px;
+  left: var(--thr-x);
+  transform: translate(-50%, -50%);
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  transform: translateY(-50%);
   white-space: nowrap;
-  transition: opacity .35s ease;
 }
 
 .thr-mk-dot {
   width: 5px;
   height: 5px;
-  margin-left: 17px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.20);
+  background: rgba(255, 255, 255, 0.22);
   flex: 0 0 5px;
-  transition: background .35s ease, transform .35s ease, box-shadow .35s ease;
+  transition: background .3s ease, transform .3s ease, box-shadow .3s ease;
 }
 
+/* The caption hangs off the dot without moving it, so the dot stays
+   centred on the line whatever the caption does. */
 .thr-mk-label {
+  position: absolute;
+  left: 0.85rem;
   font-size: 0.5625rem;
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: rgba(255, 255, 255, 0.3);
-  transition: color .35s ease;
+  transition: color .3s ease;
 }
 
 .thr-mk.is-active .thr-mk-dot {
   background: #ff6b35;
-  transform: scale(1.5);
+  transform: scale(1.6);
   box-shadow: 0 0 10px rgba(255, 107, 53, 0.6);
 }
 
-.thr-mk.is-active .thr-mk-label { color: rgba(255, 255, 255, 0.82); }
+.thr-mk.is-active .thr-mk-label { color: rgba(255, 255, 255, 0.85); }
 
 /* ---------- narrow ---------- */
 
-/* No index on phones. A 24px margin cannot hold captions without them
-   colliding with each other and with the headlines beside them, and
-   dots with no captions are just noise. The line alone still shows how
-   far through the page you are. */
+/* No index on phones. A narrow margin cannot hold captions without
+   them colliding with the headlines beside them, and dots with no
+   captions are only noise. The line alone still shows progress. */
 @media (max-width: 1180px) {
-  .thr { left: 0.75rem; width: 24px; }
-  .thr-svg { width: 24px; }
+  .thr { --thr-x: 12px; left: 0.75rem; width: 24px; }
   .thr-marks { display: none; }
 }
 
 @media (max-width: 900px) {
-  .thr { left: 0.5rem; width: 20px; }
-  .thr-svg { width: 20px; }
+  .thr { --thr-x: 10px; left: 0.5rem; width: 20px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .thr-mk,
   .thr-mk-dot,
   .thr-mk-label { transition: none; }
-  .thr-draw { filter: none; }
+  .thr-ink { box-shadow: none; }
 }
