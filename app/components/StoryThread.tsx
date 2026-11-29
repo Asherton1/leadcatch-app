@@ -13,10 +13,17 @@ import './story-thread.css'
  * arc length is not proportional to its height, so the ink never
  * stopped where it was supposed to.
  *
- * Both are solved the same way. On mount the curve is sampled into a
- * table of height against length and x. After that, any height maps
- * to a point on the line in one lookup, so a dot at height h sits on
- * the curve at height h and the ink drawn to h ends there too.
+ * Progress is a clip, not a dash. The SVG is scaled non-uniformly, 40
+ * units of width into 40px but 1000 units of height into the viewport,
+ * so the curve's proportions on screen are not its proportions in the
+ * viewBox. getPointAtLength measures viewBox units while
+ * non-scaling-stroke draws the dash in screen space. On a straight
+ * line those agree; on a wavy one they do not, and the error compounds
+ * with every bend. Clipping the drawn path to a height has no such
+ * dependency: ink to height h ends at height h, whatever the scaling.
+ *
+ * The dots take their x from the curve at their own height, which is a
+ * ratio within the viewBox and so survives the scaling unharmed.
  */
 
 type Section = { id: string; label: string }
@@ -39,11 +46,11 @@ const VB_W = 40
 const VB_H = 1000
 const PATH = 'M20 0 C20 90 8 140 8 220 C8 300 32 350 32 430 C32 510 10 560 10 640 C10 720 30 770 30 850 C30 920 20 960 20 1000'
 
-type Sample = { y: number; x: number; lf: number }
+type Sample = { y: number; x: number }
 type Mark = { label: string; pct: number; xPct: number; active: boolean }
 
 export default function StoryThread() {
-  const [inkLenFrac, setInkLenFrac] = useState(0)
+  const [inkH, setInkH] = useState(0)   // 0..1 of the strip's height
   const [marks, setMarks] = useState<Mark[]>([])
   const pathRef = useRef<SVGPathElement | null>(null)
   const tableRef = useRef<Sample[]>([])
@@ -62,7 +69,7 @@ export default function StoryThread() {
     const table: Sample[] = []
     for (let i = 0; i <= N; i++) {
       const pt = path.getPointAtLength((L * i) / N)
-      table.push({ y: pt.y, x: pt.x, lf: i / N })
+      table.push({ y: pt.y, x: pt.x })
     }
     tableRef.current = table
 
@@ -81,10 +88,7 @@ export default function StoryThread() {
       const a = t[Math.max(0, lo - 1)]
       const span = b.y - a.y
       const k = span > 0 ? (y - a.y) / span : 0
-      return {
-        lf: a.lf + (b.lf - a.lf) * k,
-        xPct: ((a.x + (b.x - a.x) * k) / VB_W) * 100,
-      }
+      return { xPct: ((a.x + (b.x - a.x) * k) / VB_W) * 100 }
     }
 
     const read = () => {
@@ -116,7 +120,7 @@ export default function StoryThread() {
       rows[activeIdx].active = true
 
       setMarks(rows)
-      setInkLenFrac(at(p).lf)
+      setInkH(p)
     }
 
     if (reduced) {
@@ -148,15 +152,13 @@ export default function StoryThread() {
   return (
     <div className="thr" aria-hidden="true">
       <svg className="thr-svg" viewBox={`0 0 ${VB_W} ${VB_H}`} preserveAspectRatio="none">
+        <defs>
+          <clipPath id="thr-clip" clipPathUnits="userSpaceOnUse">
+            <rect x="0" y="0" width={VB_W} height={Math.max(0, inkH * VB_H)} />
+          </clipPath>
+        </defs>
         <path className="thr-track" d={PATH} ref={pathRef} />
-        {/* pathLength normalises the path, so the dash does not depend
-            on the geometry, the viewBox scale or the stroke mode. */}
-        <path
-          className="thr-draw"
-          d={PATH}
-          pathLength={1}
-          style={{ strokeDasharray: 1, strokeDashoffset: 1 - inkLenFrac }}
-        />
+        <path className="thr-draw" d={PATH} clipPath="url(#thr-clip)" />
       </svg>
 
       <div className="thr-marks">
