@@ -230,8 +230,17 @@
   .hiw2 .hiw2-cta-sub { max-width: 100%; }
 
   .hiw2 .hiw2-lede { margin-bottom: 2rem; }
-  .hiw2 .hiw2-cta-row { gap: 1.5rem; }
+
+  /* Stacked on a phone, so the demo link sits centred under the button
+     instead of hanging off its left edge. Desktop keeps the two side
+     by side on the left, where the rest of the section sits. */
+  .hiw2 .hiw2-cta-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1.35rem;
+  }
   .hiw2 .hiw2-cta-primary { width: 100%; justify-content: center; }
+  .hiw2 .hiw2-cta-link { justify-content: center; }
 }
 
 @media (prefers-reduced-motion: reduce) {
