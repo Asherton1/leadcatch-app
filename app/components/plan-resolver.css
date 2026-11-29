@@ -152,7 +152,10 @@
   font-weight: 800;
   line-height: 0.92;
   letter-spacing: -0.05em;
-  color: #fff;
+  /* The price is the biggest number on the page and the figures in the
+     math section below it are already orange. White here was the one
+     place the brand colour skipped. */
+  color: #ff6b35;
 }
 
 .pr-price-period {
