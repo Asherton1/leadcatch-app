@@ -50,24 +50,33 @@ export default function StoryThread() {
 
     let raf = 0
 
-    // Where each section sits as a fraction of the page, so the marks on
-    // the thread line up with the sections they stand for rather than
-    // being spaced evenly.
+    // One ruler for both the marks and the line: the height of the
+    // document. Measuring the marks against the scrollable range instead
+    // (document height minus one viewport) inflated every position, and
+    // the error grew the further down the page you went.
+    const docH = () => Math.max(
+      document.body.scrollHeight,
+      document.documentElement.scrollHeight,
+    )
+
     const measure = () => {
-      const total = document.body.scrollHeight - innerHeight
-      if (total <= 0) return
+      const h = docH()
+      if (h <= 0) return
       setOffsets(MARKS.map(m => {
         const el = document.querySelector<HTMLElement>('.' + m.id)
         if (!el) return 0
         const top = el.getBoundingClientRect().top + scrollY
-        return Math.min(1, Math.max(0, top / total))
+        return Math.min(1, Math.max(0, top / h))
       }))
     }
 
     const read = () => {
       raf = 0
-      const total = document.body.scrollHeight - innerHeight
-      const p = total > 0 ? Math.min(1, Math.max(0, scrollY / total)) : 0
+      const h = docH()
+      // How much of the page you have seen, not how far you have
+      // scrolled. The tip then sits at the bottom of your viewport, and
+      // the line finishes exactly when the page does.
+      const p = h > 0 ? Math.min(1, Math.max(0, (scrollY + innerHeight) / h)) : 0
       setProgress(p)
       setPassed(prev => {
         let changed = false
@@ -88,12 +97,16 @@ export default function StoryThread() {
     read()
     addEventListener('scroll', onScroll, { passive: true })
     addEventListener('resize', onResize)
-    // Section heights settle after fonts and the pinned stage are set up.
-    const t = setTimeout(onResize, 1200)
+
+    // The pinned story adds its spacer after first paint, which changes
+    // the document height. A timeout would be a guess at when; this
+    // catches it whenever it happens, including on a later reflow.
+    const ro = new ResizeObserver(() => onResize())
+    ro.observe(document.body)
 
     return () => {
       cancelAnimationFrame(raf)
-      clearTimeout(t)
+      ro.disconnect()
       removeEventListener('scroll', onScroll)
       removeEventListener('resize', onResize)
     }
