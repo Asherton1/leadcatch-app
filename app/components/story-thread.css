@@ -39,6 +39,8 @@
 
 /* ---------- the labels ---------- */
 
+.thr-marks { position: absolute; inset: 0; }
+
 .thr-mk {
   position: absolute;
   left: 0;
@@ -50,10 +52,6 @@
   white-space: nowrap;
   transition: opacity .35s ease;
 }
-
-/* A section that is not on screen keeps its place in the margin but
-   steps back, so the index never crowds. */
-.thr-mk.is-off { opacity: 0; }
 
 .thr-mk-dot {
   width: 5px;
@@ -84,30 +82,19 @@
 
 /* ---------- narrow ---------- */
 
-/* No horizontal lane for a caption, so it turns and runs down the
-   margin beside the line rather than being dropped. */
+/* No index on phones. A 24px margin cannot hold captions without them
+   colliding with each other and with the headlines beside them, and
+   dots with no captions are just noise. The line alone still shows how
+   far through the page you are. */
 @media (max-width: 1180px) {
   .thr { left: 0.75rem; width: 24px; }
   .thr-svg { width: 24px; }
-  .thr-mk { width: 24px; flex-direction: column; gap: 0.45rem; }
-  .thr-mk-dot { margin-left: 0; }
-
-  .thr-mk-label {
-    writing-mode: vertical-rl;
-    letter-spacing: 0.14em;
-    font-size: 0.5rem;
-  }
-
-  /* Only the section you are in is captioned at this width. Several
-     vertical captions in a 24px margin collide with each other and
-     with the headlines they sit beside. */
-  .thr-mk:not(.is-active) .thr-mk-label { display: none; }
+  .thr-marks { display: none; }
 }
 
 @media (max-width: 900px) {
   .thr { left: 0.5rem; width: 20px; }
   .thr-svg { width: 20px; }
-  .thr-mk { width: 20px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

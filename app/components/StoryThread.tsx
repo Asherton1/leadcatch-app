@@ -4,18 +4,21 @@ import { useEffect, useRef, useState } from 'react'
 import './story-thread.css'
 
 /**
- * The thread: a margin index, not a progress bar.
+ * The thread.
  *
- * The earlier version placed each label by how far through the document
- * its section began, which is a progress model. That put the label for
- * the section you were reading somewhere else entirely, because the
- * pinned story takes 44% of the page's scroll while occupying one
- * screen of it.
+ * A scroll progress line down the margin, with the sections marked on
+ * it. Two earlier attempts got the relationship between those wrong.
  *
- * Here every label sits at its own section's position on screen and
- * moves with it, the way a margin note does. The ink is drawn down to
- * the label of the section you are actually in, so the line and the
- * labels cannot disagree: the end of the ink is the active label.
+ * First the ink was measured to the bottom of the viewport, so it
+ * reached a section's mark a whole screen before you got there. Then
+ * the marks were moved to ride their sections, which fixed the
+ * alignment but meant the ink ended at a target that travels upward as
+ * you read, so the progress line ran backwards.
+ *
+ * The reading line is what reconciles them. Marks sit at fixed
+ * positions in the page, the ink grows with scroll and never retreats,
+ * and because the ink is measured to the point on screen where you
+ * actually read, it arrives at a mark exactly as that section does.
  */
 
 type Section = { id: string; label: string }
@@ -29,33 +32,34 @@ const SECTIONS: Section[] = [
   { id: 'ab-cta', label: 'Start' },
 ]
 
-// A gentle wander, so it reads as drawn rather than as a bar. The
-// viewBox is 40 wide and 1000 tall, stretched to the viewport.
+// Where on screen you are considered to be reading. The ink is measured
+// to here, and a section becomes current when its top crosses it.
+const READ_LINE = 0.42
+
 const PATH = 'M20 0 C20 90 8 140 8 220 C8 300 32 350 32 430 C32 510 10 560 10 640 C10 720 30 770 30 850 C30 920 20 960 20 1000'
 
-type Placed = { label: string; y: number; on: boolean; active: boolean }
+type Mark = { label: string; pct: number; active: boolean }
 
 export default function StoryThread() {
   const [ink, setInk] = useState(0)
-  const [placed, setPlaced] = useState<Placed[]>([])
+  const [marks, setMarks] = useState<Mark[]>([])
   const pathRef = useRef<SVGPathElement | null>(null)
 
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     let raf = 0
 
-    // Where along the path a given screen height sits. The path wanders
-    // sideways, so its arc length is not proportional to its height and
-    // a straight ratio would leave the ink short of the label.
-    const fracAtY = (path: SVGPathElement, targetY: number, boxH: number) => {
-      if (boxH <= 0) return 0
+    // Where along the path a given fraction of the strip's height sits.
+    // The path wanders sideways, so its arc length is not proportional
+    // to its height and a straight ratio leaves the ink short.
+    const fracAtHeight = (path: SVGPathElement, hFrac: number) => {
       const L = path.getTotalLength()
+      const targetY = hFrac * 1000
       let lo = 0
       let hi = L
       for (let i = 0; i < 18; i++) {
         const mid = (lo + hi) / 2
-        const y = (path.getPointAtLength(mid).y / 1000) * boxH
-        if (y < targetY) lo = mid
+        if (path.getPointAtLength(mid).y < targetY) lo = mid
         else hi = mid
       }
       return L > 0 ? lo / L : 0
@@ -64,38 +68,36 @@ export default function StoryThread() {
     const read = () => {
       raf = 0
       const vh = innerHeight
-      const path = pathRef.current
-      const boxH = path ? (path.ownerSVGElement?.getBoundingClientRect().height ?? vh) : vh
+      const docH = Math.max(
+        document.body.scrollHeight,
+        document.documentElement.scrollHeight,
+      )
+      if (docH <= 0) return
 
-      // Each label sits where its own section currently is.
+      // Fixed positions in the page. 0.02 keeps the first one clear of
+      // the very top edge, where it would sit under the nav and read as
+      // missing.
       const rows = SECTIONS.map(s => {
         const el = document.querySelector<HTMLElement>('.' + s.id)
-        if (!el) return { label: s.label, y: 0, on: false, active: false, rawTop: Infinity, bottom: -Infinity }
-        const r = el.getBoundingClientRect()
-        return {
-          label: s.label,
-          y: Math.min(vh - 14, Math.max(14, r.top)),
-          on: r.bottom > 24 && r.top < vh - 24,
-          active: false,
-          rawTop: r.top,
-          bottom: r.bottom,
-        }
+        const top = el ? el.getBoundingClientRect().top + scrollY : 0
+        return { label: s.label, pct: Math.min(0.97, Math.max(0.02, top / docH)), active: false }
       })
 
-      // The section you are reading is the last one that has reached the
-      // upper part of the screen and has not yet left it.
+      // Progress measured to the reading line, so it lands on a mark as
+      // that section reaches the point you read at.
+      const atBottom = scrollY + vh >= docH - 2
+      const p = atBottom
+        ? 1
+        : Math.min(1, Math.max(0, (scrollY + vh * READ_LINE) / docH))
+
+      // Current section is the last mark the ink has reached.
       let activeIdx = 0
-      for (let i = 0; i < rows.length; i++) {
-        if (rows[i].rawTop <= vh * 0.42 && rows[i].bottom > vh * 0.12) activeIdx = i
-        else if (rows[i].rawTop <= vh * 0.42) activeIdx = i
-      }
+      for (let i = 0; i < rows.length; i++) if (p >= rows[i].pct) activeIdx = i
       rows[activeIdx].active = true
 
-      setPlaced(rows.map(({ label, y, on, active }) => ({ label, y, on, active })))
-
-      // The ink ends at the active label, so the line and the labels
-      // cannot drift apart.
-      if (path) setInk(fracAtY(path, rows[activeIdx].y, boxH))
+      setMarks(rows)
+      const path = pathRef.current
+      if (path) setInk(fracAtHeight(path, p))
     }
 
     if (reduced) {
@@ -128,10 +130,8 @@ export default function StoryThread() {
     <div className="thr" aria-hidden="true">
       <svg className="thr-svg" viewBox="0 0 40 1000" preserveAspectRatio="none">
         <path className="thr-track" d={PATH} />
-        {/*
-          pathLength normalises the path to 1, so the dash maths does not
-          depend on the geometry, the viewBox scale or the stroke mode.
-        */}
+        {/* pathLength normalises the path, so the dash maths does not
+            depend on the geometry, the viewBox scale or the stroke mode. */}
         <path
           className="thr-draw"
           d={PATH}
@@ -141,18 +141,18 @@ export default function StoryThread() {
         />
       </svg>
 
-      {placed.map(p => (
-        <span
-          key={p.label}
-          className={
-            'thr-mk' + (p.active ? ' is-active' : '') + (p.on ? '' : ' is-off')
-          }
-          style={{ top: `${p.y}px` }}
-        >
-          <span className="thr-mk-dot" />
-          <span className="thr-mk-label">{p.label}</span>
-        </span>
-      ))}
+      <div className="thr-marks">
+        {marks.map(m => (
+          <span
+            key={m.label}
+            className={'thr-mk' + (m.active ? ' is-active' : '')}
+            style={{ top: `${m.pct * 100}%` }}
+          >
+            <span className="thr-mk-dot" />
+            <span className="thr-mk-label">{m.label}</span>
+          </span>
+        ))}
+      </div>
     </div>
   )
 }
