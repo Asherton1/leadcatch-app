@@ -107,26 +107,33 @@
   -webkit-text-fill-color: unset;
 }
 
+/* Solid at rest, hollow on hover. The border is on both states so the
+   button does not resize by 2px when you point at it, and the ring
+   gives the hollow state something to be instead of just emptier. */
 .nav-cta {
-  background: transparent;
-  border: 1px solid var(--border-orange);
-  color: var(--orange);
+  background: var(--orange);
+  border: 1px solid var(--orange);
+  color: #fff;
   padding: 0.625rem 1.5rem;
   border-radius: 0.5rem;
   font-family: var(--font-geist-sans), sans-serif;
   font-weight: 600;
   font-size: 0.875rem;
   cursor: pointer;
-  transition: all 0.25s ease;
+  transition: background 0.22s ease, color 0.22s ease,
+              border-color 0.22s ease, box-shadow 0.22s ease,
+              transform 0.22s ease;
   letter-spacing: 0.02em;
   text-decoration: none;
   display: inline-block;
 }
 
 .nav-cta:hover {
-  background: var(--orange);
-  color: #fff;
-  box-shadow: 0 4px 20px var(--orange-glow);
+  background: transparent;
+  border-color: var(--orange);
+  color: var(--orange);
+  box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.14);
+  transform: translateY(-1px);
 }
 
 /* ─── Hero ───────────────────────────────────────────────────────────── */

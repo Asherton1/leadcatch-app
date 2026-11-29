@@ -266,8 +266,11 @@
   padding-right: 3rem;
 }
 
+/* Matches landing.css: solid at rest, hollow with an orange outline on
+   hover. Both states carry the border so the size does not shift. */
 .nav-cta {
   background: var(--orange);
+  border: 1px solid var(--orange);
   color: #ffffff;
   font-weight: 700;
   font-size: 0.8125rem;
@@ -275,11 +278,16 @@
   border-radius: 0.5rem;
   text-decoration: none;
   white-space: nowrap;
-  transition: background 0.2s ease, transform 0.2s ease;
+  transition: background 0.22s ease, color 0.22s ease,
+              border-color 0.22s ease, box-shadow 0.22s ease,
+              transform 0.22s ease;
 }
 
 .nav-cta:hover {
-  background: var(--orange-light);
+  background: transparent;
+  border-color: var(--orange);
+  color: var(--orange);
+  box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.14);
   transform: translateY(-1px);
 }
 

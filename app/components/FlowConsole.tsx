@@ -8,16 +8,18 @@ import './split-flow.css'
 import './flow-console.css'
 
 /**
- * How it works, as one console that changes.
+ * How it works, as one console that follows you down the page.
  *
  * The page used to lay this out as eight identical two-column rows,
  * so the thing it is actually arguing, that your systems see nothing
  * while a real person is typing, was just eight more rows of text.
  *
- * Here the right-hand panel is sticky. It holds while the steps scroll
- * past it, so you watch the same console stay empty through three
- * steps and then fill on the fourth. The blank is the argument, and a
- * panel that refuses to change for three steps makes it land.
+ * Here there is one panel, and it sits beside whichever step you are
+ * reading: level with step 01 when you are on step 01, sliding down to
+ * each step as you reach it. It stays empty for the first three and
+ * fills on the fourth. The blank is the argument, and a panel that
+ * refuses to change while it travels three steps with you makes it
+ * land.
  *
  * On a phone there is no room for a column beside the text, so each
  * step simply carries its own panel underneath it.
@@ -148,16 +150,23 @@ const STEPS: Step[] = [
   },
 ]
 
-// Where on screen a step counts as the one you are reading.
-const READ_LINE = 0.45
+// Where on screen a step counts as the one you are reading. Set high
+// on purpose: at 0.45 the section could be sitting at the top of the
+// screen with you looking at step 01 while the line had already landed
+// inside step 02, so the console was laid one step below where you
+// were reading.
+const READ_LINE = 0.35
 
 export default function FlowConsole() {
   const [active, setActive] = useState(0)
+  const [offset, setOffset] = useState(0)
   const rootRef = useRef<HTMLDivElement | null>(null)
+  const colRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
     const root = rootRef.current
-    if (!root) return
+    const col = colRef.current
+    if (!root || !col) return
     const steps = Array.from(root.querySelectorAll<HTMLElement>('.fc-step'))
     if (!steps.length) return
 
@@ -173,14 +182,30 @@ export default function FlowConsole() {
         if (steps[i].getBoundingClientRect().top <= line) next = i
       }
       setActive(next)
+
+      // The panel is laid level with that step's number, measured now
+      // rather than assumed, because step heights depend on how the
+      // titles wrap at this width.
+      const colTop = col.getBoundingClientRect().top
+      const mark = steps[next].querySelector<HTMLElement>('.fc-num') ?? steps[next]
+      setOffset(Math.round(mark.getBoundingClientRect().top - colTop))
     }
 
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(read) }
     read()
     addEventListener('scroll', onScroll, { passive: true })
     addEventListener('resize', onScroll)
+
+    // Titles rewrap and the column changes height when the font lands,
+    // which moves every offset under it.
+    const ro = new ResizeObserver(() => onScroll())
+    ro.observe(col)
+    const settle = [120, 500, 1400].map(ms => setTimeout(onScroll, ms))
+
     return () => {
       cancelAnimationFrame(raf)
+      settle.forEach(clearTimeout)
+      ro.disconnect()
       removeEventListener('scroll', onScroll)
       removeEventListener('resize', onScroll)
     }
@@ -194,7 +219,7 @@ export default function FlowConsole() {
       </div>
 
       <div className="fc-grid">
-        <div className="fc-steps">
+        <div className="fc-steps" ref={colRef}>
           {STEPS.map((s, i) => (
             <div
               className={
@@ -219,10 +244,13 @@ export default function FlowConsole() {
           </p>
         </div>
 
-        {/* The console. Sticky, so it holds while the steps go past and
-            you watch it stay empty for three of them. */}
+        {/* One console, laid level with the step you are reading and
+            carried down to the next one as you get there. */}
         <div className="fc-stage" aria-hidden="true">
-          <div className="fc-stage-inner">
+          <div
+            className="fc-stage-inner"
+            style={{ transform: `translate3d(0, ${offset}px, 0)` }}
+          >
             {STEPS.map((s, i) => (
               <div
                 className={'fc-panel' + (i === active ? ' is-on' : '')}

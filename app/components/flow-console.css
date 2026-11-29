@@ -13,14 +13,18 @@
 }
 
 /* Same tracks as .fc-grid, so the right-hand label sits over the
-   console and not a few pixels off it. */
+   console and not a few pixels off it.
+
+   No rule under this row. The section already ends on a full-width
+   line, and a second content-width line 50px below it read as two
+   dividers stacked for no reason. Each label carries its own short
+   tick instead, which is the same treatment the About page principles
+   use. */
 .fc-head {
   display: grid;
   grid-template-columns: minmax(0, 0.92fr) minmax(0, 1fr);
   gap: 4rem;
-  padding-bottom: 1.1rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  margin-bottom: 1rem;
+  margin-bottom: 0.5rem;
 }
 
 .fc-head-l,
@@ -33,6 +37,17 @@
 }
 .fc-head-r { color: #5e5e66; }
 
+.fc-head-l::before,
+.fc-head-r::before {
+  content: '';
+  display: block;
+  width: 2.25rem;
+  height: 1px;
+  margin-bottom: 0.9rem;
+  background: #ff6b35;
+}
+.fc-head-r::before { background: rgba(255, 255, 255, 0.16); }
+
 .fc-grid {
   display: grid;
   grid-template-columns: minmax(0, 0.92fr) minmax(0, 1fr);
@@ -40,14 +55,10 @@
   align-items: start;
 }
 
-/* A sticky element releases when its container's bottom edge reaches
-   its own bottom edge, so a 100svh console inside a column of steps
-   stops being sticky a full viewport before the last step is read: it
-   slid away during 07 and 08, which are the payoff. This runway keeps
-   the column taller than the last step needs, so the console is still
-   centred when you reach $8,400. The closing line lives in the column
-   for the same reason, so the runway is not dead space. */
-.fc-steps { padding-bottom: 22vh; }
+/* Room under the closing line so the last panel, which is laid level
+   with step 08 and is taller than the step itself, is not clipped by
+   the end of the column. */
+.fc-steps { padding-bottom: 4rem; }
 
 /* ---------- the steps ---------- */
 
@@ -95,36 +106,38 @@
 
 /* ---------- the console ---------- */
 
+/* The column is the full height of the steps beside it, and the panel
+   rides inside it at whatever height the current step sits at. A
+   sticky, viewport-centred console was the first version of this and
+   it was wrong: on step 01 it hung most of a screen below step 01. */
 .fc-stage {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  height: 100svh;
-  display: flex;
-  align-items: center;
+  position: relative;
+  align-self: stretch;
 }
 
 .fc-stage-inner {
-  position: relative;
-  width: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
   min-height: 300px;
+  transition: transform .62s cubic-bezier(.22, 1, .36, 1);
+  will-change: transform;
 }
 
 .fc-panel {
   position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
+  top: 0;
+  left: 0;
+  right: 0;
   opacity: 0;
   visibility: hidden;
-  transform: translateY(10px);
-  transition: opacity .4s ease, transform .5s cubic-bezier(.22,1,.36,1), visibility .4s;
+  transition: opacity .35s ease, visibility .35s;
 }
 
 .fc-panel.is-on {
   opacity: 1;
   visibility: visible;
-  transform: none;
 }
 
 .fc-panel > * { width: 100%; }
@@ -276,10 +289,10 @@
 
 /* ---------- foot ---------- */
 
+/* No rule of its own. Step 08 already ends on one, and the two
+   together read as a double underline. */
 .fc-foot {
   margin: 3.25rem 0 0;
-  padding-top: 2rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
   font-size: 1.0625rem;
   line-height: 1.7;
   color: #c8c8ce;
@@ -299,6 +312,7 @@
   .fc-grid { grid-template-columns: 1fr; gap: 0; }
   .fc-stage { display: none; }
   .fc-steps { padding-bottom: 0; }
+  .fc-head-l::before { margin-bottom: 0.75rem; }
 
   .fc-step { padding: 2.5rem 0; opacity: 1; }
   .fc-title { font-size: 1.35rem; max-width: 100%; }
@@ -315,6 +329,7 @@
 @media (prefers-reduced-motion: reduce) {
   .fc-step,
   .fc-num,
-  .fc-panel { transition: none !important; }
+  .fc-panel,
+  .fc-stage-inner { transition: none !important; }
   .fc-step { opacity: 1; }
 }
