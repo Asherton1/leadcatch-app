@@ -357,3 +357,81 @@
   .ab .ab-cta-arrow { transition: none !important; }
   .ab .ab-principle:hover { transform: none; }
 }
+
+
+/* ==================================================================
+   THE PAGE NOW SITS ON THE HOMEPAGE'S PARTICLE STAGE
+   PlusField renders into .dir-stage-canvas behind everything and reads
+   its scroll progress from [data-field-drive], exactly as on the
+   homepage. Sections lift above it and go translucent so the mark
+   glows through rather than being covered by a flat panel.
+   ================================================================== */
+
+.ab .dir-stage > section,
+.ab .dir-stage > .sc,
+.ab .dir-stage > .lc-footer { position: relative; z-index: 1; }
+
+/* Hero sits fully in the field, full height, like the homepage hero. */
+.ab .ab-hero {
+  background: transparent;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  padding: 7rem 0 4rem;
+  border-bottom: 0;
+}
+
+/* A hard floor under the copy column so the headline never fights the
+   bright side of the mark. Same shape as the homepage hero scrim. */
+.ab .ab-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(90deg,
+    #070708 0%,
+    #070708 28%,
+    rgba(7, 7, 8, 0.88) 44%,
+    rgba(7, 7, 8, 0.30) 64%,
+    transparent 80%);
+}
+
+.ab .ab-hero-inner { width: 100%; }
+
+/* The rest let the object through without losing contrast. */
+.ab .ab-proof,
+.ab .ab-person,
+.ab .ab-principles { background: rgba(9, 9, 11, 0.68); }
+.ab .ab-cta { background: rgba(13, 13, 16, 0.72); }
+.ab .sc { background: rgba(10, 10, 12, 0.70); }
+
+/* The founder card has the mark behind it now, so it needs a solid
+   back of its own rather than a translucent one. */
+.ab .ab-founder {
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgba(255, 107, 53, 0.12), transparent 60%),
+    linear-gradient(168deg, #17171a 0%, #0e0e10 100%);
+  backdrop-filter: blur(6px);
+}
+
+@media (max-width: 900px) {
+  .ab .ab-hero { padding: 5.5rem 0 3rem; }
+  /* On a phone the mark sits above the copy rather than beside it, so
+     the scrim has to run top to bottom instead of left to right. */
+  .ab .ab-hero::after {
+    background: linear-gradient(180deg,
+      rgba(7, 7, 8, 0.92) 0%,
+      rgba(7, 7, 8, 0.62) 38%,
+      rgba(7, 7, 8, 0.72) 70%,
+      rgba(7, 7, 8, 0.94) 100%);
+  }
+}
+
+/* Reduced motion: no pinning, so the story is a plain stacked read and
+   the hero does not need to hold a full viewport. */
+@media (prefers-reduced-motion: reduce) {
+  .ab .ab-hero { min-height: 0; padding: 6rem 0 3.5rem; }
+  .ab .sc { padding: 4rem 0; }
+}
