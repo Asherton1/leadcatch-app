@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import './story-thread.css'
 
 /**
@@ -11,14 +11,20 @@ import './story-thread.css'
  * say the same thing with one of them having less reason to.
  *
  * This is the opposite kind of device: a single drawn line in the
- * margin, a map of the page rather than an object on it. It draws
- * itself as you scroll and marks each section as you reach it. One SVG
- * stroke, no canvas, no WebGL.
+ * margin that fills as you read.
+ *
+ * It used to also carry six fixed dots, one per section, placed at each
+ * section's position in the document. That was a second, contradictory
+ * indicator: the line said how far you had come while the dots stayed
+ * where they were, so once you were past a section its dot still sat
+ * mid-strip and the whole thing read as misaligned. There is one marker
+ * now, it rides the end of the line, and it names the section you are
+ * actually in.
  */
 
-type Mark = { id: string; label: string }
+type Section = { id: string; label: string }
 
-const MARKS: Mark[] = [
+const SECTIONS: Section[] = [
   { id: 'ab-hero', label: 'About' },
   { id: 'ab-proof', label: 'The work' },
   { id: 'ab-story', label: 'The story' },
@@ -28,82 +34,72 @@ const MARKS: Mark[] = [
 ]
 
 // A gentle wander, so it reads as drawn rather than as a progress bar.
-// Viewbox is 40 wide and 1000 tall; the path is scaled to the viewport.
+// The viewBox is 40 wide and 1000 tall, stretched to the viewport.
 const PATH = 'M20 0 C20 90 8 140 8 220 C8 300 32 350 32 430 C32 510 10 560 10 640 C10 720 30 770 30 850 C30 920 20 960 20 1000'
 
 export default function StoryThread() {
   const [progress, setProgress] = useState(0)
-  const [passed, setPassed] = useState<boolean[]>(() => MARKS.map(() => false))
-  const [offsets, setOffsets] = useState<number[]>(() => MARKS.map((_, i) => i / (MARKS.length - 1)))
+  const [active, setActive] = useState(0)
+  const [tip, setTip] = useState({ x: 20, y: 0 })
+  const pathRef = useRef<SVGPathElement | null>(null)
 
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setProgress(1)
-      setPassed(MARKS.map(() => true))
-      return
-    }
-
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     let raf = 0
-
-    // One ruler for both the marks and the line: the height of the
-    // document. Measuring the marks against the scrollable range instead
-    // (document height minus one viewport) inflated every position, and
-    // the error grew the further down the page you went.
-    const docH = () => Math.max(
-      document.body.scrollHeight,
-      document.documentElement.scrollHeight,
-    )
-
-    const measure = () => {
-      const h = docH()
-      if (h <= 0) return
-      setOffsets(MARKS.map(m => {
-        const el = document.querySelector<HTMLElement>('.' + m.id)
-        if (!el) return 0
-        const top = el.getBoundingClientRect().top + scrollY
-        return Math.min(1, Math.max(0, top / h))
-      }))
-    }
 
     const read = () => {
       raf = 0
-      const h = docH()
+      const docH = Math.max(
+        document.body.scrollHeight,
+        document.documentElement.scrollHeight,
+      )
       // How much of the page you have seen, not how far you have
-      // scrolled. The tip then sits at the bottom of your viewport, and
-      // the line finishes exactly when the page does.
-      const p = h > 0 ? Math.min(1, Math.max(0, (scrollY + innerHeight) / h)) : 0
+      // scrolled, so the line finishes exactly when the page does.
+      const p = docH > 0 ? Math.min(1, Math.max(0, (scrollY + innerHeight) / docH)) : 0
       setProgress(p)
-      setPassed(prev => {
-        let changed = false
-        const next = MARKS.map((m, i) => {
-          const el = document.querySelector<HTMLElement>('.' + m.id)
-          const hit = el ? el.getBoundingClientRect().top <= innerHeight * 0.55 : prev[i]
-          if (hit !== prev[i]) changed = true
-          return hit
-        })
-        return changed ? next : prev
-      })
+
+      // Put the marker on the line itself rather than beside it. The
+      // path wanders across the strip, so a fixed x would drift off it.
+      const path = pathRef.current
+      if (path) {
+        const pt = path.getPointAtLength(path.getTotalLength() * p)
+        setTip({ x: pt.x, y: pt.y })
+      }
+
+      // The section you are reading is the last one whose top has passed
+      // the upper part of the viewport.
+      const probe = scrollY + innerHeight * 0.4
+      let a = 0
+      for (let i = 0; i < SECTIONS.length; i++) {
+        const el = document.querySelector<HTMLElement>('.' + SECTIONS[i].id)
+        if (!el) continue
+        if (el.getBoundingClientRect().top + scrollY <= probe) a = i
+      }
+      setActive(a)
+    }
+
+    if (reduced) {
+      // No scroll handler at all: show it complete and leave it alone.
+      setProgress(1)
+      setActive(SECTIONS.length - 1)
+      return
     }
 
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(read) }
-    const onResize = () => { measure(); onScroll() }
-
-    measure()
     read()
     addEventListener('scroll', onScroll, { passive: true })
-    addEventListener('resize', onResize)
+    addEventListener('resize', onScroll)
 
     // The pinned story adds its spacer after first paint, which changes
-    // the document height. A timeout would be a guess at when; this
-    // catches it whenever it happens, including on a later reflow.
-    const ro = new ResizeObserver(() => onResize())
+    // the document height. This catches that, and any later reflow.
+    const ro = new ResizeObserver(() => onScroll())
     ro.observe(document.body)
 
     return () => {
       cancelAnimationFrame(raf)
       ro.disconnect()
       removeEventListener('scroll', onScroll)
-      removeEventListener('resize', onResize)
+      removeEventListener('resize', onScroll)
     }
   }, [])
 
@@ -112,33 +108,27 @@ export default function StoryThread() {
       <svg className="thr-svg" viewBox="0 0 40 1000" preserveAspectRatio="none">
         <path className="thr-track" d={PATH} />
         {/*
-          pathLength normalises the path to 1, so the dash maths stops
-          depending on the geometry. getTotalLength() returns user units
-          (~1005 here) while vector-effect: non-scaling-stroke computes
-          dashes in screen space (~905), so the pattern wrapped and drew
-          the tail of the previous dash at the bottom of the line while
-          the head drew at the top.
+          pathLength normalises the path to 1, so the dash maths does not
+          depend on the geometry, the viewBox scale or the stroke mode.
+          Taking the length from getTotalLength() meant user units while
+          non-scaling-stroke dashes in screen space, and the two disagreed.
         */}
         <path
           className="thr-draw"
           d={PATH}
+          ref={pathRef}
           pathLength={1}
           style={{ strokeDasharray: 1, strokeDashoffset: 1 - progress }}
         />
       </svg>
 
-      <ol className="thr-marks">
-        {MARKS.map((m, i) => (
-          <li
-            key={m.id}
-            className={'thr-mark' + (passed[i] ? ' is-passed' : '')}
-            style={{ top: `${offsets[i] * 100}%` }}
-          >
-            <span className="thr-dot" />
-            <span className="thr-label">{m.label}</span>
-          </li>
-        ))}
-      </ol>
+      <span
+        className="thr-tip"
+        style={{ top: `${(tip.y / 1000) * 100}%`, left: `${(tip.x / 40) * 100}%` }}
+      >
+        <span className="thr-tip-dot" />
+        <span className="thr-tip-label">{SECTIONS[active].label}</span>
+      </span>
     </div>
   )
 }

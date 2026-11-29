@@ -39,71 +39,52 @@
   filter: drop-shadow(0 0 5px rgba(255, 107, 53, 0.55));
 }
 
-.thr-marks {
-  position: absolute;
-  inset: 0;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
+/* One marker, riding the end of the line. The six fixed dots that used
+   to sit here were a second indicator that disagreed with the first:
+   the line moved and they did not, so once you were past a section its
+   dot still sat mid-strip and the whole thing read as misaligned. */
 
-.thr-mark {
+.thr-tip {
   position: absolute;
-  left: 0;
-  width: 40px;
-  transform: translateY(-50%);
   display: flex;
   align-items: center;
   gap: 0.6rem;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
 }
 
-.thr-dot {
-  width: 5px;
-  height: 5px;
-  margin-left: 17px;
+.thr-tip-dot {
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.18);
-  flex: 0 0 5px;
-  transition: background .4s ease, box-shadow .4s ease, transform .4s ease;
-}
-
-.thr-mark.is-passed .thr-dot {
   background: #ff6b35;
-  transform: scale(1.5);
-  box-shadow: 0 0 10px rgba(255, 107, 53, 0.5);
+  flex: 0 0 7px;
+  box-shadow: 0 0 10px rgba(255, 107, 53, 0.65);
 }
 
-.thr-label {
+.thr-tip-label {
   font-size: 0.5625rem;
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  white-space: nowrap;
-  color: rgba(255, 255, 255, 0.26);
-  transition: color .4s ease;
+  color: rgba(255, 255, 255, 0.62);
 }
-
-.thr-mark.is-passed .thr-label { color: rgba(255, 255, 255, 0.72); }
 
 /* Narrower screens have no margin to spare: the thread keeps its line
    against the edge and drops the captions. */
 @media (max-width: 1180px) {
   .thr { left: 0.75rem; width: 24px; }
   .thr-svg { width: 24px; }
-  .thr-mark { width: 24px; }
-  .thr-dot { margin-left: 9px; }
-  .thr-label { display: none; }
+  .thr-tip-label { display: none; }
 }
 
 @media (max-width: 900px) {
   .thr { left: 0.35rem; width: 16px; }
   .thr-svg { width: 16px; }
-  .thr-mark { width: 16px; }
-  .thr-dot { margin-left: 5px; width: 4px; height: 4px; flex-basis: 4px; }
+  .thr-tip-dot { width: 5px; height: 5px; flex-basis: 5px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .thr-dot,
-  .thr-label { transition: none; }
   .thr-draw { filter: none; }
+  .thr-tip-dot { box-shadow: none; }
 }
