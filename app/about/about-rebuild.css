@@ -274,3 +274,16 @@
 @media (prefers-reduced-motion: reduce) {
   .ab .ab-cta-link { transition: none; }
 }
+
+
+/* ------------------------------------------------------------------
+   One progress indicator per page.
+   PremiumEffects is mounted in the root layout and paints a 3px
+   horizontal .scroll-progress bar across the top of every page. On
+   this page the thread already says how far you have read, and the two
+   do not even agree: the bar divides by the scrollable range while the
+   thread divides by the document, so they finish at different moments.
+   The thread is this page's own device, so the global bar stands down
+   here and is untouched everywhere else.
+   ------------------------------------------------------------------ */
+body:has(.ab) .scroll-progress { display: none; }
