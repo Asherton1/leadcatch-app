@@ -1,8 +1,8 @@
 /* ------------------------------------------------------------------
    THE THREAD
-   A drawn line in the left margin that maps the page. Fixed, so it is
-   always present, and the marks sit where their sections actually are
-   rather than at even intervals.
+   A margin index. Each label sits beside its own section and travels
+   with it; the ink is drawn down to the label of the section you are
+   in, so the line and the labels cannot disagree.
    ------------------------------------------------------------------ */
 
 .thr {
@@ -34,70 +34,85 @@
 
 .thr-draw {
   stroke: #ff6b35;
-  /* The leading tip carries a little light, so the line reads as being
-     drawn rather than as a bar filling up. */
-  filter: drop-shadow(0 0 5px rgba(255, 107, 53, 0.55));
+  filter: drop-shadow(0 0 5px rgba(255, 107, 53, 0.45));
 }
 
-/* One marker, riding the end of the line. The six fixed dots that used
-   to sit here were a second indicator that disagreed with the first:
-   the line moved and they did not, so once you were past a section its
-   dot still sat mid-strip and the whole thing read as misaligned. */
+/* ---------- the labels ---------- */
 
-.thr-tip {
+.thr-mk {
   position: absolute;
+  left: 0;
+  width: 40px;
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  transform: translate(-50%, -50%);
+  transform: translateY(-50%);
   white-space: nowrap;
+  transition: opacity .35s ease;
 }
 
-.thr-tip-dot {
-  width: 7px;
-  height: 7px;
+/* A section that is not on screen keeps its place in the margin but
+   steps back, so the index never crowds. */
+.thr-mk.is-off { opacity: 0; }
+
+.thr-mk-dot {
+  width: 5px;
+  height: 5px;
+  margin-left: 17px;
   border-radius: 50%;
-  background: #ff6b35;
-  flex: 0 0 7px;
-  box-shadow: 0 0 10px rgba(255, 107, 53, 0.65);
+  background: rgba(255, 255, 255, 0.20);
+  flex: 0 0 5px;
+  transition: background .35s ease, transform .35s ease, box-shadow .35s ease;
 }
 
-.thr-tip-label {
+.thr-mk-label {
   font-size: 0.5625rem;
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.62);
+  color: rgba(255, 255, 255, 0.3);
+  transition: color .35s ease;
 }
 
-/* Narrower screens have no margin to spare: the thread keeps its line
-   against the edge and drops the captions. */
-/* Narrow screens have no horizontal lane for a caption, so it turns and
-   runs down the margin beside the line instead of being dropped. There
-   is only one caption now, so it fits where six never could. */
+.thr-mk.is-active .thr-mk-dot {
+  background: #ff6b35;
+  transform: scale(1.5);
+  box-shadow: 0 0 10px rgba(255, 107, 53, 0.6);
+}
+
+.thr-mk.is-active .thr-mk-label { color: rgba(255, 255, 255, 0.82); }
+
+/* ---------- narrow ---------- */
+
+/* No horizontal lane for a caption, so it turns and runs down the
+   margin beside the line rather than being dropped. */
 @media (max-width: 1180px) {
   .thr { left: 0.75rem; width: 24px; }
   .thr-svg { width: 24px; }
+  .thr-mk { width: 24px; flex-direction: column; gap: 0.45rem; }
+  .thr-mk-dot { margin-left: 0; }
 
-  .thr-tip {
-    flex-direction: column;
-    gap: 0.5rem;
-    transform: translate(-50%, -30%);
-  }
-  .thr-tip-label {
+  .thr-mk-label {
     writing-mode: vertical-rl;
     letter-spacing: 0.14em;
     font-size: 0.5rem;
   }
+
+  /* Only the section you are in is captioned at this width. Several
+     vertical captions in a 24px margin collide with each other and
+     with the headlines they sit beside. */
+  .thr-mk:not(.is-active) .thr-mk-label { display: none; }
 }
 
 @media (max-width: 900px) {
   .thr { left: 0.5rem; width: 20px; }
   .thr-svg { width: 20px; }
-  .thr-tip-dot { width: 5px; height: 5px; flex-basis: 5px; }
+  .thr-mk { width: 20px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .thr-mk,
+  .thr-mk-dot,
+  .thr-mk-label { transition: none; }
   .thr-draw { filter: none; }
-  .thr-tip-dot { box-shadow: none; }
 }
