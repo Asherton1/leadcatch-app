@@ -1,24 +1,22 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import './story-thread.css'
 
 /**
- * The thread: a scroll progress line down the margin with the page's
- * sections marked on it.
+ * The thread: a scroll progress line down the margin, drawn as a path
+ * rather than a bar, with the page's sections marked on it.
  *
- * The line is straight on purpose. It used to wander sideways, which
- * looked better in isolation and caused both of the bugs that took
- * this through four rewrites: the dots sat at a fixed x while the line
- * moved, so they were never on it, and the path's arc length stopped
- * being proportional to its height, so every position had to be solved
- * for instead of simply computed. Straight means a dot at y sits on
- * the line at y, by construction, and the ink at fraction p ends at
- * height p. Nothing to get wrong.
+ * The curve is the point of it, but it is also what broke every
+ * earlier version: the dots carried a fixed horizontal offset while
+ * the line moved, so they sat in a column beside it, and the path's
+ * arc length is not proportional to its height, so the ink never
+ * stopped where it was supposed to.
  *
- * The ink is measured to the reading line rather than to the bottom of
- * the viewport, so it reaches a section's dot exactly as that section
- * arrives, not a screen early.
+ * Both are solved the same way. On mount the curve is sampled into a
+ * table of height against length and x. After that, any height maps
+ * to a point on the line in one lookup, so a dot at height h sits on
+ * the curve at height h and the ink drawn to h ends there too.
  */
 
 type Section = { id: string; label: string }
@@ -33,18 +31,61 @@ const SECTIONS: Section[] = [
 ]
 
 // Where on screen you count as reading. The ink is measured to here,
-// and a section becomes current when its top crosses it.
+// so it reaches a section's dot as that section arrives rather than a
+// screen early.
 const READ_LINE = 0.42
 
-type Mark = { label: string; pct: number; active: boolean }
+const VB_W = 40
+const VB_H = 1000
+const PATH = 'M20 0 C20 90 8 140 8 220 C8 300 32 350 32 430 C32 510 10 560 10 640 C10 720 30 770 30 850 C30 920 20 960 20 1000'
+
+type Sample = { y: number; x: number; lf: number }
+type Mark = { label: string; pct: number; xPct: number; active: boolean }
 
 export default function StoryThread() {
-  const [ink, setInk] = useState(0)
+  const [inkLenFrac, setInkLenFrac] = useState(0)
   const [marks, setMarks] = useState<Mark[]>([])
+  const pathRef = useRef<SVGPathElement | null>(null)
+  const tableRef = useRef<Sample[]>([])
 
   useEffect(() => {
+    const path = pathRef.current
+    if (!path) return
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     let raf = 0
+
+    // Sample the curve once. Its shape is fixed in viewBox units, so
+    // this never needs redoing, and it turns every later lookup into
+    // an interpolation instead of a search.
+    const L = path.getTotalLength()
+    const N = 240
+    const table: Sample[] = []
+    for (let i = 0; i <= N; i++) {
+      const pt = path.getPointAtLength((L * i) / N)
+      table.push({ y: pt.y, x: pt.x, lf: i / N })
+    }
+    tableRef.current = table
+
+    // Height fraction -> where that height sits on the curve.
+    const at = (hFrac: number) => {
+      const t = tableRef.current
+      const y = Math.min(VB_H, Math.max(0, hFrac * VB_H))
+      let lo = 0
+      let hi = t.length - 1
+      while (lo < hi) {
+        const mid = (lo + hi) >> 1
+        if (t[mid].y < y) lo = mid + 1
+        else hi = mid
+      }
+      const b = t[lo]
+      const a = t[Math.max(0, lo - 1)]
+      const span = b.y - a.y
+      const k = span > 0 ? (y - a.y) / span : 0
+      return {
+        lf: a.lf + (b.lf - a.lf) * k,
+        xPct: ((a.x + (b.x - a.x) * k) / VB_W) * 100,
+      }
+    }
 
     const read = () => {
       raf = 0
@@ -55,17 +96,14 @@ export default function StoryThread() {
       )
       if (docH <= 0) return
 
-      // Fixed positions in the page. The floor keeps the first dot clear
-      // of the nav, where it sat invisible and the index looked like it
-      // was missing its first entry.
-      const rows = SECTIONS.map(s => {
+      // Fixed positions in the page. The floor keeps the first dot
+      // clear of the nav, where it sat invisible and the index looked
+      // like it was missing its first entry.
+      const rows: Mark[] = SECTIONS.map(s => {
         const el = document.querySelector<HTMLElement>('.' + s.id)
         const top = el ? el.getBoundingClientRect().top + scrollY : 0
-        return {
-          label: s.label,
-          pct: Math.min(0.97, Math.max(0.025, top / docH)),
-          active: false,
-        }
+        const pct = Math.min(0.97, Math.max(0.025, top / docH))
+        return { label: s.label, pct, xPct: at(pct).xPct, active: false }
       })
 
       const atBottom = scrollY + vh >= docH - 2
@@ -78,7 +116,7 @@ export default function StoryThread() {
       rows[activeIdx].active = true
 
       setMarks(rows)
-      setInk(p)
+      setInkLenFrac(at(p).lf)
     }
 
     if (reduced) {
@@ -109,17 +147,24 @@ export default function StoryThread() {
 
   return (
     <div className="thr" aria-hidden="true">
-      {/* The line. A plain element, not an SVG path: it is straight, so
-          height is the only thing that needs to be right. */}
-      <span className="thr-track" />
-      <span className="thr-ink" style={{ height: `${ink * 100}%` }} />
+      <svg className="thr-svg" viewBox={`0 0 ${VB_W} ${VB_H}`} preserveAspectRatio="none">
+        <path className="thr-track" d={PATH} ref={pathRef} />
+        {/* pathLength normalises the path, so the dash does not depend
+            on the geometry, the viewBox scale or the stroke mode. */}
+        <path
+          className="thr-draw"
+          d={PATH}
+          pathLength={1}
+          style={{ strokeDasharray: 1, strokeDashoffset: 1 - inkLenFrac }}
+        />
+      </svg>
 
       <div className="thr-marks">
         {marks.map(m => (
           <span
             key={m.label}
             className={'thr-mk' + (m.active ? ' is-active' : '')}
-            style={{ top: `${m.pct * 100}%` }}
+            style={{ top: `${m.pct * 100}%`, left: `${m.xPct}%` }}
           >
             <span className="thr-mk-dot" />
             <span className="thr-mk-label">{m.label}</span>
