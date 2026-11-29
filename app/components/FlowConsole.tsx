@@ -21,8 +21,12 @@ import './flow-console.css'
  * refuses to change while it travels three steps with you makes it
  * land.
  *
- * On a phone there is no room for a column beside the text, so each
- * step simply carries its own panel underneath it.
+ * On a phone there is no room for a column beside the text, so the
+ * console becomes a dock riding the bottom of the screen for the whole
+ * section. Same argument, same panel: it reads "0 records" while you
+ * scroll through three steps of a real person typing, then fills. It
+ * also replaces eight stacked inline cards, which is most of a phone
+ * screen each and was what made the page long.
  */
 
 type Step = {
@@ -31,6 +35,10 @@ type Step = {
   body: string
   lit: boolean
   panel: React.ReactNode
+  /* The phone reading of the same panel. One line of status and one
+     line of detail, small enough to ride the bottom of the screen for
+     the whole section. */
+  dock: { label: string; status: string; line: string }
 }
 
 const Empty = ({ label, variant }: { label: string; variant: 'arrive' | 'typing' | 'gone' }) => (
@@ -46,6 +54,7 @@ const STEPS: Step[] = [
     title: 'A visitor lands on your site',
     body: 'They arrive from Google, an ad, a referral, or social. They navigate to your contact form, consultation request, or booking page.',
     lit: false,
+    dock: { label: 'Your CRM', status: '0 records', line: '1,204 pageviews today. Nobody you can put a name to.' },
     panel: <Empty variant="arrive" label="One anonymous pageview. No identity, no intent." />,
   },
   {
@@ -53,6 +62,7 @@ const STEPS: Step[] = [
     title: 'They start filling it in',
     body: 'Name. Email. Phone. Maybe a service selection. Real information, typed by a real person who wants something from you.',
     lit: false,
+    dock: { label: 'Your CRM', status: '0 records', line: 'Someone is typing right now. None of it has reached you.' },
     panel: <Empty variant="typing" label="Still nothing. Analytics does not watch inside a form." />,
   },
   {
@@ -60,6 +70,7 @@ const STEPS: Step[] = [
     title: 'Something pulls them away',
     body: 'Their phone rings. They switch tabs. They lose their nerve. Whatever the reason, they leave without pressing submit.',
     lit: false,
+    dock: { label: 'Your CRM', status: '0 records', line: 'Gone. Nothing on record that it ever happened.' },
     panel: <Empty variant="gone" label="This person is now indistinguishable from a bounce." />,
   },
   {
@@ -67,6 +78,7 @@ const STEPS: Step[] = [
     title: 'ReCapture fires',
     body: 'On exit intent, tab close, page unload, or a periodic check while the form sits incomplete, everything they entered is sent to your dashboard.',
     lit: true,
+    dock: { label: 'Inquiry captured', status: '4 of 6 fields', line: 'Sarah Whitfield · s.whitfield@gmail.com · 214-555-0182' },
     panel: (
       <div className="fc-card">
         <div className="fc-card-head"><span className="fc-pip" aria-hidden="true" />Inquiry captured</div>
@@ -84,6 +96,7 @@ const STEPS: Step[] = [
     title: 'The lead is scored',
     body: 'Fields completed, time on form, whether they have started before. Your team knows who to call first without reading a single row.',
     lit: true,
+    dock: { label: 'Intent score', status: '78 · Hot', line: 'Fields completed, time on form, and she has started before.' },
     panel: (
       <div className="fc-card">
         <div className="fc-card-head"><span className="fc-pip" aria-hidden="true" />Intent score</div>
@@ -104,6 +117,7 @@ const STEPS: Step[] = [
     title: 'Recovery runs on your terms',
     body: 'A branded email, an SMS to your intake team, an AI callback, or nothing at all until someone reviews it. You choose which channels fire and when.',
     lit: true,
+    dock: { label: 'Channels', status: '3 on', line: 'Recovery email · SMS to intake · Dashboard' },
     panel: (
       <div className="fc-card">
         <div className="fc-card-head"><span className="fc-pip" aria-hidden="true" />Channels</div>
@@ -121,6 +135,7 @@ const STEPS: Step[] = [
     title: 'The signal goes back to your ad platforms',
     body: 'Meta and Google only ever learn from people who press submit. We send them the ones who did not, hashed, deduplicated against your pixel, and weighted by how much intent each one showed.',
     lit: true,
+    dock: { label: 'Conversions sent', status: 'Meta + Google', line: 'Lead, weighted 1.8×, deduplicated against your pixel.' },
     panel: (
       <div className="fc-card">
         <div className="fc-card-head"><span className="fc-pip" aria-hidden="true" />Conversions sent</div>
@@ -138,6 +153,7 @@ const STEPS: Step[] = [
     title: 'It becomes revenue',
     body: 'They come back, they book, they sign. And when they do, the real value goes back to your ad platforms so your campaigns learn from the inquiries that actually closed.',
     lit: true,
+    dock: { label: 'Closed', status: '$8,400', line: 'Pushed back to your ad platforms as a purchase conversion.' },
     panel: (
       <div className="fc-card fc-card-win">
         <div className="fc-card-head"><span className="fc-pip fc-pip-green" aria-hidden="true" />Closed</div>
@@ -160,8 +176,10 @@ const READ_LINE = 0.35
 export default function FlowConsole() {
   const [active, setActive] = useState(0)
   const [offset, setOffset] = useState(0)
+  const [dockOn, setDockOn] = useState(false)
   const rootRef = useRef<HTMLDivElement | null>(null)
   const colRef = useRef<HTMLDivElement | null>(null)
+  const gridRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
     const root = rootRef.current
@@ -186,9 +204,18 @@ export default function FlowConsole() {
       // The panel is laid level with that step's number, measured now
       // rather than assumed, because step heights depend on how the
       // titles wrap at this width.
-      const colTop = col.getBoundingClientRect().top
+      const colRect = col.getBoundingClientRect()
       const mark = steps[next].querySelector<HTMLElement>('.fc-num') ?? steps[next]
-      setOffset(Math.round(mark.getBoundingClientRect().top - colTop))
+      setOffset(Math.round(mark.getBoundingClientRect().top - colRect.top))
+
+      // The phone dock belongs to this section, so it arrives as the
+      // flow does and leaves with it rather than hanging over the hero
+      // or the setup block.
+      const g = gridRef.current
+      if (g) {
+        const r = g.getBoundingClientRect()
+        setDockOn(r.top < innerHeight * 0.45 && r.bottom > innerHeight * 0.3)
+      }
     }
 
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(read) }
@@ -218,7 +245,7 @@ export default function FlowConsole() {
         <span className="fc-head-r">What your systems see</span>
       </div>
 
-      <div className="fc-grid">
+      <div className="fc-grid" ref={gridRef}>
         <div className="fc-steps" ref={colRef}>
           {STEPS.map((s, i) => (
             <div
@@ -230,9 +257,6 @@ export default function FlowConsole() {
               <span className="fc-num">{s.num}</span>
               <h2 className="fc-title">{s.title}</h2>
               <p className="fc-body">{s.body}</p>
-
-              {/* Phones get the panel inline, under its own step. */}
-              <div className="fc-inline-panel">{s.panel}</div>
             </div>
           ))}
 
@@ -261,6 +285,28 @@ export default function FlowConsole() {
             ))}
           </div>
         </div>
+      </div>
+
+      {/* Phones only. Sticks to the bottom of the screen while the
+          section is passing, and reads out what your systems have at
+          whichever step you are on. */}
+      <div
+        className={
+          'fc-dock' +
+          (dockOn ? ' is-on' : '') +
+          (STEPS[active].lit ? ' is-live' : '') +
+          (active === STEPS.length - 1 ? ' is-win' : '')
+        }
+        aria-hidden="true"
+      >
+        <div className="fc-dock-head">
+          <span className="fc-dock-pip" />
+          <span className="fc-dock-label">{STEPS[active].dock.label}</span>
+          <span className="fc-dock-status">{STEPS[active].dock.status}</span>
+        </div>
+        {/* keyed on the step so the line replays its entrance when it
+            changes rather than swapping silently */}
+        <p className="fc-dock-line" key={active}>{STEPS[active].dock.line}</p>
       </div>
     </div>
   )
