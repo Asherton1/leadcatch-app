@@ -28,8 +28,12 @@ import * as THREE from 'three'
 // same site, not reuse the logo as wallpaper: same particles, same orange
 // reclaim, same scroll response, different object. R + TR is 1.43, close
 // enough to the plus's 1.45 half-extent that the camera fit is unchanged.
-const R  = 1.05   // ring radius, centre of the tube
-const TR = 0.38   // tube radius
+// A 0.38 tube on a 1.05 radius is about 1:3, thick enough that the
+// particles pack into a solid skin and the thing reads as a donut rather
+// than a field. 1:6 is slender enough to stay a ring. R + TR is 1.41,
+// still close to the plus's 1.45, so the camera fit is unchanged.
+const R  = 1.20   // ring radius, centre of the tube
+const TR = 0.21   // tube radius
 const D  = TR     // half depth, kept under the old name for the shader
 
 const VERT = `
@@ -259,7 +263,9 @@ export default function RingField({ driveSelector = '[data-field-drive]' }: { dr
         uPixelRatio: { value: Math.min(window.devicePixelRatio, 2) },
         // Phones render the mark larger and nearer than desktop, so the
         // same alpha reads far hotter there and washes over the headline.
-        uBoost: { value: small ? 0.62 : 1.0 },
+        // Thinner tube, same point count: the additive blend blows out
+        // unless the alpha comes down with it.
+        uBoost: { value: small ? 0.46 : 0.70 },
         uChurn: { value: small ? 1.8 : 1.0 },
         uBreak: { value: 0 },
         uReturn: { value: 0 },
