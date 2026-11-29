@@ -6,7 +6,7 @@ import Footer from '../components/Footer'
 import RelatedPages from '../components/RelatedPages'
 import StatCounter from '../components/StatCounter'
 import StoryChapters from '../components/StoryChapters'
-import RingField from '../components/RingField'
+import PortraitField from '../components/PortraitField'
 import '../blog/blog.css'
 import '../landing.css'
 import '../direction.css'
@@ -63,15 +63,16 @@ export default function AboutPage() {
       <ScrollReveal />
 
       {/*
-        The same stage the homepage runs on, but a different object on it.
-        RingField is the plus mark's particle system seeded as a torus, so
-        the page shares the homepage's texture, orange reclaim and scroll
-        response without reusing the logo as wallpaper. Sections sit above
+        The same stage the homepage runs on, but the object is the founder
+        rather than the logo. PortraitField is the plus mark's particle
+        system seeded from founder.png, so the page keeps the homepage's
+        texture, orange reclaim and scroll response while the thing behind
+        it is the person the page is about. Sections sit above
         it at z-index 1 and carry translucent backgrounds so it glows
         through.
       */}
       <div className="dir-stage" data-field-drive>
-        <div className="dir-stage-canvas"><RingField /></div>
+        <div className="dir-stage-canvas"><PortraitField /></div>
 
         {/* 1. WHO. The claim and the person making it, in one view. */}
         <section className="ab-hero">
