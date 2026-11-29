@@ -29,9 +29,10 @@ import * as THREE from 'three'
 // scroll response, but the object is the person rather than a shape.
 const HALF  = 1.42   // half-extent, matching the marks so the camera fit holds
 const DEPTH = 0.17   // how far points sit off the picture plane
-const GRID  = 190    // sampling resolution of the photo
-const CAP   = 0.72   // clip blown highlights, see rasterise()
-const FADE  = 0.22   // how much of the bottom edge dissolves
+const GRID     = 300   // sampling resolution of the photo
+const FADE     = 0.22  // how much of the bottom edge dissolves
+const EDGE_MIX = 0.75  // share of points that go to edges rather than tone
+const TONE_EXP = 1.6   // how hard the remaining tone weighting leans bright
 
 const VERT = `
   attribute vec3  aHome;
@@ -145,15 +146,54 @@ export default function PortraitField({ driveSelector = '[data-field-drive]' }: 
       cx.drawImage(im, (GRID - w) / 2, (GRID - h) / 2, w, h)
       const d = cx.getImageData(0, 0, GRID, GRID).data
 
-      const xs: number[] = []
-      const ys: number[] = []
-      const bs: number[] = []
+      const px = GRID * GRID
+      const lum = new Float32Array(px)
+      for (let i = 0; i < px; i++) {
+        const j = i * 4
+        lum[i] = (0.2126 * d[j] + 0.7152 * d[j + 1] + 0.0722 * d[j + 2]) / 255
+      }
+
+      // The photo is dark on dark, so its usable range sits in a narrow
+      // band and everything samples out as one grey mass. Stretch between
+      // the 2nd and 98th percentile before anything else looks at it.
+      const sorted = Float32Array.from(lum).sort()
+      const lo = sorted[Math.floor(px * 0.02)]
+      const hi = sorted[Math.floor(px * 0.98)]
+      const span = Math.max(1e-3, hi - lo)
+      const tone = new Float32Array(px)
+      for (let i = 0; i < px; i++) {
+        tone[i] = Math.min(1, Math.max(0, (lum[i] - lo) / span))
+      }
+
+      // What makes a face recognisable is its edges, not its tone: the
+      // glasses, the jaw, the hairline, the collar. Sobel finds them, and
+      // most of the points are spent there.
+      const at = (x: number, y: number) =>
+        tone[Math.min(GRID - 1, Math.max(0, y)) * GRID + Math.min(GRID - 1, Math.max(0, x))]
+      const edge = new Float32Array(px)
+      let emax = 0
       for (let y = 0; y < GRID; y++) {
         for (let x = 0; x < GRID; x++) {
-          const i = (y * GRID + x) * 4
-          if (d[i + 3] < 24) continue
-          let l = (0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]) / 255
-          if (l < 0.10) continue
+          const gx = -at(x - 1, y - 1) - 2 * at(x - 1, y) - at(x - 1, y + 1)
+                     + at(x + 1, y - 1) + 2 * at(x + 1, y) + at(x + 1, y + 1)
+          const gy = -at(x - 1, y - 1) - 2 * at(x, y - 1) - at(x + 1, y - 1)
+                     + at(x - 1, y + 1) + 2 * at(x, y + 1) + at(x + 1, y + 1)
+          const m = Math.hypot(gx, gy)
+          edge[y * GRID + x] = m
+          if (m > emax) emax = m
+        }
+      }
+      if (emax > 0) for (let i = 0; i < px; i++) edge[i] /= emax
+
+      const xs: number[] = []
+      const ys: number[] = []
+      const ws: number[] = []
+      const ts: number[] = []
+      for (let y = 0; y < GRID; y++) {
+        for (let x = 0; x < GRID; x++) {
+          const i = y * GRID + x
+          if (d[i * 4 + 3] < 24) continue
+          if (tone[i] < 0.06 && edge[i] < 0.06) continue
 
           const ny = 1 - (y / (GRID - 1)) * 2
           // The photo is a crop, so without this the shoulders end on a
@@ -163,21 +203,20 @@ export default function PortraitField({ driveSelector = '[data-field-drive]' }: 
             if (Math.random() > t * t) continue
           }
 
-          // The white shirt is the brightest thing in frame, so squared
-          // weighting hands it the points that should be drawing the
-          // face. Clipping the highlights first puts them back.
-          l = Math.min(l, CAP) / CAP
+          const wgt = Math.pow(tone[i], TONE_EXP) * (1 - EDGE_MIX) + edge[i] * EDGE_MIX
+          if (wgt <= 0.002) continue
 
           xs.push((x / (GRID - 1)) * 2 - 1)
           ys.push(ny)
-          bs.push(l)
+          ws.push(wgt)
+          ts.push(tone[i])
         }
       }
       if (!xs.length) return null
-      return { xs, ys, bs }
+      return { xs, ys, ws, ts }
     }
 
-    const start = (px: { xs: number[]; ys: number[]; bs: number[] }) => {
+    const start = (px: { xs: number[]; ys: number[]; ws: number[]; ts: number[] }) => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const small = window.matchMedia('(max-width: 900px)').matches
     const n = small ? 11000 : 26000
@@ -223,12 +262,12 @@ export default function PortraitField({ driveSelector = '[data-field-drive]' }: 
     scene.add(group)
 
     // ---- seed the portrait ---------------------------------------------
-    const { xs, ys, bs } = px
-    // Weight by brightness squared, then pick through the cumulative sum.
-    // A binary search keeps seeding 26k points cheap.
-    const cdf = new Float32Array(bs.length)
+    const { xs, ys, ws, ts } = px
+    // Pick through the cumulative weight; binary search keeps seeding
+    // tens of thousands of points cheap.
+    const cdf = new Float32Array(ws.length)
     let acc = 0
-    for (let i = 0; i < bs.length; i++) { acc += bs[i] * bs[i]; cdf[i] = acc }
+    for (let i = 0; i < ws.length; i++) { acc += ws[i]; cdf[i] = acc }
     const pick = () => {
       const r = Math.random() * acc
       let lo = 0, hi = cdf.length - 1
@@ -242,9 +281,9 @@ export default function PortraitField({ driveSelector = '[data-field-drive]' }: 
       return [
         (xs[i] + (Math.random() - 0.5) * JIT * 2) * HALF,
         (ys[i] + (Math.random() - 0.5) * JIT * 2) * HALF,
-        // Brighter parts stand a little further forward, so the face has
+        // Lit areas stand a little further forward, so the face has
         // relief rather than sitting on one flat plane.
-        (Math.random() * 2 - 1) * DEPTH * (0.35 + bs[i] * 0.65),
+        (Math.random() * 2 - 1) * DEPTH * (0.35 + ts[i] * 0.65),
       ]
     }
 
