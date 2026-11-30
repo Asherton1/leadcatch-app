@@ -6,7 +6,6 @@ import { FEATURE_INFO, PRO_FEATURES, GROUP_FEATURES } from './plan-data'
 
 
 export default function PricingSection() {
-  const [annual, setAnnual] = useState(false)
   const [showEnterprise, setShowEnterprise] = useState(false)
   const [openTier, setOpenTier] = useState<number | null>(null)
   const [formData, setFormData] = useState({ name: '', email: '', company: '', locations: '', message: '' })
@@ -15,7 +14,10 @@ export default function PricingSection() {
   const [visible, setVisible] = useState(false)
   const wrapRef = useRef<HTMLDivElement>(null)
 
-  const pro = annual ? 337 : 397
+  // Monthly only. Stripe has no yearly price for these plans, so an
+  // annual control here would show a discount checkout cannot honour.
+  // See PlanResolver.tsx for the full trace and the steps to add one.
+  const pro = 397
 
   useEffect(() => {
     const el = wrapRef.current
@@ -77,14 +79,6 @@ export default function PricingSection() {
 
   return (
     <section className="lc-section pricing-section" id="pricing">
-      <div className="pricing-toggle">
-        <span className={!annual ? 'toggle-active' : ''}>Monthly</span>
-        <button className="toggle-switch" onClick={() => setAnnual(!annual)}>
-          <div className={`toggle-knob ${annual ? 'toggled' : ''}`} />
-        </button>
-        <span className={annual ? 'toggle-active' : ''}>Annual <span className="save-badge">Save 15%</span></span>
-      </div>
-
       <div ref={wrapRef} className={`pricing-menu ${visible ? 'pricing-menu-visible' : ''}`}>
         {tiers.map((t, i) => (
           <div className={`pricing-row ${t.isPro ? 'pricing-row-pro' : ''}`} key={i}>

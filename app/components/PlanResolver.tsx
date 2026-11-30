@@ -16,8 +16,24 @@ import './plan-resolver.css'
  */
 
 const PRO_MONTHLY = 397
-const PRO_ANNUAL = 337 // 15% off, billed annually
 const GROUP_MONTHLY = 897
+
+/* No annual option here on purpose.
+ *
+ * The page used to offer one at 15% off, but nothing downstream could
+ * honour it: /signup reads only `plan` and hardcodes 897/397, and
+ * /api/stripe/setup subscribes to STRIPE_PRICE_ID or
+ * STRIPE_PRICE_ID_GROUP, the only two price IDs in the codebase, both
+ * monthly. A customer picked annual, was shown $337, and was charged
+ * $397.
+ *
+ * To turn it back on, in this order:
+ *   1. create yearly prices in Stripe for Pro and Group
+ *   2. add STRIPE_PRICE_ID_ANNUAL and STRIPE_PRICE_ID_GROUP_ANNUAL
+ *   3. have /api/stripe/setup choose by billing period
+ *   4. pass billing=annual from the CTA and read it in /signup
+ *   5. then, and only then, restore the control here
+ */
 
 type Resolved = {
   kind: 'plan' | 'handoff'
@@ -31,15 +47,15 @@ type Resolved = {
   cta: { label: string; href: string }
 }
 
-function resolve(locations: number, annual: boolean): Resolved {
+function resolve(locations: number): Resolved {
   if (locations === 1) {
     return {
       kind: 'plan',
       name: 'Pro',
       scope: 'One website',
-      price: '$' + (annual ? PRO_ANNUAL : PRO_MONTHLY),
+      price: '$' + PRO_MONTHLY,
       period: '/ mo',
-      note: annual ? 'Billed annually. 15% below the monthly rate.' : 'Billed monthly. Cancel anytime.',
+      note: 'Billed monthly. Cancel anytime.',
       desc: 'Everything you need on one website. Partial inquiries captured the moment someone abandons your form, scored by intent, with recovery running automatically and every lead attributed back to the campaign that produced it.',
       features: PRO_FEATURES,
       cta: { label: 'Start your 7-day free trial', href: '/signup?plan=pro' },
@@ -52,9 +68,7 @@ function resolve(locations: number, annual: boolean): Resolved {
       scope: locations + ' locations',
       price: '$' + GROUP_MONTHLY,
       period: '/ mo',
-      // Group is one rate. Saying otherwise under a "save 15%" toggle
-      // would be a promise the checkout does not keep.
-      note: 'One rate for two to four locations, monthly or annual.',
+      note: 'Billed monthly. Cancel anytime. Covers two to four locations.',
       desc: 'Every location on one account, with a rolled-up dashboard across all of them and reporting broken out per site. Recovery emails send under each location’s own name.',
       features: GROUP_FEATURES,
       cta: { label: 'Start your 7-day free trial', href: '/signup?plan=group' },
@@ -77,10 +91,9 @@ const CHOICES = [1, 2, 3, 4, 5]
 
 export default function PlanResolver() {
   const [locations, setLocations] = useState(1)
-  const [annual, setAnnual] = useState(false)
   const [openFeature, setOpenFeature] = useState<string | null>(null)
 
-  const plan = resolve(locations, annual)
+  const plan = resolve(locations)
   const isHandoff = plan.kind === 'handoff'
 
   return (
@@ -118,28 +131,6 @@ export default function PlanResolver() {
             <span className="pr-plan-scope">{plan.scope}</span>
           </div>
 
-          {!isHandoff && locations === 1 && (
-            <div className="pr-billing" role="radiogroup" aria-label="Billing period">
-              <button
-                type="button"
-                role="radio"
-                aria-checked={!annual}
-                className={'pr-bill' + (!annual ? ' is-on' : '')}
-                onClick={() => setAnnual(false)}
-              >
-                Monthly
-              </button>
-              <button
-                type="button"
-                role="radio"
-                aria-checked={annual}
-                className={'pr-bill' + (annual ? ' is-on' : '')}
-                onClick={() => setAnnual(true)}
-              >
-                Annual <span className="pr-save">save 15%</span>
-              </button>
-            </div>
-          )}
         </div>
 
         <div className="pr-price">

@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic'
 const ENTERPRISE_PRICE_MAP: Record<string, { tier: string; name: string; price: number }> = {
   'price_1TSN1bQlw53EpkIRAhTlUQaA': { tier: 'enterprise_starter', name: 'Enterprise Starter', price: 1997 },
   'price_1TSN2QQlw53EpkIRpPdPfQrz': { tier: 'enterprise_growth',  name: 'Enterprise Growth',  price: 3997 },
-  'price_1TSN39Qlw53EpkIRaxpQYNqS': { tier: 'enterprise_scale',   name: 'Enterprise Scale',   price: 7997 },
+  'price_1TSN39Qlw53EpkIRaxpQYNqS': { tier: 'enterprise_scale',   name: 'Enterprise Scale',   price: 6997 },
   'price_1TSN3lQlw53EpkIRoWL8F2aj': { tier: 'enterprise_custom',  name: 'Enterprise Custom',  price: 15000 },
 }
 
