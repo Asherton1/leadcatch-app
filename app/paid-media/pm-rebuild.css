@@ -1,0 +1,300 @@
+/* ==================================================================
+   PAID MEDIA — REBUILD
+
+   This page was a 760px centred essay with three good components
+   dropped into it. The writing is the strongest on the site and it was
+   laid out like a blog post.
+
+   It is now set as an editorial feature: a small label in the margin,
+   the argument in the column beside it, and the components breaking
+   out to full width where they earn it. Same language as the other
+   rebuilt pages, with the margin-label grid as this page's own thing.
+
+   Scoped under .pm2.
+   ================================================================== */
+
+.pm2 {
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, sans-serif;
+  background: #0a0a0a;
+  color: #fff;
+  min-height: 100vh;
+}
+
+.pm2 .pm2-wrap {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 2.5rem;
+}
+
+.pm2 .pm2-eyebrow {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #ff6b35;
+  margin: 0 0 1.25rem;
+}
+
+.pm2 .pm2-muted { color: #51515a; }
+
+/* ---------------- hero ---------------- */
+
+.pm2 .pm2-hero { padding: 10rem 0 4rem; }
+
+.pm2 .pm2-headline {
+  font-size: clamp(2.5rem, 6vw, 5.25rem);
+  font-weight: 800;
+  line-height: 1.0;
+  letter-spacing: -0.045em;
+  margin: 0 0 2rem;
+  max-width: 15ch;
+  text-wrap: balance;
+}
+
+.pm2 .pm2-sub {
+  font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
+  line-height: 1.7;
+  color: #9a9aa2;
+  margin: 0;
+  max-width: 54ch;
+}
+
+/* The track record, stated once, up front, instead of buried in a
+   paragraph three screens down. */
+.pm2 .pm2-figures {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2.5rem;
+  margin: 4.5rem 0 0;
+  padding-top: 2.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.pm2 .pm2-figure { margin: 0; }
+
+.pm2 .pm2-figure-num {
+  font-size: clamp(1.75rem, 3.2vw, 2.75rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  color: #ff6b35;
+  margin: 0 0 0.6rem;
+}
+
+.pm2 .pm2-figure-label {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: #74747c;
+  max-width: 20ch;
+}
+
+/* ---------------- the editorial grid ---------------- */
+
+.pm2 .pm2-section {
+  padding: 6rem 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.pm2 .pm2-grid {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  gap: 4.5rem;
+  align-items: start;
+}
+
+/* The label rides along in the margin while you read the section. */
+.pm2 .pm2-label {
+  position: sticky;
+  top: 7rem;
+  margin: 0;
+  padding-top: 1.35rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #ff6b35;
+}
+.pm2 .pm2-label::before {
+  content: '';
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2.25rem;
+  height: 1px;
+  background: #ff6b35;
+}
+
+.pm2 .pm2-h2 {
+  font-size: clamp(1.75rem, 3.4vw, 2.75rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+  margin: 0 0 1.5rem;
+  max-width: 22ch;
+  text-wrap: balance;
+}
+
+.pm2 .pm2-prose p {
+  font-size: 1.0625rem;
+  line-height: 1.8;
+  color: #9a9aa2;
+  margin: 0 0 1.35rem;
+  max-width: 64ch;
+}
+.pm2 .pm2-prose p:last-child { margin-bottom: 0; }
+
+.pm2 .pm2-prose strong { color: #fff; font-weight: 600; }
+
+/* ---------------- full-bleed components ---------------- */
+
+/* The panel, the audit preview and the phase flow are the evidence, so
+   they get the whole measure rather than the reading column. */
+.pm2 .pm2-exhibit { margin: 3rem 0 0; }
+
+/* Each of these sets its own margins, and .mp centres itself inside a
+   720px box, so they all started at a different left edge from the
+   prose above them. Here the column edge is the only edge. */
+.pm2 .pm2-exhibit > .mp,
+.pm2 .pm2-exhibit > .ap,
+.pm2 .pm2-exhibit > .pf {
+  margin: 0;
+  max-width: 100%;
+  width: 100%;
+}
+
+.pm2 .pm2-caption {
+  margin: 1.5rem 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  color: #6f6f78;
+  max-width: 54ch;
+}
+
+/* ---------------- the lists ---------------- */
+
+.pm2 .pm2-set {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  margin: 2.25rem 0 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.pm2 .pm2-set span {
+  padding: 0.85rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  font-size: 1rem;
+  color: #c8c8ce;
+}
+
+/* The things he does not do are set the same way but struck through,
+   which says it faster than a paragraph does. */
+.pm2 .pm2-set-no span {
+  color: #5e5e66;
+  text-decoration: line-through;
+  text-decoration-color: rgba(255, 107, 53, 0.45);
+  text-decoration-thickness: 1px;
+}
+
+/* ---------------- the constraint ---------------- */
+
+.pm2 .pm2-pull {
+  margin: 0;
+  padding-left: 1.75rem;
+  border-left: 2px solid #ff6b35;
+  font-size: clamp(1.25rem, 2.2vw, 1.625rem);
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: -0.02em;
+  color: #fff;
+  max-width: 34ch;
+}
+
+/* ---------------- cta ---------------- */
+
+.pm2 .pm2-cta {
+  padding: 7rem 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.pm2 .pm2-cta-h {
+  font-size: clamp(2rem, 4.2vw, 3.25rem);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+  margin: 0 0 1.25rem;
+  max-width: 18ch;
+  text-wrap: balance;
+}
+
+.pm2 .pm2-cta-sub {
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  color: #74747c;
+  margin: 0 0 2.5rem;
+  max-width: 48ch;
+}
+
+.pm2 .pm2-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 1.05rem 1.9rem;
+  border: 1px solid #ff6b35;
+  border-radius: 10px;
+  background: #ff6b35;
+  color: #0a0a0a;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  transition: background .22s ease, color .22s ease,
+              box-shadow .22s ease, transform .22s ease;
+}
+.pm2 .pm2-cta-btn:hover {
+  background: transparent;
+  color: #ff6b35;
+  box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.14);
+  transform: translateY(-1px);
+}
+
+/* ---------------- responsive ---------------- */
+
+@media (max-width: 1080px) {
+  .pm2 .pm2-grid { grid-template-columns: 9rem minmax(0, 1fr); gap: 2.5rem; }
+  .pm2 .pm2-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; }
+}
+
+@media (max-width: 860px) {
+  .pm2 .pm2-wrap { padding: 0 1.25rem; }
+
+  .pm2 .pm2-hero { padding: 6.5rem 0 3rem; }
+  .pm2 .pm2-section { padding: 3.5rem 0; }
+  .pm2 .pm2-cta { padding: 4.5rem 0; }
+
+  .pm2 .pm2-headline,
+  .pm2 .pm2-h2,
+  .pm2 .pm2-cta-h { max-width: 100%; }
+  .pm2 .pm2-sub,
+  .pm2 .pm2-prose p,
+  .pm2 .pm2-cta-sub { max-width: 100%; }
+
+  .pm2 .pm2-figures { margin-top: 3rem; padding-top: 2rem; gap: 1.75rem; }
+  .pm2 .pm2-figure-label { max-width: 100%; }
+
+  /* The margin label becomes a heading above its section. */
+  .pm2 .pm2-grid { grid-template-columns: 1fr; gap: 1.5rem; }
+  .pm2 .pm2-label { position: static; }
+
+  .pm2 .pm2-set { grid-template-columns: 1fr; }
+  .pm2 .pm2-pull { padding-left: 1.25rem; max-width: 100%; }
+  .pm2 .pm2-exhibit { margin-top: 2rem; }
+
+  .pm2 .pm2-cta-btn { width: 100%; justify-content: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pm2 .pm2-cta-btn { transition: none; }
+}
