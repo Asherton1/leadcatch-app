@@ -6,6 +6,7 @@ import PhaseFlow from '../components/PhaseFlow'
 import AuditPreview from '../components/AuditPreview'
 import CostCorrection from '../components/CostCorrection'
 import { SelfAudit, Fix, AuditTotal, Verdict } from '../components/SelfAudit'
+import SignalField from '../components/SignalField'
 import './paid-media.css'
 import '../landing.css'
 import './pm-rebuild.css'
@@ -64,7 +65,8 @@ export default function PaidMediaPage() {
       <BlogNav />
       <AuditTotal n={6} />
 
-      <section className="pm2-hero">
+      <section className="pm2-hero pm2-stage">
+        <SignalField />
         <div className="pm2-wrap">
           <p className="pm2-eyebrow">Consulting</p>
           <h1 className="pm2-headline">
@@ -75,7 +77,15 @@ export default function PaidMediaPage() {
             thousands. No account team, no coordinator relaying messages. You email
             me, I am the one in the account.
           </p>
+        </div>
+        <span className="sf-cue">
+          <span className="sf-cue-line" />
+          Same account, measured properly
+        </span>
+      </section>
 
+      <section className="pm2-correct">
+        <div className="pm2-wrap">
           <CostCorrection />
         </div>
       </section>

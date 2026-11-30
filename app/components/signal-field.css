@@ -1,0 +1,123 @@
+/* ------------------------------------------------------------------
+   THE FIELD, AND THE LIGHT AROUND IT
+
+   The site is flat near-black with one orange and thin rules. That is
+   austere, and austere only reads as expensive when something else is
+   carrying the craft. Here that job goes to light: a warm source low
+   and left, the field burning above it, grain over everything so the
+   gradients have a surface instead of banding.
+   ------------------------------------------------------------------ */
+
+.sf {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.sf canvas { display: block; width: 100%; height: 100%; }
+
+/* ---------- the atmosphere the field sits in ---------- */
+
+.pm2-stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 8% 108%, rgba(255, 107, 53, 0.20) 0%, rgba(255, 107, 53, 0.055) 34%, transparent 66%),
+    radial-gradient(90% 70% at 88% -14%, rgba(120, 52, 190, 0.11) 0%, transparent 60%),
+    linear-gradient(180deg, #0b0a0c 0%, #0a0a0a 58%, #08080a 100%);
+}
+
+/* Keeps the type off the brightest part of the field without putting a
+   flat scrim over the artwork. */
+.pm2-stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(100deg, #0a0a0a 0%, rgba(10, 10, 10, 0.95) 30%, rgba(10, 10, 10, 0.55) 48%, rgba(10,10,10,0.12) 64%, transparent 74%),
+    linear-gradient(180deg, rgba(8, 8, 10, 0.55) 0%, transparent 20%, transparent 74%, #0a0a0a 100%);
+}
+
+/* 16x16 tiled noise, 3% over the whole stage. Cheap, and it is the
+   difference between a gradient and a surface. */
+.pm2-stage::after {
+  content: '';
+  position: absolute;
+  inset: -50%;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: sf-grain 7s steps(1) infinite;
+}
+
+@keyframes sf-grain {
+  0%   { transform: translate(0, 0); }
+  10%  { transform: translate(-3%, -4%); }
+  20%  { transform: translate(-8%, 2%); }
+  30%  { transform: translate(4%, -6%); }
+  40%  { transform: translate(-2%, 7%); }
+  50%  { transform: translate(-9%, -3%); }
+  60%  { transform: translate(6%, 1%); }
+  70%  { transform: translate(-4%, 5%); }
+  80%  { transform: translate(2%, -8%); }
+  90%  { transform: translate(-6%, 3%); }
+  100% { transform: translate(0, 0); }
+}
+
+/* Only the written column is lifted. A blanket rule on every child
+   also hits .sf and .sf-cue, overriding their absolute positioning:
+   the canvas collapsed to zero height and the cue dropped into flow
+   on top of the paragraph. Name the one element that needs it. */
+.pm2-stage > .pm2-wrap { position: relative; z-index: 3; }
+
+/* ---------- the scroll cue ---------- */
+
+.sf-cue {
+  position: absolute;
+  left: 2.5rem;
+  bottom: 2.25rem;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.625rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #5e5e66;
+}
+
+.sf-cue-line {
+  display: block;
+  width: 3.5rem;
+  height: 1px;
+  background: linear-gradient(90deg, #ff6b35, transparent);
+  transform-origin: left;
+  animation: sf-cue 2.6s cubic-bezier(.22, 1, .36, 1) infinite;
+}
+
+@keyframes sf-cue {
+  0%, 100% { transform: scaleX(0.3); opacity: 0.4; }
+  50%      { transform: scaleX(1);   opacity: 1; }
+}
+
+@media (max-width: 860px) {
+  .sf-cue { left: 1.25rem; bottom: 1.5rem; }
+  /* vertical split instead of horizontal: words on top, field below */
+  .pm2-stage::before {
+    background:
+      linear-gradient(180deg, #0a0a0a 0%, rgba(10, 10, 10, 0.93) 46%, rgba(10, 10, 10, 0.5) 62%, transparent 78%),
+      linear-gradient(0deg, #0a0a0a 0%, transparent 14%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pm2-stage::after { animation: none; }
+  .sf-cue-line { animation: none; transform: scaleX(1); }
+}

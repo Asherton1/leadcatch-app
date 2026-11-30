@@ -39,7 +39,21 @@
 
 /* ---------------- hero ---------------- */
 
-.pm2 .pm2-hero { padding: 8rem 0 4rem; }
+/* The hero is a full screen of artwork with the statement over it.
+   This page is a pitch somebody opens from a link, so the first
+   screen has to do the work before a word is read. */
+.pm2 .pm2-hero {
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 9rem 0 7rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.pm2 .pm2-correct {
+  padding: 5rem 0 1rem;
+}
 
 .pm2 .pm2-headline {
   font-size: clamp(2.5rem, 6vw, 5.25rem);
@@ -274,8 +288,10 @@
 
 @media (max-width: 860px) {
   .pm2 .pm2-wrap { padding: 0 1.25rem; }
+  .pm2 .pm2-headline { font-size: clamp(2.5rem, 11vw, 4rem); }
 
-  .pm2 .pm2-hero { padding: 6.5rem 0 3rem; }
+  .pm2 .pm2-hero { padding: 7rem 0 6rem; }
+  .pm2 .pm2-correct { padding: 3rem 0 0; }
   .pm2 .pm2-section { padding: 3.5rem 0; }
   .pm2 .pm2-cta { padding: 4.5rem 0; }
 
