@@ -5,50 +5,80 @@ import * as THREE from 'three'
 import './signal-field.css'
 
 /**
- * Noise resolving into signal.
+ * Noise resolving into signal, and then flowing.
  *
  * The page's argument in one image: an account's data starts as a
  * cloud with no shape, and when the measurement is fixed the same
- * points fall into a curve that was always there. Nothing decorative
- * is happening. The scatter is the account before, the curve is the
- * account after, and the resolve runs left to right the way a teardown
- * works through one.
+ * points fall into a curve that was always there.
  *
- * Points carry both positions and a per-point delay, so the curve
- * assembles in a cascade rather than snapping. After it lands
- * everything keeps breathing, because a live account is never still.
+ * The first version resolved once and then went nearly still, which
+ * made it a diagram. Now the curve is computed in the shader from a
+ * parameter that advances with time, so every point travels along the
+ * trace for as long as the page is open, at its own speed, with the
+ * band undulating under it. Unresolved points churn rather than
+ * jitter. The result reads as current moving through a line rather
+ * than dots parked on one.
  */
+
+const SPAN = 7.4
 
 const VERT = /* glsl */`
   uniform float uTime;
   uniform float uProgress;
   uniform float uSize;
+  uniform float uFlow;
   uniform vec2  uPointer;
 
-  attribute vec3  aNoise;
-  attribute vec3  aCurve;
-  attribute float aDelay;
+  attribute float aT;      // where along the trace this point rides
+  attribute float aOff;    // how far off the centre of the band
   attribute float aSeed;
-  attribute float aBand;
+  attribute float aDelay;
+  attribute vec3  aNoise;  // its place in the unmeasured cloud
 
   varying float vResolved;
   varying float vBand;
   varying float vSeed;
+  varying float vFade;
+
+  const float SPAN = ${SPAN.toFixed(2)};
+
+  // cheap flow field: layered sines, no texture, no gradients to fetch
+  vec3 swirl(vec3 p, float t) {
+    return vec3(
+      sin(p.y * 0.8 + t * 0.55) + sin(p.z * 0.6 - t * 0.37),
+      sin(p.z * 0.7 + t * 0.44) + sin(p.x * 0.5 - t * 0.31),
+      sin(p.x * 0.6 + t * 0.39) + sin(p.y * 0.9 - t * 0.47)
+    );
+  }
 
   void main() {
-    // each point resolves on its own schedule, left to right
     float r = smoothstep(aDelay, aDelay + 0.38, uProgress);
     vResolved = r;
-    vBand = aBand;
     vSeed = aSeed;
+    vBand = min(1.0, abs(aOff) / 0.42);
 
-    vec3 pos = mix(aNoise, aCurve, r);
+    // --- the measured state: ride the curve, never stop ---
+    float speed = uFlow * (0.55 + aSeed * 0.9);
+    float t = fract(aT + uTime * speed);
 
-    // drift: wide and restless while unresolved, a small breath after
-    float amp = mix(0.085, 0.012, r);
-    pos.x += sin(uTime * 0.42 + aSeed * 6.283) * amp;
-    pos.y += cos(uTime * 0.37 + aSeed * 4.712) * amp;
-    pos.z += sin(uTime * 0.29 + aSeed * 9.424) * amp * 1.6;
+    float x = (t - 0.5) * SPAN;
+    float s = t * t * t * (t * (t * 6.0 - 15.0) + 10.0);   // smootherstep
+    float y = -2.15 + s * 3.35 + aOff;
+    float z = aOff * 1.7;
+
+    // the band breathes like a ribbon in water
+    y += sin(t * 5.5 + uTime * 0.7 + aSeed * 6.283) * 0.085;
+    z += cos(t * 4.2 + uTime * 0.52 + aSeed * 3.14) * 0.22;
+
+    vec3 curve = vec3(x, y, z);
+
+    // fade at the wrap so nothing pops in or out at the ends
+    vFade = smoothstep(0.0, 0.07, t) * (1.0 - smoothstep(0.90, 1.0, t));
+
+    // --- the unmeasured state: a cloud that churns ---
+    vec3 cloud = aNoise + swirl(aNoise * 0.6, uTime) * 0.34;
+
+    vec3 pos = mix(cloud, curve, r);
 
     // the field leans toward the cursor, which gives it depth
     pos.x += uPointer.x * (0.05 + pos.z * 0.08);
@@ -57,9 +87,8 @@ const VERT = /* glsl */`
     vec4 mv = modelViewMatrix * vec4(pos, 1.0);
     gl_Position = projectionMatrix * mv;
 
-    // resolved points tighten; unresolved ones stay soft and bokeh-ish
-    float s = mix(2.5, 1.25, r) * uSize * (1.0 + aSeed * 0.5);
-    gl_PointSize = s * (9.0 / -mv.z);
+    float sz = mix(2.5, 1.3, r) * uSize * (1.0 + aSeed * 0.5);
+    gl_PointSize = sz * (9.0 / -mv.z);
   }
 `
 
@@ -69,27 +98,27 @@ const FRAG = /* glsl */`
   varying float vResolved;
   varying float vBand;
   varying float vSeed;
+  varying float vFade;
 
   void main() {
     vec2 c = gl_PointCoord - 0.5;
     float d = length(c);
     if (d > 0.5) discard;
 
-    // soft round falloff, tighter once resolved
     float edge = mix(0.5, 0.34, vResolved);
     float a = smoothstep(0.5, edge * 0.1, d);
 
-    // ember while scattered, gold along the trace once it lands
-    vec3 ember = vec3(0.49, 0.13, 0.03);
-    vec3 orange = vec3(1.0, 0.42, 0.21);
-    vec3 gold = vec3(1.0, 0.78, 0.55);
+    vec3 ember  = vec3(0.49, 0.13, 0.03);
+    vec3 orange = vec3(1.00, 0.42, 0.21);
+    vec3 gold   = vec3(1.00, 0.78, 0.55);
 
     vec3 col = mix(ember, orange, vResolved);
-    // the closer a point sits to the centre of the trace, the hotter
     col = mix(col, gold, vResolved * pow(1.0 - vBand, 2.2) * 0.62);
 
     float bright = mix(0.42, 1.70, vResolved) * (0.62 + vSeed * 0.38);
-    gl_FragColor = vec4(col * bright, a * mix(0.45, 1.0, vResolved));
+    float fade = mix(1.0, vFade, vResolved);
+
+    gl_FragColor = vec4(col * bright, a * mix(0.45, 1.0, vResolved) * fade);
   }
 `
 
@@ -102,13 +131,13 @@ export default function SignalField() {
 
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
     const small = innerWidth < 860
-    const COUNT = small ? 7000 : 17000
+    const COUNT = small ? 9000 : 18000
 
     let renderer: THREE.WebGLRenderer
     try {
       renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true, powerPreference: 'high-performance' })
     } catch {
-      return // no webgl: the CSS gradient behind this is the fallback
+      return // no webgl: the gradient and grain behind this carry it
     }
 
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
@@ -121,19 +150,16 @@ export default function SignalField() {
     camera.position.z = 7.2
     // the type owns the left of the frame, the field the right
     camera.position.x = small ? -0.1 : -1.85
-    // On a phone there is no left and right to split, so the field
-    // drops into the lower third and the words keep the top.
+    // on a phone there is no left and right, so the field drops low
     camera.position.y = small ? 1.45 : 0
 
-    const noise = new Float32Array(COUNT * 3)
-    const curve = new Float32Array(COUNT * 3)
-    const delay = new Float32Array(COUNT)
-    const seed = new Float32Array(COUNT)
-    const band = new Float32Array(COUNT)
+    const aT = new Float32Array(COUNT)
+    const aOff = new Float32Array(COUNT)
+    const aSeed = new Float32Array(COUNT)
+    const aDelay = new Float32Array(COUNT)
+    const aNoise = new Float32Array(COUNT * 3)
 
-    const SPAN_X = 7.4
     const rnd = () => Math.random()
-    // box-muller, so the trace has a dense core and a soft edge
     const gauss = () => {
       const u = Math.max(1e-6, rnd())
       return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rnd())
@@ -141,39 +167,31 @@ export default function SignalField() {
 
     for (let i = 0; i < COUNT; i++) {
       const t = i / (COUNT - 1)
-      const x = (t - 0.5) * SPAN_X
-
-      // unmeasured: a cloud with no shape
-      noise[i * 3] = (rnd() - 0.5) * SPAN_X * 1.12
-      noise[i * 3 + 1] = (rnd() - 0.5) * 4.6
-      noise[i * 3 + 2] = (rnd() - 0.5) * 5.0
-
-      // measured: the curve the points were always describing
-      // smootherstep: flat at the ends, steep through the middle, so the
-      // tail stays below the paragraph and the climb happens in clear air
-      const s = t * t * t * (t * (t * 6 - 15) + 10)
-      const spread = gauss() * 0.17
-      curve[i * 3] = x + gauss() * 0.05
-      curve[i * 3 + 1] = -2.15 + s * 3.35 + spread
-      curve[i * 3 + 2] = gauss() * 0.3
-
-      band[i] = Math.min(1, Math.abs(spread) / 0.42)
-      delay[i] = t * 0.5 + rnd() * 0.22     // resolves left to right
-      seed[i] = rnd()
+      aT[i] = rnd()                      // spread around the loop
+      aOff[i] = gauss() * 0.17           // dense core, soft edge
+      aSeed[i] = rnd()
+      aDelay[i] = t * 0.5 + rnd() * 0.22 // resolves left to right
+      aNoise[i * 3] = (rnd() - 0.5) * SPAN * 1.12
+      aNoise[i * 3 + 1] = (rnd() - 0.5) * 4.6
+      aNoise[i * 3 + 2] = (rnd() - 0.5) * 5.0
     }
 
     const geo = new THREE.BufferGeometry()
-    geo.setAttribute('position', new THREE.BufferAttribute(noise.slice(), 3))
-    geo.setAttribute('aNoise', new THREE.BufferAttribute(noise, 3))
-    geo.setAttribute('aCurve', new THREE.BufferAttribute(curve, 3))
-    geo.setAttribute('aDelay', new THREE.BufferAttribute(delay, 1))
-    geo.setAttribute('aSeed', new THREE.BufferAttribute(seed, 1))
-    geo.setAttribute('aBand', new THREE.BufferAttribute(band, 1))
+    // three needs a position attribute for its bounds; the shader
+    // never reads it, every point is placed from the ones below
+    geo.setAttribute('position', new THREE.BufferAttribute(aNoise.slice(), 3))
+    geo.setAttribute('aNoise', new THREE.BufferAttribute(aNoise, 3))
+    geo.setAttribute('aT', new THREE.BufferAttribute(aT, 1))
+    geo.setAttribute('aOff', new THREE.BufferAttribute(aOff, 1))
+    geo.setAttribute('aSeed', new THREE.BufferAttribute(aSeed, 1))
+    geo.setAttribute('aDelay', new THREE.BufferAttribute(aDelay, 1))
+    geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 12)
 
     const uniforms = {
       uTime: { value: 0 },
       uProgress: { value: reduced ? 1 : 0 },
       uSize: { value: small ? 1.5 : 1.0 },
+      uFlow: { value: reduced ? 0 : 0.045 },   // one traverse ~22s
       uPointer: { value: new THREE.Vector2(0, 0) },
     }
 
