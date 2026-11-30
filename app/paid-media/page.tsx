@@ -4,6 +4,7 @@ import Footer from '../components/Footer'
 import MediaPanel from '../components/MediaPanel'
 import PhaseFlow from '../components/PhaseFlow'
 import AuditPreview from '../components/AuditPreview'
+import CostCorrection from '../components/CostCorrection'
 import './paid-media.css'
 import '../landing.css'
 import './pm-rebuild.css'
@@ -72,6 +73,12 @@ export default function PaidMediaPage() {
             me, I am the one in the account.
           </p>
 
+          <CostCorrection />
+        </div>
+      </section>
+
+      <section className="pm2-record">
+        <div className="pm2-wrap">
           <dl className="pm2-figures">
             {FIGURES.map(([num, label]) => (
               <div className="pm2-figure" key={label}>

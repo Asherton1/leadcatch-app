@@ -39,15 +39,17 @@
 
 /* ---------------- hero ---------------- */
 
-.pm2 .pm2-hero { padding: 10rem 0 4rem; }
+.pm2 .pm2-hero { padding: 8rem 0 4rem; }
 
 .pm2 .pm2-headline {
   font-size: clamp(2.5rem, 6vw, 5.25rem);
   font-weight: 800;
   line-height: 1.0;
   letter-spacing: -0.045em;
-  margin: 0 0 2rem;
-  max-width: 15ch;
+  margin: 0 0 1.75rem;
+  /* wide enough to break in two lines, not three: the correction
+     below has to reach the fold with its labels attached */
+  max-width: 19ch;
   text-wrap: balance;
 }
 
@@ -60,14 +62,17 @@
 }
 
 /* The track record, stated once, up front, instead of buried in a
-   paragraph three screens down. */
+   paragraph three screens down. It sits under the correction rather
+   than in the hero, so the first screen makes one point. */
+.pm2 .pm2-record {
+  padding: 3.5rem 0 4.5rem;
+}
+
 .pm2 .pm2-figures {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 2.5rem;
-  margin: 4.5rem 0 0;
-  padding-top: 2.5rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  margin: 0;
 }
 
 .pm2 .pm2-figure { margin: 0; }
@@ -281,7 +286,8 @@
   .pm2 .pm2-prose p,
   .pm2 .pm2-cta-sub { max-width: 100%; }
 
-  .pm2 .pm2-figures { margin-top: 3rem; padding-top: 2rem; gap: 1.75rem; }
+  .pm2 .pm2-record { padding: 2.5rem 0 3rem; }
+  .pm2 .pm2-figures { gap: 1.75rem; }
   .pm2 .pm2-figure-label { max-width: 100%; }
 
   /* The margin label becomes a heading above its section. */
