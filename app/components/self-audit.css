@@ -1,0 +1,257 @@
+/* ------------------------------------------------------------------
+   THE PAGE AUDITING ITSELF
+
+   A status bar along the bottom while you read, inline corrections
+   that strike out the confident wording and replace it, and a verdict
+   that collects what the pass turned up. The texture is deliberately
+   denser and more technical than the rest of the site: this page is
+   about being inside an account, so it should feel like a tool
+   running rather than a brochure.
+   ------------------------------------------------------------------ */
+
+/* ---------- inline corrections ---------- */
+
+.sa-fix {
+  position: relative;
+  display: inline;
+  white-space: normal;
+}
+
+.sa-wrong {
+  color: #74747c;
+  text-decoration: line-through;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1.5px;
+  transition: text-decoration-color .35s ease, color .35s ease, opacity .35s ease;
+}
+
+.sa-fix.is-on .sa-wrong {
+  color: #4a4a52;
+  text-decoration-color: #ff6b35;
+}
+
+/* Grows out of nothing so the sentence re-flows as it is corrected,
+   which is the whole effect. */
+.sa-right {
+  display: inline-block;
+  max-width: 0;
+  overflow: hidden;
+  vertical-align: bottom;
+  white-space: nowrap;
+  opacity: 0;
+  color: #fff;
+  font-weight: 600;
+  box-shadow: inset 0 -2px 0 rgba(255, 107, 53, 0.45);
+  transition: max-width .5s cubic-bezier(.22, 1, .36, 1), opacity .3s ease .12s;
+}
+
+.sa-fix.is-on .sa-right {
+  max-width: 34ch;
+  opacity: 1;
+  margin-left: 0.4ch;
+}
+
+/* ---------- the status bar ---------- */
+
+.sa-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  pointer-events: none;
+  transform: translateY(100%);
+  opacity: 0;
+  transition: transform .4s cubic-bezier(.22, 1, .36, 1), opacity .3s ease;
+}
+.sa-bar.is-on { transform: none; opacity: 1; }
+
+.sa-bar-in {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0.7rem 2.5rem 0.75rem;
+  border-top: 1px solid rgba(255, 107, 53, 0.22);
+  background: rgba(10, 10, 11, 0.86);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.04em;
+}
+
+/* the bar spans the window, the content keeps the page measure */
+.sa-bar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(10, 10, 11, 0.86);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+  z-index: -1;
+}
+
+.sa-bar-run {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #ff6b35;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  flex: 0 0 auto;
+}
+
+.sa-bar-pip {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ff6b35;
+  animation: sa-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes sa-pulse {
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(255, 107, 53, 0.5); }
+  50%      { opacity: .45; box-shadow: 0 0 0 5px rgba(255, 107, 53, 0); }
+}
+
+.sa-bar-acct {
+  color: #5e5e66;
+  flex: 0 0 auto;
+}
+
+.sa-bar-latest {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: #c8c8ce;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  animation: sa-in .4s ease both;
+}
+
+@keyframes sa-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: none; }
+}
+
+.sa-bar-count {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.15rem;
+}
+.sa-bar-count b { color: #ff6b35; font-weight: 700; font-size: 0.8125rem; }
+.sa-bar-count i { color: #5e5e66; font-style: normal; }
+
+/* ---------- the verdict ---------- */
+
+.sa-verdict {
+  margin: 3rem 0 0;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 14px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.025), rgba(255, 255, 255, 0.006));
+  overflow: hidden;
+  transition: border-color .5s ease;
+}
+.sa-verdict.is-complete { border-color: rgba(255, 107, 53, 0.3); }
+
+.sa-verdict-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 1.1rem 1.5rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.sa-verdict-label {
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #ff6b35;
+}
+
+.sa-verdict-count {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.6875rem;
+  color: #5e5e66;
+  white-space: nowrap;
+}
+
+.sa-verdict-list {
+  list-style: none;
+  margin: 0;
+  padding: 0.5rem 0;
+  counter-reset: none;
+}
+
+.sa-verdict-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.7rem 1.5rem;
+  animation: sa-in .45s ease both;
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
+
+.sa-verdict-n {
+  flex: 0 0 auto;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.6875rem;
+  color: #ff6b35;
+}
+
+.sa-verdict-text {
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: #c8c8ce;
+}
+
+.sa-verdict-empty .sa-verdict-text { color: #5e5e66; }
+
+.sa-verdict-foot {
+  margin: 0;
+  padding: 1.25rem 1.5rem 1.4rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  font-size: 0.875rem;
+  line-height: 1.7;
+  color: #6f6f78;
+  max-width: 68ch;
+}
+
+/* ---------- narrow ---------- */
+
+@media (max-width: 860px) {
+  .sa-bar-in {
+    gap: 0.75rem;
+    padding: 0.6rem 1.25rem 0.65rem;
+    font-size: 0.625rem;
+  }
+  /* no room for all four on a phone: the account name goes */
+  .sa-bar-acct { display: none; }
+
+  .sa-verdict-head,
+  .sa-verdict-list li,
+  .sa-verdict-foot { padding-left: 1.1rem; padding-right: 1.1rem; }
+  .sa-verdict-text { font-size: 0.875rem; }
+
+  /* the correction wraps rather than running off the screen */
+  .sa-right { white-space: normal; }
+  .sa-fix.is-on .sa-right { max-width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sa-bar,
+  .sa-wrong,
+  .sa-right,
+  .sa-verdict { transition: none; }
+  .sa-bar-pip { animation: none; }
+  .sa-bar-latest,
+  .sa-verdict-list li { animation: none; }
+}

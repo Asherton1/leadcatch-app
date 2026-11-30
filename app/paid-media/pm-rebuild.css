@@ -301,6 +301,14 @@
   .pm2 .pm2-cta-btn { width: 100%; justify-content: center; }
 }
 
+/* The status bar sits over the bottom of the page while it runs, so
+   the last section needs room to clear it. */
+.pm2 .pm2-cta { padding-bottom: 9rem; }
+
+@media (max-width: 860px) {
+  .pm2 .pm2-cta { padding-bottom: 7rem; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .pm2 .pm2-cta-btn { transition: none; }
 }

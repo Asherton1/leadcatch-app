@@ -5,6 +5,7 @@ import MediaPanel from '../components/MediaPanel'
 import PhaseFlow from '../components/PhaseFlow'
 import AuditPreview from '../components/AuditPreview'
 import CostCorrection from '../components/CostCorrection'
+import { SelfAudit, Fix, AuditTotal, Verdict } from '../components/SelfAudit'
 import './paid-media.css'
 import '../landing.css'
 import './pm-rebuild.css'
@@ -58,8 +59,10 @@ function Section({ label, children }: { label: string; children: React.ReactNode
 
 export default function PaidMediaPage() {
   return (
+    <SelfAudit>
     <div className="pm-page pm2">
       <BlogNav />
+      <AuditTotal n={6} />
 
       <section className="pm2-hero">
         <div className="pm2-wrap">
@@ -95,13 +98,26 @@ export default function PaidMediaPage() {
         <div className="pm2-prose">
           <p>
             Almost every account I open has the same problem, and it is never the
-            creative. The tracking is incomplete, so the reporting is confident and
-            false.
+            creative. The dashboard says{' '}
+            <Fix
+              id="f1"
+              wrong="performance is healthy"
+              right="performance is unmeasured"
+              finding="Conversion tag fires on page load, not on submit"
+            />
+            , because the tracking is incomplete and the reporting is confident
+            about it.
           </p>
           <p>
-            Traffic looks healthy. Spend is going out. And the number that should
-            tell you whether any of it worked is either missing, double counted, or
-            measuring something that is not a customer.
+            Spend is going out. The number that should tell you whether any of it
+            worked is{' '}
+            <Fix
+              id="f2"
+              wrong="your cost per lead"
+              right="a count of button clicks"
+              finding="Two tags counting the same lead twice"
+            />
+            , and nobody has checked it since the day it was installed.
           </p>
         </div>
 
@@ -123,7 +139,14 @@ export default function PaidMediaPage() {
           <p>
             Before anything gets restructured, the measurement gets fixed. Conversion
             tracking that fires on the actions that matter, values attached to them,
-            and reporting that separates cost per lead from cost per client.{' '}
+            and reporting that separates{' '}
+            <Fix
+              id="f3"
+              wrong="cost per lead"
+              right="cost per client"
+              finding="No value attached to any conversion"
+            />
+            {' '}from what a signed client actually costs.{' '}
             <strong>
               Those two numbers frequently point in opposite directions, and the gap
               between them is where budgets quietly disappear.
@@ -143,9 +166,15 @@ export default function PaidMediaPage() {
         </div>
         <div className="pm2-prose" style={{ marginTop: '2.25rem' }}>
           <p>
-            The common thread is that volume is the wrong goal. Four of the right
-            people beats a hundred of the wrong ones, and most accounts are optimised
-            to produce the hundred because that is the number the reporting rewards.
+            The common thread is that volume is the wrong goal. Most accounts are
+            optimised to produce{' '}
+            <Fix
+              id="f4"
+              wrong="a hundred of the wrong people"
+              right="four of the right ones"
+              finding="Budget running to a campaign with no recorded outcome"
+            />
+            , because the first number is the one the reporting rewards.
           </p>
         </div>
       </Section>
@@ -161,15 +190,22 @@ export default function PaidMediaPage() {
           </p>
         </div>
         <div className="pm2-exhibit"><AuditPreview /></div>
+        <Verdict />
       </Section>
 
       <Section label="The cadence">
         <h2 className="pm2-h2">What a month looks like.</h2>
         <div className="pm2-prose">
           <p>
-            Most of the work is small and continuous. Accounts get reviewed several
-            times a week rather than once before a report is due: search terms, bids,
-            creative fatigue, budget that stopped earning its place.
+            Most of the work is small and continuous. Accounts get looked at{' '}
+            <Fix
+              id="f5"
+              wrong="once a month before the report"
+              right="several times a week"
+              finding="Phone calls from ads not tracked at all"
+            />
+            : search terms, bids, creative fatigue, budget that stopped earning its
+            place.
           </p>
           <p>
             You get a written report monthly covering spend, what it produced, and
@@ -225,8 +261,14 @@ export default function PaidMediaPage() {
             After a decade of buying media I kept running into the same wall: every
             number an ad platform learns from starts at the moment somebody presses
             submit. The people who filled in half a form and left were invisible to
-            every system, the CRM and the analytics and the platforms doing the
-            optimising. So the campaigns were being optimised against a fraction of
+            every system, the CRM and the analytics and{' '}
+            <Fix
+              id="f6"
+              wrong="the platforms doing the optimising"
+              right="the algorithm you are paying to learn"
+              finding="Platforms optimising against a fraction of real demand"
+            />
+            . So the campaigns were being optimised against a fraction of
             real demand, and there was no way to fix that from inside an ad account.
             It had to be built.
           </p>
@@ -254,5 +296,6 @@ export default function PaidMediaPage() {
 
       <Footer />
     </div>
+    </SelfAudit>
   )
 }
