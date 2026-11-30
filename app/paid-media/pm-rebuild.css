@@ -290,7 +290,14 @@
   .pm2 .pm2-wrap { padding: 0 1.25rem; }
   .pm2 .pm2-headline { font-size: clamp(2.5rem, 11vw, 4rem); }
 
-  .pm2 .pm2-hero { padding: 7rem 0 6rem; }
+  /* Centring a short block in a full-height hero leaves a quarter of
+     the screen empty above the first word, which reads as a loading
+     state rather than composition. On a phone the words sit near the
+     top and the field owns the space underneath them. */
+  .pm2 .pm2-hero {
+    justify-content: flex-start;
+    padding: 8.5rem 0 5rem;
+  }
   .pm2 .pm2-correct { padding: 3rem 0 0; }
   .pm2 .pm2-section { padding: 3.5rem 0; }
   .pm2 .pm2-cta { padding: 4.5rem 0; }
