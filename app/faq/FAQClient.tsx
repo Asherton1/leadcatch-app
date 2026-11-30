@@ -54,6 +54,7 @@ export default function FAQClient() {
   const searchRef = useRef<HTMLInputElement | null>(null)
   const panelRef = useRef<HTMLDivElement | null>(null)
   const catsRef = useRef<HTMLElement | null>(null)
+  const [pill, setPill] = useState<{ x: number; y: number; w: number; h: number } | null>(null)
 
   const q = query.trim().toLowerCase()
   const searching = q.length > 0
@@ -75,6 +76,47 @@ export default function FAQClient() {
       c => c.faqs.filter(f => f.q.toLowerCase().includes(q) || f.a.toLowerCase().includes(q)).length
     )
   }, [q])
+
+  /* The indicator behind the chosen category slides to it, the same
+   * way the pricing picker's does. The items are not a uniform size
+   * here (some names wrap, and the list turns into a sideways strip on
+   * a phone), so this measures the real button instead of assuming a
+   * step. scrollLeft puts it in the strip's own coordinates, since the
+   * indicator scrolls with the content. */
+  useEffect(() => {
+    const nav = catsRef.current
+    if (!nav) return
+
+    let raf = 0
+    const measure = () => {
+      raf = 0
+      const btn = nav.querySelectorAll<HTMLElement>('.fq-cat-btn')[cat]
+      if (!btn) return
+      const n = nav.getBoundingClientRect()
+      const b = btn.getBoundingClientRect()
+      setPill({
+        x: Math.round(b.left - n.left + nav.scrollLeft),
+        y: Math.round(b.top - n.top + nav.scrollTop),
+        w: Math.round(b.width),
+        h: Math.round(b.height),
+      })
+    }
+    const schedule = () => { if (!raf) raf = requestAnimationFrame(measure) }
+
+    measure()
+    addEventListener('resize', schedule)
+    const ro = new ResizeObserver(schedule)
+    ro.observe(nav)
+    // The names rewrap when the font lands, which moves every row.
+    const settle = [120, 600].map(ms => setTimeout(schedule, ms))
+
+    return () => {
+      cancelAnimationFrame(raf)
+      settle.forEach(clearTimeout)
+      ro.disconnect()
+      removeEventListener('resize', schedule)
+    }
+  }, [cat, searching])
 
   // "/" focuses the search, Esc clears it.
   useEffect(() => {
@@ -181,6 +223,16 @@ export default function FAQClient() {
       <section className="fq-body">
         <div className="fq-wrap fq-layout">
           <nav className="fq-cats" aria-label="FAQ categories" ref={catsRef}>
+            {/* sits behind the buttons and slides between them */}
+            <span
+              className={'fq-cat-pill' + (pill && !searching ? ' is-ready' : '')}
+              aria-hidden="true"
+              style={pill ? {
+                transform: `translate3d(${pill.x}px, ${pill.y}px, 0)`,
+                width: pill.w,
+                height: pill.h,
+              } : undefined}
+            />
             {faqCategories.map((c, i) => {
               const n = hits ? hits[i] : c.faqs.length
               return (

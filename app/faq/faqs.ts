@@ -75,7 +75,7 @@ export const faqCategories: FAQCategory[] = [
       },
       {
         q: 'How do you handle GDPR and CCPA?',
-        a: 'ReCapture blocks EU, UK, and Swiss visitors entirely, so no data from those regions is captured in the first place. For California and elsewhere: we honour recognised consent platforms including OneTrust, Cookiebot, and CookieYes, support deletion requests within 72 hours, keep full audit logs, and never sell, rent, or share captured data with third parties. A DPA is available. We are not lawyers and this is not legal advice \u2014 if you operate in a regulated jurisdiction, have your counsel review our trust page.',
+        a: 'ReCapture blocks EU, UK, and Swiss visitors entirely, so no data from those regions is captured in the first place. For California and elsewhere: we honour recognised consent platforms including OneTrust, Cookiebot, and CookieYes, support deletion requests within 72 hours, keep full audit logs, and never sell, rent, or share captured data with third parties. A DPA is available. We are not lawyers and this is not legal advice. If you operate in a regulated jurisdiction, have your counsel review our trust page.',
       },
       {
         q: 'Who owns the lead data?',
@@ -133,7 +133,7 @@ export const faqCategories: FAQCategory[] = [
     faqs: [
       {
         q: 'How does the AI voice callback work?',
-        a: 'This feature is currently in beta. When a high-value lead abandons your form, our AI agent calls them within 60 seconds using the phone number they entered. The voice is natural, the script is custom to your business, and the goal is to either book the appointment on the call or warm them up for your team. The feature is in beta \u2014 built and tested, but not yet run on live traffic, so we are not going to quote you a conversion figure we cannot stand behind.',
+        a: 'This feature is currently in beta. When a high-value lead abandons your form, our AI agent calls them within 60 seconds using the phone number they entered. The voice is natural, the script is custom to your business, and the goal is to either book the appointment on the call or warm them up for your team. The feature is in beta, built and tested, but not yet run on live traffic, so we are not going to quote you a conversion figure we cannot stand behind.',
       },
       {
         q: 'What exactly does Marissa say to my leads?',
@@ -166,7 +166,7 @@ export const faqCategories: FAQCategory[] = [
     faqs: [
       {
         q: 'What does the Pro plan actually cover?',
-        a: 'One website. Every page on it, every form on it, and every landing page under that domain is included \u2014 the script is installed once and covers the whole site. If you are running ten landing pages for different practice areas or campaigns, those are all part of the same plan. Pro is scoped to a single domain; a second website or multiple physical locations is where Enterprise starts.',
+        a: 'One website. Every page on it, every form on it, and every landing page under that domain is included: the script is installed once and covers the whole site. If you are running ten landing pages for different practice areas or campaigns, those are all part of the same plan. Pro is scoped to a single domain; a second website or multiple physical locations is where Enterprise starts.',
       },
       {
         q: 'How does this work across multiple locations?',
@@ -314,7 +314,7 @@ export const faqCategories: FAQCategory[] = [
       },
       {
         q: "What's a typical recovery rate?",
-        a: 'Honestly, nobody can tell you before you run it \u2014 recovery rate depends on your offer, how fast you follow up, and how far people got in the form before they left. Anyone quoting you a number up front is guessing. Run the trial and you will have your own figure rather than someone else\u2019s.',
+        a: 'Honestly, nobody can tell you before you run it. Recovery rate depends on your offer, how fast you follow up, and how far people got in the form before they left. Anyone quoting you a number up front is guessing. Run the trial and you will have your own figure rather than someone else\u2019s.',
       },
       {
         q: "Who's behind ReCapture?",
