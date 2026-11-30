@@ -12,18 +12,22 @@ import './faq-rebuild.css'
 import { faqCategories } from './faqs'
 
 /**
- * The FAQ, reset in the same language as the rest of the site.
+ * The FAQ as a help centre, not a scroll.
  *
- * The content and the behaviour were already right: 68 answers in nine
- * categories, a search that filters as you type, and a rail that keeps
- * up with where you are. What was wrong was everything around them. A
- * graph-paper grid ran behind the whole page, giant ghost numerals sat
- * behind each category heading and collided with its own label, and
- * the hero was centred while every other page on the site is set left.
+ * It used to stack all nine categories into one seven-screen page with
+ * a rail that chased your scroll position. You had to travel past
+ * sixty answers you did not want to reach the one you did, and the
+ * rail existed only to make that survivable.
  *
- * All of that is gone. The accordion now uses the same plus mark the
- * pricing page uses for its feature list, so opening a thing to read
- * more about it looks the same everywhere.
+ * Now the categories are a list and the panel beside them shows one
+ * category at a time. Nothing scrolls past you, the rail has a job
+ * (choosing, not tracking), and the page is about a screen and a half
+ * instead of seven. Search cuts across all of them and takes over the
+ * panel while you are typing.
+ *
+ * Every category stays in the DOM and inactive ones are hidden in CSS
+ * rather than unmounted, so all 67 answers are still in the HTML for
+ * crawlers. The FAQPage JSON-LD in page.tsx carries the full set too.
  */
 
 function Highlight({ text, term }: { text: string; term: string }) {
@@ -44,51 +48,33 @@ function Highlight({ text, term }: { text: string; term: string }) {
 const TOTAL = faqCategories.reduce((n, c) => n + c.faqs.length, 0)
 
 export default function FAQClient() {
+  const [cat, setCat] = useState(0)
   const [openKey, setOpenKey] = useState<string | null>('0-0')
-  const [active, setActive] = useState(0)
   const [query, setQuery] = useState('')
-  const sectionRefs = useRef<(HTMLElement | null)[]>([])
   const searchRef = useRef<HTMLInputElement | null>(null)
+  const panelRef = useRef<HTMLDivElement | null>(null)
+  const catsRef = useRef<HTMLElement | null>(null)
 
   const q = query.trim().toLowerCase()
   const searching = q.length > 0
 
-  const toggle = (key: string) => setOpenKey(openKey === key ? null : key)
-
-  const filtered = useMemo(() => {
-    if (!q) return faqCategories
-    return faqCategories
-      .map(cat => ({
-        ...cat,
-        faqs: cat.faqs.filter(
-          f => f.q.toLowerCase().includes(q) || f.a.toLowerCase().includes(q)
-        ),
-      }))
-      .filter(cat => cat.faqs.length > 0)
+  const matches = useMemo(() => {
+    if (!q) return []
+    return faqCategories.flatMap(c =>
+      c.faqs
+        .filter(f => f.q.toLowerCase().includes(q) || f.a.toLowerCase().includes(q))
+        .map(f => ({ ...f, cat: c.name }))
+    )
   }, [q])
 
-  const resultCount = useMemo(
-    () => filtered.reduce((n, c) => n + c.faqs.length, 0),
-    [filtered]
-  )
-
-  // Rail keeps up with where you are, browse mode only.
-  useEffect(() => {
-    if (searching) return
-    const obs = new IntersectionObserver(
-      entries => {
-        entries.forEach(e => {
-          if (e.isIntersecting) {
-            const idx = Number((e.target as HTMLElement).dataset.idx)
-            if (!Number.isNaN(idx)) setActive(idx)
-          }
-        })
-      },
-      { rootMargin: '-25% 0px -65% 0px', threshold: 0 }
+  // Per-category hit counts, so the list tells you where the answer is
+  // instead of making you check each one.
+  const hits = useMemo(() => {
+    if (!q) return null
+    return faqCategories.map(
+      c => c.faqs.filter(f => f.q.toLowerCase().includes(q) || f.a.toLowerCase().includes(q)).length
     )
-    sectionRefs.current.forEach(el => el && obs.observe(el))
-    return () => obs.disconnect()
-  }, [searching])
+  }, [q])
 
   // "/" focuses the search, Esc clears it.
   useEffect(() => {
@@ -106,13 +92,18 @@ export default function FAQClient() {
     return () => removeEventListener('keydown', onKey)
   }, [])
 
-  const jump = (idx: number) => {
-    setActive(idx)
-    const el = sectionRefs.current[idx]
-    if (!el) return
-    // Clear the sticky nav so the heading lands below it, not under it.
-    const NAV_OFFSET = 110
-    scrollTo({ top: el.getBoundingClientRect().top + scrollY - NAV_OFFSET, behavior: 'smooth' })
+  const pick = (i: number) => {
+    setCat(i)
+    setOpenKey(`${i}-0`)
+    if (matchMedia('(max-width: 860px)').matches) {
+      // The list is a sideways strip here, so a chip you tapped at the
+      // edge should come into the middle rather than stay half cut off.
+      const chip = catsRef.current?.children[i] as HTMLElement | undefined
+      chip?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' })
+      // And the answers are below the strip, so go to them.
+      const el = panelRef.current
+      if (el) scrollTo({ top: el.getBoundingClientRect().top + scrollY - 80, behavior: 'smooth' })
+    }
   }
 
   const row = (
@@ -120,6 +111,7 @@ export default function FAQClient() {
     key: string,
     isOpen: boolean,
     onToggle: (() => void) | null,
+    label?: string,
   ) => (
     <div className={'fq-row' + (isOpen ? ' is-open' : '')} key={key}>
       {onToggle ? (
@@ -130,6 +122,7 @@ export default function FAQClient() {
       ) : (
         <div className="fq-q fq-q-static">
           <span className="fq-q-text"><Highlight text={faq.q} term={query} /></span>
+          {label && <span className="fq-row-cat">{label}</span>}
         </div>
       )}
       <div className="fq-a-wrap">
@@ -185,81 +178,89 @@ export default function FAQClient() {
         </div>
       </section>
 
-      {searching ? (
-        <section className="fq-results">
-          <div className="fq-wrap">
-            <p className="fq-count">
-              {resultCount === 0
-                ? `Nothing matches “${query}”`
-                : `${resultCount} answer${resultCount === 1 ? '' : 's'} for “${query}”`}
-            </p>
-
-            {resultCount === 0 ? (
-              <div className="fq-empty">
-                <p>
-                  That one is not written down yet. It is probably quicker over a
-                  call than over email.
-                </p>
-                <a
-                  href="https://cal.com/userecapture"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="fq-cta-link"
+      <section className="fq-body">
+        <div className="fq-wrap fq-layout">
+          <nav className="fq-cats" aria-label="FAQ categories" ref={catsRef}>
+            {faqCategories.map((c, i) => {
+              const n = hits ? hits[i] : c.faqs.length
+              return (
+                <button
+                  key={c.name}
+                  className={
+                    'fq-cat-btn' +
+                    (!searching && cat === i ? ' is-on' : '') +
+                    (searching && n === 0 ? ' is-empty' : '')
+                  }
+                  onClick={() => { setQuery(''); pick(i) }}
+                  aria-current={!searching && cat === i}
                 >
-                  Book a 15-minute demo <span aria-hidden="true">&rarr;</span>
-                </a>
-              </div>
-            ) : (
-              filtered.map(cat => (
-                <div className="fq-cat" key={cat.name}>
-                  <h2 className="fq-cat-title">{cat.name}</h2>
+                  <span className="fq-cat-name">{c.name}</span>
+                  <span className="fq-cat-count">{n}</span>
+                </button>
+              )
+            })}
+          </nav>
+
+          <div className="fq-panel" ref={panelRef}>
+            {searching ? (
+              <>
+                <p className="fq-panel-head">
+                  <span className="fq-panel-title">
+                    {matches.length === 0
+                      ? `Nothing matches “${query}”`
+                      : `${matches.length} answer${matches.length === 1 ? '' : 's'} for “${query}”`}
+                  </span>
+                </p>
+
+                {matches.length === 0 ? (
+                  <div className="fq-empty">
+                    <p>
+                      That one is not written down yet. It is probably quicker over
+                      a call than over email.
+                    </p>
+                    <a
+                      href="https://cal.com/userecapture"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="fq-cta-link"
+                    >
+                      Book a 15-minute demo <span aria-hidden="true">&rarr;</span>
+                    </a>
+                  </div>
+                ) : (
                   <div className="fq-list">
-                    {cat.faqs.map((faq, i) => row(faq, cat.name + i, true, null))}
+                    {matches.map((f, i) => row(f, 'm' + i, true, null, f.cat))}
+                  </div>
+                )}
+              </>
+            ) : (
+              faqCategories.map((c, ci) => (
+                <div
+                  className={'fq-pane' + (cat === ci ? ' is-on' : '')}
+                  key={c.name}
+                  /* kept in the DOM, hidden in CSS, so the answers stay
+                     crawlable even when the pane is not the active one */
+                  aria-hidden={cat !== ci}
+                >
+                  <p className="fq-panel-head">
+                    <span className="fq-panel-title">{c.name}</span>
+                    <span className="fq-panel-count">
+                      {c.faqs.length} question{c.faqs.length === 1 ? '' : 's'}
+                    </span>
+                  </p>
+                  <div className="fq-list">
+                    {c.faqs.map((faq, fi) => {
+                      const key = `${ci}-${fi}`
+                      return row(faq, key, openKey === key, () =>
+                        setOpenKey(openKey === key ? null : key))
+                    })}
                   </div>
                 </div>
               ))
             )}
           </div>
-        </section>
-      ) : (
-        <section className="fq-browse">
-          <div className="fq-wrap fq-layout">
-            <aside className="fq-rail" aria-label="FAQ categories">
-              <div className="fq-rail-sticky">
-                {faqCategories.map((cat, i) => (
-                  <button
-                    key={cat.name}
-                    className={'fq-rail-item' + (active === i ? ' is-active' : '')}
-                    onClick={() => jump(i)}
-                  >
-                    <span className="fq-rail-name">{cat.name}</span>
-                    <span className="fq-rail-count">{cat.faqs.length}</span>
-                  </button>
-                ))}
-              </div>
-            </aside>
-
-            <div className="fq-content">
-              {faqCategories.map((cat, catIdx) => (
-                <section
-                  key={cat.name}
-                  className="fq-cat"
-                  data-idx={catIdx}
-                  ref={el => { sectionRefs.current[catIdx] = el }}
-                >
-                  <h2 className="fq-cat-title">{cat.name}</h2>
-                  <div className="fq-list">
-                    {cat.faqs.map((faq, faqIdx) => {
-                      const key = `${catIdx}-${faqIdx}`
-                      return row(faq, key, openKey === key, () => toggle(key))
-                    })}
-                  </div>
-                </section>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
+        </div>
+      </section>
 
       <section className="fq-cta">
         <div className="fq-wrap">

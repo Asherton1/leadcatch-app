@@ -123,82 +123,86 @@
 }
 .fq .fq-search-clear:hover { color: #ff6b35; }
 
-/* ---------------- browse layout ---------------- */
+/* ---------------- the help centre ---------------- */
 
-.fq .fq-browse,
-.fq .fq-results { padding: 4rem 0 6rem; }
+.fq .fq-body { padding: 4rem 0 6rem; }
 
 .fq .fq-layout {
   display: grid;
-  grid-template-columns: 15rem minmax(0, 1fr);
-  gap: 5rem;
+  grid-template-columns: 17rem minmax(0, 1fr);
+  gap: 4.5rem;
   align-items: start;
 }
 
-.fq .fq-rail-sticky {
+/* ---- the category list ---- */
+
+.fq .fq-cats {
   position: sticky;
   top: 6.5rem;
   display: flex;
   flex-direction: column;
-  gap: 0.1rem;
 }
 
-.fq .fq-rail-item {
+.fq .fq-cat-btn {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 1rem;
   width: 100%;
-  padding: 0.6rem 0 0.6rem 0.9rem;
+  padding: 0.75rem 0.9rem 0.75rem 1rem;
   border: 0;
-  border-left: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 9px;
   background: none;
   font-family: inherit;
   text-align: left;
   cursor: pointer;
-  transition: border-color .22s ease;
+  transition: background .2s ease;
 }
+.fq .fq-cat-btn:hover { background: rgba(255, 255, 255, 0.035); }
+.fq .fq-cat-btn:focus-visible { outline: 2px solid #ff6b35; outline-offset: -2px; }
 
-.fq .fq-rail-name {
+.fq .fq-cat-name {
   font-size: 0.9375rem;
   line-height: 1.4;
-  color: #74747c;
-  transition: color .22s ease;
+  color: #8a8a92;
+  transition: color .2s ease;
 }
 
-.fq .fq-rail-count {
+.fq .fq-cat-count {
   font-family: var(--font-geist-mono), ui-monospace, monospace;
   font-size: 0.6875rem;
   color: #3f3f46;
-  transition: color .22s ease;
+  transition: color .2s ease;
 }
 
-.fq .fq-rail-item:hover .fq-rail-name { color: #c8c8ce; }
+.fq .fq-cat-btn.is-on {
+  background: rgba(255, 107, 53, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(255, 107, 53, 0.3);
+}
+.fq .fq-cat-btn.is-on .fq-cat-name { color: #ff6b35; font-weight: 600; }
+.fq .fq-cat-btn.is-on .fq-cat-count { color: #ff6b35; }
 
-.fq .fq-rail-item.is-active { border-left-color: #ff6b35; }
-.fq .fq-rail-item.is-active .fq-rail-name { color: #fff; font-weight: 600; }
-.fq .fq-rail-item.is-active .fq-rail-count { color: #ff6b35; }
+/* While searching, the counts become hit counts and a category with
+   nothing in it says so rather than looking clickable. */
+.fq .fq-cat-btn.is-empty { opacity: 0.35; }
 
-.fq .fq-rail-item:focus-visible { outline: 2px solid #ff6b35; outline-offset: 2px; }
+/* ---- the panel ---- */
 
-/* ---------------- categories ---------------- */
+/* Only the chosen pane is shown, but every pane stays in the document
+   so the answers are still in the HTML. */
+.fq .fq-pane { display: none; }
+.fq .fq-pane.is-on { display: block; }
 
-.fq .fq-cat { padding-bottom: 4rem; }
-.fq .fq-cat:last-child { padding-bottom: 0; }
-
-/* A short orange tick, the same mark the other pages use, instead of a
-   giant numeral sitting behind the words. */
-.fq .fq-cat-title {
-  position: relative;
-  margin: 0 0 0.5rem;
+.fq .fq-panel-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin: 0 0 1.5rem;
   padding-top: 1.35rem;
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: #ff6b35;
+  position: relative;
 }
-.fq .fq-cat-title::before {
+.fq .fq-panel-head::before {
   content: '';
   position: absolute;
   top: 0;
@@ -206,6 +210,33 @@
   width: 2.25rem;
   height: 1px;
   background: #ff6b35;
+}
+
+.fq .fq-panel-title {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #ff6b35;
+}
+
+.fq .fq-panel-count {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.6875rem;
+  color: #5e5e66;
+  white-space: nowrap;
+}
+
+/* In search results each row says which category it came from. */
+.fq .fq-row-cat {
+  flex: 0 0 auto;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.625rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #5e5e66;
+  white-space: nowrap;
+  margin-top: 0.3rem;
 }
 
 /* ---------------- the rows ---------------- */
@@ -286,12 +317,6 @@
 
 /* ---------------- search results ---------------- */
 
-.fq .fq-count {
-  margin: 0 0 2.5rem;
-  font-size: 0.9375rem;
-  color: #74747c;
-}
-
 .fq .fq-mark {
   background: rgba(255, 107, 53, 0.2);
   color: #fff;
@@ -311,9 +336,9 @@
   max-width: 46ch;
 }
 
-/* In results mode every answer is already open, so the rows do not
-   need the plus mark and the static question is not a button. */
-.fq .fq-results .fq-a-wrap { grid-template-rows: 1fr; }
+/* In results mode every answer is already open and the question is
+   not a button. */
+.fq .fq-q-static + .fq-a-wrap { grid-template-rows: 1fr; }
 
 /* ---------------- cta ---------------- */
 
@@ -384,15 +409,14 @@
 /* ---------------- responsive ---------------- */
 
 @media (max-width: 1080px) {
-  .fq .fq-layout { grid-template-columns: 12rem minmax(0, 1fr); gap: 3rem; }
+  .fq .fq-layout { grid-template-columns: 14rem minmax(0, 1fr); gap: 2.5rem; }
 }
 
 @media (max-width: 860px) {
   .fq .fq-wrap { padding: 0 1.25rem; }
 
   .fq .fq-hero { padding: 6.5rem 0 3rem; }
-  .fq .fq-browse,
-  .fq .fq-results { padding: 2.5rem 0 4rem; }
+  .fq .fq-body { padding: 2.5rem 0 4rem; }
   .fq .fq-cta { padding: 4.5rem 0; }
 
   .fq .fq-headline,
@@ -401,13 +425,34 @@
   .fq .fq-cta-sub { max-width: 100%; }
   .fq .fq-search { max-width: 100%; }
 
-  /* No room for a rail beside the answers, and a row of nine category
-     chips above them is just a second thing to scroll past. The search
-     is the way through on a phone. */
-  .fq .fq-layout { grid-template-columns: 1fr; gap: 0; }
-  .fq .fq-rail { display: none; }
+  /* The list goes above the panel and scrolls sideways, so choosing a
+     topic still costs one tap and no vertical room. */
+  .fq .fq-layout { grid-template-columns: 1fr; gap: 1.75rem; }
 
-  .fq .fq-cat { padding-bottom: 3rem; }
+  .fq .fq-cats {
+    position: static;
+    flex-direction: row;
+    gap: 0.5rem;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    padding-bottom: 0.5rem;
+    margin: 0 -1.25rem;
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
+    scrollbar-width: none;
+  }
+  .fq .fq-cats::-webkit-scrollbar { display: none; }
+
+  .fq .fq-cat-btn {
+    flex: 0 0 auto;
+    width: auto;
+    scroll-snap-align: start;
+    gap: 0.5rem;
+    padding: 0.6rem 0.85rem;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  }
+  .fq .fq-cat-name { font-size: 0.875rem; white-space: nowrap; }
   .fq .fq-q { gap: 1.25rem; padding: 1.15rem 0; }
   .fq .fq-q-text { font-size: 1rem; }
   .fq .fq-a-inner p { padding-right: 0; font-size: 0.9375rem; }
@@ -421,8 +466,8 @@
   .fq .fq-a-wrap,
   .fq .fq-mark-icon,
   .fq .fq-q-text,
-  .fq .fq-rail-item,
-  .fq .fq-rail-name,
+  .fq .fq-cat-btn,
+  .fq .fq-cat-name,
   .fq .fq-cta-primary,
   .fq .fq-cta-link { transition: none; }
 }
