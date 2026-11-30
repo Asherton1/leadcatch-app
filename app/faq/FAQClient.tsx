@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useRef, useMemo, type MouseEvent } from 'react'
+import { useState, useEffect, useRef, useMemo } from 'react'
 import Link from 'next/link'
 import BlogNav from '../components/BlogNav'
 import Footer from '../components/Footer'
@@ -8,8 +8,23 @@ import RelatedPages from '../components/RelatedPages'
 import ScrollReveal from '../components/ScrollReveal'
 import '../blog/blog.css'
 import '../landing.css'
-import './faq.css'
+import './faq-rebuild.css'
 import { faqCategories } from './faqs'
+
+/**
+ * The FAQ, reset in the same language as the rest of the site.
+ *
+ * The content and the behaviour were already right: 68 answers in nine
+ * categories, a search that filters as you type, and a rail that keeps
+ * up with where you are. What was wrong was everything around them. A
+ * graph-paper grid ran behind the whole page, giant ghost numerals sat
+ * behind each category heading and collided with its own label, and
+ * the hero was centred while every other page on the site is set left.
+ *
+ * All of that is gone. The accordion now uses the same plus mark the
+ * pricing page uses for its feature list, so opening a thing to read
+ * more about it looks the same everywhere.
+ */
 
 function Highlight({ text, term }: { text: string; term: string }) {
   if (!term) return <>{text}</>
@@ -18,15 +33,15 @@ function Highlight({ text, term }: { text: string; term: string }) {
   return (
     <>
       {parts.map((p, i) =>
-        p.toLowerCase() === term.toLowerCase() ? (
-          <mark key={i} className="faq-mark">{p}</mark>
-        ) : (
-          <span key={i}>{p}</span>
-        )
+        p.toLowerCase() === term.toLowerCase()
+          ? <mark key={i} className="fq-mark">{p}</mark>
+          : <span key={i}>{p}</span>
       )}
     </>
   )
 }
+
+const TOTAL = faqCategories.reduce((n, c) => n + c.faqs.length, 0)
 
 export default function FAQClient() {
   const [openKey, setOpenKey] = useState<string | null>('0-0')
@@ -43,13 +58,13 @@ export default function FAQClient() {
   const filtered = useMemo(() => {
     if (!q) return faqCategories
     return faqCategories
-      .map((cat) => ({
+      .map(cat => ({
         ...cat,
         faqs: cat.faqs.filter(
-          (f) => f.q.toLowerCase().includes(q) || f.a.toLowerCase().includes(q)
+          f => f.q.toLowerCase().includes(q) || f.a.toLowerCase().includes(q)
         ),
       }))
-      .filter((cat) => cat.faqs.length > 0)
+      .filter(cat => cat.faqs.length > 0)
   }, [q])
 
   const resultCount = useMemo(
@@ -57,12 +72,12 @@ export default function FAQClient() {
     [filtered]
   )
 
-  // scroll-spy for the rail (browse mode only)
+  // Rail keeps up with where you are, browse mode only.
   useEffect(() => {
     if (searching) return
     const obs = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((e) => {
+      entries => {
+        entries.forEach(e => {
           if (e.isIntersecting) {
             const idx = Number((e.target as HTMLElement).dataset.idx)
             if (!Number.isNaN(idx)) setActive(idx)
@@ -71,11 +86,11 @@ export default function FAQClient() {
       },
       { rootMargin: '-25% 0px -65% 0px', threshold: 0 }
     )
-    sectionRefs.current.forEach((el) => el && obs.observe(el))
+    sectionRefs.current.forEach(el => el && obs.observe(el))
     return () => obs.disconnect()
   }, [searching])
 
-  // keyboard: "/" focuses search, Esc clears
+  // "/" focuses the search, Esc clears it.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const tag = (document.activeElement as HTMLElement | null)?.tagName
@@ -87,52 +102,62 @@ export default function FAQClient() {
         searchRef.current?.blur()
       }
     }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    addEventListener('keydown', onKey)
+    return () => removeEventListener('keydown', onKey)
   }, [])
 
   const jump = (idx: number) => {
     setActive(idx)
     const el = sectionRefs.current[idx]
     if (!el) return
-    // Offset for the sticky nav so the heading lands just below it, not under it.
+    // Clear the sticky nav so the heading lands below it, not under it.
     const NAV_OFFSET = 110
-    const y = el.getBoundingClientRect().top + window.scrollY - NAV_OFFSET
-    window.scrollTo({ top: y, behavior: 'smooth' })
-    // Temporary highlight so it's obvious which section you landed on.
-    el.classList.remove('faq-cat-flash')
-    // force reflow so the animation restarts even on repeat clicks
-    void el.offsetWidth
-    el.classList.add('faq-cat-flash')
-    window.setTimeout(() => el.classList.remove('faq-cat-flash'), 1600)
+    scrollTo({ top: el.getBoundingClientRect().top + scrollY - NAV_OFFSET, behavior: 'smooth' })
   }
 
-  const handleGlow = (e: MouseEvent<HTMLDivElement>) => {
-    const el = e.currentTarget
-    const r = el.getBoundingClientRect()
-    el.style.setProperty('--mx', `${e.clientX - r.left}px`)
-    el.style.setProperty('--my', `${e.clientY - r.top}px`)
-  }
+  const row = (
+    faq: { q: string; a: string },
+    key: string,
+    isOpen: boolean,
+    onToggle: (() => void) | null,
+  ) => (
+    <div className={'fq-row' + (isOpen ? ' is-open' : '')} key={key}>
+      {onToggle ? (
+        <button className="fq-q" onClick={onToggle} aria-expanded={isOpen}>
+          <span className="fq-q-text">{faq.q}</span>
+          <span className="fq-mark-icon" aria-hidden="true" />
+        </button>
+      ) : (
+        <div className="fq-q fq-q-static">
+          <span className="fq-q-text"><Highlight text={faq.q} term={query} /></span>
+        </div>
+      )}
+      <div className="fq-a-wrap">
+        <div className="fq-a-inner">
+          <p>{onToggle ? faq.a : <Highlight text={faq.a} term={query} />}</p>
+        </div>
+      </div>
+    </div>
+  )
 
   return (
-    <div className="faq-page">
+    <div className="faq-page fq">
       <BlogNav />
       <ScrollReveal />
 
-      {/* Hero */}
-      <section className="faq-hero">
-        <div className="faq-hero-inner">
-          <p className="faq-hero-eyebrow">FAQ</p>
-          <h1 className="faq-hero-headline">
-            <span className="faq-hero-headline-primary">Frequently asked.</span>{' '}
-            <span className="faq-hero-headline-muted">Honestly answered.</span>
+      <section className="fq-hero">
+        <div className="fq-wrap">
+          <p className="fq-eyebrow">FAQ</p>
+          <h1 className="fq-headline">
+            Frequently asked. <span className="fq-muted">Honestly answered.</span>
           </h1>
-          <p className="faq-hero-sub">
-            Everything about ReCapture: setup, the AI voice callback, compliance, and billing. No fluff.
+          <p className="fq-sub">
+            Setup, the AI voice callback, compliance, billing. {TOTAL} answers, and
+            none of them dodge the question.
           </p>
 
-          <div className="faq-search">
-            <span className="faq-search-icon" aria-hidden="true">
+          <div className="fq-search">
+            <span className="fq-search-icon" aria-hidden="true">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <circle cx="11" cy="11" r="8" />
                 <line x1="21" y1="21" x2="16.65" y2="16.65" />
@@ -142,143 +167,117 @@ export default function FAQClient() {
               ref={searchRef}
               type="text"
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search questions…"
-              aria-label="Search FAQ"
+              onChange={e => setQuery(e.target.value)}
+              placeholder={`Search ${TOTAL} questions`}
+              aria-label="Search the FAQ"
             />
             {query ? (
-              <button className="faq-search-clear" onClick={() => setQuery('')} aria-label="Clear search">
+              <button className="fq-search-clear" onClick={() => setQuery('')} aria-label="Clear search">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <line x1="18" y1="6" x2="6" y2="18" />
                   <line x1="6" y1="6" x2="18" y2="18" />
                 </svg>
               </button>
             ) : (
-              <span className="faq-search-hint" aria-hidden="true">/</span>
+              <span className="fq-search-hint" aria-hidden="true">/</span>
             )}
           </div>
         </div>
       </section>
 
       {searching ? (
-        /* ── Search results ── */
-        <div className="faq-results">
-          <p className="faq-results-count">
-            {resultCount === 0
-              ? `No matches for “${query}”`
-              : `${resultCount} result${resultCount === 1 ? '' : 's'} for “${query}”`}
-          </p>
+        <section className="fq-results">
+          <div className="fq-wrap">
+            <p className="fq-count">
+              {resultCount === 0
+                ? `Nothing matches “${query}”`
+                : `${resultCount} answer${resultCount === 1 ? '' : 's'} for “${query}”`}
+            </p>
 
-          {resultCount === 0 ? (
-            <div className="faq-empty">
-              <p>Nothing matched that. The answer might be quicker over a quick call.</p>
-              <a href="https://cal.com/userecapture" target="_blank" rel="noopener noreferrer" className="faq-cta-primary">
-                Book a 15-min demo
-              </a>
-            </div>
-          ) : (
-            filtered.map((cat) => (
-              <section className="faq-cat" key={cat.name}>
-                <h2 className="faq-cat-title">
-                  <span className="faq-cat-title-bar" />
-                  {cat.name}
-                </h2>
-                <div className="faq-list">
-                  {cat.faqs.map((faq, i) => (
-                    <div className="faq-item is-open faq-item-static" key={i} onMouseMove={handleGlow}>
-                      <div className="faq-q faq-q-static">
-                        <span className="faq-q-text"><Highlight text={faq.q} term={query} /></span>
-                      </div>
-                      <div className="faq-a-wrap">
-                        <div className="faq-a-inner">
-                          <p><Highlight text={faq.a} term={query} /></p>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </section>
-            ))
-          )}
-        </div>
-      ) : (
-        /* ── Browse mode: two-column knowledge base ── */
-        <div className="faq-layout">
-          <aside className="faq-rail" aria-label="FAQ categories">
-            <div className="faq-rail-sticky">
-              {faqCategories.map((cat, i) => (
-                <button
-                  key={i}
-                  className={`faq-rail-item ${active === i ? 'is-active' : ''}`}
-                  onClick={() => jump(i)}
+            {resultCount === 0 ? (
+              <div className="fq-empty">
+                <p>
+                  That one is not written down yet. It is probably quicker over a
+                  call than over email.
+                </p>
+                <a
+                  href="https://cal.com/userecapture"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="fq-cta-link"
                 >
-                  <span className="faq-rail-name">{cat.name}</span>
-                  <span className="faq-rail-count">{cat.faqs.length}</span>
-                </button>
+                  Book a 15-minute demo <span aria-hidden="true">&rarr;</span>
+                </a>
+              </div>
+            ) : (
+              filtered.map(cat => (
+                <div className="fq-cat" key={cat.name}>
+                  <h2 className="fq-cat-title">{cat.name}</h2>
+                  <div className="fq-list">
+                    {cat.faqs.map((faq, i) => row(faq, cat.name + i, true, null))}
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </section>
+      ) : (
+        <section className="fq-browse">
+          <div className="fq-wrap fq-layout">
+            <aside className="fq-rail" aria-label="FAQ categories">
+              <div className="fq-rail-sticky">
+                {faqCategories.map((cat, i) => (
+                  <button
+                    key={cat.name}
+                    className={'fq-rail-item' + (active === i ? ' is-active' : '')}
+                    onClick={() => jump(i)}
+                  >
+                    <span className="fq-rail-name">{cat.name}</span>
+                    <span className="fq-rail-count">{cat.faqs.length}</span>
+                  </button>
+                ))}
+              </div>
+            </aside>
+
+            <div className="fq-content">
+              {faqCategories.map((cat, catIdx) => (
+                <section
+                  key={cat.name}
+                  className="fq-cat"
+                  data-idx={catIdx}
+                  ref={el => { sectionRefs.current[catIdx] = el }}
+                >
+                  <h2 className="fq-cat-title">{cat.name}</h2>
+                  <div className="fq-list">
+                    {cat.faqs.map((faq, faqIdx) => {
+                      const key = `${catIdx}-${faqIdx}`
+                      return row(faq, key, openKey === key, () => toggle(key))
+                    })}
+                  </div>
+                </section>
               ))}
             </div>
-          </aside>
-
-          <div className="faq-content">
-            {faqCategories.map((cat, catIdx) => (
-              <section
-                key={catIdx}
-                className="faq-cat"
-                data-idx={catIdx}
-                ref={(el) => {
-                  sectionRefs.current[catIdx] = el
-                }}
-              >
-                <h2 className="faq-cat-title">
-                  <span className="faq-cat-title-bar" />
-                  {cat.name}
-                </h2>
-                <div className="faq-list">
-                  {cat.faqs.map((faq, faqIdx) => {
-                    const key = `${catIdx}-${faqIdx}`
-                    const isOpen = openKey === key
-                    return (
-                      <div
-                        key={key}
-                        className={`faq-item ${isOpen ? 'is-open' : ''}`}
-                        onMouseMove={handleGlow}
-                      >
-                        <button className="faq-q" onClick={() => toggle(key)} aria-expanded={isOpen}>
-                          <span className="faq-q-text">{faq.q}</span>
-                          <span className="faq-chevron" aria-hidden="true">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                              <polyline points="6 9 12 15 18 9" />
-                            </svg>
-                          </span>
-                        </button>
-                        <div className="faq-a-wrap">
-                          <div className="faq-a-inner">
-                            <p>{faq.a}</p>
-                          </div>
-                        </div>
-                      </div>
-                    )
-                  })}
-                </div>
-              </section>
-            ))}
           </div>
-        </div>
+        </section>
       )}
 
-      {/* CTA */}
-      <section className="faq-cta">
-        <div className="faq-cta-inner">
-          <h2 className="faq-cta-headline">Still have questions?</h2>
-          <p className="faq-cta-sub">
-            Book a 15-minute demo and we&rsquo;ll walk through your specific setup.
+      <section className="fq-cta">
+        <div className="fq-wrap">
+          <h2 className="fq-cta-h">Still have questions?</h2>
+          <p className="fq-cta-sub">
+            Fifteen minutes on a call and we will walk through your specific setup.
           </p>
-          <div className="faq-cta-actions">
-            <a href="https://cal.com/userecapture" target="_blank" rel="noopener noreferrer" className="faq-cta-primary">
+          <div className="fq-cta-row">
+            <a
+              href="https://cal.com/userecapture"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="fq-cta-primary"
+            >
               Book a demo
             </a>
-            <Link href="/signup" className="faq-cta-secondary">
-              Start your 7-day free trial
+            <Link href="/signup" className="fq-cta-link">
+              Start your 7-day free trial <span aria-hidden="true">&rarr;</span>
             </Link>
           </div>
         </div>

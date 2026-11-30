@@ -343,7 +343,7 @@
 .pr-feat-mark::after { left: 5px; top: 0; width: 1px; height: 11px; }
 .pr-feat-btn:hover .pr-feat-mark { opacity: 1; }
 .pr-feat.is-open .pr-feat-mark { opacity: 1; transform: rotate(90deg); }
-.pr-feat.is-open .pr-feat-mark::after { opacity: 0; }
+.pr-feat.is-open .pr-feat-mark::before { opacity: 0; }
 
 .pr-feat-info {
   margin: 0.6rem 0 0;
