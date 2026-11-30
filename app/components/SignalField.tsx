@@ -26,6 +26,7 @@ const VERT = /* glsl */`
   uniform float uTime;
   uniform float uProgress;
   uniform float uSize;
+  uniform float uBoost;
   uniform float uFlow;
   uniform vec2  uPointer;
 
@@ -39,6 +40,7 @@ const VERT = /* glsl */`
   varying float vBand;
   varying float vSeed;
   varying float vFade;
+  varying float vBoost;
 
   const float SPAN = ${SPAN.toFixed(2)};
 
@@ -56,6 +58,7 @@ const VERT = /* glsl */`
     vResolved = r;
     vSeed = aSeed;
     vBand = min(1.0, abs(aOff) / 0.42);
+    vBoost = uBoost;
 
     // --- the measured state: ride the curve, never stop ---
     float speed = uFlow * (0.55 + aSeed * 0.9);
@@ -99,6 +102,7 @@ const FRAG = /* glsl */`
   varying float vBand;
   varying float vSeed;
   varying float vFade;
+  varying float vBoost;
 
   void main() {
     vec2 c = gl_PointCoord - 0.5;
@@ -115,7 +119,7 @@ const FRAG = /* glsl */`
     vec3 col = mix(ember, orange, vResolved);
     col = mix(col, gold, vResolved * pow(1.0 - vBand, 2.2) * 0.62);
 
-    float bright = mix(0.42, 1.70, vResolved) * (0.62 + vSeed * 0.38);
+    float bright = mix(0.42, 1.70, vResolved) * (0.62 + vSeed * 0.38) * vBoost;
     float fade = mix(1.0, vFade, vResolved);
 
     gl_FragColor = vec4(col * bright, a * mix(0.45, 1.0, vResolved) * fade);
@@ -131,7 +135,7 @@ export default function SignalField() {
 
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
     const small = innerWidth < 860
-    const COUNT = small ? 9000 : 18000
+    const COUNT = small ? 14000 : 18000
 
     let renderer: THREE.WebGLRenderer
     try {
@@ -151,7 +155,7 @@ export default function SignalField() {
     // the type owns the left of the frame, the field the right
     camera.position.x = small ? -0.1 : -1.85
     // on a phone there is no left and right, so the field drops low
-    camera.position.y = small ? 1.45 : 0
+    camera.position.y = small ? 0.95 : 0
 
     const aT = new Float32Array(COUNT)
     const aOff = new Float32Array(COUNT)
@@ -190,7 +194,8 @@ export default function SignalField() {
     const uniforms = {
       uTime: { value: 0 },
       uProgress: { value: reduced ? 1 : 0 },
-      uSize: { value: small ? 1.5 : 1.0 },
+      uSize: { value: small ? 2.05 : 1.0 },
+      uBoost: { value: small ? 1.35 : 1.0 },
       uFlow: { value: reduced ? 0 : 0.045 },   // one traverse ~22s
       uPointer: { value: new THREE.Vector2(0, 0) },
     }
