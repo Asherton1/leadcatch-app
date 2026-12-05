@@ -74,25 +74,34 @@ test('the tracker never stores free text', () => {
     'formData no longer filtered to classified contact fields')
 })
 
-test('the feature rail agrees with itself about how many tabs there are', () => {
-  // Three places hardcoded the count. The grid said six while the component
-  // rendered seven, so the last tab wrapped; then the panel order tied with
-  // the last tab and pushed it down again.
-  const tsx = read('app/components/FeatureShowcase.tsx')
+test('the feature rail cannot be orphaned by adding a feature', () => {
+  // Three places used to hardcode a tab count: the grid columns, a comment,
+  // and the panel's order. The grid said six while the component rendered
+  // seven, so the last tab wrapped; then the panel's order tied with the
+  // last tab and pushed it down again.
+  //
+  // The desktop layout does not count any more. The index is column one and
+  // the panel is told to span every row, so an eighth feature cannot
+  // orphan it. This asserts the layout stays count-independent rather than
+  // asserting a number that has to be kept in step by hand.
   const css = read('app/components/feature-showcase.css')
+  // deliberately not `1 / -1`: that resolves against the explicit grid,
+  // which declares no rows, so it collapses to row 1
+  assert.match(css, /\.fs \.fs-stage\s*\{[^}]*grid-row:\s*1\s*\/\s*span\s+\d+/,
+    'the panel no longer spans every row, so the number of tabs can orphan it again')
+  assert.doesNotMatch(css, /\.fs \.fs-stage\s*\{[^}]*grid-row:\s*1\s*\/\s*-1/,
+    'grid-row: 1 / -1 collapses to row 1 here, because no explicit rows are declared')
+  assert.match(css, /\.fs \.fs-tab\s*\{[^}]*grid-column:\s*1/,
+    'the tabs are no longer pinned to the index column')
+
+  // the mobile accordion still relies on order, and the panel must come last
+  const tsx = read('app/components/FeatureShowcase.tsx')
   const tabs = [...tsx.matchAll(/\{\s*key:\s*'[a-z]+',\s*n:\s*'\d+'/g)].length
   assert.ok(tabs > 0, 'no tabs parsed')
-
-  const cols = css.match(/grid-template-columns:\s*repeat\((\d+),\s*1fr\)/)
-  assert.ok(cols, 'rail grid-template-columns not found')
-  assert.equal(Number(cols[1]), tabs,
-    `the rail renders ${tabs} tabs but the grid declares ${cols[1]} columns`)
-
   const stage = css.match(/\.fs-stage\s*\{[^}]*order:\s*(\d+)/)
   assert.ok(stage, 'fs-stage order not found')
-  assert.equal(Number(stage[1]), tabs + 1,
-    `the panel's order is ${stage[1]} but with ${tabs} tabs it has to be ${tabs + 1}, ` +
-    'or it ties with the last tab and the DOM order puts it in front')
+  assert.ok(Number(stage[1]) > tabs,
+    `the panel's order is ${stage[1]} and there are ${tabs} tabs; on a phone it has to order after all of them`)
 })
 
 test('no page claims a feature that is only internal', () => {

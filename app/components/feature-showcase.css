@@ -507,3 +507,88 @@
   .fs-check { padding: 0.65rem 0; }
   .fs-check-q { font-size: 0.875rem; }
 }
+
+/* ==================================================================
+   STRUCTURE PASS
+
+   What was wrong, in order of how much it cost:
+
+   Everything in the panel was centred while every other rebuilt page on
+   this site is left set, and the same file already left-aligned it on a
+   phone. So the two layouts disagreed with each other and the worse one
+   was on the bigger screen.
+
+   Seven tabs in a thin horizontal strip, three of them wrapping to two
+   lines, reads as a browser tab bar. Seven two-word names want a column,
+   not a row.
+
+   A rounded panel holding a rounded table holding four more rounded
+   cards is three levels of the same box. The outer one carried no
+   information, so it goes.
+
+   The rail is now placed explicitly rather than by counting. An eighth
+   feature cannot orphan the panel, because the panel is told to span
+   every row rather than to sit after a number of them.
+   ================================================================== */
+
+@media (min-width: 861px) {
+  .fs { max-width: 1180px; }
+
+  /* index left, panel right */
+  .fs .fs-grid {
+    grid-template-columns: 13.5rem minmax(0, 1fr);
+    column-gap: 4rem;
+    border-top: 0;
+    margin-top: 3.25rem;
+    align-items: start;
+  }
+
+  .fs .fs-tab {
+    grid-column: 1;
+    padding: 0.85rem 0 0.85rem 1rem;
+    border-left: 1px solid rgba(255, 255, 255, 0.1);
+    transition: border-color .25s ease, padding-left .25s cubic-bezier(.22,1,.36,1);
+  }
+  .fs .fs-tab:hover { border-left-color: rgba(255, 255, 255, 0.3); padding-left: 1.3rem; }
+  .fs .fs-tab.is-on { border-left-color: #ff6b35; padding-left: 1.3rem; }
+
+  /* the old top bar belonged to a horizontal rail */
+  .fs .fs-tab::before { content: none; }
+
+  .fs .fs-tab-n { margin-bottom: 0.2rem; }
+  .fs .fs-tab-name { font-size: 0.9375rem; line-height: 1.35; }
+
+  /* Span every row, whatever the number of them.
+     NOT `1 / -1`: the -1 line resolves against the EXPLICIT grid, and no
+     grid-template-rows is declared here, so it collapsed to row 1 and the
+     panel stretched the first row instead of spanning all seven. The index
+     came out as one tab, a 550px hole, and the other six bunched at the
+     bottom. `span 99` covers any number of features and needs no count. */
+  .fs .fs-stage {
+    grid-column: 2;
+    grid-row: 1 / span 99;
+    padding-top: 0;
+    min-height: 0;
+  }
+
+  /* the rows size to the tabs rather than sharing out the panel's height */
+  .fs .fs-grid { grid-auto-rows: min-content; }
+
+  /* left set, like the rest of the site */
+  .fs .fs-kicker,
+  .fs .fs-h,
+  .fs .fs-p {
+    text-align: left;
+  }
+  .fs .fs-p { max-width: 62ch; margin-left: 0; margin-right: 0; }
+  .fs .fs-p-last { margin-left: 0; margin-right: 0; }
+  .fs .fs-h { max-width: 26ch; }
+
+  /* the panel entrance travelled 14px up on every switch, which is the
+     generic fade-and-rise. A sideways nudge matches the index sitting to
+     its left and reads as the panel coming from the thing you clicked. */
+  @keyframes fsIn {
+    from { opacity: 0; transform: translateX(10px); }
+    to   { opacity: 1; transform: none; }
+  }
+}

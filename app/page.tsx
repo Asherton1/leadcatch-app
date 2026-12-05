@@ -161,7 +161,6 @@ export default function LandingPage() {
               <span className="q">Most tools start at the submission.</span><br />
               This is everything around it.
             </h2>
-            <p className="dir-lede">Seven features, one at a time. Pick any of them.</p>
           </div>
           <FeatureShowcase />
         </div>
