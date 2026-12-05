@@ -92,8 +92,6 @@ export default function RecoverySequence() {
     const cards = Array.from(stage.querySelectorAll<HTMLElement>('.rseq-card'))
     const cardRows = cards.map(c => Array.from(c.querySelectorAll<HTMLElement>('[data-row]')))
     const dots = Array.from(rail.querySelectorAll<HTMLElement>('.rseq-dot'))
-    const labels = Array.from(rail.querySelectorAll<HTMLElement>('.rseq-dot-label'))
-    const fill = rail.querySelector<HTMLElement>('.rseq-rail-fill')
     const count = section.querySelector<HTMLElement>('.rseq-count b')
     const score = section.querySelector<HTMLElement>('[data-score]')
     const meter = section.querySelector<HTMLElement>('[data-meter]')
@@ -123,19 +121,19 @@ export default function RecoverySequence() {
         b.style.pointerEvents = op > 0.5 ? 'auto' : 'none'
       }
 
-      const frac = clamp01(s / LAST)
-      if (fill) fill.style.transform = `scaleX(${frac.toFixed(4)})`
+      const n = Math.min(LAST, Math.round(s))
 
+      /* Five segments, one per step. --p is how far through its own step
+         you are, so the segment you are on fills continuously as you
+         scrub rather than a marker hopping between positions. --on is
+         the three-level read: the step you are on is full strength, the
+         ones behind you stay lit but recede, the ones ahead are a track.
+         Nothing scales and nothing glows, so there is no blob. */
       for (let i = 0; i < dots.length; i++) {
-        const near = 1 - Math.min(1, Math.abs(s - i))
-        const passed = clamp01(s - i + 1)
-        dots[i].style.transform = `scale(${(1 + near * 1.05).toFixed(3)})`
-        dots[i].style.opacity = String(0.3 + passed * 0.7)
-        dots[i].style.setProperty('--glow', near.toFixed(3))
-        if (labels[i]) labels[i].style.color = `rgba(255,255,255,${(0.32 + near * 0.68).toFixed(3)})`
+        dots[i].style.setProperty('--p', clamp01(s - i + 1).toFixed(4))
+        dots[i].style.setProperty('--on', i === n ? '1' : '0.45')
       }
 
-      const n = Math.min(LAST, Math.round(s))
       if (n !== lastCount && count) {
         count.textContent = String(n + 1).padStart(2, '0')
         lastCount = n
@@ -182,9 +180,8 @@ export default function RecoverySequence() {
     }
 
     const clearInline = () => {
-      ;[...blocks, ...cards, ...dots, ...labels].forEach(el => el.removeAttribute('style'))
+      ;[...blocks, ...cards, ...dots].forEach(el => el.removeAttribute('style'))
       cardRows.flat().forEach(el => el.removeAttribute('style'))
-      if (fill) fill.removeAttribute('style')
       if (meter) meter.removeAttribute('style')
       if (chipLive) chipLive.removeAttribute('style')
       if (chipGone) chipGone.removeAttribute('style')
@@ -234,16 +231,10 @@ export default function RecoverySequence() {
                 they are: where you are in five steps. */}
             <div className="rseq-head">
               <p className="rseq-eyebrow">The recovery sequence</p>
-            <div className="rseq-rail" ref={railRef}>
-              <span className="rseq-rail-track" aria-hidden="true">
-                <i className="rseq-rail-fill" />
-              </span>
-              {STEPS.map((s, i) => (
-                <span
-                  key={s.kicker}
-                  className="rseq-dot"
-                  style={{ left: `${(i / (STEPS.length - 1)) * 100}%` }}
-                >
+            <div className="rseq-rail" ref={railRef} aria-hidden="true">
+              {STEPS.map(s => (
+                <span className="rseq-dot" key={s.kicker}>
+                  <i className="rseq-dot-fill" />
                   <span className="rseq-dot-label">{s.kicker}</span>
                 </span>
               ))}
