@@ -7,6 +7,7 @@ import AuditPreview from '../components/AuditPreview'
 import CostCorrection from '../components/CostCorrection'
 import { SelfAudit, Fix, AuditTotal, Verdict } from '../components/SelfAudit'
 import SignalField from '../components/SignalField'
+import FitSlats from '../components/FitSlats'
 import './paid-media.css'
 import '../landing.css'
 import './pm-rebuild.css'
@@ -33,16 +34,6 @@ const FIGURES: [string, string][] = [
   ['38', 'Long-term client relationships'],
   ['10+', 'Years buying media'],
   ['1', 'Person in your account'],
-]
-
-const VERTICALS = [
-  'Law firms',
-  'Med spas and aesthetics',
-  'Plastic surgery',
-  'Custom home builders',
-  'Luxury real estate',
-  'Property management',
-  'Dental and healthcare',
 ]
 
 const NOT = ['SEO', 'Social media management', 'Content calendars', 'Branding', 'Email marketing']
@@ -171,9 +162,7 @@ export default function PaidMediaPage() {
 
       <Section label="The fit">
         <h2 className="pm2-h2">Businesses where one customer is worth four or five figures.</h2>
-        <div className="pm2-set">
-          {VERTICALS.map(v => <span key={v}>{v}</span>)}
-        </div>
+        <FitSlats />
         <div className="pm2-prose" style={{ marginTop: '2.25rem' }}>
           <p>
             The common thread is that volume is the wrong goal. Most accounts are

@@ -1,0 +1,118 @@
+/* ------------------------------------------------------------------
+   FIT SLATS
+
+   The verticals were a two column list of seven words. A list of
+   industries is the least interesting thing a consultant can say, and
+   it was carrying none of the only thing that matters here: that he
+   knows how demand behaves in each of them.
+
+   Thin rectangles that open. Closed, the page reads as a short list.
+   Open, each one says the thing a practitioner knows and a brochure
+   does not. Same shape on a phone as on a desktop.
+   ------------------------------------------------------------------ */
+
+.fit {
+  margin: 2.25rem 0 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.fit-row { border-bottom: 1px solid rgba(255, 255, 255, 0.09); }
+
+.fit-head {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr) 1.25rem;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  padding: 1.05rem 0.25rem;
+  background: none;
+  border: 0;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
+  transition: padding-left .25s cubic-bezier(.22,1,.36,1);
+}
+.fit-head:hover { padding-left: 0.7rem; }
+.fit-row.is-open .fit-head { padding-left: 0.7rem; }
+.fit-head:focus-visible { outline: 2px solid #ff6b35; outline-offset: -2px; }
+
+.fit-n {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #3f3f46;
+  transition: color .25s ease;
+}
+.fit-row.is-open .fit-n,
+.fit-head:hover .fit-n { color: #ff6b35; }
+
+.fit-name {
+  font-size: clamp(1.0625rem, 1.7vw, 1.375rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #c8c8ce;
+  transition: color .25s ease;
+}
+.fit-row.is-open .fit-name,
+.fit-head:hover .fit-name { color: #fff; }
+
+/* the mark: a plus that becomes a minus. Hide the BEFORE bar, which is
+   the horizontal one, or rotating the vertical one leaves a vertical bar. */
+.fit-mark {
+  position: relative;
+  width: 1.25rem;
+  height: 1.25rem;
+  justify-self: end;
+}
+.fit-mark::before,
+.fit-mark::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  background: #5e5e66;
+  transition: transform .3s cubic-bezier(.22,1,.36,1), opacity .25s ease, background .25s ease;
+}
+.fit-mark::before { width: 11px; height: 1px; transform: translate(-50%, -50%); }
+.fit-mark::after  { width: 1px; height: 11px; transform: translate(-50%, -50%); }
+.fit-row.is-open .fit-mark::after { transform: translate(-50%, -50%) rotate(90deg); opacity: 0; }
+.fit-row.is-open .fit-mark::before { background: #ff6b35; }
+
+/* 0fr to 1fr, so it animates without measuring anything */
+.fit-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows .36s cubic-bezier(.22,1,.36,1);
+}
+.fit-row.is-open .fit-body { grid-template-rows: 1fr; }
+.fit-body > div { overflow: hidden; }
+
+.fit-copy {
+  padding: 0 0 1.35rem 3.5rem;
+  max-width: 62ch;
+}
+.fit-when {
+  margin: 0 0 0.6rem;
+  font-size: 1rem;
+  line-height: 1.65;
+  color: #c8c8ce;
+}
+.fit-so {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  color: #74747c;
+}
+
+@media (max-width: 760px) {
+  .fit-head { grid-template-columns: 2rem minmax(0, 1fr) 1.1rem; gap: 0.7rem; padding: 0.95rem 0.15rem; }
+  .fit-copy { padding-left: 2.7rem; padding-bottom: 1.1rem; }
+  .fit-when { font-size: 0.9375rem; }
+  .fit-so { font-size: 0.875rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fit-head, .fit-body, .fit-mark::before, .fit-mark::after { transition: none; }
+}

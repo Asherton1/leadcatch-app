@@ -482,3 +482,136 @@
   .rseq-score { font-size: 2.75rem; }
   .rseq-meter { height: 6px; }
 }
+
+/* ==================================================================
+   MATERIAL PASS
+
+   The choreography here was already right: one playhead, cards rising
+   and receding, copy travelling. What let it down was the surface. The
+   card was a flat fill with a flat 1px border and one big soft shadow,
+   which is a sticker floating on a background rather than an object in
+   a room, and against the particle field it read as a grey box.
+
+   Nothing below touches the playhead. It is all material.
+   ================================================================== */
+
+/* ---------- the card as a lit object ---------- */
+
+.rseq .rseq-card {
+  /* The flat border goes. A real edge catches more light at the top than
+     at the bottom, which is what tells you something is solid. */
+  border: 0;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0) 38%),
+    linear-gradient(168deg, #17171a 0%, #0e0e10 100%);
+  box-shadow:
+    /* contact: tight and dark, sits it on the surface */
+    0 2px 6px rgba(0, 0, 0, 0.6),
+    /* the room shadow it already had */
+    0 34px 90px rgba(0, 0, 0, 0.72),
+    /* the warm source this page is lit by, bottom left, very faint */
+    -18px 26px 70px rgba(255, 107, 53, 0.055);
+}
+
+/* the rim, drawn as a gradient so the top edge is brighter than the foot */
+.rseq .rseq-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    168deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0.07) 26%,
+    rgba(255, 255, 255, 0.03) 60%,
+    rgba(255, 107, 53, 0.10) 100%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+          mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* ---------- the rows ---------- */
+
+.rseq .rseq-field {
+  padding: 0.62rem 0;
+  /* a rule that fades out to the right, so the card does not read as a table */
+  border-bottom: 0;
+  background-image: linear-gradient(90deg, rgba(255, 255, 255, 0.085), rgba(255, 255, 255, 0));
+  background-size: 100% 1px;
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+}
+.rseq .rseq-field:last-child { background-image: none; }
+
+.rseq .rseq-field-value {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.005em;
+}
+
+/* ---------- the rail, as a timeline rather than a progress bar ---------- */
+
+.rseq .rseq-rail {
+  width: min(360px, 68%);
+  height: 1px;
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 0;
+}
+
+.rseq .rseq-rail-track { border-radius: 0; }
+
+/* a leading edge on the fill, so the eye knows which way time runs */
+.rseq .rseq-rail-fill {
+  border-radius: 0;
+  box-shadow: 0 0 10px 1px rgba(255, 107, 53, 0.55);
+}
+
+/* ticks, not dots. A tick reads as a measurement, a dot reads as a bullet. */
+/* Tall enough to read as a scale rather than a scratch. At 9px and 0.28
+   they disappeared into the background entirely. */
+.rseq .rseq-dot {
+  width: 1px;
+  height: 13px;
+  margin: -6px 0 0 0;
+  border-radius: 0;
+  opacity: 0.42;
+  box-shadow: none;
+}
+/* the first and last carry the ends of the measure, so they sit taller */
+.rseq .rseq-dot:first-of-type,
+.rseq .rseq-dot:last-of-type { height: 17px; margin-top: -8px; opacity: 0.6; }
+
+/* the one you are on gets the halo, and it is the only glow in the rail */
+.rseq .rseq-dot::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: #ff6b35;
+  opacity: var(--glow, 0);
+  box-shadow:
+    0 0 0 calc(var(--glow, 0) * 7px) rgba(255, 107, 53, calc(var(--glow, 0) * 0.14)),
+    0 0 calc(var(--glow, 0) * 14px) rgba(255, 107, 53, calc(var(--glow, 0) * 0.5));
+}
+
+/* ---------- one piece of furniture, not two stacked ---------- */
+
+.rseq .rseq-eyebrow,
+.rseq .rseq-count {
+  display: inline-block;
+  vertical-align: baseline;
+}
+.rseq .rseq-eyebrow { margin: 0 0.85rem 1.4rem 0; }
+.rseq .rseq-count { margin: 0 0 1.4rem; }
+
+@media (max-width: 860px) {
+  .rseq .rseq-rail { width: min(320px, 82%); }
+  .rseq .rseq-eyebrow { margin-right: 0.6rem; }
+}
