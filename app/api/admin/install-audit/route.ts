@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin as supabase } from '@/lib/supabase-admin'
 import { checkInstall, CLIENT_FIELDS, WINDOW_DAYS, SEV_ORDER, type HealthRow } from '@/lib/install-health'
+import { opsAlert } from '@/lib/ops-alert'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -58,6 +59,22 @@ export async function GET(req: NextRequest) {
     at_risk: rows.filter(r => r.severity === 'at_risk').length,
     healthy: rows.filter(r => r.severity === 'healthy').length,
     unknown: rows.filter(r => r.severity === 'unknown').length,
+  }
+
+  // Nightly mode: say nothing unless something is wrong. An audit that
+  // reports every morning gets filtered into a folder within a week.
+  if (req.nextUrl.searchParams.get('alert') === '1') {
+    const bad = rows.filter(r => r.severity === 'broken')
+    if (bad.length > 0) {
+      await opsAlert({
+        key: 'install_audit.broken',
+        message:
+          `${bad.length} install${bad.length === 1 ? ' is' : 's are'} not capturing:\n` +
+          bad.map(r => `  • *${r.name}* ${r.site ?? ''} — ${r.headline}`).join('\n'),
+        context: { audited: rows.length, broken: bad.length, at_risk: summary.at_risk },
+      })
+    }
+    return NextResponse.json({ audited: rows.length, broken: bad.length, alerted: bad.length > 0 })
   }
 
   if (req.nextUrl.searchParams.get('format') === 'text') {

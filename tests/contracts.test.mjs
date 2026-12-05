@@ -1,5 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { readdirSync, readFileSync } from 'node:fs'
 import { sources, read, linesOf } from './_helpers.mjs'
 
 /**
@@ -103,4 +104,36 @@ test('no page claims a feature that is only internal', () => {
   if (!sells) return
   const panel = sources().some(f => f.path === 'app/components/MeasurementIntegrity.tsx')
   assert.ok(panel, 'the site sells Measurement Integrity but the panel component is gone')
+})
+
+test('every scheduled job is actually scheduled somewhere', () => {
+  // Seven of eight were not, and nothing made that visible. Response Guard
+  // wrote guard_started_at on every hot lead and the escalation that is the
+  // whole feature had never run once. The weekly report sold on the pricing
+  // page had never been sent.
+  const manifest = JSON.parse(readFileSync(new URL('../cron-schedule.json', import.meta.url), 'utf8'))
+  const declared = new Set(manifest.jobs.map(j => j.path))
+  const onDisk = readdirSync(new URL('../app/api/cron/', import.meta.url))
+    .map(d => `/api/cron/${d}`)
+
+  const undeclared = onDisk.filter(p => !declared.has(p))
+  assert.deepEqual(undeclared, [],
+    'these cron routes exist with nothing recorded as scheduling them:\n  ' +
+    undeclared.join('\n  ') + '\nAdd them to cron-schedule.json, with the runner that actually calls them.')
+
+  for (const j of manifest.jobs) {
+    if (j.runner === 'inline') {
+      assert.ok(j.calledBy, `${j.path} is marked inline but does not say what calls it`)
+    } else {
+      assert.ok(j.schedule, `${j.path} has no schedule`)
+    }
+    assert.ok(j.why, `${j.path} does not say what it is for`)
+  }
+
+  // anything claiming the vercel runner has to really be in vercel.json
+  const vercel = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'))
+  const inVercel = new Set((vercel.crons ?? []).map(c => c.path))
+  for (const j of manifest.jobs.filter(j => j.runner === 'vercel')) {
+    assert.ok(inVercel.has(j.path), `${j.path} claims the vercel runner but is not in vercel.json`)
+  }
 })

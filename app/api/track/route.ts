@@ -6,6 +6,7 @@ import { sendFirstLeadCelebration } from '@/lib/onboarding-emails'
 import { sendEmailAlert } from '@/lib/email-alert'
 import { sendMetaConversion, sendGoogleConversion } from '@/lib/ad-conversions'
 import { openFinishSession, nextUnanswered } from '@/lib/finish-anywhere'
+import { opsAlert } from '@/lib/ops-alert'
 
 // Check do_not_contact list before firing recovery actions
 async function isOptedOut(clientId: string, phone: string | null, email: string | null): Promise<boolean> {
@@ -165,10 +166,13 @@ export async function POST(request: NextRequest) {
       // looking at it, so name the reason. An absent header is NOT an EU
       // visitor, it is us being unable to tell, and that case needs to be
       // visible rather than filed as a block.
-      console.warn('[track] geo gate refused capture', {
-        reason: country ? 'blocked_country' : 'country_header_missing',
-        country: country || null,
-      })
+      if (!country) {
+        void opsAlert({
+          key: 'track.country_header_missing',
+          level: 'warn',
+          message: 'Captures are being refused because the country header is absent. If this is constant, every capture is being dropped.',
+        })
+      }
       return NextResponse.json(
         {
           ok: true,
@@ -273,10 +277,11 @@ export async function POST(request: NextRequest) {
     })
 
     if (!matches) {
-      console.warn('[track] Domain enforcement: hostname not on allowlist', {
-        clientId: client.id,
-        requestHostname,
-        allowedDomains,
+      void opsAlert({
+        key: 'track.domain_not_allowed:' + requestHostname,
+        level: 'warn',
+        message: 'An install is posting from a hostname that is not on its allowed list. Every capture from it is being refused.',
+        context: { client: client.company_name ?? client.id, requestHostname, allowedDomains: allowedDomains.join(', ') },
       })
       return fail(
         {
@@ -409,6 +414,18 @@ export async function POST(request: NextRequest) {
     .single()
 
   if (leadError) {
+    // A lead that fails to save is the most expensive thing that can go
+    // wrong here, and until now it was a log line nobody read.
+    void opsAlert({
+      key: 'track.lead_upsert_failed',
+      message: 'A captured lead could not be saved. This lead is lost.',
+      context: {
+        client: client.company_name ?? client.id,
+        code: leadError.code,
+        error: leadError.message,
+        hint: leadError.hint,
+      },
+    })
     console.error('Lead upsert error:', {
       message: leadError.message,
       code: leadError.code,

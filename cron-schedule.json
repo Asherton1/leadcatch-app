@@ -1,0 +1,74 @@
+{
+  "_comment": [
+    "Where every scheduled job is actually scheduled. Seven of eight were not,",
+    "and nothing in the repo made that visible: Response Guard started a clock",
+    "in /api/track that nothing ever read, and the weekly report has never been",
+    "sent. tests/contracts.test.mjs fails if a route under app/api/cron exists",
+    "and is missing here, so the gap cannot reopen quietly.",
+    "",
+    "runner 'vercel' means vercel.json. Hobby allows two jobs at daily",
+    "frequency, which is why everything else runs elsewhere.",
+    "runner 'external' means an outside scheduler calling the URL with the",
+    "header: Authorization: Bearer <CRON_SECRET>",
+    "runner 'inline' means another part of the app calls it directly.",
+    "",
+    "Schedules are UTC. Central is UTC-6 in winter."
+  ],
+  "jobs": [
+    {
+      "path": "/api/cron/outreach-queue",
+      "runner": "vercel",
+      "schedule": "0 20 * * 1-5",
+      "why": "Ash's own prospecting send, weekdays"
+    },
+    {
+      "path": "/api/cron/send-emails",
+      "runner": "inline",
+      "calledBy": "lib/email.ts",
+      "why": "Fires per lead when a recovery email is due, not on a clock"
+    },
+    {
+      "path": "/api/cron/response-guard",
+      "runner": "external",
+      "schedule": "*/5 * * * *",
+      "why": "Escalates a hot lead nobody has marked contacted at 5, 15 and 30 minutes. Computes elapsed working minutes from guard_started_at, so a late run escalates correctly, just late."
+    },
+    {
+      "path": "/api/cron/follow-up-sequence",
+      "runner": "external",
+      "schedule": "0 * * * *",
+      "why": "Steps each lead through its follow-up sequence"
+    },
+    {
+      "path": "/api/cron/trial-reminders",
+      "runner": "external",
+      "schedule": "0 15 * * *",
+      "why": "Nudges trials before they lapse. 9am Central."
+    },
+    {
+      "path": "/api/cron/install-nudge",
+      "runner": "external",
+      "schedule": "0 16 * * *",
+      "why": "Chases accounts that signed up and never installed the snippet. 10am Central."
+    },
+    {
+      "path": "/api/cron/weekly-report",
+      "runner": "external",
+      "schedule": "0 14 * * 1",
+      "why": "The weekly client report sold on the pricing page. Monday 8am Central."
+    },
+    {
+      "path": "/api/cron/monday-outreach",
+      "runner": "external",
+      "schedule": "0 14 * * 1",
+      "why": "Ash's Monday prospecting. Monday 8am Central."
+    },
+    {
+      "path": "/api/admin/install-audit",
+      "runner": "external",
+      "schedule": "0 13 * * *",
+      "why": "Checks every install and speaks up only when one is broken. Add ?alert=1. 7am Central.",
+      "notAJob": true
+    }
+  ]
+}
