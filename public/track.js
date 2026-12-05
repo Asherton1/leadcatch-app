@@ -519,6 +519,46 @@
     { key: 'name',  type: null,    re: /\bname\b|full[\-_\s]?name|first[\-_\s]?name|last[\-_\s]?name/i, not: NOT_A_NAME_RE },
   ];
 
+  // The human wording of a field, for when the markup gives us nothing.
+  // Page builders name fields form_fields[field_364cccd] or input_7 and put
+  // the only readable words in a <label> or an aria-label. Without this the
+  // classifier returns 'other' for every field, named.email stays null, and
+  // send() refuses for want of a contact field: a live install that reports
+  // visitors and captures nothing, with no error anywhere.
+  function labelTextFor(el) {
+    try {
+      var lab = null;
+      if (el.id) {
+        var byFor = doc.querySelector('label[for="' + (win.CSS && CSS.escape ? CSS.escape(el.id) : el.id) + '"]');
+        if (byFor) lab = byFor.textContent;
+      }
+      if (!lab && el.closest) {
+        var wrap = el.closest('label');
+        if (wrap) lab = wrap.textContent;
+      }
+      if (!lab) lab = el.getAttribute('aria-label');
+      if (!lab) {
+        var ref = el.getAttribute('aria-labelledby');
+        if (ref) {
+          var t = doc.getElementById(ref);
+          if (t) lab = t.textContent;
+        }
+      }
+      // A long label is prose, not a field name. Cap it so a paragraph of
+      // help text cannot drag a field into the wrong class.
+      return lab ? String(lab).replace(/\s+/g, ' ').trim().slice(0, 60) : '';
+    } catch (e) { return ''; }
+  }
+
+  function classifyAgainst(hay) {
+    for (var i = 0; i < CLASSIFY.length; i++) {
+      var c = CLASSIFY[i];
+      if (c.not && c.not.test(hay)) continue;
+      if (c.re.test(hay)) return c.key;
+    }
+    return 'other';
+  }
+
   function classifyField(el) {
     var hay = [
       el.type || '',
@@ -527,12 +567,25 @@
       el.placeholder || '',
       el.getAttribute('autocomplete') || '',
     ].join(' ');
+
+    // The input type is the strongest signal there is and needs no guessing.
     for (var i = 0; i < CLASSIFY.length; i++) {
       var c = CLASSIFY[i];
-      if (c.not && c.not.test(hay)) continue;
-      if ((c.type && el.type === c.type) || c.re.test(hay)) return c.key;
+      if (c.type && el.type === c.type) return c.key;
     }
-    return 'other';
+
+    var byAttrs = classifyAgainst(hay);
+    if (byAttrs !== 'other') return byAttrs;
+
+    // Fallback only, and only for <input>. A <textarea> labelled "Tell us
+    // about your case, and include your email" would otherwise classify as
+    // email and store the whole free-text answer, which breaks the promise
+    // that free text is never stored, transmitted or forwarded.
+    if ((el.tagName || '').toUpperCase() !== 'INPUT') return 'other';
+
+    var label = labelTextFor(el);
+    if (!label) return 'other';
+    return classifyAgainst(hay + ' ' + label);
   }
 
   function sendBeacon(url, data) {
@@ -582,7 +635,12 @@
   var VIRTUAL_MAX_FIELDS = 15;   // above this we have climbed into page chrome
   var VIRTUAL_MAX_HOPS   = 10;
 
-  var SUBMIT_TEXT_RE = /\b(submit|send|request|book|schedule|apply|subscribe|continue|next|confirm|claim|reserve|get started|get a quote|get my|sign up|contact us)\b/i;
+  // A div-based form never fires 'submit', so this text is the only thing that
+  // tells a finished submission from an abandonment. Miss it and the person
+  // who just converted is filed as abandoned and chased with a recovery email.
+  // "Free Consultation" and "Request Appointment" are the two that cost real
+  // credibility on service-business forms, so the list stays generous.
+  var SUBMIT_TEXT_RE = /\b(submit|send|request|book|schedule|apply|subscribe|continue|next|confirm|claim|reserve|get started|get a quote|get my|sign up|contact us|consult|consultation|appointment|estimate|quote|register|enroll|enrol|download|let'?s talk|talk to|speak (?:to|with)|call me|text me|get in touch|check availability|find out)\b/i;
   var NOT_SUBMIT_RE  = /\b(cancel|clear|reset|back|previous|close|dismiss|remove|delete|log ?in|sign ?in|forgot)\b/i;
 
   function looksLikeSubmit(btn) {
@@ -725,7 +783,18 @@
       if (type !== 'other' && val) {
         if (type === 'name') {
           // Forms often split first and last. Keep both instead of overwriting.
-          var hay = ((el.name || '') + ' ' + (el.id || '') + ' ' + (el.getAttribute('autocomplete') || '')).toLowerCase();
+          // This has to read the label and the placeholder for the same reason
+          // classifyField does. On a hashed Elementor form the last-name input
+          // is form_fields[field_364cccd]: neither first nor last matched, so
+          // both inputs fell through to nameParts.full and the surname
+          // overwrote the given name. The lead arrived called "Carter".
+          var hay = (
+            (el.name || '') + ' ' +
+            (el.id || '') + ' ' +
+            (el.getAttribute('autocomplete') || '') + ' ' +
+            (el.placeholder || '') + ' ' +
+            labelTextFor(el)
+          ).toLowerCase();
           var isFirst = /first|given|fname/.test(hay);
           var isLast  = /last|family|surname|lname/.test(hay);
           if (isFirst) {

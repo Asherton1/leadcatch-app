@@ -51,6 +51,15 @@ export async function OPTIONS() {
   })
 }
 
+// Every response has to carry the CORS header, refusals included. Without it a
+// browser reports a 403 as an opaque CORS failure, so "Domain not authorized"
+// and "Invalid API key" were invisible on a client site: the install looked
+// healthy, captured nothing, and gave nobody a reason why.
+const CORS = { 'Access-Control-Allow-Origin': '*' } as const
+function fail(body: Record<string, unknown>, status: number) {
+  return NextResponse.json(body, { status, headers: CORS })
+}
+
 
 // Check if current time is within quiet hours
 function isQuietHours(start: string | null, end: string | null, tz?: string | null): boolean {
@@ -151,9 +160,22 @@ export async function POST(request: NextRequest) {
   {
     const country = (request.headers.get('x-vercel-ip-country') || '').toUpperCase()
     if (!country || BLOCKED_COUNTRIES.has(country)) {
+      // This returns 200 on purpose: the tracker must not retry a refusal we
+      // will always make. But a bare { ok: true } read as success to everyone
+      // looking at it, so name the reason. An absent header is NOT an EU
+      // visitor, it is us being unable to tell, and that case needs to be
+      // visible rather than filed as a block.
+      console.warn('[track] geo gate refused capture', {
+        reason: country ? 'blocked_country' : 'country_header_missing',
+        country: country || null,
+      })
       return NextResponse.json(
-        { ok: true, captured: false },
-        { status: 200, headers: { 'Access-Control-Allow-Origin': '*' } }
+        {
+          ok: true,
+          captured: false,
+          code: country ? 'geo_blocked' : 'geo_unknown',
+        },
+        { status: 200, headers: CORS }
       )
     }
   }
@@ -162,7 +184,7 @@ export async function POST(request: NextRequest) {
   try {
     body = await request.json()
   } catch {
-    return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 })
+    return fail({ error: 'Invalid JSON' }, 400)
   }
 
   const {
@@ -189,7 +211,7 @@ export async function POST(request: NextRequest) {
   const phone: string | null = isValidPhoneSrv(rawPhone) ? rawPhone.trim() : null
 
   if (!api_key || !session_id) {
-    return NextResponse.json({ error: 'api_key and session_id are required' }, { status: 400 })
+    return fail({ error: 'api_key and session_id are required' }, 400)
   }
 
   // Validate client by api_key
@@ -201,13 +223,10 @@ export async function POST(request: NextRequest) {
 
   if (clientError) {
     if (clientError.code === 'PGRST116') {
-      return NextResponse.json({ error: 'Invalid API key' }, { status: 401 })
+      return fail({ error: 'Invalid API key' }, 401)
     }
     console.error('Client lookup error:', clientError)
-    return NextResponse.json(
-      { error: 'Database error during client lookup', detail: clientError.message },
-      { status: 500 }
-    )
+    return fail({ error: 'Database error during client lookup', detail: clientError.message }, 500)
   }
 
   // === DOMAIN ALLOWLIST ENFORCEMENT ===
@@ -244,10 +263,7 @@ export async function POST(request: NextRequest) {
 
     if (!requestHostname) {
       console.warn('[track] Domain enforcement: no Origin or Referer header', { clientId: client.id })
-      return NextResponse.json(
-        { error: 'Origin header required' },
-        { status: 403 }
-      )
+      return fail({ error: 'Origin header required', code: 'no_origin' }, 403)
     }
 
     // Match: exact OR is a subdomain of an allowed domain
@@ -262,9 +278,14 @@ export async function POST(request: NextRequest) {
         requestHostname,
         allowedDomains,
       })
-      return NextResponse.json(
-        { error: 'Domain not authorized for this account' },
-        { status: 403 }
+      return fail(
+        {
+          error: 'Domain not authorized for this account',
+          code: 'domain_not_allowed',
+          requestHostname,
+          allowedDomains,
+        },
+        403
       )
     }
   } else {
@@ -273,7 +294,7 @@ export async function POST(request: NextRequest) {
   // === END DOMAIN ALLOWLIST ENFORCEMENT ===
 
   if (!client.active) {
-    return NextResponse.json({ error: 'Account inactive' }, { status: 403 })
+    return fail({ error: 'Account inactive', code: 'account_inactive' }, 403)
   }
 
   // Plan-tier-driven valuation: if the form captured a plan_tier (from /demo),
@@ -395,14 +416,14 @@ export async function POST(request: NextRequest) {
       hint: leadError.hint,
       payload,
     })
-    return NextResponse.json(
+    return fail(
       {
         error: 'Failed to store lead',
         detail: leadError.message,
         code: leadError.code,
         hint: leadError.hint,
       },
-      { status: 500 }
+      500
     )
   }
 
