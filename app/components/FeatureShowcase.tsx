@@ -6,6 +6,7 @@ import SignalCards from './SignalCards'
 import LeakFlow from './LeakFlow'
 import BreakpointSim from './BreakpointSim'
 import LiveVisitorsDemo from './LiveVisitorsDemo'
+import ExclusionFlow from './ExclusionFlow'
 import './feature-showcase.css'
 
 type Key = 'signals' | 'exclusion' | 'leak' | 'breakpoint' | 'live' | 'finish' | 'guard'
@@ -68,6 +69,8 @@ function Panel({ k }: { k: Key }) {
           from what you feed it, and if the only thing you ever feed it is your successes
           it has no idea what failure looks like.
         </p>
+
+        <ExclusionFlow />
         <p className="fs-p">
           Bots, four-second bounces and anything your team marks as junk go back to Meta
           and Google as a negative signal. They stop hunting for more people like that,

@@ -1,0 +1,295 @@
+/* ------------------------------------------------------------------
+   EXCLUSION FLOW
+
+   The one claim in this product a competitor cannot match, drawn as a
+   mechanism rather than described in a paragraph.
+
+   Same stream of visitors in both modes. The sorter splits them into
+   the ones worth having and the ones that were never real. What
+   changes between modes is only the lower lane: for every other tool
+   the junk falls off the end of the world, for us it completes the
+   journey as a negative signal. Watching the lower lane switch on is
+   the whole argument.
+   ------------------------------------------------------------------ */
+
+.xf {
+  position: relative;
+  margin: 2.5rem 0 0;
+  padding: 1.75rem 1.5rem 1.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 14px;
+  background:
+    radial-gradient(120% 140% at 0% 50%, rgba(255, 107, 53, 0.055), transparent 58%),
+    #0c0c0e;
+  overflow: hidden;
+}
+
+/* ---------- mode switch ---------- */
+
+.xf-modes {
+  display: flex;
+  gap: 0.4rem;
+  margin: 0 0 1.5rem;
+}
+
+.xf-mode {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  padding: 0.4rem 0.7rem;
+  border-radius: 999px;
+  color: #5e5e66;
+  background: rgba(255, 255, 255, 0.04);
+  transition: color .4s ease, background .4s ease;
+}
+.xf-mode.is-on { color: #e4e4e7; background: rgba(255, 255, 255, 0.1); }
+.xf.is-rc .xf-mode.is-on { color: #0a0a0a; background: #ff6b35; }
+
+/* ---------- the rig ---------- */
+
+.xf-rig {
+  position: relative;
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr) 8.5rem;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 196px;
+}
+
+.xf-src, .xf-dest { position: relative; z-index: 2; }
+
+.xf-cap {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.5625rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #5e5e66;
+  margin: 0 0 0.5rem;
+}
+
+.xf-form {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  padding: 0.7rem;
+  background: #111114;
+}
+.xf-form i {
+  display: block;
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.14);
+  margin-bottom: 0.4rem;
+}
+.xf-form i:nth-child(2) { width: 80%; }
+.xf-form i:nth-child(3) { width: 55%; margin-bottom: 0; }
+
+/* ---------- lanes ---------- */
+
+.xf-lanes { position: relative; height: 196px; overflow: hidden; }
+
+.xf-lane {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  border-radius: 2px;
+}
+.xf-lane-good { top: 52px; background: linear-gradient(90deg, rgba(255,107,53,.08), rgba(255,107,53,.5)); }
+.xf-lane-junk {
+  top: 140px;
+  background: linear-gradient(90deg, rgba(255,255,255,.05), rgba(255,255,255,.08));
+  transition: background .5s ease;
+}
+.xf.is-rc .xf-lane-junk {
+  background: linear-gradient(90deg, rgba(255,107,53,.08), rgba(255,107,53,.5));
+}
+
+/* the cliff the junk falls off when nobody is listening */
+.xf-cliff {
+  position: absolute;
+  top: 118px;
+  left: 54%;
+  width: 1px;
+  height: 46px;
+  background: repeating-linear-gradient(180deg, rgba(255,255,255,.18) 0 4px, transparent 4px 8px);
+  opacity: 1;
+  transition: opacity .4s ease;
+}
+.xf.is-rc .xf-cliff { opacity: 0; }
+
+.xf-lane-tag {
+  position: absolute;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.5625rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.xf-tag-good { top: 28px; left: 0; color: #ff6b35; }
+.xf-tag-junk { top: 116px; left: 0; color: #5e5e66; }
+
+.xf-drop {
+  position: absolute;
+  top: 164px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.5625rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #52525b;
+  white-space: nowrap;
+  transition: opacity .4s ease;
+}
+.xf.is-rc .xf-drop { opacity: 0; }
+
+/* ---------- the travelling chips ---------- */
+
+/* The track is the width of the lane, so translating it by a percentage
+   moves every chip the same distance. Animating the chips themselves meant
+   each one travelled a multiple of its OWN width: the long labels outran
+   the short ones and the lane collided into itself. */
+.xf-trav {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  will-change: transform, opacity;
+  /* Load-bearing. A positive animation-delay leaves the element in its
+     NORMAL styles until the delay elapses, not in its 0% keyframe, so
+     every staggered chip sat fully opaque at the start line and the lane
+     rendered as one stack of overlapping text. backwards applies the 0%
+     frame during the delay. */
+  /* NOTE: the shorthand below each set backwards too. `animation: ...`
+     is a shorthand and resets every sub-property it does not name, so
+     setting animation-fill-mode here alone was silently undone one rule
+     later and every delayed chip sat visible at the start line. */
+}
+.xf-trav-good { top: 36px; animation: xfRun 5.2s linear infinite backwards; }
+.xf-trav-junk { top: 124px; animation: xfFall 5.2s linear infinite backwards; }
+.xf.is-rc .xf-trav-junk { animation: xfRun 5.2s linear infinite backwards; }
+
+.xf-chip {
+  position: absolute;
+  left: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.22rem 0.5rem;
+  border-radius: 999px;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.5625rem;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.xf-chip-good {
+  color: #ffd7c4;
+  background: rgba(255, 107, 53, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(255, 107, 53, 0.4);
+}
+
+.xf-chip-junk {
+  color: #a1a1aa;
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  transition: color .4s ease, background .4s ease, box-shadow .4s ease;
+}
+.xf.is-rc .xf-chip-junk {
+  color: #ffd7c4;
+  background: rgba(255, 107, 53, 0.13);
+  box-shadow: inset 0 0 0 1px rgba(255, 107, 53, 0.32);
+}
+
+.xf-short { display: none; }
+
+.xf-sign { font-weight: 700; }
+.xf-chip-good .xf-sign { color: #ff6b35; }
+.xf.is-rc .xf-chip-junk .xf-sign { color: #ff6b35; }
+
+@keyframes xfRun {
+  0%   { transform: translateX(-14%); opacity: 0; }
+  7%   { opacity: 1; }
+  86%  { opacity: 1; }
+  100% { transform: translateX(96%); opacity: 0; }
+}
+
+/* nobody is listening: it gets halfway and falls out of the world */
+@keyframes xfFall {
+  0%   { transform: translateX(-14%) translateY(0); opacity: 0; }
+  7%   { opacity: 1; }
+  42%  { transform: translateX(34%) translateY(0); opacity: 1; }
+  60%  { transform: translateX(48%) translateY(34px); opacity: 0; }
+  100% { transform: translateX(48%) translateY(34px); opacity: 0; }
+}
+
+/* ---------- destination ---------- */
+
+.xf-plat {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 9px;
+  padding: 0.6rem 0.7rem;
+  background: #111114;
+  margin-bottom: 0.5rem;
+}
+.xf-plat-name {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #e4e4e7;
+}
+.xf-plat-sub {
+  display: block;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.5625rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #5e5e66;
+  margin-top: 0.2rem;
+  transition: color .4s ease;
+}
+.xf.is-rc .xf-plat-sub { color: #ff6b35; }
+
+/* ---------- the line that lands it ---------- */
+
+.xf-foot {
+  margin: 1.5rem 0 0;
+  padding-top: 1.1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: #8a8a92;
+  min-height: 2.8rem;
+}
+.xf-foot strong { color: #fff; font-weight: 600; }
+
+@media (max-width: 760px) {
+  .xf { padding: 1.35rem 1rem 1.25rem; }
+  .xf-rig { grid-template-columns: 4.5rem minmax(0, 1fr) 5.5rem; gap: 0.5rem; }
+  .xf-form { padding: 0.5rem; }
+  .xf-plat { padding: 0.45rem 0.5rem; }
+  .xf-plat-name { font-size: 0.6875rem; }
+  .xf-chip { font-size: 0.4688rem; padding: 0.16rem 0.34rem; max-width: 100%; }
+  /* the lane tags sit above a narrower lane, so give the chips their own air */
+  .xf-trav-good { top: 44px; }
+  .xf-trav-junk { top: 132px; }
+  /* A phone lane is about 200px wide. The full labels are wider than that,
+     so they read as a smear rather than as chips moving. */
+  .xf-long { display: none; }
+  .xf-short { display: inline; }
+  /* and half as many of them, so the lane stays legible. Marked with a
+     class rather than nth-of-type: the lane tags, the rules, the cliff and
+     the drop caption are all spans too, so nth-of-type was counting those
+     and hiding whichever elements happened to land on an even index. */
+  .xf-hide-sm { display: none; }
+  .xf-drop { font-size: 0.5rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xf-trav { animation: none !important; opacity: 1 !important; }
+  .xf-trav-good { transform: translateX(28%); }
+  .xf-trav-junk { transform: translateX(14%); }
+  .xf.is-rc .xf-trav-junk { transform: translateX(28%); }
+}

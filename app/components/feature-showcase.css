@@ -1,5 +1,5 @@
-/* Feature showcase: one section, six features.
-   Desktop: a rail of six, panel below all of them.
+/* Feature showcase: one section, seven features.
+   Desktop: a rail of seven, panel below all of them.
    Mobile: an accordion, panel opens under the row you tapped.
    Same markup both ways; CSS order does the moving. */
 
@@ -19,7 +19,9 @@
 
 .fs-grid {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  /* Seven across, on one line. Hardcoded at six, the seventh wrapped to a
+     row of its own under the panel. */
+  grid-template-columns: repeat(7, 1fr);
   border-top: 1px solid rgba(255, 255, 255, 0.1);
   margin: 2.75rem 0 0;
 }
