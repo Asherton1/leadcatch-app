@@ -120,9 +120,10 @@ export default function MeasurementIntegrity({ apiKey }: { apiKey: string | null
 
       <p className="mi-headline">{data.headline}</p>
 
+      {/* the headline already IS findings[0], so the list starts after it */}
       {data.findings.length > 1 && (
         <ul className="mi-findings">
-          {data.findings.map(f => (
+          {data.findings.slice(1).map(f => (
             <li className="mi-finding" key={f.code}>
               <span className={'mi-chip mi-chip-' + f.severity}>{CHIP[f.severity]}</span>
               <span>{f.says}</span>
