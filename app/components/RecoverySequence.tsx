@@ -61,12 +61,12 @@ const LAST = STEPS.length - 1
 // When each card arrives on the playhead, and how fast it gives way to the
 // one after it. The form card lingers, because it is the thing the whole
 // story is about.
-const CARDS = [
-  { entry: 0, fade: 0.26 },
-  { entry: 2, fade: 0.36 },
-  { entry: 3, fade: 0.36 },
-  { entry: 4, fade: 0.36 },
-]
+/* Which step each card belongs to. The form covers steps one and two,
+   because the second step is that same form going cold. */
+const CARDS = [{ entry: 0 }, { entry: 2 }, { entry: 3 }, { entry: 4 }]
+
+/* How long one card takes to hand over to the next, in step units. */
+const CROSS = 0.38
 
 const clamp01 = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x)
 const ease = (x: number) => x * x * (3 - 2 * x)
@@ -130,16 +130,28 @@ export default function RecoverySequence() {
       }
 
 
-      for (let i = 0; i < cards.length; i++) {
-        const { entry, fade } = CARDS[i]
-        const rel = s - entry
-        const t = ease(clamp01((rel + 0.9) / 0.9))
-        const back = Math.min(Math.max(0, rel), 2.4)
+      /* A true cross-dissolve, one boundary at a time.
 
-        const op = t * Math.max(0, 1 - back * fade)
-        const ty = (1 - t) * 64 - back * 17
-        const sc = 0.93 + t * 0.07 - back * 0.035
-        const bl = back * 1.6
+         The old version faded a card by how far behind it was, capped,
+         so `1 - 2.4 * 0.36` left every card that had ever appeared
+         sitting at 13 to 38 per cent forever. At step four all four
+         were on screen at once, at four different heights, and you
+         read the edges of all of them. That is what made it look
+         broken: not the surface, the fact that nothing ever left.
+
+         Now the arrival of one card and the departure of the one
+         before it share a single parameter over the same window, so
+         their opacities always sum to one. Outside that window exactly
+         one card is on screen and the rest are at zero. */
+      for (let i = 0; i < cards.length; i++) {
+        const nextEntry = i + 1 < CARDS.length ? CARDS[i + 1].entry : Infinity
+        const a = i === 0 ? 1 : ease(clamp01((s - (CARDS[i].entry - CROSS)) / CROSS))
+        const b = nextEntry === Infinity ? 0 : ease(clamp01((s - (nextEntry - CROSS)) / CROSS))
+
+        const op = a * (1 - b)
+        const ty = (1 - a) * 46 - b * 30
+        const sc = 0.95 + a * 0.05 - b * 0.055
+        const bl = b * 6
 
         const c = cards[i]
         c.style.opacity = op.toFixed(4)
@@ -151,7 +163,7 @@ export default function RecoverySequence() {
         // Rows arrive one after another inside their own card.
         const rows = cardRows[i]
         for (let j = 0; j < rows.length; j++) {
-          const ro = clamp01((t - j * 0.1) / 0.45)
+          const ro = clamp01((a - j * 0.1) / 0.45)
           rows[j].style.opacity = easeOut(ro).toFixed(3)
           rows[j].style.transform = `translate3d(0, ${((1 - easeOut(ro)) * 9).toFixed(2)}px, 0)`
         }
@@ -278,16 +290,10 @@ export default function RecoverySequence() {
             <div className="rseq-card rseq-recovery">
               <p className="rseq-card-title">Recovery fired</p>
               <div className="rseq-row" data-row>
-                <span className="rseq-row-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2" /><path d="m2 7 10 7 10-7" /></svg>
-                </span>
                 <span className="rseq-row-text">Email from <strong>your sender name</strong></span>
                 <span className="rseq-pill">Sent</span>
               </div>
               <div className="rseq-row" data-row>
-                <span className="rseq-row-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H5l-2 2V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8Z" /></svg>
-                </span>
                 <span className="rseq-row-text">Text to <strong>your intake team</strong></span>
                 <span className="rseq-pill">Sent</span>
               </div>

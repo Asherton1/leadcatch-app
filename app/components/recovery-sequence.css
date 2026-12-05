@@ -224,7 +224,7 @@
   white-space: nowrap;
 }
 
-.rseq-chip i { width: 6px; height: 6px; border-radius: 50%; background: #4ade80; display: inline-block; }
+.rseq-chip i { width: 5px; height: 5px; border-radius: 50%; background: #ff6b35; display: inline-block; }
 .rseq-chip.gone { opacity: 0; }
 .rseq-chip.gone i { background: #6f6f76; }
 .rseq-chip.hot { color: #ff6b35; }
@@ -283,29 +283,19 @@
 .rseq-row strong { color: #fff; font-weight: 600; }
 .rseq-row-text { flex: 1; min-width: 0; }
 
-.rseq-row-icon {
-  width: 26px; height: 26px;
-  border-radius: 7px;
-  background: rgba(255, 107, 53, 0.12);
-  border: 1px solid rgba(255, 107, 53, 0.22);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 26px;
-}
-
-.rseq-row-icon svg { width: 13px; height: 13px; stroke: #ff6b35; fill: none; stroke-width: 1.8; }
-
+/* No filled pill and no green. #4ade80 is the stock success green that
+   ships with every component kit, and nothing else on this site is
+   green, so two of them on a card read as borrowed parts. On this page
+   orange means ReCapture did something, which is exactly what these
+   confirmations are, so they are set in the mono face at the end of
+   their own row, in orange, with no box around them. */
 .rseq-pill {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
   font-size: 0.5625rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
+  font-weight: 600;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  padding: 0.22rem 0.5rem;
-  border-radius: 5px;
-  background: rgba(74, 222, 128, 0.12);
-  color: #4ade80;
-  border: 1px solid rgba(74, 222, 128, 0.25);
+  color: #ff6b35;
   white-space: nowrap;
   flex: 0 0 auto;
 }
@@ -498,8 +488,6 @@
 
   .rseq-card-title { font-size: 1.0625rem; margin-bottom: 1.2rem; }
   .rseq-row { font-size: 0.9375rem; padding: 0.6rem 0; gap: 0.9rem; }
-  .rseq-row-icon { width: 32px; height: 32px; flex: 0 0 32px; border-radius: 9px; }
-  .rseq-row-icon svg { width: 16px; height: 16px; }
   .rseq-pill { font-size: 0.625rem; padding: 0.3rem 0.6rem; border-radius: 6px; }
 
   /* The intent score is the number the whole section builds to. */
