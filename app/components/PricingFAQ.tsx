@@ -5,11 +5,11 @@ import { useState } from 'react'
 const faqs = [
   {
     q: 'What does ReCapture actually do?',
-    a: 'ReCapture watches every form on your site and detects when a visitor starts filling it out but leaves without submitting. We capture the email and partial info they entered, score the lead, and (on Pro) automatically reach out via SMS, email, or AI voice callback within 60 seconds, recovering revenue that would otherwise vanish.',
+    a: 'ReCapture watches every form on your site and detects when a visitor starts filling it out but leaves without submitting. We capture the email and partial info they entered, score the lead, and (on Pro) automatically reach out via SMS, email, or AI voice callback within 60 seconds (beta), recovering revenue that would otherwise vanish.',
   },
   {
     q: 'How does the AI voice callback work?',
-    a: 'When a high-value lead abandons your form, our AI agent calls them within 60 seconds using the phone number they entered. The voice is natural, the script is custom to your business, and the goal is to either book the appointment on the call or warm them up for your team. Most clients see a 3-5x increase in lead-to-booking conversion.',
+    a: 'This feature is in beta: built and tested, but not yet run on live traffic. When a high-value lead abandons your form, our AI agent calls them within 60 seconds using the phone number they entered. The voice is natural, the script is custom to your business, and the goal is to either book the appointment on the call or warm them up for your team. We are not going to quote you a conversion figure we cannot stand behind, so there is not one here.',
   },
   {
     q: 'Does it work with my existing forms?',

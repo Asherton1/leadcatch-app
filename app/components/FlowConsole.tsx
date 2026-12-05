@@ -124,7 +124,7 @@ const STEPS: Step[] = [
         <div className="fc-chans">
           <div className="fc-chan on"><span>Recovery email</span><span className="fc-toggle" /></div>
           <div className="fc-chan on"><span>SMS to intake</span><span className="fc-toggle" /></div>
-          <div className="fc-chan"><span>AI voice callback</span><span className="fc-toggle" /></div>
+          <div className="fc-chan"><span>AI voice callback (beta)</span><span className="fc-toggle" /></div>
           <div className="fc-chan on"><span>Dashboard only</span><span className="fc-toggle" /></div>
         </div>
       </div>

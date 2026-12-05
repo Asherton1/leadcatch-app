@@ -418,7 +418,7 @@ function TrialContent({ firstName }: { firstName: string }) {
             <div className="sl-trial-card">
               <div className="sl-trial-card-label">7-DAY FREE TRIAL INCLUDES</div>
               <ul className="sl-trial-features">
-                <li>AI voice callback within 60 seconds</li>
+                <li>AI voice callback within 60 seconds (beta)</li>
                 <li>Automated branded recovery emails</li>
                 <li>Instant SMS alerts to your team</li>
                 <li>Slack notifications</li>

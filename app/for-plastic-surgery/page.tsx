@@ -304,7 +304,7 @@ export default function ForPlasticSurgery() {
           </h2>
           <div style={{ color: '#a1a1aa', lineHeight: 1.8, fontSize: '1rem' }}>
             <p>
-              <strong style={{ color: '#e4e4e7' }}>Pro</strong> at $397/mo for solo-practitioner clinics. Includes recovery dashboard, tracker, automated follow-up emails, AI voice callback within 60 seconds, and instant SMS/Slack alerts.
+              <strong style={{ color: '#e4e4e7' }}>Pro</strong> at $397/mo for solo-practitioner clinics. Includes recovery dashboard, tracker, automated follow-up emails, AI voice callback within 60 seconds (beta), and instant SMS/Slack alerts.
             </p>
             <p>
               <strong style={{ color: '#e4e4e7' }}>Group</strong> at $897/mo for two to four clinics. Everything in Pro across every clinic, plus one rolled-up dashboard, per-clinic reporting, and recovery emails branded to each location.

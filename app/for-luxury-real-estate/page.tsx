@@ -41,7 +41,7 @@ const SAMPLE_LEADS = [
 ]
 
 const FAQS: { question: string; answer: string }[] = [
-  { question: "How does ReCapture work for luxury real estate inquiry forms?", answer: "Buyer inquiry forms — property tour requests, showing schedules, listing alerts — typically see the 60-70% abandonment Baymard Institute documented in 2024. ReCapture captures the name, email, phone, and property of interest from anyone who starts typing, and triggers immediate recovery within 60 seconds via email, SMS, or AI voice callback." },
+  { question: "How does ReCapture work for luxury real estate inquiry forms?", answer: "Buyer inquiry forms — property tour requests, showing schedules, listing alerts — typically see the 60-70% abandonment Baymard Institute documented in 2024. ReCapture captures the name, email, phone, and property of interest from anyone who starts typing, and triggers immediate recovery within 60 seconds via email, SMS, or AI voice callback (beta)." },
   { question: "Why does the 5-minute response window matter for luxury real estate?", answer: "78% of homebuyers work with the first agent who responds. The average agent takes 15+ hours. ReCapture closes that gap to under 5 minutes — your team can be on the phone with the prospect while they are still on the listing site of your competitor." },
   { question: "Does ReCapture integrate with Follow Up Boss, Compass, or kvCORE?", answer: "Yes. Follow Up Boss, Compass and kvCORE all connect by webhook, which pushes each captured lead into your pipeline in real time with the property metadata included. Setup usually takes under ten minutes." },
 ]
@@ -304,7 +304,7 @@ export default function ForLuxuryRealEstate() {
           </h2>
           <div style={{ color: '#a1a1aa', lineHeight: 1.8, fontSize: '1rem' }}>
             <p>
-              <strong style={{ color: '#e4e4e7' }}>Pro</strong> at $397/mo for solo agents and small teams. Includes recovery dashboard, tracker, automated follow-up emails, AI voice callback within 60 seconds, and instant SMS/Slack alerts.
+              <strong style={{ color: '#e4e4e7' }}>Pro</strong> at $397/mo for solo agents and small teams. Includes recovery dashboard, tracker, automated follow-up emails, AI voice callback within 60 seconds (beta), and instant SMS/Slack alerts.
             </p>
             <p>
               <strong style={{ color: '#e4e4e7' }}>Enterprise</strong> for boutique brokerages, multi-agent teams, and high listing-volume sites. Custom pricing, dedicated account manager, per-agent dashboards.

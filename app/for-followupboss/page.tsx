@@ -105,7 +105,7 @@ export default function ForFollowUpBoss() {
               The problem: Baymard Institute's 2024 research shows Baymard Institute puts form abandonment at 60-70%. Follow Up Boss never sees those people. They show up in your IDX analytics as bounce-rate or unattributed traffic. You paid for the click. The lead disappeared into a black hole.
             </p>
             <p>
-              ReCapture is the layer that captures them — before they leave the site. One script tag per client. The lead lands in their dashboard. Recovery via SMS or AI voice callback fires automatically.
+              ReCapture is the layer that captures them — before they leave the site. One script tag per client. The lead lands in their dashboard. Recovery via SMS or AI voice callback (beta) fires automatically.
             </p>
           </div>
         </section>
@@ -304,7 +304,7 @@ export default function ForFollowUpBoss() {
           </h2>
           <div style={{ color: '#a1a1aa', lineHeight: 1.8, fontSize: '1rem' }}>
             <p>
-              <strong style={{ color: '#e4e4e7' }}>Per-client Pro</strong> at $397/mo per managed client site. Includes recovery dashboard, tracker, AI voice callback, SMS alerts.
+              <strong style={{ color: '#e4e4e7' }}>Per-client Pro</strong> at $397/mo per managed client site. Includes recovery dashboard, tracker, AI voice callback (beta), SMS alerts.
             </p>
             <p>
               <strong style={{ color: '#e4e4e7' }}>Multi-site teams</strong> discounts available for 3+ properties. Contact us for custom pricing.

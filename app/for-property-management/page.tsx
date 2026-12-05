@@ -41,7 +41,7 @@ const SAMPLE_LEADS = [
 ]
 
 const FAQS: { question: string; answer: string }[] = [
-  { question: "How does ReCapture work for multifamily leasing inquiries?", answer: "Tour request and contact forms on property websites typically see 65-75% abandonment. ReCapture captures the name, email, phone, and property of interest from anyone who starts the form. Recovery sequence (email, SMS, AI voice callback) fires within 60 seconds." },
+  { question: "How does ReCapture work for multifamily leasing inquiries?", answer: "Tour request and contact forms on property websites typically see 65-75% abandonment. ReCapture captures the name, email, phone, and property of interest from anyone who starts the form. Recovery sequence (email, SMS, AI voice callback (beta), beta) fires within 60 seconds." },
   { question: "What recovery rate should a property management company expect?", answer: "Recovery rate depends on how quickly your leasing team follows up and how far renters got before leaving, so any number quoted before you have run it is a guess. Here is the arithmetic instead. A 200-unit portfolio seeing 100 form abandonments a month, recovering 10% of them, is ten additional tour requests you would not otherwise have known about. Run the trial and the number will be yours." },
   { question: "Does ReCapture integrate with AppFolio, Yardi, or RentCafe?", answer: "AppFolio, Yardi and RentCafe all connect by webhook, which pushes captured leads into your pipeline in real time with the property metadata attached. Most multifamily teams complete setup in under ten minutes." },
 ]
@@ -304,7 +304,7 @@ export default function ForPropertyManagement() {
           </h2>
           <div style={{ color: '#a1a1aa', lineHeight: 1.8, fontSize: '1rem' }}>
             <p>
-              <strong style={{ color: '#e4e4e7' }}>Pro</strong> at $397/mo for single-property managers. Includes recovery dashboard, tracker, automated follow-up emails, AI voice callback within 60 seconds, and instant SMS/Slack alerts.
+              <strong style={{ color: '#e4e4e7' }}>Pro</strong> at $397/mo for single-property managers. Includes recovery dashboard, tracker, automated follow-up emails, AI voice callback within 60 seconds (beta), and instant SMS/Slack alerts.
             </p>
             <p>
               <strong style={{ color: '#e4e4e7' }}>Group</strong> at $897/mo for two to four properties. Everything in Pro across every property, plus one rolled-up dashboard, per-property reporting, and recovery emails branded to each community.

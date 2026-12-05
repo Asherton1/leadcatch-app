@@ -54,7 +54,7 @@ export const TIERS: Tier[] = [
     bullets: [
       'Everything in Group',
       'Priority support',
-      'AI voice callback across all locations',
+      'AI voice callback across all locations (beta)',
       'Free Form Audit reports for your clients',
     ],
   },

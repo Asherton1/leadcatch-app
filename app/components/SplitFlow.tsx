@@ -91,7 +91,7 @@ const STEPS: Step[] = [
         <div className="sp-chans">
           <div className="sp-chan on"><span>Recovery email</span><span className="sp-toggle" /></div>
           <div className="sp-chan on"><span>SMS to intake</span><span className="sp-toggle" /></div>
-          <div className="sp-chan"><span>AI voice callback</span><span className="sp-toggle" /></div>
+          <div className="sp-chan"><span>AI voice callback (beta)</span><span className="sp-toggle" /></div>
           <div className="sp-chan on"><span>Dashboard only</span><span className="sp-toggle" /></div>
         </div>
       </div>

@@ -41,7 +41,7 @@ const FEATURE_GROUPS: FeatureGroup[] = [
   {
     name: 'AI & Automation',
     features: [
-      { feature: 'AI voice callback',                tiers: [true, true, true, true] },
+      { feature: 'AI voice callback (beta)',         tiers: [true, true, true, true] },
       { feature: 'Custom AI agent per location',     tiers: [false, false, true, true] },
       { feature: 'Custom-branded recovery emails',   tiers: [true, true, true, true] },
       { feature: 'Priority API access',              tiers: [false, false, true, true] },

@@ -43,7 +43,7 @@ const SAMPLE_LEADS = [
 const FAQS: { question: string; answer: string }[] = [
   { question: "How does the Boulevard integration work?", answer: "Native integration. When someone abandons a consultation form, ReCapture creates a new Lead in Boulevard with captured data (name, email, phone, services of interest, completed fields). The lead appears in your booking pipeline ready for your team to convert into a booked consultation." },
   { question: "Will recovery messages mention specific services from the form?", answer: "Yes — recovery emails and SMS pull from the services the visitor selected on the form. A lead who selected Botox sees consultation copy referencing the treatment specifically. Personalised copy tends to outperform generic recovery messages, though the size of that gap depends on your list and your offer." },
-  { question: "Does ReCapture work for solo aesthetic providers, not just multi-location?", answer: "Yes — Pro plan ($397/mo) is designed for solo through multi-location aesthetic providers using Boulevard. You get full form abandonment tracking, AI voice callback within 60 seconds, recovery emails + SMS, and the Boulevard integration." },
+  { question: "Does ReCapture work for solo aesthetic providers, not just multi-location?", answer: "Yes — Pro plan ($397/mo) is designed for solo through multi-location aesthetic providers using Boulevard. You get full form abandonment tracking, AI voice callback within 60 seconds (beta), recovery emails + SMS, and the Boulevard integration." },
 ]
 
 export default function ForBoulevard() {
@@ -105,7 +105,7 @@ export default function ForBoulevard() {
               The problem: Baymard Institute's 2024 research shows Baymard Institute puts form abandonment at 60-70%. Boulevard never sees those people. They show up in your site analytics as bounce-rate or unattributed traffic. Your Meta or Google ad spend paid for the click. The client disappeared. Your treatment chair sits empty.
             </p>
             <p>
-              ReCapture is the layer that captures them — before they leave the site. One script tag per client. The lead lands in their dashboard. Recovery via SMS or AI voice callback fires automatically.
+              ReCapture is the layer that captures them — before they leave the site. One script tag per client. The lead lands in their dashboard. Recovery via SMS or AI voice callback (beta) fires automatically.
             </p>
           </div>
         </section>
@@ -304,7 +304,7 @@ export default function ForBoulevard() {
           </h2>
           <div style={{ color: '#a1a1aa', lineHeight: 1.8, fontSize: '1rem' }}>
             <p>
-              <strong style={{ color: '#e4e4e7' }}>Per-client Pro</strong> at $397/mo per managed client site. Includes recovery dashboard, tracker, AI voice callback, SMS alerts.
+              <strong style={{ color: '#e4e4e7' }}>Per-client Pro</strong> at $397/mo per managed client site. Includes recovery dashboard, tracker, AI voice callback (beta), SMS alerts.
             </p>
             <p>
               <strong style={{ color: '#e4e4e7' }}>Multi-site teams</strong> discounts available for 3+ properties. Contact us for custom pricing.
