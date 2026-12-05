@@ -14,12 +14,23 @@
   overflow: hidden;
 }
 
+/* The two cards were 456px and 643px and both top-aligned, so the panel
+   hung 187px below the form with nothing beside it. They share a height
+   and the form's button sits at its foot, which is where a submit
+   button belongs anyway. */
 .lcd-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 3.5rem;
-  align-items: start;
+  align-items: stretch;
 }
+
+.lcd-form-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.lcd-form-card .lcd-submit { margin-top: auto; }
 
 /* ---------- Left: a real form ---------- */
 
@@ -79,7 +90,7 @@
 
 .lcd-submit {
   width: 100%;
-  margin-top: 0.5rem;
+  margin-top: 1.25rem;
   background: rgba(255,255,255,0.06);
   border: 1px solid rgba(255,255,255,0.12);
   color: #8a8a92;
@@ -127,13 +138,15 @@
   box-shadow: 0 30px 90px rgba(0,0,0,0.65), 0 0 0 1px rgba(255,107,53,0.2), 0 0 60px rgba(255,107,53,0.12);
 }
 
+/* No rule here. It sat at 7% directly above a stack of rows ruled at
+   4%, so the panel carried the same line in two weights and the heavier
+   one was on top, reading as a seam rather than a divider. Space
+   separates the header. */
 .lcd-panel-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-bottom: 1rem;
-  margin-bottom: 1.25rem;
-  border-bottom: 1px solid rgba(255,255,255,0.07);
+  margin-bottom: 1.5rem;
 }
 
 .lcd-status {
@@ -238,12 +251,21 @@
 
 /* What would have happened */
 
+/* The rule and the padding came with the rows, not before them. Until
+   you fill the form these are invisible, so the panel was drawing a
+   line at 7% above eighty pixels of nothing. */
 .lcd-actions {
   margin-top: 1.35rem;
-  padding-top: 1.25rem;
-  border-top: 1px solid rgba(255,255,255,0.07);
+  padding-top: 0;
+  border-top: 1px solid rgba(255,255,255,0);
   display: grid;
   gap: 0.6rem;
+  transition: padding-top .5s ease, border-color .5s ease;
+}
+
+.lcd-panel.captured .lcd-actions {
+  padding-top: 1.25rem;
+  border-top-color: rgba(255,255,255,0.055);
 }
 
 .lcd-action {
