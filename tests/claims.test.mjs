@@ -1,0 +1,92 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { sources, read, linesOf } from './_helpers.mjs'
+
+/**
+ * What the site tells a buyer has to match what the product does.
+ *
+ * Every assertion here is a real failure that shipped. The site said the AI
+ * callback was in beta in four places and sold it as included in fifteen
+ * others. The pricing page quoted "most clients see a 3-5x increase" for a
+ * feature with no clients. A feature was listed with no tooltip because an
+ * em dash in the key stopped it matching. Nothing compared any of it.
+ */
+
+const CALLBACK = /AI voice callback|AI Voice Callback/
+
+// Pages that describe behaviour when the feature is switched on, rather than
+// selling it as part of a price. They do not need the qualifier.
+const DESCRIBES_NOT_SELLS = [
+  'app/trust/', 'app/privacy/', 'app/terms/', 'app/settings/',
+  'app/blog/', 'app/faq/', 'app/api/', 'app/admin/', 'app/dashboard',
+  'app/for-legal/',
+]
+
+test('every plan claim about the AI voice callback discloses that it is beta', () => {
+  const offenders = []
+  for (const f of sources()) {
+    if (DESCRIBES_NOT_SELLS.some(p => f.path.startsWith(p))) continue
+    for (const { n, t } of linesOf(f.text)) {
+      if (!CALLBACK.test(t)) continue
+      // a question heading is not an offer; its answer is checked on its own line
+      if (/question:|^\s*q:|work\?/.test(t)) continue
+      // "no AI voice callback" is a statement about a competitor lacking it
+      if (/\bno AI voice callback\b/i.test(t)) continue
+      // only lines that put it inside an offer
+      const sells = /\$\d|includes|Includes|per month|\/mo|plan|Plan|feature:|'[A-Z]/.test(t)
+      if (!sells) continue
+      if (/beta|Beta|BETA/.test(t)) continue
+      offenders.push(`${f.path}:${n}`)
+    }
+  }
+  assert.deepEqual(offenders, [],
+    'these sell the AI voice callback without saying it is beta:\n  ' + offenders.join('\n  '))
+})
+
+test('no performance figure is attributed to customers of a feature that has no customers', () => {
+  const offenders = []
+  for (const f of sources()) {
+    for (const { n, t } of linesOf(f.text)) {
+      // "most clients see a 3-5x increase" and friends
+      if (/\b(most|many|our)\s+(clients?|customers?)\s+(see|report|get)\b/i.test(t) &&
+          /\d+\s*(-\s*\d+)?\s*(x|%|percent)/i.test(t)) {
+        offenders.push(`${f.path}:${n}`)
+      }
+    }
+  }
+  assert.deepEqual(offenders, [],
+    'these claim a measured customer result; it must be real and sourced:\n  ' + offenders.join('\n  '))
+})
+
+test('every feature listed on a plan resolves to a tooltip', () => {
+  const t = read('app/components/plan-data.ts')
+  const info = new Set(
+    [...t.matchAll(/^ {2}'((?:[^'\\]|\\.)*)':/gm)].map(m => m[1].replace(/\\'/g, "'"))
+  )
+  const arr = name => {
+    const m = t.match(new RegExp(`export const ${name}: string\\[\\] = \\[([\\s\\S]*?)\\n\\]`))
+    assert.ok(m, `${name} not found`)
+    return [...m[1].matchAll(/^\s+'((?:[^'\\]|\\.)*)',/gm)].map(x => x[1].replace(/\\'/g, "'"))
+  }
+  const listed = [...arr('PRO_FEATURES'), ...arr('GROUP_FEATURES')]
+  assert.ok(listed.length > 0, 'no features parsed')
+  const missing = listed.filter(f => !info.has(f))
+  assert.deepEqual(missing, [], 'listed with no tooltip:\n  ' + missing.join('\n  '))
+})
+
+test('the advertised enterprise prices match what the webhook records', () => {
+  const tiers = read('app/enterprise/tier-data.ts')
+  const hook = read('app/api/stripe/webhook/route.ts')
+  const advertised = [...tiers.matchAll(/price:\s*'\$([\d,]+)'/g)].map(m => Number(m[1].replace(/,/g, '')))
+  // A tier whose page price is the word "Custom" is negotiated, so the
+  // webhook holding a figure for it contradicts nothing.
+  const recorded = [...hook.matchAll(/'price_[^']+':\s*\{[^}]*tier:\s*'([^']+)'[^}]*price:\s*(\d+)/g)]
+    .filter(m => !/custom/i.test(m[1]))
+    .map(m => Number(m[2]))
+  assert.ok(recorded.length > 0, 'no non-custom prices parsed from the webhook')
+  for (const p of recorded) {
+    assert.ok(advertised.includes(p),
+      `the webhook charges $${p} for a tier the enterprise page does not advertise at that price. ` +
+      `Advertised: ${advertised.join(', ')}`)
+  }
+})

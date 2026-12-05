@@ -1,0 +1,106 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { sources, read, linesOf } from './_helpers.mjs'
+
+/**
+ * Rules the code has to keep. Every one of these is a bug that shipped.
+ */
+
+test('no API route trusts a client_id from the URL', () => {
+  // /api/live-visitors and /api/live-visitors-list each took a client_id off
+  // the query string and ran it against the database with no authentication,
+  // so any account UUID read any other account's live visitor stream.
+  const offenders = []
+  for (const f of sources()) {
+    if (!f.path.startsWith('app/api/')) continue
+    if (!/searchParams\.get\(['"]client_id['"]\)/.test(f.text)) continue
+    const authed = /x-recapture-key|api_key|CRON_SECRET|validateAdminToken|Authorization/.test(f.text)
+    if (!authed) offenders.push(f.path)
+  }
+  assert.deepEqual(offenders, [],
+    'these read a client_id from the URL with nothing authenticating the caller:\n  ' +
+    offenders.join('\n  '))
+})
+
+test('every response from /api/track carries the CORS header', () => {
+  // Without it a browser reports a 403 as an opaque CORS failure, so
+  // "Domain not authorized" and "Invalid API key" were invisible on a client
+  // site: the install looked healthy and gave nobody a reason why.
+  const t = read('app/api/track/route.ts')
+  const returns = [...t.matchAll(/return\s+(?:NextResponse\.json|fail|new NextResponse)\(/g)].length
+  const withCors = (t.match(/headers:\s*CORS|headers:\s*\{\s*'Access-Control-Allow-Origin'/g) || []).length
+  const viaFail = (t.match(/return\s+fail\(/g) || []).length
+  assert.ok(returns > 0, 'no returns found; did the route move?')
+  assert.equal(
+    withCors + viaFail, returns,
+    `${returns} responses but only ${withCors + viaFail} carry CORS. ` +
+    'Every refusal has to be readable in a browser, not just the successes.'
+  )
+})
+
+test('the tracker classifies fields by their label, not only their attributes', () => {
+  // A page builder names inputs form_fields[field_364cccd] and puts the only
+  // readable words in a <label>. Without this the classifier returned 'other'
+  // for everything, no contact field was ever found, and the account reported
+  // visitors while capturing nothing.
+  const js = read('public/track.js')
+  assert.match(js, /function labelTextFor/, 'labelTextFor is gone')
+  assert.match(js, /aria-labelledby/, 'aria-labelledby no longer consulted')
+  assert.match(js, /classifyAgainst\(hay \+ ' ' \+ label\)/,
+    'classifyField no longer falls back to the label')
+  // and it must stay a fallback for <input> only, or a textarea asking for an
+  // email would store the whole free-text answer
+  assert.match(js, /\(el\.tagName \|\| ''\)\.toUpperCase\(\) !== 'INPUT'/,
+    'the label fallback is no longer restricted to <input>')
+})
+
+test('the first and last name split reads the same sources as the classifier', () => {
+  // Reading labels for classification but not for the name split made the
+  // surname overwrite the given name: the lead arrived called "Carter".
+  const js = read('public/track.js')
+  const block = js.slice(js.indexOf('Forms often split first and last'))
+  assert.ok(block, 'name split block not found')
+  const hay = block.slice(0, block.indexOf('isFirst'))
+  assert.match(hay, /labelTextFor\(el\)/, 'the name split no longer reads the label')
+  assert.match(hay, /el\.placeholder/, 'the name split no longer reads the placeholder')
+})
+
+test('the tracker never stores free text', () => {
+  // Contact fields only. A "describe your legal matter" box must never be
+  // transmitted or stored.
+  const js = read('public/track.js')
+  assert.match(js, /if \(key && type !== 'other'\) self\.formData\[key\] = val/,
+    'formData no longer filtered to classified contact fields')
+})
+
+test('the feature rail agrees with itself about how many tabs there are', () => {
+  // Three places hardcoded the count. The grid said six while the component
+  // rendered seven, so the last tab wrapped; then the panel order tied with
+  // the last tab and pushed it down again.
+  const tsx = read('app/components/FeatureShowcase.tsx')
+  const css = read('app/components/feature-showcase.css')
+  const tabs = [...tsx.matchAll(/\{\s*key:\s*'[a-z]+',\s*n:\s*'\d+'/g)].length
+  assert.ok(tabs > 0, 'no tabs parsed')
+
+  const cols = css.match(/grid-template-columns:\s*repeat\((\d+),\s*1fr\)/)
+  assert.ok(cols, 'rail grid-template-columns not found')
+  assert.equal(Number(cols[1]), tabs,
+    `the rail renders ${tabs} tabs but the grid declares ${cols[1]} columns`)
+
+  const stage = css.match(/\.fs-stage\s*\{[^}]*order:\s*(\d+)/)
+  assert.ok(stage, 'fs-stage order not found')
+  assert.equal(Number(stage[1]), tabs + 1,
+    `the panel's order is ${stage[1]} but with ${tabs} tabs it has to be ${tabs + 1}, ` +
+    'or it ties with the last tab and the DOM order puts it in front')
+})
+
+test('no page claims a feature that is only internal', () => {
+  // Measurement integrity was deliberately kept off the site while the route
+  // behind it was internal only. It ships now, so this guards the reverse:
+  // the dashboard panel has to exist for the marketing to stand.
+  const sells = sources().some(f =>
+    /Measurement Integrity/i.test(f.text) && f.path.startsWith('app/components/FeatureShowcase'))
+  if (!sells) return
+  const panel = sources().some(f => f.path === 'app/components/MeasurementIntegrity.tsx')
+  assert.ok(panel, 'the site sells Measurement Integrity but the panel component is gone')
+})

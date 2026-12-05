@@ -43,7 +43,7 @@ const SAMPLE_LEADS = [
 const FAQS: { question: string; answer: string }[] = [
   { question: "How does the HubSpot integration work?", answer: "Native two-way integration. When someone abandons a form on your site, ReCapture creates a new Contact in HubSpot with captured data (name, email, phone, completed fields), sets the lifecycle stage to MQL, and triggers your existing nurture sequence. We also push lead score and abandonment metadata as custom properties." },
   { question: "Do I need a HubSpot developer to set this up?", answer: "No. The integration uses HubSpot standard OAuth — you authorize ReCapture from inside your HubSpot account in under 2 minutes. We auto-map common fields. Custom field mapping is done via dropdowns in our dashboard, no code required." },
-  { question: "Will HubSpot count abandoned leads as Marketing Contacts?", answer: "Yes — abandoned leads count toward your HubSpot Marketing Contacts billing. ReCapture only pushes leads that exceed a threshold quality score (you control the threshold) to avoid filling HubSpot with low-value data. Most clients see a 15-30% increase in MQL volume." },
+  { question: "Will HubSpot count abandoned leads as Marketing Contacts?", answer: "Yes — abandoned leads count toward your HubSpot Marketing Contacts billing. ReCapture only pushes leads that exceed a threshold quality score (you control the threshold) to avoid filling HubSpot with low-value data." },
 ]
 
 export default function ForHubSpot() {

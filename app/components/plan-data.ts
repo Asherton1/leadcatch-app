@@ -7,7 +7,7 @@ const FEATURE_INFO: Record<string, string> = {
   'Measurement integrity, checked continuously': 'We load your site the way a visitor would and confirm ReCapture is really running on every page that has a form, that nothing is blocking it, and that captures are still arriving. If it stops, you hear it from us rather than from a quiet month.',
   'Intent-weighted conversion signals to Meta and Google': 'Every inquiry that showed real intent goes back to Meta and Google as a server-side conversion event, hashed and deduplicated against your existing pixel. Each one carries a value reflecting how far the person actually got, so the algorithm learns hardest from your strongest prospects. Somebody returning for the third time does not look like a bounce.',
   'Closed-won attribution, so you see cost per client': 'When a captured inquiry becomes a paying customer, the real revenue goes back to Meta and Google, and your reporting shows what a signed client costs rather than what a form fill costs. Those two numbers usually point in opposite directions.',
-  'AI voice callback and recovery emails': 'Recovery emails go out from your own sender name on your own timing. The AI voice agent calls a high-intent inquiry within sixty seconds and is in beta: built and tested, not yet run on live traffic. Both are off until you switch them on, and both respect quiet hours and your do-not-contact list.',
+  'AI voice callback (beta) and recovery emails': 'Recovery emails go out from your own sender name on your own timing. The AI voice agent calls a high-intent inquiry within sixty seconds and is in beta: built and tested, not yet run on live traffic. Both are off until you switch them on, and both respect quiet hours and your do-not-contact list.',
   'Alerts wherever your team already works': 'Text, Slack or your own webhook the moment a high-intent inquiry abandons, with the name and contact details attached. Sender name, branding and send delay are all yours to set.',
   'Meta CAPI + Google Ads conversion signals': 'Recovered inquiries go back to Meta and Google as server-side conversion events, hashed and deduplicated against your existing pixel so nothing double counts.',
   'Intent-weighted conversion values': 'Someone who filled five fields is worth more than someone who filled two. Each event carries a value reflecting how far they actually got.',
@@ -53,7 +53,7 @@ export const PRO_FEATURES: string[] = [
         'Channel and campaign attribution reporting',
         'Finish Anywhere',
         'Response Guard',
-        'AI voice callback and recovery emails',
+        'AI voice callback (beta) and recovery emails',
         'Alerts wherever your team already works',
         'HIPAA-ready data handling + BAA available',
 ]
