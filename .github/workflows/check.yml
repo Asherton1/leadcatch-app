@@ -1,0 +1,29 @@
+name: check
+
+# Runs on every push and every pull request. The point is not coverage, it is
+# that the specific faults which have already shipped once cannot ship twice.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - run: npm ci
+
+      - name: Types
+        run: npx tsc --noEmit
+
+      # No dependencies: node's own test runner. Nothing to install, nothing
+      # to keep up to date, no reason for anyone to skip it.
+      - name: Contracts and claims
+        run: node --test tests/*.test.mjs
