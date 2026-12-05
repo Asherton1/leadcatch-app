@@ -3,17 +3,17 @@
 import { Fragment, useEffect, useState, type CSSProperties } from 'react'
 import SignalShift from './SignalShift'
 import SignalCards from './SignalCards'
-import LeakFlow from './LeakFlow'
 import BreakpointSim from './BreakpointSim'
 import LiveVisitorsDemo from './LiveVisitorsDemo'
 import ExclusionFlow from './ExclusionFlow'
 import './feature-showcase.css'
 
-type Key = 'signals' | 'exclusion' | 'leak' | 'breakpoint' | 'live' | 'finish' | 'guard'
+type Key = 'signals' | 'exclusion' | 'integrity' | 'breakpoint' | 'live' | 'finish' | 'guard'
 
 // Exclusion was a closing paragraph inside the Intent Signals panel. It is the
 // one claim in this product no competitor can match, so it gets its own tab
-// and sits second. Leak Map moves last pending the decision to rebuild or cut.
+// and sits second. Leak Map was rebuilt as Measurement Integrity, which has a
+// real panel in the dashboard behind it.
 const TABS: { key: Key; n: string; name: string }[] = [
   { key: 'signals', n: '01', name: 'Intent Signals' },
   { key: 'exclusion', n: '02', name: 'Exclusion Signals' },
@@ -21,7 +21,7 @@ const TABS: { key: Key; n: string; name: string }[] = [
   { key: 'finish', n: '04', name: 'Finish Anywhere' },
   { key: 'live', n: '05', name: 'Live Visitors' },
   { key: 'guard', n: '06', name: 'Response Guard' },
-  { key: 'leak', n: '07', name: 'Leak Map' },
+  { key: 'integrity', n: '07', name: 'Measurement Integrity' },
 ]
 
 function Panel({ k }: { k: Key }) {
@@ -86,22 +86,42 @@ function Panel({ k }: { k: Key }) {
     )
   }
 
-  if (k === 'leak') {
+  if (k === 'integrity') {
     return (
       <>
-        <p className="fs-kicker">Leak Map</p>
+        <p className="fs-kicker">Measurement Integrity</p>
         <h3 className="fs-h">
-          <span className="fs-h-muted">A form is only one way</span>
+          <span className="fs-h-muted">An install that quietly stops working</span>
           <br />
-          people give up on you.
+          looks exactly like a quiet week.
         </h3>
         <p className="fs-p">
-          They tap your number at nine at night and nobody answers. They open your
-          booking page and see a three week wait. Every one of those is somebody who
-          wanted to talk to you, and nothing you own records a single one.
+          This is the failure nobody in this category checks for. A consent banner
+          goes up, a form moves to a new page, a domain changes, and the tracking
+          stops. Your visitor count keeps moving. No error is raised anywhere. The
+          first sign is that the leads went quiet, and by then it has been a month.
         </p>
 
-        <LeakFlow />
+        <div className="fs-checks">
+          {[
+            ['Is the script on every page that has a form', 'Not just the homepage'],
+            ['Is it actually loading, or only present', 'A consent gate can stop it dead'],
+            ['Is your site serving from the address we expect', 'A redirect quietly breaks capture'],
+            ['Is the key the one for your account', 'Otherwise it goes somewhere else'],
+            ['Traffic arriving with nothing captured', 'The symptom, whatever the cause'],
+          ].map(([q, why]) => (
+            <div className="fs-check" key={q}>
+              <span className="fs-check-mark" aria-hidden="true" />
+              <span className="fs-check-q">{q}</span>
+              <span className="fs-check-why">{why}</span>
+            </div>
+          ))}
+        </div>
+
+        <p className="fs-p fs-p-last">
+          Checked continuously and written in plain words, so when something does
+          break you know what to tell whoever looks after your site.
+        </p>
       </>
     )
   }

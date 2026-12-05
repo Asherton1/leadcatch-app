@@ -10,7 +10,7 @@ import '../landing.css'
 import AdminNav from '../components/AdminNav'
 import BreakpointPanel from '../components/BreakpointPanel'
 import InterceptPanel from '@/app/components/InterceptPanel'
-import LeakMap from '../components/LeakMap'
+import MeasurementIntegrity from '../components/MeasurementIntegrity'
 import Logo from '../components/Logo'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -2538,8 +2538,8 @@ export default function Dashboard() {
         </div>
       )}
 
-      {/* ── Breakpoint ──────────────────────────────────────────────────────── */}
-      <LeakMap clientId={selectedClient?.id ?? null} avgValue={selectedClient?.avg_lead_value ?? 0} />
+      {/* ── Measurement integrity ───────────────────────────────────────────── */}
+      <MeasurementIntegrity apiKey={selectedClient?.api_key ?? null} />
 
       <BreakpointPanel clientId={selectedClient?.id ?? null} />
 

@@ -1,0 +1,158 @@
+/* ------------------------------------------------------------------
+   MEASUREMENT INTEGRITY
+
+   Replaces Leak Map. Answers the one question a customer cannot
+   answer for themselves: is this thing actually working on my site
+   right now, and if not, what do I tell my web person.
+
+   Written for somebody who does not know what a script tag is. Every
+   number says what it means beside it, and every problem is a
+   sentence rather than a code.
+   ------------------------------------------------------------------ */
+
+.mi {
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 14px;
+  background: #0d0d10;
+  padding: 1.5rem 1.5rem 1.35rem;
+  margin: 2rem 0;
+}
+
+.mi-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+}
+
+.mi-eyebrow {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #ff6b35;
+  margin: 0 0 0.5rem;
+}
+
+.mi-verdict {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.mi-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: 0 0 9px;
+}
+.mi-broken   .mi-dot { background: #f0533f; box-shadow: 0 0 0 4px rgba(240, 83, 63, 0.16); }
+.mi-at_risk  .mi-dot { background: #e8a33d; box-shadow: 0 0 0 4px rgba(232, 163, 61, 0.16); }
+.mi-healthy  .mi-dot { background: #3fbf6a; box-shadow: 0 0 0 4px rgba(63, 191, 106, 0.16); }
+.mi-unknown  .mi-dot { background: #6f6f78; box-shadow: 0 0 0 4px rgba(111, 111, 120, 0.16); }
+
+.mi-refresh {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: transparent;
+  color: #a1a1aa;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.625rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0.45rem 0.8rem;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: color .2s ease, border-color .2s ease;
+}
+.mi-refresh:hover:not(:disabled) { color: #fff; border-color: rgba(255, 255, 255, 0.3); }
+.mi-refresh:disabled { opacity: 0.5; cursor: default; }
+
+.mi-headline {
+  margin: 0.9rem 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: #c8c8ce;
+  max-width: 72ch;
+}
+
+/* ---------- what we found ---------- */
+
+.mi-findings { margin: 1.35rem 0 0; padding: 0; list-style: none; }
+
+.mi-finding {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.8rem 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: #9a9aa2;
+}
+
+.mi-chip {
+  flex: 0 0 auto;
+  align-self: flex-start;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.5625rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0.2rem 0.45rem;
+  border-radius: 5px;
+  margin-top: 0.15rem;
+}
+.mi-chip-broken  { color: #f0533f; background: rgba(240, 83, 63, 0.12); }
+.mi-chip-at_risk { color: #e8a33d; background: rgba(232, 163, 61, 0.12); }
+.mi-chip-healthy { color: #3fbf6a; background: rgba(63, 191, 106, 0.12); }
+.mi-chip-unknown { color: #8a8a92; background: rgba(255, 255, 255, 0.06); }
+
+/* ---------- the numbers, each saying what it is ---------- */
+
+.mi-figs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 1.35rem 0 0;
+  padding-top: 1.2rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.mi-fig-n {
+  display: block;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: #fff;
+  line-height: 1.1;
+}
+.mi-fig-l {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: #74747c;
+}
+
+.mi-foot {
+  margin: 1.2rem 0 0;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.625rem;
+  letter-spacing: 0.08em;
+  color: #52525b;
+}
+
+.mi-pages { color: #52525b; word-break: break-all; }
+
+@media (max-width: 760px) {
+  .mi { padding: 1.15rem 1rem; }
+  .mi-figs { grid-template-columns: 1fr; gap: 0.85rem; }
+  .mi-finding { flex-direction: column; gap: 0.4rem; }
+  .mi-chip { align-self: flex-start; margin-top: 0; }
+}
