@@ -1041,11 +1041,13 @@ export default function Dashboard() {
   }>>([])
 
   useEffect(() => {
-    if (!selectedClient?.id) return
+    if (!selectedClient?.api_key) return
     let cancelled = false
     const fetchLive = async () => {
       try {
-        const res = await fetch(`/api/live-visitors?client_id=${selectedClient.id}`)
+        const res = await fetch('/api/live-visitors', {
+          headers: { 'x-recapture-key': selectedClient.api_key },
+        })
         const data = await res.json()
         if (!cancelled) setLiveVisitors(data.live_visitors || 0)
       } catch { /* silent */ }
@@ -1053,14 +1055,16 @@ export default function Dashboard() {
     fetchLive()
     const iv = setInterval(fetchLive, 5000)
     return () => { cancelled = true; clearInterval(iv) }
-  }, [selectedClient?.id])
+  }, [selectedClient?.api_key])
 
   useEffect(() => {
-    if (!liveDrawerOpen || !selectedClient?.id) return
+    if (!liveDrawerOpen || !selectedClient?.api_key) return
     let cancelled = false
     const fetchList = async () => {
       try {
-        const res = await fetch(`/api/live-visitors-list?client_id=${selectedClient.id}`)
+        const res = await fetch('/api/live-visitors-list', {
+          headers: { 'x-recapture-key': selectedClient.api_key },
+        })
         const data = await res.json()
         if (!cancelled) {
           setLiveVisitorList(data.visitors || [])
@@ -1071,7 +1075,7 @@ export default function Dashboard() {
     fetchList()
     const iv = setInterval(fetchList, 5000)
     return () => { cancelled = true; clearInterval(iv) }
-  }, [liveDrawerOpen, selectedClient?.id])
+  }, [liveDrawerOpen, selectedClient?.api_key])
 
   useEffect(() => {
     if (!liveDrawerOpen) return

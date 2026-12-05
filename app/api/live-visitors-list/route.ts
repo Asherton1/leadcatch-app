@@ -8,11 +8,30 @@ interface JourneyEvent {
   created_at: string
 }
 
+// Resolve the account from the caller's own key instead of trusting a
+// client_id in the URL. This route previously accepted a bare client_id with
+// no authentication of any kind, so anyone holding or guessing an account's
+// UUID could read that account's live visitor stream: page URLs, referrers,
+// user agents, city and region, UTMs and the visitor's event history. The
+// UUID is visible in the dashboard and is not secret-grade. On a product
+// sold with a BAA that is a cross-tenant exposure, not an untidiness.
+async function resolveClient(req: NextRequest): Promise<string | null> {
+  const key = req.headers.get('x-recapture-key') || req.nextUrl.searchParams.get('api_key')
+  if (!key) return null
+  const { data, error } = await supabase
+    .from('clients')
+    .select('id')
+    .eq('api_key', key)
+    .maybeSingle()
+  if (error || !data) return null
+  return (data as { id: string }).id
+}
+
 export async function GET(req: NextRequest) {
   try {
-    const clientId = req.nextUrl.searchParams.get('client_id')
+    const clientId = await resolveClient(req)
     if (!clientId) {
-      return NextResponse.json({ error: 'Missing client_id' }, { status: 400 })
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
     const liveWindow = new Date(Date.now() - 30 * 1000).toISOString()
