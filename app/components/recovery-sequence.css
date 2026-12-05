@@ -200,13 +200,15 @@
   filter: saturate(calc(1 - var(--dead) * 0.75));
 }
 
+/* No rule here. It was 1.5px solid at 7% sitting directly above four
+   separators that fade out to nothing, so the card carried two
+   different line languages and the heavy one was on top, reading as a
+   seam rather than a divider. Space separates the header instead. */
 .rseq-form-head {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding-bottom: 0.85rem;
-  margin-bottom: 0.9rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  margin-bottom: 1.35rem;
 }
 
 .rseq-chip-stack { position: relative; display: inline-grid; }
@@ -237,27 +239,67 @@
   letter-spacing: 0.08em;
 }
 
+/* This card is a contact form on somebody's website with a person
+   halfway through it, and it was drawn as a settings panel: label in
+   grey on the left, value in white on the right, four rows, a receipt.
+   A form has fields. A label sits above its field and the field has a
+   line under it, and the one they never reached is visibly empty with
+   the caret still in it. Read at a glance that is three answers, one
+   blank and a button nobody pressed, which is the entire first act. */
 .rseq-field {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 1rem;
-  padding: 0.5rem 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  display: grid;
+  gap: 0.3rem;
+  padding: 0 0 0.5rem;
+  margin-bottom: 0.85rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.11);
 }
-
-.rseq-field:last-child { border-bottom: 0; }
 
 .rseq-field-label {
   font-size: 0.625rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: #6f6f76;
-  flex: 0 0 auto;
 }
 
-.rseq-field-value { font-size: 0.875rem; color: #fff; text-align: right; }
-.rseq-field-value.empty { color: #3a3a40; }
+.rseq-field-value {
+  font-size: 0.9375rem;
+  line-height: 1.3;
+  color: #fff;
+}
+
+/* the field they never got to */
+.rseq-field.is-empty { border-bottom-color: rgba(255, 255, 255, 0.05); }
+.rseq-field.is-empty .rseq-field-label { color: #4e4e55; }
+
+.rseq-field-value.empty {
+  position: relative;
+  color: transparent;
+}
+
+.rseq-field-value.empty::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 2px;
+  width: 1px;
+  height: 15px;
+  background: rgba(255, 107, 53, 0.65);
+  animation: rseqCaret 1.15s steps(1) infinite;
+}
+
+@keyframes rseqCaret { 0%, 55% { opacity: 1; } 56%, 100% { opacity: 0; } }
+
+/* Never pressed. The form goes cold around it. */
+.rseq-submit {
+  margin-top: 1.15rem;
+  padding: 0.7rem 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  text-align: center;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #55555c;
+  background: rgba(255, 255, 255, 0.015);
+}
 
 .rseq-card-title {
   font-size: 0.8125rem;
@@ -361,8 +403,8 @@
     border-radius: 14px;
   }
 
-  .rseq-field { padding: 0.45rem 0; }
-  .rseq-field-value { font-size: 0.8125rem; }
+  .rseq-field { padding: 0 0 0.45rem; margin-bottom: 0.75rem; }
+  .rseq-field-value { font-size: 0.875rem; }
   .rseq-score { font-size: 1.35rem; }
 }
 
@@ -407,6 +449,7 @@
   .rseq-title { max-width: 100%; margin: 0 0 0.75rem; }
   .rseq-body { margin: 0; max-width: 100%; }
   .rseq-rail { display: none; }
+  .rseq-field-value.empty::before { animation: none; opacity: 1; }
   .rseq-form { filter: none; }
   .rseq-chip.gone { display: none; }
   .rseq-meter i { transform: scaleX(0.84); }

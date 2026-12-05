@@ -271,7 +271,11 @@ export default function RecoverySequence() {
               <div className="rseq-field" data-row><span className="rseq-field-label">Name</span><span className="rseq-field-value">Sarah Mitchell</span></div>
               <div className="rseq-field" data-row><span className="rseq-field-label">Email</span><span className="rseq-field-value">sarah.m@gmail.com</span></div>
               <div className="rseq-field" data-row><span className="rseq-field-label">Phone</span><span className="rseq-field-value">(214) 555-0188</span></div>
-              <div className="rseq-field" data-row><span className="rseq-field-label">Service</span><span className="rseq-field-value empty">Not reached</span></div>
+              <div className="rseq-field is-empty" data-row><span className="rseq-field-label">Service needed</span><span className="rseq-field-value empty">&nbsp;</span></div>
+
+              {/* The button nobody pressed. It is the whole point of the
+                  first two steps and the card never showed it. */}
+              <div className="rseq-submit" data-row aria-hidden="true">Request a consultation</div>
             </div>
 
             {/* 03: captured. */}
