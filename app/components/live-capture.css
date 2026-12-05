@@ -14,32 +14,46 @@
   overflow: hidden;
 }
 
-/* The two cards were 456px and 643px and both top-aligned, so the panel
-   hung 187px below the form with nothing beside it. They share a height
-   and the form's button sits at its foot, which is where a submit
-   button belongs anyway. */
+/* ONE OBJECT, NOT TWO CARDS.
+
+   This was two rounded cards, each with its own border, its own shadow
+   and its own height, floating 3.5rem apart. They came out 456px and
+   643px, so the right one hung 187px below the left with nothing beside
+   it. Matching their heights only moved the problem: it pushed the
+   form's button down and left a 177px hole in the middle of the card.
+
+   They are not two things. They are one moment seen from both sides:
+   what the visitor types, and what you would have received. So they are
+   one surface with a rule down the middle. Nothing to mismatch, no
+   second shadow, and whichever side is shorter simply ends sooner
+   inside a shape that is still whole. */
 .lcd-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 3.5rem;
+  gap: 0;
   align-items: stretch;
+  background: linear-gradient(170deg, #17171b 0%, #0f0f12 100%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 18px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+  overflow: hidden;
+  transition: border-color .5s ease, box-shadow .5s ease;
 }
 
-.lcd-form-card {
-  display: flex;
-  flex-direction: column;
+.lcd-grid:has(.lcd-panel.captured) {
+  border-color: rgba(255, 107, 53, 0.4);
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.65), 0 0 60px rgba(255, 107, 53, 0.1);
 }
-
-.lcd-form-card .lcd-submit { margin-top: auto; }
 
 /* ---------- Left: a real form ---------- */
 
+/* the halves carry no edge of their own any more */
 .lcd-form-card {
-  background: linear-gradient(170deg, #17171b 0%, #0f0f12 100%);
-  border: 1px solid rgba(255,255,255,0.1);
-  border-radius: 18px;
-  padding: 1.75rem;
-  box-shadow: 0 30px 80px rgba(0,0,0,0.6);
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 2rem 2.25rem 2.25rem;
 }
 
 .lcd-form-title {
@@ -90,7 +104,7 @@
 
 .lcd-submit {
   width: 100%;
-  margin-top: 1.25rem;
+  margin-top: 1.5rem;
   background: rgba(255,255,255,0.06);
   border: 1px solid rgba(255,255,255,0.12);
   color: #8a8a92;
@@ -123,20 +137,18 @@
 /* ---------- Right: what ReCapture sees ---------- */
 
 .lcd-panel {
-  background: linear-gradient(170deg, #17171b 0%, #0f0f12 100%);
-  border: 1px solid rgba(255,255,255,0.1);
-  border-radius: 18px;
-  padding: 1.5rem 1.75rem 1.75rem;
-  box-shadow: 0 30px 80px rgba(0,0,0,0.6);
+  background: rgba(255, 255, 255, 0.012);
+  border: 0;
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 0;
+  padding: 2rem 2.25rem 2.25rem;
+  box-shadow: none;
   position: relative;
   overflow: hidden;
-  transition: border-color .5s ease, box-shadow .5s ease;
+  transition: background .5s ease;
 }
 
-.lcd-panel.captured {
-  border-color: rgba(255,107,53,0.45);
-  box-shadow: 0 30px 90px rgba(0,0,0,0.65), 0 0 0 1px rgba(255,107,53,0.2), 0 0 60px rgba(255,107,53,0.12);
-}
+.lcd-panel.captured { background: rgba(255, 107, 53, 0.02); }
 
 /* No rule here. It sat at 7% directly above a stack of rows ruled at
    4%, so the panel carried the same line in two weights and the heavier
@@ -227,10 +239,14 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* No empty rail. At a score of nothing this drew a 503px line at 7%
+   straight across the panel directly under a label, which reads as a
+   stray rule and not as a meter. The fill is the whole thing: a line
+   that grows from nothing as you type. */
 .lcd-bar {
   height: 4px;
   border-radius: 3px;
-  background: rgba(255,255,255,0.07);
+  background: none;
   overflow: hidden;
 }
 
@@ -352,8 +368,10 @@
 .lcd-reset:hover { border-color: rgba(255,255,255,0.3); color: #fff; }
 
 @media (max-width: 860px) {
-  .lcd-grid { grid-template-columns: 1fr; gap: 1.5rem; }
-  .lcd-form-card, .lcd-panel { padding: 1.35rem; }
+  /* stacked, so the rule between the halves runs across rather than down */
+  .lcd-grid { grid-template-columns: 1fr; gap: 0; }
+  .lcd-form-card, .lcd-panel { padding: 1.5rem 1.35rem; }
+  .lcd-panel { border-left: 0; border-top: 1px solid rgba(255, 255, 255, 0.08); }
 }
 
 @media (prefers-reduced-motion: reduce) {
