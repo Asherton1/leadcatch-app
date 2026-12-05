@@ -146,6 +146,15 @@
   .ss-row span:nth-child(4), .ss-learn { display: none; }
   .ss-name { font-size: 0.78rem; }
   .ss-chrome-title { display: none; }
+  /* COST PER RESULT needs 100px and the column is 78. Nowrap clipped the
+     label rather than wrapping it, so the header read "COST PER RESUL". */
+  .ss-row-head span {
+    white-space: normal;
+    line-height: 1.25;
+    letter-spacing: 0.1em;
+  }
+  /* everything else in the column is left set */
+  .ss-caption { text-align: left; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ss-num, .ss-cost, .ss-tag, .ss-learn-bar i, .ss-foot-note { transition: none !important; }

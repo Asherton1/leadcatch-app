@@ -287,6 +287,30 @@
   .xf-drop { font-size: 0.5rem; }
 }
 
+/* At 390px the rig's 4.5rem and 5.5rem end columns took 160 of the 303
+   available, leaving the lanes 125px to hold 172px of chips, so they were
+   clipped mid-travel. The end columns are abstract, bars and chips, so
+   they give the width up and the lanes keep the metaphor. */
+@media (max-width: 560px) {
+  .xf-rig { grid-template-columns: 2.75rem minmax(0, 1fr) 3.5rem; gap: 0.4rem; }
+  .xf-plat { padding: 0.35rem 0.3rem; }
+  .xf-plat-name { font-size: 0.5625rem; }
+
+  /* The drop caption was centred on the lane with translateX(-50%), so at
+     this width it ran out of both ends of a container that clips. It
+     wraps inside the lane instead. */
+  .xf-drop {
+    left: 0;
+    right: 0;
+    top: 146px;
+    transform: none;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.35;
+    letter-spacing: 0.06em;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .xf-trav { animation: none !important; opacity: 1 !important; }
   .xf-trav-good { transform: translateX(28%); }

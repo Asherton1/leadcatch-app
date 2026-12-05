@@ -74,34 +74,49 @@ test('the tracker never stores free text', () => {
     'formData no longer filtered to classified contact fields')
 })
 
-test('the feature rail cannot be orphaned by adding a feature', () => {
-  // Three places used to hardcode a tab count: the grid columns, a comment,
-  // and the panel's order. The grid said six while the component rendered
-  // seven, so the last tab wrapped; then the panel's order tied with the
-  // last tab and pushed it down again.
+test('no feature can be hidden behind a tap', () => {
+  // This section used to be a tab widget. On a phone it rendered seven
+  // collapsed rows and nothing else, so every demo and every chart in the
+  // part of the product nobody else does was behind seven taps, and a
+  // reader scrolled past seven grey words and learned nothing. On desktop
+  // it showed one of seven.
   //
-  // The desktop layout does not count any more. The index is column one and
-  // the panel is told to span every row, so an eighth feature cannot
-  // orphan it. This asserts the layout stays count-independent rather than
-  // asserting a number that has to be kept in step by hand.
-  const css = read('app/components/feature-showcase.css')
-  // deliberately not `1 / -1`: that resolves against the explicit grid,
-  // which declares no rows, so it collapses to row 1
-  assert.match(css, /\.fs \.fs-stage\s*\{[^}]*grid-row:\s*1\s*\/\s*span\s+\d+/,
-    'the panel no longer spans every row, so the number of tabs can orphan it again')
-  assert.doesNotMatch(css, /\.fs \.fs-stage\s*\{[^}]*grid-row:\s*1\s*\/\s*-1/,
-    'grid-row: 1 / -1 collapses to row 1 here, because no explicit rows are declared')
-  assert.match(css, /\.fs \.fs-tab\s*\{[^}]*grid-column:\s*1/,
-    'the tabs are no longer pinned to the index column')
-
-  // the mobile accordion still relies on order, and the panel must come last
+  // All seven are in the DOM and visible now. These assert the two things
+  // that would quietly put them back behind a control.
   const tsx = read('app/components/FeatureShowcase.tsx')
+
   const tabs = [...tsx.matchAll(/\{\s*key:\s*'[a-z]+',\s*n:\s*'\d+'/g)].length
-  assert.ok(tabs > 0, 'no tabs parsed')
-  const stage = css.match(/\.fs-stage\s*\{[^}]*order:\s*(\d+)/)
-  assert.ok(stage, 'fs-stage order not found')
-  assert.ok(Number(stage[1]) > tabs,
-    `the panel's order is ${stage[1]} and there are ${tabs} tabs; on a phone it has to order after all of them`)
+  assert.ok(tabs >= 7, `expected at least seven features, parsed ${tabs}`)
+
+  // the run maps over every feature, with no conditional in the way
+  assert.match(
+    tsx,
+    /<div className="fs-run"[\s\S]*?\{TABS\.map\(t => \([\s\S]*?<section className="fs-stage"/,
+    'the run no longer renders one section per feature'
+  )
+  assert.doesNotMatch(
+    tsx,
+    /\{open === t\.key && \(/,
+    'a panel is conditional on an open state again, which is the tab widget coming back'
+  )
+  assert.doesNotMatch(
+    tsx,
+    /aria-expanded/,
+    'the index is a tracker, not a disclosure control'
+  )
+
+  // and nothing in the CSS collapses a panel away
+  const css = read('app/components/feature-showcase.css')
+  assert.doesNotMatch(
+    css,
+    /\.fs-stage\s*\{[^}]*display:\s*none/,
+    'a feature panel is being hidden by CSS'
+  )
+  assert.match(
+    css,
+    /@media \(max-width: 860px\)[\s\S]*?\.fs-index\s*\{\s*display:\s*none/,
+    'the index should drop on a phone, where the seven read in order'
+  )
 })
 
 test('no page claims a feature that is only internal', () => {

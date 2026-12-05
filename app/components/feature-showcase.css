@@ -1,137 +1,88 @@
-/* Feature showcase: one section, seven features.
-   Desktop: a rail of seven, panel below all of them.
-   Mobile: an accordion, panel opens under the row you tapped.
-   Same markup both ways; CSS order does the moving. */
+/* ==================================================================
+   What ReCapture does: seven features, read top to bottom.
+
+   This was a tab widget. On desktop it showed one feature out of seven
+   and on a phone it showed none at all: seven collapsed rows with plus
+   signs, so every demo and every chart in the section, which is the
+   whole of what this product does that others do not, was behind seven
+   taps that nobody takes. A reader scrolled past seven grey words and
+   learned nothing.
+
+   So there is no widget. All seven are laid out in sequence with their
+   objects visible, and the index beside them is a tracker rather than a
+   control: it follows you down and you can jump with it. On a phone the
+   index drops away and the seven simply read in order.
+
+   Nothing inside a panel changed to do this.
+   ================================================================== */
 
 .fs {
-  max-width: 1000px;
+  max-width: 1180px;
   margin: 0 auto;
-  padding: 0 1.5rem;
+  padding: 0;
 }
-
-/* The global .section-title is orange. The old sections each overrode it to
-   white; this section needs the same override. */
-.fs-section .section-title {
-  color: #fff;
-}
-
-/* ---------- rail ---------- */
 
 .fs-grid {
   display: grid;
-  /* Seven across, on one line. Hardcoded at six, the seventh wrapped to a
-     row of its own under the panel. */
-  grid-template-columns: repeat(7, 1fr);
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  grid-template-columns: 1fr;
   margin: 2.75rem 0 0;
 }
 
+/* ---------- the index ---------- */
+
+.fs-index {
+  display: grid;
+}
+
 .fs-tab {
-  order: var(--o);
+  display: block;
   position: relative;
-  appearance: none;
-  background: none;
-  border: 0;
-  border-radius: 0;
-  padding: 0.95rem 0.6rem 0;
-  font-family: inherit;
-  text-align: left;
-  cursor: pointer;
+  padding: 0.85rem 0 0.85rem 1rem;
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.25s ease, padding-left 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.fs-tab::before {
-  content: '';
-  position: absolute;
-  top: -1px;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: #ff6b35;
-  transform: scaleX(0);
-  transform-origin: left;
-}
-
-.fs-tab.is-on::before {
-  animation: fsBarX 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-@keyframes fsBarX {
-  to {
-    transform: scaleX(1);
-  }
-}
+.fs-tab:hover { border-left-color: rgba(255, 255, 255, 0.3); padding-left: 1.3rem; }
+.fs-tab.is-on { border-left-color: #ff6b35; padding-left: 1.3rem; }
 
 .fs-tab-n {
   display: block;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
   font-size: 0.62rem;
   font-weight: 700;
   letter-spacing: 0.14em;
   color: #4a4a4a;
-  margin-bottom: 0.4rem;
+  margin-bottom: 0.2rem;
   transition: color 0.2s ease;
 }
 
 .fs-tab-name {
   display: block;
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   font-weight: 600;
-  letter-spacing: -0.015em;
-  line-height: 1.3;
+  line-height: 1.35;
   color: #7c7c7c;
   transition: color 0.2s ease;
 }
 
-.fs-tab:hover .fs-tab-name {
-  color: #d4d4d4;
-}
+.fs-tab:hover .fs-tab-name { color: #bdbdbd; }
+.fs-tab.is-on .fs-tab-n { color: #ff6b35; }
+.fs-tab.is-on .fs-tab-name { color: #fff; font-weight: 700; }
 
-.fs-tab:hover .fs-tab-n {
-  color: #6b6b6b;
-}
+/* ---------- the run ---------- */
 
-.fs-tab.is-on .fs-tab-n {
-  color: #ff6b35;
-}
+.fs-run { display: grid; }
 
-.fs-tab.is-on .fs-tab-name {
-  color: #fff;
-}
-
-/* the plus / minus marker is for the mobile accordion only */
-.fs-tab-mark {
-  display: none;
-}
-
-/* ---------- stage ---------- */
-
-/* Must stay one greater than the number of tabs. Tabs take order 1..N from
-   --o, and the panel sits in the DOM right after the ACTIVE tab so the
-   mobile accordion works. On a tie the DOM order wins, so at order 7 with
-   seven tabs the panel came out in front of the seventh and pushed
-   "Measurement Integrity" onto a row of its own. Third place this file
-   hardcoded a tab count, after the column count and the rail comment. */
 .fs-stage {
-  order: 8;
-  grid-column: 1 / -1;
-  min-height: 420px;
-  padding-top: 3rem;
+  /* clears the fixed header when the index jumps you here */
+  scroll-margin-top: 6rem;
 }
 
-.fs-panel {
-  animation: fsIn 0.42s ease both;
-}
+.fs-panel { min-width: 0; }
 
-@keyframes fsIn {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
+/* ---------- panel type ---------- */
 
 .fs-kicker {
   font-size: 0.7rem;
@@ -140,7 +91,6 @@
   text-transform: uppercase;
   color: #ff6b35;
   margin: 0 0 1rem;
-  text-align: center;
 }
 
 .fs-h {
@@ -149,67 +99,56 @@
   color: #fff;
   letter-spacing: -0.03em;
   line-height: 1.18;
-  text-align: center;
   margin: 0 0 1rem;
 }
 
-.fs-h-muted {
-  color: #6b6b6b;
-}
+.fs-h-muted { color: #6b6b6b; }
 
 .fs-p {
   font-size: 1.0625rem;
   line-height: 1.7;
   color: #a0a0a0;
-  text-align: center;
-  max-width: 660px;
-  margin: 0 auto 2.25rem;
+  max-width: 62ch;
+  margin: 0 0 2.25rem;
 }
 
-.fs-p-last {
-  margin: 2.25rem auto 0;
-  text-align: left;
+.fs-p-last { margin: 2.25rem 0 0; }
+
+.fs-sub {
+  margin: 1.9rem 0 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: #6f6f78;
 }
 
-/* ---------- live visitors uses a two-up layout ---------- */
+/* ---------- live visitors is a two-up ---------- */
 
 .fs-split {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 3.5rem;
   align-items: center;
-  text-align: left;
   margin-top: 0.5rem;
 }
 
-.fs-split .fs-h,
-.fs-split .fs-p,
-.fs-split .fs-kicker {
-  text-align: left;
-  margin-left: 0;
-  margin-right: 0;
-}
-
-.fs-split .fs-p {
-  margin-bottom: 1rem;
-}
+.fs-split .fs-p { margin-bottom: 1rem; }
 
 /* ---------- Finish Anywhere: messages arrive one at a time ---------- */
 
-.fs-panel .fa-msg {
+.is-seen .fa-msg {
   opacity: 0;
   animation: fsMsg 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-.fs-panel .fa-msg:nth-child(1) {
+.is-seen .fa-msg:nth-child(1) {
   animation-delay: 0.25s;
 }
 
-.fs-panel .fa-msg:nth-child(2) {
+.is-seen .fa-msg:nth-child(2) {
   animation-delay: 1.5s;
 }
 
-.fs-panel .fa-msg:nth-child(3) {
+.is-seen .fa-msg:nth-child(3) {
   animation-delay: 2.5s;
 }
 
@@ -226,12 +165,12 @@
 
 /* ---------- Response Guard: the clock line draws, the steps land ---------- */
 
-.fs-panel .rg-ladder {
+.is-seen .rg-ladder {
   position: relative;
   border-left-color: transparent;
 }
 
-.fs-panel .rg-ladder::before {
+.is-seen .rg-ladder::before {
   content: '';
   position: absolute;
   left: -1px;
@@ -250,20 +189,20 @@
   }
 }
 
-.fs-panel .rg-step {
+.is-seen .rg-step {
   opacity: 0;
   animation: fsStep 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-.fs-panel .rg-step:nth-child(1) {
+.is-seen .rg-step:nth-child(1) {
   animation-delay: 0.45s;
 }
 
-.fs-panel .rg-step:nth-child(2) {
+.is-seen .rg-step:nth-child(2) {
   animation-delay: 1.15s;
 }
 
-.fs-panel .rg-step:nth-child(3) {
+.is-seen .rg-step:nth-child(3) {
   animation-delay: 1.85s;
 }
 
@@ -278,20 +217,20 @@
   }
 }
 
-.fs-panel .rg-step::before {
+.is-seen .rg-step::before {
   transform: scale(0);
   animation: fsDot 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
 }
 
-.fs-panel .rg-step:nth-child(1)::before {
+.is-seen .rg-step:nth-child(1)::before {
   animation-delay: 0.55s;
 }
 
-.fs-panel .rg-step:nth-child(2)::before {
+.is-seen .rg-step:nth-child(2)::before {
   animation-delay: 1.25s;
 }
 
-.fs-panel .rg-step:nth-child(3)::before {
+.is-seen .rg-step:nth-child(3)::before {
   animation-delay: 1.95s;
 }
 
@@ -301,7 +240,7 @@
   }
 }
 
-.fs-panel .rg-step-last::after {
+.is-seen .rg-step-last::after {
   content: '';
   position: absolute;
   left: calc(-1.75rem - 11px);
@@ -326,150 +265,6 @@
 }
 
 /* ---------- mobile: accordion ---------- */
-
-@media (max-width: 860px) {
-  .fs {
-    padding: 0 1rem;
-  }
-
-  .fs-grid {
-    grid-template-columns: 1fr;
-    border-top: 0;
-    /* No closing rule under the last tab. Each .fs-tab already carries a
-       border-top, so a border-bottom here just left a stray line hanging
-       under Response Guard. */
-    margin-top: 2rem;
-  }
-
-  /* DOM order wins, so the panel sits under the row you tapped */
-  .fs-tab,
-  .fs-stage {
-    order: 0;
-  }
-
-  .fs-tab {
-    display: flex;
-    align-items: center;
-    gap: 0.8rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
-    padding: 1.05rem 0.15rem;
-  }
-
-  .fs-tab-n {
-    margin-bottom: 0;
-    flex: none;
-  }
-
-  .fs-tab-name {
-    flex: 1 1 auto;
-    font-size: 0.9375rem;
-  }
-
-  .fs-tab-mark {
-    display: block;
-    position: relative;
-    flex: none;
-    width: 11px;
-    height: 11px;
-  }
-
-  .fs-tab-mark::before,
-  .fs-tab-mark::after {
-    content: '';
-    position: absolute;
-    background: #5f5f5f;
-    transition: transform 0.25s ease, background 0.2s ease;
-  }
-
-  .fs-tab-mark::before {
-    left: 0;
-    top: 5px;
-    width: 11px;
-    height: 1px;
-  }
-
-  .fs-tab-mark::after {
-    left: 5px;
-    top: 0;
-    width: 1px;
-    height: 11px;
-  }
-
-  .fs-tab.is-on .fs-tab-mark::before {
-    background: #ff6b35;
-  }
-
-  .fs-tab.is-on .fs-tab-mark::after {
-    background: #ff6b35;
-    transform: scaleY(0);
-  }
-
-  .fs-stage {
-    grid-column: auto;
-    min-height: 0;
-    padding: 0.25rem 0 2rem;
-  }
-
-  /* the row directly above already names the feature */
-  .fs-kicker {
-    display: none;
-  }
-
-  .fs-h {
-    font-size: 1.45rem;
-    text-align: left;
-  }
-
-  .fs-p {
-    font-size: 1rem;
-    text-align: left;
-    margin-bottom: 1.75rem;
-  }
-
-  .fs-p-last {
-    margin-top: 1.75rem;
-  }
-
-  .fs-split {
-    grid-template-columns: 1fr;
-    gap: 1.75rem;
-    margin-top: 0;
-  }
-
-  .fa-thread,
-  .rg-ladder {
-    margin-left: 0;
-  }
-}
-
-@media (max-width: 620px) {
-  .fs-panel .rg-step-last::after {
-    left: calc(-1.3rem - 11px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .fs-panel,
-  .fs-panel .fa-msg,
-  .fs-panel .rg-step,
-  .fs-panel .rg-step::before,
-  .fs-panel .rg-ladder::before,
-  .fs-tab.is-on::before {
-    animation: none;
-    opacity: 1;
-    transform: none;
-  }
-
-  .fs-panel .rg-ladder {
-    border-left-color: rgba(255, 107, 53, 0.3);
-  }
-
-  .fs-panel .rg-step-last::after {
-    display: none;
-  }
-}
-
-/* ---------- the integrity checklist ---------- */
 
 .fs-checks { margin: 1.75rem 0 0; }
 
@@ -508,180 +303,33 @@
   .fs-check-q { font-size: 0.875rem; }
 }
 
+
 /* ==================================================================
-   STRUCTURE PASS
-
-   What was wrong, in order of how much it cost:
-
-   Everything in the panel was centred while every other rebuilt page on
-   this site is left set, and the same file already left-aligned it on a
-   phone. So the two layouts disagreed with each other and the worse one
-   was on the bigger screen.
-
-   Seven tabs in a thin horizontal strip, three of them wrapping to two
-   lines, reads as a browser tab bar. Seven two-word names want a column,
-   not a row.
-
-   A rounded panel holding a rounded table holding four more rounded
-   cards is three levels of the same box. The outer one carried no
-   information, so it goes.
-
-   The rail is now placed explicitly rather than by counting. An eighth
-   feature cannot orphan the panel, because the panel is told to span
-   every row rather than to sit after a number of them.
+   Desktop: the index sits beside the run and stays with you
    ================================================================== */
 
 @media (min-width: 861px) {
-  .fs { max-width: 1180px; }
-
-  /* index left, panel right */
-  .fs .fs-grid {
+  .fs-grid {
     grid-template-columns: 13.5rem minmax(0, 1fr);
     column-gap: 4rem;
-    border-top: 0;
-    margin-top: 3.25rem;
     align-items: start;
   }
 
-  .fs .fs-tab {
-    grid-column: 1;
-    padding: 0.85rem 0 0.85rem 1rem;
-    border-left: 1px solid rgba(255, 255, 255, 0.1);
-    transition: border-color .25s ease, padding-left .25s cubic-bezier(.22,1,.36,1);
-  }
-  .fs .fs-tab:hover { border-left-color: rgba(255, 255, 255, 0.3); padding-left: 1.3rem; }
-  .fs .fs-tab.is-on { border-left-color: #ff6b35; padding-left: 1.3rem; }
-
-  /* the old top bar belonged to a horizontal rail */
-  .fs .fs-tab::before { content: none; }
-
-  .fs .fs-tab-n { margin-bottom: 0.2rem; }
-  .fs .fs-tab-name { font-size: 0.9375rem; line-height: 1.35; }
-
-  /* Span every row, whatever the number of them.
-     NOT `1 / -1`: the -1 line resolves against the EXPLICIT grid, and no
-     grid-template-rows is declared here, so it collapsed to row 1 and the
-     panel stretched the first row instead of spanning all seven. The index
-     came out as one tab, a 550px hole, and the other six bunched at the
-     bottom. `span 99` covers any number of features and needs no count. */
-  .fs .fs-stage {
-    grid-column: 2;
-    grid-row: 1 / span 99;
-    padding-top: 0;
-    min-height: 0;
+  .fs-index {
+    position: sticky;
+    top: 7.5rem;
+    align-self: start;
   }
 
-  /* the rows size to the tabs rather than sharing out the panel's height */
-  .fs .fs-grid { grid-auto-rows: min-content; }
-
-  /* left set, like the rest of the site */
-  .fs .fs-kicker,
-  .fs .fs-h,
-  .fs .fs-p {
-    text-align: left;
-  }
-  .fs .fs-p { max-width: 62ch; margin-left: 0; margin-right: 0; }
-  .fs .fs-p-last { margin-left: 0; margin-right: 0; }
-  .fs .fs-h { max-width: 26ch; }
-
-  /* the panel entrance travelled 14px up on every switch, which is the
-     generic fade-and-rise. A sideways nudge matches the index sitting to
-     its left and reads as the panel coming from the thing you clicked. */
-  @keyframes fsIn {
-    /* Y, not X: the stage clips while its height animates, so a
-       sideways entrance gets cut at the right edge. */
-    from { opacity: 0; transform: translateY(8px); }
-    to   { opacity: 1; transform: none; }
-  }
-}
-
-/* ==================================================================
-   SURFACE PASS
-
-   The structure pass put the index beside the work. Looking at the
-   result on the live site, three things were still wrong, and none of
-   them were structural.
-
-   1. The section sat at rgba(13,13,16,0.72) over the particle field,
-      which is the site-wide value for an alt section. It is the right
-      value for a section of headlines. This one carries a 1100px stage,
-      a data table, a four-row chain and two paragraphs of body copy, and
-      at 0.72 the field printed straight through all of it. The same file
-      already makes this argument for phones at line 622 of
-      direction.css: text wins, the mark stays a presence. It is the
-      density that decides it, not the screen, so this section takes the
-      deeper ground on every width. Scoped to this section by class
-      rather than raising the global value, because the sections that are
-      mostly headline should keep the field.
-
-   2. The index rule sat 24px inboard of the section headline, because
-      .fs carries its own 1.5rem gutter on top of the one .dir-sec
-      already provides. A 24px near-miss reads worse than either a flush
-      edge or a real indent. The gutter comes from .dir-sec, so .fs drops
-      its own and the headline, the rule and the body all land on one
-      line.
-
-   3. The Intent Signals demo was capped at 760px and centred inside a
-      900px stage, leaving its table and caption 70px adrift from every
-      other line in the column. It takes the column.
-   ================================================================== */
-
-.dir-stage .dir-sec.alt.fs-sec {
-  background: rgba(12, 12, 15, 0.90);
-}
-
-@media (min-width: 861px) {
-  .fs { padding: 0; }
-
-  /* the demo takes the column it is in, like everything else in it */
-  .fs-stage .ss {
-    max-width: none;
-    margin-left: 0;
-    margin-right: 0;
+  /* Each feature is its own read. The rule is the one between them, so
+     the last one does not close on a line with nothing under it. */
+  .fs-run > .fs-stage + .fs-stage {
+    margin-top: 6rem;
+    padding-top: 6rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
   }
 
-  .fs-stage .ss-caption {
-    margin-left: 0;
-    margin-right: 0;
-    text-align: left;
-  }
-}
-
-/* lead-in to the checklist under the integrity watch */
-.fs-sub {
-  margin: 1.9rem 0 0;
-  font-size: 0.875rem;
-  line-height: 1.5;
-  color: #6f6f78;
-}
-
-/* ==================================================================
-   PANEL PASS
-
-   Every panel was one undifferentiated vertical run: kicker, headline,
-   paragraph, object, object, paragraph, paragraph, all the same width
-   on the same left edge for up to 1280px. Nothing told you which part
-   was the claim and which was the evidence, so it read as a wall.
-
-   It is three zones now. The claim keeps the full measure, because the
-   headline is the one thing on the panel that must not wrap badly. The
-   objects are set off above a hairline so each arrives as evidence
-   rather than more of the same column. The supporting prose at the
-   foot goes two up under its own rule instead of stacking full width,
-   which is also where most of the height went.
-
-   The stage held a flat 1120px so the page would not jump between
-   tabs, but the panels run 498 to 1280, so Live Visitors sat in 620px
-   of dead air. The component measures the open panel and the stage
-   animates to it: no dead air and no jump.
-   ================================================================== */
-
-@media (min-width: 861px) {
-  .fs-stage {
-    min-height: 0;
-    overflow: hidden;
-    transition: height 0.34s cubic-bezier(0.22, 1, 0.36, 1);
-  }
+  /* ---------- the panel in three zones ---------- */
 
   .fs-panel {
     display: grid;
@@ -696,7 +344,7 @@
   .fs-panel > .fs-h { margin: 0 0 1.1rem; max-width: 28ch; }
   .fs-panel > .fs-p:not(.fs-p-last) { margin: 0; max-width: 62ch; }
 
-  /* each object arrives over a rule: claim, then evidence */
+  /* an object arrives over a rule: claim, then evidence */
   .fs-panel > .ss,
   .fs-panel > .xf,
   .fs-panel > .sch,
@@ -710,44 +358,84 @@
     border-top: 1px solid rgba(255, 255, 255, 0.09);
   }
 
-  /* the chain belongs to the table above it, so they share one rule */
-  .fs-panel > .ss + .sch {
-    margin-top: 1.75rem;
-    padding-top: 0;
-    border-top: 0;
-  }
-
-  /* and the checklist belongs to the line that introduces it */
+  /* where an object belongs to the one above it they share a rule */
+  .fs-panel > .ss + .sch { margin-top: 1.75rem; padding-top: 0; border-top: 0; }
   .fs-panel > .fs-sub { margin: 2.5rem 0 0; }
-  .fs-panel > .fs-sub + .fs-checks {
-    margin-top: 1rem;
-    padding-top: 0;
-    border-top: 0;
-  }
+  .fs-panel > .fs-sub + .fs-checks { margin-top: 1rem; padding-top: 0; border-top: 0; }
 
-  /* The rule before the closing prose hangs off whatever comes before
-     it, so it spans the panel like the rules above it. On the
-     paragraph itself it would inherit the text's measure and stop
-     short, which next to full-width rules reads as a mistake. */
+  /* the rule before the closing prose hangs off what precedes it, so it
+     matches that block instead of inheriting the text measure */
   .fs-panel > *:not(.fs-p-last):has(+ .fs-p-last) {
     padding-bottom: 2.5rem;
     border-bottom: 1px solid rgba(255, 255, 255, 0.09);
   }
 
-  .fs-panel > .fs-p-last {
-    grid-column: span 1;
-    margin: 2.5rem 0 0;
-    max-width: 46ch;
-  }
+  .fs-panel > .fs-p-last { grid-column: span 1; margin: 2.5rem 0 0; max-width: 46ch; }
 
-  /* Only Intent Signals closes on two paragraphs. Where there is one it
-     takes the full width rather than leaving half the row empty. */
   .fs-panel:not(:has(.fs-p-last ~ .fs-p-last)) > .fs-p-last {
     grid-column: 1 / -1;
     max-width: 62ch;
   }
+
+  /* the Intent Signals demo takes its column like everything else in it */
+  .fs-stage .ss { max-width: none; margin-left: 0; margin-right: 0; }
+  .fs-stage .ss-caption { margin-left: 0; margin-right: 0; text-align: left; }
+}
+
+/* ==================================================================
+   Phone and tablet: no index, the seven simply read in order
+   ================================================================== */
+
+@media (max-width: 860px) {
+  .fs { padding: 0; }
+  .fs-grid { margin-top: 2rem; }
+
+  /* The index was a control. As a tracker it earns nothing on a screen
+     this narrow, where the panel's own kicker already names the feature
+     and you are reading in order anyway. */
+  .fs-index { display: none; }
+
+  .fs-run > .fs-stage + .fs-stage {
+    margin-top: 3.25rem;
+    padding-top: 3.25rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .fs-h { font-size: 1.45rem; }
+  .fs-p { font-size: 1rem; margin-bottom: 1.75rem; }
+  .fs-p-last { margin-top: 1.75rem; }
+  .fs-split { grid-template-columns: 1fr; gap: 1.75rem; margin-top: 0; }
+  .fa-thread, .rg-ladder { margin-left: 0; }
+}
+
+@media (max-width: 620px) {
+  .is-seen .rg-step-last::after { left: calc(-1.3rem - 11px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .fs-stage { transition: none; }
+  .is-seen .fa-msg,
+  .is-seen .rg-step,
+  .is-seen .rg-step::before,
+  .is-seen .rg-ladder::before {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+  .is-seen .rg-ladder { animation: none; }
+  .is-seen .rg-step-last::after { animation: none; }
+}
+
+/* ==================================================================
+   The ground this section is read on
+
+   The site-wide alt scrim is rgba(13,13,16,0.72), which is right for a
+   section of headlines. This one carries seven stages of body copy,
+   tables and charts, and at 0.72 the particle field printed straight
+   through all of it. direction.css already makes this argument for
+   phones: text wins, the mark stays a presence. It is the density that
+   decides it, not the screen.
+   ================================================================== */
+
+.dir-stage .dir-sec.alt.fs-sec {
+  background: rgba(12, 12, 15, 0.90);
 }

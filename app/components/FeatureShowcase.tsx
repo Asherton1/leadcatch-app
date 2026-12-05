@@ -1,6 +1,6 @@
 'use client'
 
-import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import SignalShift from './SignalShift'
 import SignalCards from './SignalCards'
 import BreakpointSim from './BreakpointSim'
@@ -258,66 +258,85 @@ function Panel({ k }: { k: Key }) {
 }
 
 export default function FeatureShowcase() {
-  const [open, setOpen] = useState<Key | null>(null)
-  const panelRef = useRef<HTMLDivElement | null>(null)
-  const [stageH, setStageH] = useState<number | undefined>(undefined)
+  const [active, setActive] = useState<Key>(TABS[0].key)
+  const runRef = useRef<HTMLDivElement | null>(null)
 
-  // Mobile lands with everything collapsed. On desktop the index sits beside
-  // the stage, so one is opened on mount to avoid a blank panel area.
   useEffect(() => {
-    if (window.matchMedia('(min-width: 861px)').matches) setOpen('signals')
-  }, [])
+    const run = runRef.current
+    if (!run) return
+    const panels = Array.from(run.querySelectorAll<HTMLElement>('.fs-stage'))
 
-  /* The stage used to hold a flat 1120px so the page would not jump between
-     tabs. The panels run from 498px to 1280px, so Live Visitors sat in 620px
-     of empty space. Measuring the open panel and animating the stage to it
-     gives neither the dead air nor the jump. Phones get neither: there the
-     panel is inside an accordion that sizes itself. */
-  useLayoutEffect(() => {
-    const panel = panelRef.current
-    if (!panel || !window.matchMedia('(min-width: 861px)').matches) {
-      setStageH(undefined)
-      return
+    /* All seven are in the DOM from first paint now, so a panel's own
+       animations would otherwise run off-screen and be over before
+       anyone scrolled to them. They start when the panel is looked at. */
+    const seen = new IntersectionObserver(
+      entries => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue
+          e.target.classList.add('is-seen')
+          seen.unobserve(e.target)
+        }
+      },
+      { rootMargin: '0px 0px -12% 0px' }
+    )
+    panels.forEach(p => seen.observe(p))
+
+    /* The index follows the feature you are reading. Measured against a
+       line about a third down the viewport rather than by intersection
+       ratio, because the panels differ in height by more than 2x and a
+       ratio would favour the short ones. */
+    let frame = 0
+    const track = () => {
+      frame = 0
+      const line = window.innerHeight * 0.34
+      let current = panels[0]
+      for (const p of panels) {
+        if (p.getBoundingClientRect().top <= line) current = p
+      }
+      const key = current?.dataset.key as Key | undefined
+      if (key) setActive(prev => (prev === key ? prev : key))
     }
-    const measure = () => setStageH(panel.offsetHeight)
-    measure()
-    const ro = new ResizeObserver(measure)
-    ro.observe(panel)
-    return () => ro.disconnect()
-  }, [open])
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(track)
+    }
+
+    track()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    return () => {
+      seen.disconnect()
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+      if (frame) cancelAnimationFrame(frame)
+    }
+  }, [])
 
   return (
     <div className="fs">
       <div className="fs-grid">
-        {TABS.map((t, i) => (
-          <Fragment key={t.key}>
-            <button
-              type="button"
-              className={'fs-tab' + (open === t.key ? ' is-on' : '')}
-              style={{ ['--o']: i + 1 } as CSSProperties}
-              aria-expanded={open === t.key}
-              onClick={() =>
-                setOpen(prev => {
-                  if (prev !== t.key) return t.key
-                  // only a phone or tablet can close an open row
-                  return window.matchMedia('(max-width: 860px)').matches ? null : prev
-                })
-              }
+        <nav className="fs-index" aria-label="What ReCapture does">
+          {TABS.map(t => (
+            <a
+              key={t.key}
+              href={`#f-${t.key}`}
+              className={'fs-tab' + (active === t.key ? ' is-on' : '')}
+              aria-current={active === t.key ? 'true' : undefined}
             >
               <span className="fs-tab-n">{t.n}</span>
               <span className="fs-tab-name">{t.name}</span>
-              <span className="fs-tab-mark" aria-hidden="true" />
-            </button>
+            </a>
+          ))}
+        </nav>
 
-            {open === t.key && (
-              <div className="fs-stage" style={stageH ? { height: stageH } : undefined}>
-                <div className="fs-panel" key={t.key} ref={panelRef}>
-                  <Panel k={t.key} />
-                </div>
+        <div className="fs-run" ref={runRef}>
+          {TABS.map(t => (
+            <section className="fs-stage" id={`f-${t.key}`} data-key={t.key} key={t.key}>
+              <div className="fs-panel">
+                <Panel k={t.key} />
               </div>
-            )}
-          </Fragment>
-        ))}
+            </section>
+          ))}
+        </div>
       </div>
     </div>
   )

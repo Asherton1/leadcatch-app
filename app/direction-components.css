@@ -21,7 +21,6 @@
 .dir .sfl-card,
 .dir .ind-card,
 .dir .ts-card,
-.dir .fs-tab,
 .dir .dir-window,
 .dir .lcd-form-card,
 .dir .lcd-panel {
@@ -32,8 +31,7 @@
 .dir .leak-row::before,
 .dir .sfl-card::before,
 .dir .ind-card::before,
-.dir .ts-card::before,
-.dir .fs-tab::before {
+.dir .ts-card::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -48,8 +46,7 @@
 .dir .leak-row:hover::before,
 .dir .sfl-card:hover::before,
 .dir .ind-card:hover::before,
-.dir .ts-card:hover::before,
-.dir .fs-tab:hover::before { opacity: 1; }
+.dir .ts-card:hover::before { opacity: 1; }
 
 /* ------------------------------------------------------------
    1. LEAK ROWS
@@ -247,75 +244,16 @@
    with the active one clearly held.
    ------------------------------------------------------------ */
 
-/* The rounded, bordered, sliding pill is the horizontal rail's treatment.
-   On the desktop index the marker is a rule down the left edge, and this
-   `border: 1px solid transparent !important` was quietly winning over it,
-   so the index had no rule at all, active or idle. */
-@media (max-width: 860px) {
-  .dir .fs-tab {
-    border-radius: 12px !important;
-    border: 1px solid transparent !important;
-    transition: background .3s ease, border-color .3s ease, transform .3s ease;
-    overflow: hidden;
-  }
+/* ------------------------------------------------------------
+   FEATURE SHOWCASE
 
-  .dir .fs-tab:hover {
-    background: rgba(255,255,255,0.025) !important;
-    border-color: rgba(255,255,255,0.08) !important;
-    transform: translateX(4px);
-  }
-}
-
-@media (min-width: 861px) {
-  .dir .fs-tab {
-    border-radius: 0 !important;
-    border: 0 !important;
-    border-left: 1px solid rgba(255, 255, 255, 0.12) !important;
-    transition: border-color .25s ease, padding-left .25s cubic-bezier(.22,1,.36,1);
-  }
-  .dir .fs-tab:hover {
-    background: none !important;
-    border-left-color: rgba(255, 255, 255, 0.34) !important;
-    transform: none;
-  }
-  .dir .fs-tab.is-on {
-    border-left-color: #ff6b35 !important;
-  }
-}
-
-/* The pill belonged to the horizontal rail. In the vertical index the
-   marker is the rule down the left edge, so a box around the active row
-   is a second marker saying the same thing. */
-@media (max-width: 860px) {
-  .dir .fs-tab.is-on {
-    background: linear-gradient(90deg, rgba(255,107,53,0.12) 0%, rgba(255,107,53,0.02) 100%) !important;
-    border-color: rgba(255,107,53,0.35) !important;
-    transform: none;
-  }
-}
-
-@media (min-width: 861px) {
-  .dir .fs-tab.is-on {
-    background: none !important;
-    transform: none;
-  }
-}
-
-.dir .fs-tab.is-on .fs-tab-name { color: #fff !important; font-weight: 700 !important; }
-.dir .fs-tab.is-on .fs-tab-n { color: #ff6b35 !important; }
-
-/* The panel card is a phone thing only. On a phone it separates the open
-   panel from the row you tapped, which is real work. On a desktop it was
-   a rounded box holding a rounded table holding four more rounded cards,
-   three levels of the same shape, and the outer one carried nothing. */
-@media (max-width: 860px) {
-  .dir .fs-stage {
-    background: linear-gradient(170deg, #17171b 0%, #0f0f12 100%) !important;
-    border: 1px solid rgba(255,255,255,0.09) !important;
-    border-radius: 18px !important;
-    box-shadow: 0 30px 80px rgba(0,0,0,0.55);
-  }
-}
+   Everything that used to live here styled a tab widget: a rounded
+   sliding pill for the rail, a card around the open panel, padding to
+   hold that card off its content, and a height lock so the page would
+   not jump between tabs. There is no widget now, so there is nothing
+   here to override. The index and the run are styled in
+   feature-showcase.css, in one place, with no !important anywhere.
+   ------------------------------------------------------------ */
 
 @media (max-width: 760px) {
   .dir .ts-card { padding: 2rem 1.5rem !important; }
@@ -327,51 +265,6 @@
   .dir .sfl-node-dot { animation: none; }
   .dir .leak-row:hover,
   .dir .sfl-card:hover,
-  .dir .ind-card:hover,
-  .dir .fs-tab:hover { transform: none; }
+  .dir .ind-card:hover { transform: none; }
 }
 
-/* ------------------------------------------------------------
-   FEATURE SHOWCASE PADDING
-   Giving .fs-stage a border and a background exposed that its
-   panel carries no padding of its own, so content sat flush
-   against the new edge. The six tabs also ran edge to edge with
-   no gap between them.
-   ------------------------------------------------------------ */
-
-/* These belonged to the horizontal rail and the card around the panel.
-   The desktop layout is a vertical index beside an uncarded panel now, so
-   they are scoped to the phone where that layout still applies. */
-@media (max-width: 860px) {
-  .dir .fs-grid { gap: 0.5rem !important; }
-  .dir .fs-tab { padding: 0.95rem 0.85rem !important; }
-  .dir .fs-stage { padding: 2rem !important; margin-top: 1.5rem; }
-}
-
-@media (min-width: 861px) {
-  .dir .fs-stage { padding: 0 !important; margin-top: 0; }
-}
-
-.dir .fs-panel {
-  padding: 0 !important;
-}
-
-@media (max-width: 760px) {
-  .dir .fs-stage { padding: 1.25rem !important; }
-  .dir .fs-grid { gap: 0.4rem !important; }
-}
-
-/* The panels range from 498px to 1280px tall and only one is ever in
-   the DOM. Locking the stage to the tallest stopped the jump but left
-   Live Visitors sitting in 620px of empty box, which read as the panel
-   having failed to load. The component measures the open panel and the
-   stage animates its height to it, so there is neither the jump nor the
-   dead air. See the PANEL PASS in feature-showcase.css. */
-@media (min-width: 900px) {
-  .dir .fs-stage {
-    min-height: 0;
-    display: flex;
-    align-items: flex-start;
-  }
-  .dir .fs-panel { width: 100%; }
-}

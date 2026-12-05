@@ -10,3 +10,6 @@ preview-*.html
 public/_backup_*
 DEMO-LOGINS.md
 tsconfig.tsbuildinfo
+
+# local render harness for checking layout without a full build
+.preview/
