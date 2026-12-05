@@ -1,6 +1,6 @@
 'use client'
 
-import { Fragment, useEffect, useState, type CSSProperties } from 'react'
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import SignalShift from './SignalShift'
 import SignalCards from './SignalCards'
 import BreakpointSim from './BreakpointSim'
@@ -259,12 +259,32 @@ function Panel({ k }: { k: Key }) {
 
 export default function FeatureShowcase() {
   const [open, setOpen] = useState<Key | null>(null)
+  const panelRef = useRef<HTMLDivElement | null>(null)
+  const [stageH, setStageH] = useState<number | undefined>(undefined)
 
-  // Mobile lands with everything collapsed. On desktop the rail sits above a
-  // tall stage, so one is opened on mount to avoid a blank panel area.
+  // Mobile lands with everything collapsed. On desktop the index sits beside
+  // the stage, so one is opened on mount to avoid a blank panel area.
   useEffect(() => {
     if (window.matchMedia('(min-width: 861px)').matches) setOpen('signals')
   }, [])
+
+  /* The stage used to hold a flat 1120px so the page would not jump between
+     tabs. The panels run from 498px to 1280px, so Live Visitors sat in 620px
+     of empty space. Measuring the open panel and animating the stage to it
+     gives neither the dead air nor the jump. Phones get neither: there the
+     panel is inside an accordion that sizes itself. */
+  useLayoutEffect(() => {
+    const panel = panelRef.current
+    if (!panel || !window.matchMedia('(min-width: 861px)').matches) {
+      setStageH(undefined)
+      return
+    }
+    const measure = () => setStageH(panel.offsetHeight)
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(panel)
+    return () => ro.disconnect()
+  }, [open])
 
   return (
     <div className="fs">
@@ -290,8 +310,8 @@ export default function FeatureShowcase() {
             </button>
 
             {open === t.key && (
-              <div className="fs-stage">
-                <div className="fs-panel" key={t.key}>
+              <div className="fs-stage" style={stageH ? { height: stageH } : undefined}>
+                <div className="fs-panel" key={t.key} ref={panelRef}>
                   <Panel k={t.key} />
                 </div>
               </div>

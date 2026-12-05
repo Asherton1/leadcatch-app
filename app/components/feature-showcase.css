@@ -588,7 +588,9 @@
      generic fade-and-rise. A sideways nudge matches the index sitting to
      its left and reads as the panel coming from the thing you clicked. */
   @keyframes fsIn {
-    from { opacity: 0; transform: translateX(10px); }
+    /* Y, not X: the stage clips while its height animates, so a
+       sideways entrance gets cut at the right edge. */
+    from { opacity: 0; transform: translateY(8px); }
     to   { opacity: 1; transform: none; }
   }
 }
@@ -651,4 +653,101 @@
   font-size: 0.875rem;
   line-height: 1.5;
   color: #6f6f78;
+}
+
+/* ==================================================================
+   PANEL PASS
+
+   Every panel was one undifferentiated vertical run: kicker, headline,
+   paragraph, object, object, paragraph, paragraph, all the same width
+   on the same left edge for up to 1280px. Nothing told you which part
+   was the claim and which was the evidence, so it read as a wall.
+
+   It is three zones now. The claim keeps the full measure, because the
+   headline is the one thing on the panel that must not wrap badly. The
+   objects are set off above a hairline so each arrives as evidence
+   rather than more of the same column. The supporting prose at the
+   foot goes two up under its own rule instead of stacking full width,
+   which is also where most of the height went.
+
+   The stage held a flat 1120px so the page would not jump between
+   tabs, but the panels run 498 to 1280, so Live Visitors sat in 620px
+   of dead air. The component measures the open panel and the stage
+   animates to it: no dead air and no jump.
+   ================================================================== */
+
+@media (min-width: 861px) {
+  .fs-stage {
+    min-height: 0;
+    overflow: hidden;
+    transition: height 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .fs-panel {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 3.25rem;
+    align-content: start;
+  }
+
+  .fs-panel > * { grid-column: 1 / -1; }
+
+  .fs-panel > .fs-kicker { margin-bottom: 0.9rem; }
+  .fs-panel > .fs-h { margin: 0 0 1.1rem; max-width: 28ch; }
+  .fs-panel > .fs-p:not(.fs-p-last) { margin: 0; max-width: 62ch; }
+
+  /* each object arrives over a rule: claim, then evidence */
+  .fs-panel > .ss,
+  .fs-panel > .xf,
+  .fs-panel > .sch,
+  .fs-panel > .iw,
+  .fs-panel > .fs-checks,
+  .fs-panel > .fs-split,
+  .fs-panel > .fa-thread,
+  .fs-panel > .rg-ladder {
+    margin-top: 2.5rem;
+    padding-top: 2.5rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.09);
+  }
+
+  /* the chain belongs to the table above it, so they share one rule */
+  .fs-panel > .ss + .sch {
+    margin-top: 1.75rem;
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  /* and the checklist belongs to the line that introduces it */
+  .fs-panel > .fs-sub { margin: 2.5rem 0 0; }
+  .fs-panel > .fs-sub + .fs-checks {
+    margin-top: 1rem;
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  /* The rule before the closing prose hangs off whatever comes before
+     it, so it spans the panel like the rules above it. On the
+     paragraph itself it would inherit the text's measure and stop
+     short, which next to full-width rules reads as a mistake. */
+  .fs-panel > *:not(.fs-p-last):has(+ .fs-p-last) {
+    padding-bottom: 2.5rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  }
+
+  .fs-panel > .fs-p-last {
+    grid-column: span 1;
+    margin: 2.5rem 0 0;
+    max-width: 46ch;
+  }
+
+  /* Only Intent Signals closes on two paragraphs. Where there is one it
+     takes the full width rather than leaving half the row empty. */
+  .fs-panel:not(:has(.fs-p-last ~ .fs-p-last)) > .fs-p-last {
+    grid-column: 1 / -1;
+    max-width: 62ch;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fs-stage { transition: none; }
 }

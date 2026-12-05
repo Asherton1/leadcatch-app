@@ -361,15 +361,17 @@
   .dir .fs-grid { gap: 0.4rem !important; }
 }
 
-/* The six panels range from 417px to 1064px tall and only one is ever
-   in the DOM, so the stage was resizing by up to 2.5x per click. Lock it
-   to the tallest and centre the content, so short tabs read as breathing
-   room rather than as the box collapsing. */
+/* The panels range from 498px to 1280px tall and only one is ever in
+   the DOM. Locking the stage to the tallest stopped the jump but left
+   Live Visitors sitting in 620px of empty box, which read as the panel
+   having failed to load. The component measures the open panel and the
+   stage animates its height to it, so there is neither the jump nor the
+   dead air. See the PANEL PASS in feature-showcase.css. */
 @media (min-width: 900px) {
   .dir .fs-stage {
-    min-height: 1120px;
+    min-height: 0;
     display: flex;
-    align-items: center;
+    align-items: flex-start;
   }
   .dir .fs-panel { width: 100%; }
 }
