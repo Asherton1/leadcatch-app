@@ -105,8 +105,14 @@
 
 /* ---------- stage ---------- */
 
+/* Must stay one greater than the number of tabs. Tabs take order 1..N from
+   --o, and the panel sits in the DOM right after the ACTIVE tab so the
+   mobile accordion works. On a tie the DOM order wins, so at order 7 with
+   seven tabs the panel came out in front of the seventh and pushed
+   "Measurement Integrity" onto a row of its own. Third place this file
+   hardcoded a tab count, after the column count and the rail comment. */
 .fs-stage {
-  order: 7;
+  order: 8;
   grid-column: 1 / -1;
   min-height: 420px;
   padding-top: 3rem;
