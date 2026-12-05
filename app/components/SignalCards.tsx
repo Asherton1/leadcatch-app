@@ -1,9 +1,19 @@
 'use client'
 
-import { useState } from 'react'
-import './steps-flow.css'
+import './signal-chain.css'
 
-const CARDS = [
+/* Four states of the same demand, in order. This was four columns, each
+   holding a title and a "Read more" that hid a 40-word paragraph. On a
+   900px stage that gave four 210px boxes with nothing in them: the reader
+   saw four labels and four identical disclosures, and the chain the copy
+   describes - what they see, what they miss, what we do, what you see -
+   was invisible until you clicked four times. Opened, a 210px column set
+   the body three words to a line.
+
+   It is a sequence, so it is set as one: a row each, label left, substance
+   right, every word on the page. The third row is the turn in the story and
+   is the only one marked. */
+const ROWS = [
   {
     id: 'see',
     kicker: 'Today',
@@ -21,6 +31,7 @@ const CARDS = [
     kicker: 'ReCapture',
     title: 'What we do',
     body: 'We send them to Meta and Google as server-side conversion events — hashed, deduplicated against your existing pixel, and weighted by how much intent each one showed. A third-time returner does not look like a bounce.',
+    turn: true,
   },
   {
     id: 'you',
@@ -31,34 +42,15 @@ const CARDS = [
 ]
 
 export default function SignalCards() {
-  const [open, setOpen] = useState<string | null>(null)
-
   return (
-    <div className="signal-grid">
-      {CARDS.map(c => (
-        <div className="signal-col" key={c.id}>
-          <p className="signal-col-kicker">{c.kicker}</p>
-          <p className="signal-col-label">{c.title}</p>
-
-          <button
-            className="sfl-toggle"
-            type="button"
-            aria-expanded={open === c.id}
-            onClick={() => setOpen(open === c.id ? null : c.id)}
-          >
-            <span className="sfl-toggle-label">{open === c.id ? 'Close' : 'Read more'}</span>
-            <span className={'sfl-chev' + (open === c.id ? ' up' : '')} aria-hidden="true">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <polyline points="6 9 12 15 18 9"/>
-              </svg>
-            </span>
-          </button>
-
-          <div className="sfl-drawer" style={{ gridTemplateRows: open === c.id ? '1fr' : '0fr' }}>
-            <div className="sfl-drawer-inner">
-              <p className="signal-col-body">{c.body}</p>
-            </div>
+    <div className="sch">
+      {ROWS.map(r => (
+        <div className={'sch-row' + (r.turn ? ' is-turn' : '')} key={r.id}>
+          <div className="sch-label">
+            <p className="sch-kicker">{r.kicker}</p>
+            <p className="sch-title">{r.title}</p>
           </div>
+          <p className="sch-body">{r.body}</p>
         </div>
       ))}
     </div>

@@ -1,0 +1,89 @@
+/* ==================================================================
+   Signal chain
+
+   Four states of the same demand, read top to bottom. Label column left,
+   substance right - the same grammar as the section's index and stage,
+   one level down and without the rule, so it reads as the same system
+   rather than a repeat of the same device.
+
+   The kicker is sentence case on purpose. The panel above it already
+   carries an uppercase tracked kicker naming the feature; a second one
+   here would be two of the same label in one column.
+   ================================================================== */
+
+.sch {
+  margin-top: 2.5rem;
+}
+
+.sch-row {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  column-gap: 2.5rem;
+  padding: 1.25rem 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.sch-row:last-child {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* the turn in the story, and the only row marked */
+.sch-row.is-turn {
+  border-top-color: rgba(255, 255, 255, 0.16);
+}
+
+.sch-label {
+  min-width: 0;
+}
+
+.sch-kicker {
+  margin: 0 0 0.3rem;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1.2;
+  color: #6a6a6e;
+}
+
+.sch-row.is-turn .sch-kicker {
+  color: #ff6b35;
+  font-weight: 700;
+}
+
+.sch-title {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #fff;
+}
+
+.sch-body {
+  margin: 0;
+  font-size: 0.96875rem;
+  line-height: 1.75;
+  color: #a0a0a0;
+  max-width: 62ch;
+}
+
+.sch-row.is-turn .sch-body {
+  color: #bdbdc2;
+}
+
+/* ---------- phone ---------- */
+
+@media (max-width: 860px) {
+  .sch {
+    margin-top: 2rem;
+  }
+
+  .sch-row {
+    grid-template-columns: 1fr;
+    row-gap: 0.55rem;
+    padding: 1.1rem 0;
+  }
+
+  .sch-body {
+    font-size: 0.9375rem;
+    max-width: none;
+  }
+}

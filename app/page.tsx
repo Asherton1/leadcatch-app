@@ -153,7 +153,7 @@ export default function LandingPage() {
       </section>
 
       {/* ---------- What it does ---------- */}
-      <section className="dir-sec alt">
+      <section className="dir-sec alt fs-sec">
         <div className="dir-wrap">
           <div className="dir-head">
             <p className="dir-eyebrow">The part nobody else does</p>

@@ -592,3 +592,55 @@
     to   { opacity: 1; transform: none; }
   }
 }
+
+/* ==================================================================
+   SURFACE PASS
+
+   The structure pass put the index beside the work. Looking at the
+   result on the live site, three things were still wrong, and none of
+   them were structural.
+
+   1. The section sat at rgba(13,13,16,0.72) over the particle field,
+      which is the site-wide value for an alt section. It is the right
+      value for a section of headlines. This one carries a 1100px stage,
+      a data table, a four-row chain and two paragraphs of body copy, and
+      at 0.72 the field printed straight through all of it. The same file
+      already makes this argument for phones at line 622 of
+      direction.css: text wins, the mark stays a presence. It is the
+      density that decides it, not the screen, so this section takes the
+      deeper ground on every width. Scoped to this section by class
+      rather than raising the global value, because the sections that are
+      mostly headline should keep the field.
+
+   2. The index rule sat 24px inboard of the section headline, because
+      .fs carries its own 1.5rem gutter on top of the one .dir-sec
+      already provides. A 24px near-miss reads worse than either a flush
+      edge or a real indent. The gutter comes from .dir-sec, so .fs drops
+      its own and the headline, the rule and the body all land on one
+      line.
+
+   3. The Intent Signals demo was capped at 760px and centred inside a
+      900px stage, leaving its table and caption 70px adrift from every
+      other line in the column. It takes the column.
+   ================================================================== */
+
+.dir-stage .dir-sec.alt.fs-sec {
+  background: rgba(12, 12, 15, 0.90);
+}
+
+@media (min-width: 861px) {
+  .fs { padding: 0; }
+
+  /* the demo takes the column it is in, like everything else in it */
+  .fs-stage .ss {
+    max-width: none;
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  .fs-stage .ss-caption {
+    margin-left: 0;
+    margin-right: 0;
+    text-align: left;
+  }
+}
