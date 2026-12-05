@@ -6,6 +6,7 @@ import SignalCards from './SignalCards'
 import BreakpointSim from './BreakpointSim'
 import LiveVisitorsDemo from './LiveVisitorsDemo'
 import ExclusionFlow from './ExclusionFlow'
+import IntegrityWatch from './IntegrityWatch'
 import './feature-showcase.css'
 
 type Key = 'signals' | 'exclusion' | 'integrity' | 'breakpoint' | 'live' | 'finish' | 'guard'
@@ -101,6 +102,10 @@ function Panel({ k }: { k: Key }) {
           stops. Your visitor count keeps moving. No error is raised anywhere. The
           first sign is that the leads went quiet, and by then it has been a month.
         </p>
+
+        <IntegrityWatch />
+
+        <p className="fs-sub">What the check actually looks at, on every page, every day:</p>
 
         <div className="fs-checks">
           {[

@@ -1,0 +1,263 @@
+/* ==================================================================
+   Integrity watch
+
+   One orchestrated moment on a 9s loop, in three beats:
+
+   draw      both lines move together, the way they do every week
+   silence   captures hits zero, visitors carries on, panel stays calm
+   name      the check fires and says what broke, in plain words
+
+   The silence is the longest beat on purpose. It is the product.
+   ================================================================== */
+
+.iw {
+  margin-top: 1.9rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  background: rgba(10, 10, 13, 0.72);
+  overflow: hidden;
+}
+
+/* ---------- title bar ---------- */
+
+.iw-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.7rem 0.95rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.iw-dots {
+  display: flex;
+  gap: 4px;
+}
+
+.iw-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.iw-bar-t {
+  flex: 1 1 auto;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #6f6f78;
+}
+
+/* the two states sit on top of each other so the pill never resizes */
+.iw-pill {
+  display: grid;
+  padding: 0.28rem 0.6rem;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  animation: iwPill 9s linear infinite;
+}
+
+.iw-pill > span {
+  grid-area: 1 / 1;
+}
+
+.iw-pill-calm {
+  color: #8a8a93;
+  animation: iwCalm 9s linear infinite;
+}
+
+.iw-pill-alert {
+  color: #ff6b35;
+  white-space: nowrap;
+  animation: iwAlert 9s linear infinite;
+}
+
+/* ---------- plot ---------- */
+
+.iw-plot {
+  position: relative;
+  padding: 0.5rem 0 0;
+}
+
+.iw-plot svg {
+  display: block;
+  width: 100%;
+  height: 190px;
+}
+
+.iw-base {
+  stroke: rgba(255, 255, 255, 0.08);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.iw-line {
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.iw-sweep {
+  transform: scaleX(0);
+  transform-origin: 0 0;
+  animation: iwDraw 9s linear infinite;
+}
+
+.iw-vis { stroke: #6a6a72; }
+.iw-cap { stroke: #ff6b35; }
+
+.iw-mark {
+  opacity: 0;
+  animation: iwMark 9s linear infinite;
+}
+
+.iw-mark line {
+  stroke: rgba(255, 255, 255, 0.28);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+  vector-effect: non-scaling-stroke;
+}
+
+.iw-mark circle {
+  fill: #ff6b35;
+}
+
+/* ---------- labels over the plot ---------- */
+
+.iw-key {
+  position: absolute;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+}
+
+.iw-key-vis {
+  top: 10px;
+  right: 1rem;
+  color: #85858e;
+}
+
+.iw-key-cap {
+  top: 84px;
+  right: 1rem;
+  color: #ff6b35;
+}
+
+.iw-flag {
+  position: absolute;
+  top: 6px;
+  left: 56.5%;
+  padding-left: 0.5rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: #9a9aa3;
+  white-space: nowrap;
+  opacity: 0;
+  animation: iwMark 9s linear infinite;
+}
+
+/* ---------- verdict ---------- */
+
+.iw-foot {
+  display: grid;
+  padding: 0.85rem 0.95rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.iw-foot > span {
+  grid-area: 1 / 1;
+}
+
+.iw-foot-calm {
+  color: #6f6f78;
+  animation: iwCalm 9s linear infinite;
+}
+
+.iw-foot-alert {
+  color: #d4d4d8;
+  animation: iwAlert 9s linear infinite;
+}
+
+/* ---------- the loop ---------- */
+
+@keyframes iwDraw {
+  0%, 2%    { transform: scaleX(0); }
+  36%, 96%  { transform: scaleX(1); }
+  99%, 100% { transform: scaleX(0); }
+}
+
+@keyframes iwMark {
+  0%, 60%  { opacity: 0; }
+  64%, 95% { opacity: 1; }
+  99%, 100% { opacity: 0; }
+}
+
+@keyframes iwCalm {
+  0%, 60%   { opacity: 1; }
+  64%, 100% { opacity: 0; }
+}
+
+@keyframes iwAlert {
+  0%, 60%   { opacity: 0; }
+  64%, 100% { opacity: 1; }
+}
+
+@keyframes iwPill {
+  0%, 60% {
+    border-color: rgba(255, 255, 255, 0.14);
+    background: transparent;
+  }
+  64%, 100% {
+    border-color: rgba(255, 107, 53, 0.45);
+    background: rgba(255, 107, 53, 0.1);
+  }
+}
+
+/* ---------- phone ---------- */
+
+@media (max-width: 760px) {
+  .iw-plot svg { height: 160px; }
+  .iw-key-cap { top: 70px; }
+  .iw-key, .iw-flag { font-size: 0.625rem; }
+  .iw-foot { font-size: 0.78125rem; }
+  .iw-pill-alert { font-size: 0.5625rem; }
+}
+
+/* ---------- reduced motion: the end state, held ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .iw-sweep {
+    transform: scaleX(1);
+    animation: none;
+  }
+  .iw-mark,
+  .iw-flag {
+    opacity: 1;
+    animation: none;
+  }
+  .iw-pill {
+    animation: none;
+    border-color: rgba(255, 107, 53, 0.45);
+    background: rgba(255, 107, 53, 0.1);
+  }
+  .iw-pill-calm,
+  .iw-foot-calm {
+    animation: none;
+    opacity: 0;
+  }
+  .iw-pill-alert,
+  .iw-foot-alert {
+    animation: none;
+    opacity: 1;
+  }
+}

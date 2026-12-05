@@ -644,3 +644,11 @@
     text-align: left;
   }
 }
+
+/* lead-in to the checklist under the integrity watch */
+.fs-sub {
+  margin: 1.9rem 0 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: #6f6f78;
+}
