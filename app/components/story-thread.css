@@ -94,8 +94,12 @@
   .thr-marks { display: none; }
 }
 
+/* On a phone the thread goes entirely. With the index already hidden it was
+   a bare wandering line in a 20px gutter, decorating nothing and competing
+   with the content for the little width there is. It is fixed-position and
+   pointer-events: none, so nothing reflows when it goes. */
 @media (max-width: 900px) {
-  .thr { left: 0.5rem; width: 20px; }
+  .thr { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -452,6 +452,13 @@
     /* relative, not static: the indicator is absolutely positioned and
        needs this element to stay its containing block. */
     position: relative;
+    /* And top has to be cleared with it. The desktop rule is
+       `position: sticky; top: 6.5rem`, and overriding position alone left
+       top: 6.5rem applying to a relative box: the strip was pushed 104px
+       down out of its own slot in the flow, which both opened 104px of dead
+       space above it and dropped it 76px onto the panel heading underneath.
+       Measured at 393px and 430px wide. */
+    top: auto;
     flex-direction: row;
     gap: 0.5rem;
     overflow-x: auto;
