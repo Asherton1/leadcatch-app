@@ -1,0 +1,165 @@
+/* ==================================================================
+   WHY US — REBUILD
+
+   This page was a blog post. It imported blog.css, wrapped itself in
+   .blog-post-body, and carried its design in roughly sixty inline
+   style objects: every table cell, every card, every button. It had
+   no stylesheet of its own, which is the whole reason it read as
+   unfinished next to the other rebuilt pages.
+
+   Everything visual now lives here, scoped under .wu, in the same
+   language as the other rebuilt pages: an orange caps eyebrow over a
+   short rule, sentence-case headings, thin rules between sections,
+   and the shared button classes so the CTA cannot drift from the rest
+   of the site again.
+   ================================================================== */
+
+.wu {
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, sans-serif;
+  background: #0a0a0a;
+  color: #fff;
+}
+
+.wu .wu-wrap {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 2.5rem;
+}
+
+.wu .wu-eyebrow {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #ff6b35;
+  margin: 0 0 1.25rem;
+}
+
+.wu .wu-muted { color: #51515a; }
+
+/* ---------------- hero ---------------- */
+
+.wu .wu-hero { padding: 9rem 0 4.5rem; }
+
+.wu .wu-h1 {
+  font-size: clamp(2.5rem, 5.6vw, 4.5rem);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+  margin: 0 0 1.75rem;
+  max-width: 20ch;
+  text-wrap: balance;
+}
+
+.wu .wu-sub {
+  font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
+  line-height: 1.7;
+  color: #9a9aa2;
+  margin: 0;
+  max-width: 58ch;
+}
+
+/* ---------------- sections ---------------- */
+
+.wu .wu-sec {
+  padding: 5.5rem 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.wu .wu-h2 {
+  font-size: clamp(1.75rem, 3.4vw, 2.75rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+  margin: 0 0 1.5rem;
+  max-width: 24ch;
+  text-wrap: balance;
+}
+
+.wu .wu-prose p {
+  font-size: 1.0625rem;
+  line-height: 1.8;
+  color: #9a9aa2;
+  margin: 0 0 1.35rem;
+  max-width: 68ch;
+}
+.wu .wu-prose p:last-child { margin-bottom: 0; }
+.wu .wu-prose strong { color: #fff; font-weight: 600; }
+
+/* The components below drop in at full column width. Each sets its own
+   margins, so the column edge is made the only edge. */
+.wu .wu-exhibit { margin: 3rem 0 0; }
+.wu .wu-exhibit > * { margin-left: 0; margin-right: 0; max-width: 100%; }
+
+.wu .wu-fine {
+  margin: 1.5rem 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: #5e5e66;
+  max-width: 70ch;
+}
+
+/* ---------------- the one that matters ---------------- */
+
+.wu .wu-pull {
+  margin: 0;
+  padding-left: 1.75rem;
+  border-left: 2px solid #ff6b35;
+  font-size: clamp(1.25rem, 2.2vw, 1.625rem);
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: -0.02em;
+  color: #fff;
+  max-width: 38ch;
+}
+
+/* ---------------- cta ---------------- */
+
+.wu .wu-cta { padding: 6.5rem 0 7.5rem; border-top: 1px solid rgba(255, 255, 255, 0.07); }
+
+.wu .wu-cta-h {
+  font-size: clamp(2rem, 4.2vw, 3.25rem);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+  margin: 0 0 1.25rem;
+  max-width: 20ch;
+  text-wrap: balance;
+}
+
+.wu .wu-cta-sub {
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  color: #74747c;
+  margin: 0 0 2.5rem;
+  max-width: 50ch;
+}
+
+/* The shared button classes, so this page inherits whatever the site
+   settles on instead of hardcoding white on orange, which fails
+   contrast at 2.84:1. */
+.wu .wu-actions { display: flex; gap: 1rem; flex-wrap: wrap; }
+
+/* ---------------- responsive ---------------- */
+
+@media (max-width: 860px) {
+  .wu .wu-wrap { padding: 0 1.25rem; }
+  .wu .wu-hero { padding: 7rem 0 3rem; }
+  .wu .wu-sec { padding: 3.5rem 0; }
+  .wu .wu-cta { padding: 4.5rem 0 5.5rem; }
+
+  .wu .wu-h1 { font-size: clamp(2.25rem, 10vw, 3.5rem); max-width: 100%; }
+  .wu .wu-h2,
+  .wu .wu-cta-h { max-width: 100%; }
+  .wu .wu-sub,
+  .wu .wu-prose p,
+  .wu .wu-cta-sub { max-width: 100%; }
+
+  .wu .wu-pull { padding-left: 1.25rem; max-width: 100%; }
+  .wu .wu-exhibit { margin-top: 2rem; }
+  .wu .wu-actions { flex-direction: column; align-items: stretch; }
+  .wu .wu-actions > * { width: 100%; justify-content: center; text-align: center; }
+}
+
+/* Spacing that used to be an inline style on the element itself. */
+.wu .wu-after { margin-top: 2.25rem; }

@@ -1,0 +1,125 @@
+/* ------------------------------------------------------------------
+   COMPARE MATRIX
+
+   One table, rendered once. The page previously carried a desktop
+   table and a separate mobile card list, both styled inline, both
+   rendering the same rows: two places to change every time a
+   competitor does, and they had already drifted apart.
+
+   Here the markup is a single semantic table and the phone layout is
+   CSS. Each cell carries its column name in data-col, so a row can
+   become a card without the column headings being repeated in the
+   markup.
+   ------------------------------------------------------------------ */
+
+.cm { margin: 2.75rem 0 0; }
+
+.cm-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+
+.cm-table th,
+.cm-table td { padding: 0.95rem 0.85rem; text-align: center; }
+
+.cm-table thead th {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #5e5e66;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  white-space: nowrap;
+}
+
+.cm-table thead th:first-child { text-align: left; width: 26%; }
+
+/* The one column that is ours reads as ours, without a filled block. */
+.cm-table thead th.cm-mine { color: #ff6b35; }
+.cm-col-mine { background: rgba(255, 107, 53, 0.045); }
+
+.cm-cat td {
+  text-align: left;
+  padding: 2rem 0.85rem 0.6rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #ff6b35;
+}
+.cm-table tbody tr:first-child .cm-cat-cell { padding-top: 0.6rem; }
+
+.cm-row td { border-top: 1px solid rgba(255, 255, 255, 0.07); }
+
+.cm-label {
+  text-align: left !important;
+  color: #c8c8ce;
+  line-height: 1.45;
+}
+
+.cm-note { color: #8a8a92; font-size: 0.8125rem; }
+.cm-col-mine .cm-note { color: #d8d8de; }
+
+.cm-yes, .cm-no { display: inline-flex; vertical-align: middle; }
+/* A competitor's yes is a fact, not an endorsement. Neutral everywhere,
+   and the accent only in our own column, otherwise the brand colour ends
+   up crediting GoHighLevel and CartStack on their own rows. */
+.cm-yes { color: #8a8a92; }
+.cm-col-mine .cm-yes { color: #ff6b35; }
+.cm-no { color: #3a3a42; }
+
+/* ---------------- phone: every row becomes a card ---------------- */
+
+@media (max-width: 860px) {
+  .cm-table, .cm-table tbody, .cm-table tr, .cm-table td { display: block; }
+  .cm-table thead { display: none; }
+
+  .cm-cat td { padding: 1.75rem 0 0.75rem; }
+
+  .cm-row {
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 11px;
+    padding: 0.35rem 0.95rem 0.6rem;
+    margin: 0 0 0.75rem;
+    background: rgba(255, 255, 255, 0.015);
+  }
+
+  .cm-row td {
+    border-top: 0;
+    padding: 0.42rem 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    text-align: right;
+  }
+
+  /* the feature name is the card's heading, not a labelled row */
+  .cm-row .cm-label {
+    display: block;
+    text-align: left !important;
+    font-weight: 600;
+    color: #fff;
+    padding: 0.5rem 0 0.6rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    margin-bottom: 0.3rem;
+  }
+
+  /* every other cell names its own column */
+  .cm-row td:not(.cm-label)::before {
+    content: attr(data-col);
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    color: #6f6f78;
+    text-align: left;
+  }
+
+  .cm-row td.cm-col-mine {
+    background: rgba(255, 107, 53, 0.055);
+    border-radius: 7px;
+    padding: 0.42rem 0.6rem;
+    margin: 0.15rem -0.15rem;
+  }
+  .cm-row td.cm-col-mine::before { color: #ff6b35; font-weight: 700; }
+}
