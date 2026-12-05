@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
+import { adviseOn } from '@/lib/breakpoint-advice'
 import './breakpoint-panel.css'
 
 type Row = {
@@ -89,6 +90,10 @@ export default function BreakpointPanel({ clientId }: { clientId: string | null 
     null
   )
 
+  // A diagnosis nobody acts on is worth nothing. Name the change, and price
+  // it against their own numbers rather than an industry figure.
+  const advice = adviseOn(stats, worst)
+
   if (!clientId) return null
 
   return (
@@ -154,6 +159,40 @@ export default function BreakpointPanel({ clientId }: { clientId: string | null 
                 <strong>{prettify(worst.name)}</strong> is where this form loses most people.
                 Of the {worst.reached} who reached it{device !== 'all' ? ` on ${device}` : ''},{' '}
                 <strong>{worst.stoppedHere} stopped there</strong>. That is {worst.dropRate} percent.
+              </p>
+            </div>
+          ) : null}
+
+          {advice ? (
+            <div className="bp-advice">
+              <span className="bp-advice-label">What to change</span>
+              <p className="bp-advice-do">{advice.action}</p>
+              <p className="bp-advice-why">{advice.because}</p>
+
+              {advice.confident && advice.recoverable > 0 ? (
+                <div className="bp-advice-math">
+                  <span className="bp-advice-n">{advice.recoverable}</span>
+                  <span className="bp-advice-expl">
+                    more completed forms over this same period, if this one field lost
+                    people at the rate the rest of your form already does.
+                    <br />
+                    <span className="bp-advice-method">
+                      Your other fields lose {advice.typicalDrop}% of the people who reach
+                      them. This one loses {advice.thisDrop}%. The difference, applied to
+                      the {worst?.reached} people who got this far, is {advice.recoverable}.
+                      It is an estimate from your own numbers, not a benchmark.
+                    </span>
+                  </span>
+                </div>
+              ) : (
+                <p className="bp-advice-thin">
+                  Not enough sessions on this field yet to put a number on what the change
+                  is worth. The recommendation stands either way.
+                </p>
+              )}
+
+              <p className="bp-advice-safe">
+                We never change your form. This is for you or whoever looks after your site.
               </p>
             </div>
           ) : null}

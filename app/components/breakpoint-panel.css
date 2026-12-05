@@ -368,3 +368,96 @@
 
 .bp-strip .bp-pip { display: none !important; }
 .bp-strip { gap: 0 !important; }
+
+/* ---------- what to change (tier 1: recommend, never touch) ---------- */
+
+.bp-advice {
+  margin: 1.1rem 0 0;
+  padding: 1.1rem 1.2rem 1rem;
+  border: 1px solid rgba(255, 107, 53, 0.22);
+  border-radius: 11px;
+  background: rgba(255, 107, 53, 0.045);
+}
+
+.bp-advice-label {
+  display: block;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.5625rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #ff6b35;
+  margin-bottom: 0.6rem;
+}
+
+.bp-advice-do {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: #fff;
+}
+
+.bp-advice-why {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: #9a9aa2;
+  max-width: 68ch;
+}
+
+.bp-advice-math {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+  margin: 1rem 0 0;
+  padding-top: 0.95rem;
+  border-top: 1px solid rgba(255, 107, 53, 0.18);
+}
+
+.bp-advice-n {
+  flex: 0 0 auto;
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: #ff6b35;
+}
+
+.bp-advice-expl {
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: #c8c8ce;
+  max-width: 60ch;
+}
+
+/* The arithmetic, in the open. A figure nobody can check is a figure
+   nobody should trust. */
+.bp-advice-method {
+  display: block;
+  margin-top: 0.5rem;
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  color: #74747c;
+}
+
+.bp-advice-thin {
+  margin: 0.9rem 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  color: #74747c;
+}
+
+.bp-advice-safe {
+  margin: 0.9rem 0 0;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.5938rem;
+  letter-spacing: 0.08em;
+  color: #5e5e66;
+}
+
+@media (max-width: 760px) {
+  .bp-advice { padding: 0.9rem 0.95rem; }
+  .bp-advice-math { flex-direction: column; gap: 0.4rem; }
+  .bp-advice-n { font-size: 1.75rem; }
+}
