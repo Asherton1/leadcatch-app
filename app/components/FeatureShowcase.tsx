@@ -8,15 +8,19 @@ import BreakpointSim from './BreakpointSim'
 import LiveVisitorsDemo from './LiveVisitorsDemo'
 import './feature-showcase.css'
 
-type Key = 'signals' | 'leak' | 'breakpoint' | 'live' | 'finish' | 'guard'
+type Key = 'signals' | 'exclusion' | 'leak' | 'breakpoint' | 'live' | 'finish' | 'guard'
 
+// Exclusion was a closing paragraph inside the Intent Signals panel. It is the
+// one claim in this product no competitor can match, so it gets its own tab
+// and sits second. Leak Map moves last pending the decision to rebuild or cut.
 const TABS: { key: Key; n: string; name: string }[] = [
   { key: 'signals', n: '01', name: 'Intent Signals' },
-  { key: 'leak', n: '02', name: 'Leak Map' },
+  { key: 'exclusion', n: '02', name: 'Exclusion Signals' },
   { key: 'breakpoint', n: '03', name: 'Breakpoint' },
-  { key: 'live', n: '04', name: 'Live Visitors' },
-  { key: 'finish', n: '05', name: 'Finish Anywhere' },
+  { key: 'finish', n: '04', name: 'Finish Anywhere' },
+  { key: 'live', n: '05', name: 'Live Visitors' },
   { key: 'guard', n: '06', name: 'Response Guard' },
+  { key: 'leak', n: '07', name: 'Leak Map' },
 ]
 
 function Panel({ k }: { k: Key }) {
@@ -37,15 +41,43 @@ function Panel({ k }: { k: Key }) {
         <SignalCards />
 
         <p className="fs-p fs-p-last">
-          It runs the other way too. Bots, four-second bounces and anything your team
-          marks as junk go back to the platforms as an exclusion signal, so they stop
-          hunting for more people like that. Every other tool in this category only ever
-          sends the wins. Nobody tells the platforms what a bad lead looks like, which is
-          why they keep finding them.
+          Every event is weighted by how much intent the person actually showed, so the
+          algorithm learns hardest from your strongest prospects instead of treating
+          every unfinished form the same. A third-time returner does not look like a
+          bounce.
         </p>
         <p className="fs-p fs-p-last">
           You keep running your campaigns exactly as you do now. The platforms just stop
           working from the leftovers, and you finally know which ones are working.
+        </p>
+      </>
+    )
+  }
+
+  if (k === 'exclusion') {
+    return (
+      <>
+        <p className="fs-kicker">Exclusion Signals</p>
+        <h3 className="fs-h">
+          <span className="fs-h-muted">Every other tool sends only the wins.</span>
+          <br />
+          Nobody tells the platforms what a bad lead looks like.
+        </h3>
+        <p className="fs-p">
+          Which is exactly why they keep finding you more of them. An ad platform learns
+          from what you feed it, and if the only thing you ever feed it is your successes
+          it has no idea what failure looks like.
+        </p>
+        <p className="fs-p">
+          Bots, four-second bounces and anything your team marks as junk go back to Meta
+          and Google as a negative signal. They stop hunting for more people like that,
+          and your budget stops paying to find them.
+        </p>
+        <p className="fs-p fs-p-last">
+          This is the one thing here that nobody else does. Ask any tool you are
+          comparing us against whether it sends exclusions. It does not, and that is the
+          difference between a platform that learns and a platform that only ever hears
+          good news.
         </p>
       </>
     )

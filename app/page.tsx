@@ -53,15 +53,15 @@ export default function LandingPage() {
       {/* ---------- Hero ---------- */}
       <section className="dir-hero">
         <div className="dir-hero-inner">
-          <p className="dir-eyebrow dir-fade">The recovery layer</p>
+          <p className="dir-eyebrow dir-fade">The measurement layer</p>
           <h1 className="dir-h1">
-            <span className="ln"><span>Your best leads</span></span>
-            <span className="ln"><span>never hit <em>submit.</em></span></span>
+            <span className="ln"><span>Most of your demand</span></span>
+            <span className="ln"><span>is <em>invisible.</em></span></span>
           </h1>
           <p className="dir-sub dir-fade d1">
-            Between sixty and seventy percent of the people who start your forms never
-            finish them. ReCapture keeps the ones that matter, gets them back on your
-            behalf, and tells Meta and Google they were real.
+            Meta and Google only count the people who finish. We send them everyone who
+            showed real intent, weighted by how far they got, and tell them which leads
+            were junk.
           </p>
           <div className="dir-actions dir-fade d2">
             <Link href="/start-trial" className="dir-primary" data-magnetic>Start your 7-day free trial</Link>
@@ -80,12 +80,12 @@ export default function LandingPage() {
           <div className="dir-head">
             <p className="dir-eyebrow">The proof</p>
             <h2 className="dir-h2">
-              Every lost lead. Every dollar.<br />
-              <span className="q">Sitting in front of you every single morning.</span>
+              The demand your platforms never saw.<br />
+              <span className="q">Named, valued, and sent back to them.</span>
             </h2>
             <p className="dir-lede">
-              Baymard Institute puts form abandonment at 60 to 70 percent. Until now you
-              had no way to see who those people were.
+              Baymard Institute puts form abandonment at 60 to 70 percent. Every one of
+              those people was a buying signal your campaigns never received.
             </p>
           </div>
 
@@ -103,8 +103,8 @@ export default function LandingPage() {
       <section className="dir-sec tight">
         <div className="dir-wrap">
           <div className="dir-head center">
-            <p className="dir-eyebrow">Where it goes</p>
-            <h2 className="dir-h2">Three ways a lead disappears.</h2>
+            <p className="dir-eyebrow">Where the signal goes</p>
+            <h2 className="dir-h2">Three ways demand disappears.</h2>
           </div>
           <LeakRows />
         </div>
@@ -116,17 +116,17 @@ export default function LandingPage() {
           <p className="dir-eyebrow">Our position</p>
           <p className="dir-mf-lead">
             Form abandonment isn&apos;t a UX problem.
-            <span>It&apos;s a business problem.</span>
+            <span>It&apos;s a measurement problem.</span>
           </p>
           <p className="dir-mf-body">
             Every prospect who started typing was telling you something. That they were
             interested. That they needed what you sell. That they were ready, until life
-            interrupted.
+            interrupted. Your ad platforms never heard a word of it.
           </p>
           <p className="dir-mf-pull">
-            A kid screaming in the background should not cost you a $30,000 client.
+            You cannot optimize against demand you cannot see.
           </p>
-          <p className="dir-mf-close">ReCapture catches the intent the moment it appears.</p>
+          <p className="dir-mf-close">ReCapture makes that demand measurable.</p>
         </div>
       </section>
 
@@ -161,7 +161,7 @@ export default function LandingPage() {
               <span className="q">Most tools start at the submission.</span><br />
               This is everything around it.
             </h2>
-            <p className="dir-lede">Six features, one at a time. Pick any of them.</p>
+            <p className="dir-lede">Seven features, one at a time. Pick any of them.</p>
           </div>
           <FeatureShowcase />
         </div>
@@ -172,7 +172,7 @@ export default function LandingPage() {
         <div className="dir-wrap">
           <div className="dir-head center">
             <p className="dir-eyebrow">Setup</p>
-            <h2 className="dir-h2">Three steps to recovered revenue.</h2>
+            <h2 className="dir-h2">Three steps to measurement you can trust.</h2>
             <p className="dir-lede">No complex setup. No dev team required.</p>
           </div>
           <StepsFlow />

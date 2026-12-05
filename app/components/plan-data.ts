@@ -4,6 +4,10 @@
  */
 
 const FEATURE_INFO: Record<string, string> = {
+  'Intent-weighted conversion signals to Meta and Google': 'Every inquiry that showed real intent goes back to Meta and Google as a server-side conversion event, hashed and deduplicated against your existing pixel. Each one carries a value reflecting how far the person actually got, so the algorithm learns hardest from your strongest prospects. Somebody returning for the third time does not look like a bounce.',
+  'Closed-won attribution, so you see cost per client': 'When a captured inquiry becomes a paying customer, the real revenue goes back to Meta and Google, and your reporting shows what a signed client costs rather than what a form fill costs. Those two numbers usually point in opposite directions.',
+  'AI voice callback and recovery emails': 'An AI voice agent calls a high-intent inquiry within sixty seconds, and recovery emails follow from your own sender name on your own timing. Both are off until you switch them on, and both respect quiet hours and your do-not-contact list.',
+  'Alerts wherever your team already works': 'Text, Slack or your own webhook the moment a high-intent inquiry abandons, with the name and contact details attached. Sender name, branding and send delay are all yours to set.',
   'Meta CAPI + Google Ads conversion signals': 'Recovered inquiries go back to Meta and Google as server-side conversion events, hashed and deduplicated against your existing pixel so nothing double counts.',
   'Intent-weighted conversion values': 'Someone who filled five fields is worth more than someone who filled two. Each event carries a value reflecting how far they actually got.',
   'Returning visitor detection': 'Spots when the same person starts your form more than once across days or weeks, and weights their score accordingly.',
@@ -40,41 +44,26 @@ const FEATURE_INFO: Record<string, string> = {
 }
 
 export const PRO_FEATURES: string[] = [
-        'Meta CAPI + Google Ads conversion signals',
-        'Intent-weighted conversion values',
-        'Returning visitor detection',
-        'Breakpoint form diagnostics',
-        'Leak Map',
         'Exclusion signals to Meta and Google',
-        'Response Guard',
-        'Finish Anywhere',
-        'Closed-won attribution back to ad platforms',
+        'Intent-weighted conversion signals to Meta and Google',
+        'Breakpoint form diagnostics',
+        'Closed-won attribution, so you see cost per client',
         'Channel and campaign attribution reporting',
-        'One website, every page and form included',
-        'Full session journey per lead',
-        'AI voice callback within 60 seconds',
-        'Automated lead recovery emails',
-        'Instant SMS lead alerts',
-        'Instant Slack lead alerts',
-        'Custom sender name & branding',
-        'Configurable send delay timing',
-        'Outbound webhooks (Zapier, Make)',
-        'Weekly reports with trend analytics',
+        'Finish Anywhere',
+        'Response Guard',
+        'AI voice callback and recovery emails',
+        'Alerts wherever your team already works',
         'HIPAA-ready data handling + BAA available',
-        'Priority support',
 ]
 
 export const GROUP_FEATURES: string[] = [
         'Everything in Pro',
-        'One dashboard across every location',
-        'HIPAA BAA included',
         'Unlimited websites & locations',
         'Centralized multi-location dashboard',
         'Per-location reporting & analytics',
-        'White-glove onboarding & installation',
-        'Custom-branded recovery emails per site',
-        'Free Form Audit reports for your clients',
         'Executive roll-up reports',
+        'HIPAA BAA included',
+        'White-glove onboarding & installation',
         'Dedicated account manager',
 ]
 
