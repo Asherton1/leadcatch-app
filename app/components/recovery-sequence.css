@@ -58,17 +58,6 @@
   margin: 0;
 }
 
-.rseq-count {
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
-  font-size: 0.75rem;
-  color: #5e5e66;
-  letter-spacing: 0.1em;
-  margin: 0;
-  font-variant-numeric: tabular-nums;
-}
-
-.rseq-count b { color: #ff6b35; font-weight: 600; }
-
 /* The five copy blocks share one space and cross-fade through it, so
    the column never reflows while the playhead moves. */
 .rseq-blocks {
@@ -110,41 +99,60 @@
 
 /* ---------- Progress rail ---------- */
 
-/* Five segments, one per step, read left to right.
+/* The numerals are the indicator.
 
-   A single bar with a marker riding along it was the wrong object: a
-   dot on a hairline has to be drawn big enough to see, and at that size
-   on a short rail it reads as a blob sitting on a line rather than a
-   position on a measure. Five segments need no marker at all. You can
-   count them, which is what the indicator is for, and the one you are
-   on fills continuously as you scroll instead of a marker hopping
-   between fixed points. */
+   A dot on a rail was a blob, and five equal bars was the carousel
+   widget every app ships. Both were graphics standing in for a count
+   that the section was already printing in words two inches away as
+   03 / 05. So the count is the object: 01 02 03 04 05, set once, with
+   a rule that glides under the one you are on. It absorbs the separate
+   counter rather than sitting next to it, which takes the header from
+   three things to two. Nothing here is decoration: every mark on it is
+   either a number you can read or the line telling you which number
+   you are on. */
 
 .rseq-rail {
-  display: flex;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
   flex: none;
-  gap: 5px;
-  width: 132px;
+  width: 138px;
   margin: 0;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
 }
 
 .rseq-dot {
-  position: relative;
-  flex: 1 1 0;
-  height: 2px;
-  overflow: hidden;
-  background: rgba(255, 255, 255, 0.14);
+  text-align: center;
+  /* grey while it is ahead of you, orange once you have reached it */
+  color: color-mix(in srgb, #ff6b35 calc(var(--tone, 0) * 100%), #55555d);
+  opacity: calc(0.42 + var(--near, 0) * 0.58);
 }
 
-.rseq-dot-fill {
-  display: block;
+/* One cell wide, moved by whole cells. --i is continuous, so between
+   two steps the rule is genuinely between them rather than snapped to
+   one. The inner line is narrower than the cell so it sits under the
+   digits instead of spanning the gap. */
+.rseq-mark {
   position: absolute;
-  inset: 0;
-  background: #ff6b35;
-  transform-origin: left center;
-  transform: scaleX(var(--p, 0));
-  opacity: var(--on, 0.45);
+  bottom: -7px;
+  left: 0;
+  width: 20%;
+  display: flex;
+  justify-content: center;
+  transform: translateX(calc(var(--i, 0) * 100%));
   will-change: transform;
+}
+
+.rseq-mark i {
+  display: block;
+  width: 62%;
+  height: 1px;
+  background: #ff6b35;
 }
 
 /* The headline already names the step, so the kicker is for screen
@@ -349,9 +357,11 @@
   .rseq-title { max-width: 100%; }
   .rseq-body  { max-width: 100%; }
 
-  /* label and counter on one line, the playhead on its own under them */
-  .rseq-count { margin-left: auto; }
-  .rseq-rail { order: 3; flex-basis: 100%; width: 100%; }
+  /* At 393px the label is 207px and the numerals 138px, which is 8px
+     over the 337px column. Rather than squeeze either, the numerals
+     take their own line under the label and start where it starts, so
+     they read as its caption instead of a right-aligned orphan. */
+  .rseq-rail { flex-basis: 100%; max-width: 138px; }
 
   .rseq-stage { min-height: clamp(230px, 31vh, 290px); }
 
@@ -382,7 +392,6 @@
   }
 
   .rseq-eyebrow { order: 0; margin: 0; }
-  .rseq-count { display: none; }
   .rseq-copy, .rseq-head, .rseq-blocks, .rseq-stage { display: contents; }
 
   .rseq-block { position: static; opacity: 1 !important; transform: none !important; filter: none !important; }
@@ -569,27 +578,15 @@
 
 /* ---------- the rail, as a timeline rather than a progress bar ---------- */
 
-/* Square ends throughout: nothing else in this section is rounded, and
-   a 2px bar with a 1px radius only reads as a smudge. The only lift on
-   the step you are on is a low bloom under it, which does not change
-   its size, so nothing in the row moves while you scroll. */
-.rseq .rseq-dot { border-radius: 0; }
-
-.rseq .rseq-dot-fill {
-  box-shadow: 0 0 6px rgba(255, 107, 53, calc(var(--on, 0.45) * 0.7));
+/* The rule is the one lit thing in the row, so it carries a low bloom.
+   It does not change size, so nothing in the header moves as you
+   scroll. */
+.rseq .rseq-mark i {
+  box-shadow: 0 0 5px rgba(255, 107, 53, 0.55);
 }
 
 /* ---------- one piece of furniture, not two stacked ---------- */
 
-.rseq .rseq-eyebrow,
-.rseq .rseq-count {
-  display: inline-block;
-  vertical-align: baseline;
-}
+.rseq .rseq-eyebrow { display: inline-block; vertical-align: baseline; }
 .rseq .rseq-eyebrow { margin: 0; }
-.rseq .rseq-count { margin: 0; }
 
-@media (max-width: 900px) {
-  /* own line, full width: at 393px the label alone is 207px wide */
-  .rseq .rseq-rail { width: 100%; }
-}

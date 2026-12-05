@@ -92,14 +92,12 @@ export default function RecoverySequence() {
     const cards = Array.from(stage.querySelectorAll<HTMLElement>('.rseq-card'))
     const cardRows = cards.map(c => Array.from(c.querySelectorAll<HTMLElement>('[data-row]')))
     const dots = Array.from(rail.querySelectorAll<HTMLElement>('.rseq-dot'))
-    const count = section.querySelector<HTMLElement>('.rseq-count b')
     const score = section.querySelector<HTMLElement>('[data-score]')
     const meter = section.querySelector<HTMLElement>('[data-meter]')
     const chipLive = section.querySelector<HTMLElement>('[data-chip="live"]')
     const chipGone = section.querySelector<HTMLElement>('[data-chip="gone"]')
     const formCard = cards[0]
 
-    let lastCount = -1
     let lastScore = -1
 
     // s is the playhead, 0 .. LAST. Everything on screen is a function of it.
@@ -121,23 +119,16 @@ export default function RecoverySequence() {
         b.style.pointerEvents = op > 0.5 ? 'auto' : 'none'
       }
 
-      const n = Math.min(LAST, Math.round(s))
-
-      /* Five segments, one per step. --p is how far through its own step
-         you are, so the segment you are on fills continuously as you
-         scrub rather than a marker hopping between positions. --on is
-         the three-level read: the step you are on is full strength, the
-         ones behind you stay lit but recede, the ones ahead are a track.
-         Nothing scales and nothing glows, so there is no blob. */
+      /* The numerals are the indicator. --i is the scrub position in step
+         units, so the rule under the active numeral glides between them
+         rather than snapping. --near lifts a numeral as you reach it and
+         --tone turns it from grey to orange once you have. */
+      rail.style.setProperty('--i', s.toFixed(4))
       for (let i = 0; i < dots.length; i++) {
-        dots[i].style.setProperty('--p', clamp01(s - i + 1).toFixed(4))
-        dots[i].style.setProperty('--on', i === n ? '1' : '0.45')
+        dots[i].style.setProperty('--near', clamp01(1 - Math.abs(s - i)).toFixed(3))
+        dots[i].style.setProperty('--tone', clamp01((s - i + 1) * 2).toFixed(3))
       }
 
-      if (n !== lastCount && count) {
-        count.textContent = String(n + 1).padStart(2, '0')
-        lastCount = n
-      }
 
       for (let i = 0; i < cards.length; i++) {
         const { entry, fade } = CARDS[i]
@@ -232,16 +223,16 @@ export default function RecoverySequence() {
             <div className="rseq-head">
               <p className="rseq-eyebrow">The recovery sequence</p>
             <div className="rseq-rail" ref={railRef} aria-hidden="true">
-              {STEPS.map(s => (
+              {STEPS.map((s, i) => (
                 <span className="rseq-dot" key={s.kicker}>
-                  <i className="rseq-dot-fill" />
+                  {String(i + 1).padStart(2, '0')}
                   <span className="rseq-dot-label">{s.kicker}</span>
                 </span>
               ))}
+              <span className="rseq-mark">
+                <i />
+              </span>
             </div>
-              <p className="rseq-count">
-                <b>01</b> <span>/ {String(STEPS.length).padStart(2, '0')}</span>
-              </p>
             </div>
 
             <div className="rseq-blocks" ref={copyRef}>
