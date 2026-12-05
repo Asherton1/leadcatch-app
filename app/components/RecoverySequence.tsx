@@ -227,20 +227,13 @@ export default function RecoverySequence() {
       <div className="rseq-pin" ref={pinRef}>
         <div className="rseq-inner">
           <div className="rseq-copy">
-            <p className="rseq-eyebrow">The recovery sequence</p>
-            <p className="rseq-count">
-              <b>01</b> <span>/ {String(STEPS.length).padStart(2, '0')}</span>
-            </p>
-
-            <div className="rseq-blocks" ref={copyRef}>
-              {STEPS.map(s => (
-                <div className="rseq-block" key={s.kicker}>
-                  <h2 className="rseq-title">{s.title}</h2>
-                  <p className="rseq-body">{s.body}</p>
-                </div>
-              ))}
-            </div>
-
+            {/* One indicator, not two. The counter and the rail were saying
+                the same thing in two places, and the rail was saying it at
+                the foot of the column with nothing beside it to name it, so
+                it read as decoration. Together on one line they read as what
+                they are: where you are in five steps. */}
+            <div className="rseq-head">
+              <p className="rseq-eyebrow">The recovery sequence</p>
             <div className="rseq-rail" ref={railRef}>
               <span className="rseq-rail-track" aria-hidden="true">
                 <i className="rseq-rail-fill" />
@@ -255,6 +248,20 @@ export default function RecoverySequence() {
                 </span>
               ))}
             </div>
+              <p className="rseq-count">
+                <b>01</b> <span>/ {String(STEPS.length).padStart(2, '0')}</span>
+              </p>
+            </div>
+
+            <div className="rseq-blocks" ref={copyRef}>
+              {STEPS.map(s => (
+                <div className="rseq-block" key={s.kicker}>
+                  <h2 className="rseq-title">{s.title}</h2>
+                  <p className="rseq-body">{s.body}</p>
+                </div>
+              ))}
+            </div>
+
           </div>
 
           <div className="rseq-stage" ref={stageRef} data-recapture="ignore">

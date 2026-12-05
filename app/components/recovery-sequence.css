@@ -39,13 +39,23 @@
 
 .rseq-copy { margin: 0 auto; }
 
+/* Label, playhead, counter on one line. */
+.rseq-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.9rem;
+  row-gap: 0.7rem;
+  margin: 0 0 1.5rem;
+}
+
 .rseq-eyebrow {
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: #ff6b35;
-  margin: 0 0 0.75rem;
+  margin: 0;
 }
 
 .rseq-count {
@@ -53,7 +63,7 @@
   font-size: 0.75rem;
   color: #5e5e66;
   letter-spacing: 0.1em;
-  margin: 0 0 1.5rem;
+  margin: 0;
   font-variant-numeric: tabular-nums;
 }
 
@@ -102,10 +112,11 @@
 
 .rseq-rail {
   position: relative;
-  width: min(320px, 60%);
+  flex: none;
+  width: 104px;
   height: 2px;
-  margin: 0 auto 2.25rem;
-  background: rgba(255, 255, 255, 0.1);
+  margin: 0;
+  background: rgba(255, 255, 255, 0.12);
   border-radius: 2px;
 }
 
@@ -124,9 +135,9 @@
 .rseq-dot {
   position: absolute;
   top: 50%;
-  width: 7px;
-  height: 7px;
-  margin: -3.5px 0 0 -3.5px;
+  width: 5px;
+  height: 5px;
+  margin: -2.5px 0 0 -2.5px;
   border-radius: 50%;
   background: #ff6b35;
   opacity: 0.3;
@@ -319,9 +330,11 @@
 /* ---------- Mobile ---------- */
 /* The pinned, scrubbed composition runs on phones too. Only the sizing
    and padding change; the structure does not, or the pin has nothing to
-   hold. The budget at 393x852: 96 top + 48 bottom padding, ~66 for the
-   eyebrow and counter, 221 for the copy well, 38 for the rail and 281
-   for the card stage, which is about 750 of 852. */
+   hold. The budget at 393x852: 96 top + 48 bottom padding, ~93 for the
+   header row (label and counter on one line, the playhead under them),
+   221 for the copy well and 281 for the card stage, which is about 740
+   of 852. The playhead used to take its 38px between the copy and the
+   stage; it takes the same height at the top now. */
 
 @media (max-width: 900px) {
   .rseq-inner {
@@ -334,7 +347,9 @@
   .rseq-title { max-width: 100%; }
   .rseq-body  { max-width: 100%; }
 
-  .rseq-rail { width: min(240px, 70%); margin-bottom: 1.75rem; }
+  /* label and counter on one line, the playhead on its own under them */
+  .rseq-count { margin-left: auto; }
+  .rseq-rail { order: 3; flex-basis: 100%; width: 100%; }
 
   .rseq-stage { min-height: clamp(230px, 31vh, 290px); }
 
@@ -366,7 +381,7 @@
 
   .rseq-eyebrow { order: 0; margin: 0; }
   .rseq-count { display: none; }
-  .rseq-copy, .rseq-blocks, .rseq-stage { display: contents; }
+  .rseq-copy, .rseq-head, .rseq-blocks, .rseq-stage { display: contents; }
 
   .rseq-block { position: static; opacity: 1 !important; transform: none !important; filter: none !important; }
   .rseq-block:nth-of-type(1) { order: 1; }
@@ -424,7 +439,6 @@
   }
 
   .rseq-copy { margin: 0; }
-  .rseq-eyebrow { margin-bottom: 0.9rem; }
   .rseq-blocks { min-height: clamp(260px, 32vh, 340px); margin-bottom: 2.25rem; }
   .rseq-title {
     margin: 0 0 1.15rem;
@@ -432,7 +446,6 @@
     font-size: clamp(2rem, 2.9vw, 3rem);
   }
   .rseq-body { margin: 0; max-width: 44ch; font-size: 1.0625rem; }
-  .rseq-rail { width: 100%; max-width: 360px; margin: 0; }
 
   /* ---- the card stage ---- */
   .rseq-stage { min-height: clamp(360px, 46vh, 450px); }
@@ -554,8 +567,11 @@
 
 /* ---------- the rail, as a timeline rather than a progress bar ---------- */
 
+/* Sized for the header row it now sits in, between the words that name
+   it and the counter that reads it. A measure does not need to be wide
+   to be read; it needs to be next to its label. */
 .rseq .rseq-rail {
-  width: min(360px, 68%);
+  width: 128px;
   height: 1px;
   background: rgba(255, 255, 255, 0.16);
   border-radius: 0;
@@ -574,15 +590,15 @@
    they disappeared into the background entirely. */
 .rseq .rseq-dot {
   width: 1px;
-  height: 13px;
-  margin: -6px 0 0 0;
+  height: 7px;
+  margin: -3px 0 0 0;
   border-radius: 0;
   opacity: 0.42;
   box-shadow: none;
 }
 /* the first and last carry the ends of the measure, so they sit taller */
 .rseq .rseq-dot:first-of-type,
-.rseq .rseq-dot:last-of-type { height: 17px; margin-top: -8px; opacity: 0.6; }
+.rseq .rseq-dot:last-of-type { height: 11px; margin-top: -5px; opacity: 0.6; }
 
 /* the one you are on gets the halo, and it is the only glow in the rail */
 .rseq .rseq-dot::before {
@@ -590,15 +606,18 @@
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 6px;
-  height: 6px;
-  margin: -3px 0 0 -3px;
+  /* The halo scales with the tick, which the playhead grows to ~2x, so
+     it is sized against that and not against its own resting size. At
+     the old 6px/7px/14px it swallowed the measure on a 128px rail. */
+  width: 4px;
+  height: 4px;
+  margin: -2px 0 0 -2px;
   border-radius: 50%;
   background: #ff6b35;
   opacity: var(--glow, 0);
   box-shadow:
-    0 0 0 calc(var(--glow, 0) * 7px) rgba(255, 107, 53, calc(var(--glow, 0) * 0.14)),
-    0 0 calc(var(--glow, 0) * 14px) rgba(255, 107, 53, calc(var(--glow, 0) * 0.5));
+    0 0 0 calc(var(--glow, 0) * 3px) rgba(255, 107, 53, calc(var(--glow, 0) * 0.16)),
+    0 0 calc(var(--glow, 0) * 8px) rgba(255, 107, 53, calc(var(--glow, 0) * 0.45));
 }
 
 /* ---------- one piece of furniture, not two stacked ---------- */
@@ -608,10 +627,10 @@
   display: inline-block;
   vertical-align: baseline;
 }
-.rseq .rseq-eyebrow { margin: 0 0.85rem 1.4rem 0; }
-.rseq .rseq-count { margin: 0 0 1.4rem; }
+.rseq .rseq-eyebrow { margin: 0; }
+.rseq .rseq-count { margin: 0; }
 
-@media (max-width: 860px) {
-  .rseq .rseq-rail { width: min(320px, 82%); }
-  .rseq .rseq-eyebrow { margin-right: 0.6rem; }
+@media (max-width: 900px) {
+  /* own line, full width: at 393px the label alone is 207px wide */
+  .rseq .rseq-rail { width: 100%; }
 }
