@@ -301,36 +301,11 @@
   background: rgba(255, 255, 255, 0.015);
 }
 
-.rseq-card-title {
-  font-size: 0.8125rem;
-  font-weight: 700;
-  color: #fff;
-  margin: 0 0 0.85rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-}
-
-.rseq-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.42rem 0;
-  font-size: 0.8125rem;
-  color: #b4b4b4;
-}
-
-.rseq-row strong { color: #fff; font-weight: 600; }
-.rseq-row-text { flex: 1; min-width: 0; }
-
-/* No filled pill and no green. #ff6b35 is the stock success green that
+/* No filled pill. These were #4ade80 chips, the success green that
    ships with every component kit, and nothing else on this site is
-   green, so two of them on a card read as borrowed parts. On this page
-   orange means ReCapture did something, which is exactly what these
-   confirmations are, so they are set in the mono face at the end of
-   their own row, in orange, with no box around them. */
+   green. On this page orange means ReCapture did something, which is
+   what these confirmations are, so they are set in the mono face at
+   the end of their own row with no box around them. */
 .rseq-pill {
   font-family: var(--font-geist-mono), ui-monospace, monospace;
   font-size: 0.5625rem;
@@ -351,12 +326,15 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* No empty rail: at a score of zero the track was all you saw, a line
+   straight across the card. Same mistake as the one on the try-it
+   panel. The fill is the whole thing. */
 .rseq-meter {
-  height: 3px;
-  border-radius: 2px;
-  background: rgba(255, 255, 255, 0.07);
+  height: 2px;
+  border-radius: 0;
+  background: none;
   overflow: hidden;
-  margin: 0.15rem 0 0.65rem;
+  margin: 0.55rem 0 0.75rem;
 }
 
 .rseq-meter i {
@@ -529,8 +507,9 @@
   .rseq-field-label { font-size: 0.6875rem; letter-spacing: 0.12em; }
   .rseq-field-value { font-size: 1.0625rem; }
 
-  .rseq-card-title { font-size: 1.0625rem; margin-bottom: 1.2rem; }
-  .rseq-row { font-size: 0.9375rem; padding: 0.6rem 0; gap: 0.9rem; }
+  .rseq-log { font-size: 0.9375rem; padding: 0.75rem 0; gap: 0.9rem; }
+  .rseq-kept-row { padding: 0.6rem 0; }
+  .rseq-kept-row b { font-size: 0.9375rem; }
   .rseq-pill { font-size: 0.625rem; padding: 0.3rem 0.6rem; border-radius: 6px; }
 
   /* The intent score is the number the whole section builds to. */
@@ -621,3 +600,87 @@
 .rseq .rseq-eyebrow { display: inline-block; vertical-align: baseline; }
 .rseq .rseq-eyebrow { margin: 0; }
 
+
+
+/* ==================================================================
+   One record, four states
+
+   The four cards were four different boxes: a form, then a label-and-
+   value table with a progress bar, then two cards holding two lines
+   each. Nothing tied them together, so the sequence read as four
+   unrelated panels rather than one thing moving through four moments.
+
+   They share a head now, the same status chip and clock the form
+   already had, and the same hairline under every row. What changes
+   between them is what is in the rows, which is the point.
+   ================================================================== */
+
+/* 03: the same three values, now kept. One line each rather than the
+   form's stacked fields, because these are filed, not being typed. */
+.rseq-kept-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.rseq-kept-row span {
+  font-size: 0.625rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #6f6f76;
+  flex: none;
+}
+
+.rseq-kept-row b {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #fff;
+  text-align: right;
+  min-width: 0;
+}
+
+.rseq-scoreline {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.15rem;
+}
+
+.rseq-score-label {
+  font-size: 0.625rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #6f6f76;
+}
+
+.rseq-scorenote {
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: #6f6f76;
+}
+
+/* 04 and 05: a log. What happened, and that it did. */
+.rseq-log {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.9rem;
+  padding: 0.65rem 0;
+  font-size: 0.8125rem;
+  color: #b4b4b4;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.rseq-log:last-child { border-bottom: 0; }
+.rseq-log strong { color: #fff; font-weight: 600; }
+.rseq-log-text { flex: 1 1 auto; min-width: 0; }
+
+@media (max-width: 900px) {
+  .rseq-kept-row b { font-size: 0.8125rem; }
+  .rseq-log { font-size: 0.78125rem; padding: 0.55rem 0; }
+}

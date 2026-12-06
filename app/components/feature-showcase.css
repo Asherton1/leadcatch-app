@@ -309,76 +309,77 @@
    ================================================================== */
 
 @media (min-width: 861px) {
-  .fs-grid {
-    grid-template-columns: 13.5rem minmax(0, 1fr);
-    column-gap: 4rem;
-    align-items: start;
-  }
+  /* The index rides along the top rather than taking a column. As a
+     column it cost 280px of width that the demos needed: the Intent
+     Signals table had 548px and now has 708px, and every panel is
+     shorter because its words column is wider. */
+  .fs-grid { grid-template-columns: 1fr; }
 
   .fs-index {
     position: sticky;
-    top: 7.5rem;
-    align-self: start;
+    top: 5.25rem;
+    z-index: 5;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    margin-bottom: 2.75rem;
+    background: rgba(11, 11, 13, 0.86);
+    backdrop-filter: blur(10px);
   }
 
+  .fs-tab {
+    border-left: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 0.7rem 0.8rem 0.75rem;
+  }
+
+  .fs-tab:hover { border-left-color: transparent; padding-left: 0.8rem; border-top-color: rgba(255, 255, 255, 0.3); }
+  .fs-tab.is-on { border-left-color: transparent; padding-left: 0.8rem; border-top-color: #ff6b35; }
+
   .fs-run > .fs-stage + .fs-stage {
-    margin-top: 2.75rem;
-    padding-top: 2.75rem;
+    margin-top: 2rem;
+    padding-top: 2rem;
     border-top: 1px solid rgba(255, 255, 255, 0.07);
   }
 
   /* ---------- the panel ----------
 
      Stacked, this ran to 7,657px across the seven: claim, then object,
-     then prose, each at full width one under the other, which is nine
-     screens of scrolling for a section you are meant to take in.
+     then prose, each at full width one under the other.
 
-     The headline keeps the full measure, because it is the one thing
-     here that must not wrap badly. Everything under it pairs up: the
-     words on the left, the thing they are describing on the right. The
-     reader sees the claim and the proof at once instead of scrolling
-     from one to the other, and the section comes down by more than
-     half without a word being cut. */
+     The words and the thing they describe are two wrappers now, side by
+     side, each flowing on its own. They shared grid rows before, which
+     meant a tall object forced a tall row and the words column sat in a
+     hole beside it. The headline keeps the full measure above both,
+     because it is the one thing here that must not wrap badly. */
 
   .fs-panel {
     display: grid;
-    grid-template-columns: 19rem minmax(0, 1fr);
-    column-gap: 3rem;
-    align-content: start;
-    /* Each item takes the next free cell in its own column, so the words
-       and the things flow down independently. Pinning every object to one
-       row instead put the Intent Signals table and its chain on top of
-       each other. */
-    grid-auto-flow: row dense;
+    grid-template-columns: 26rem minmax(0, 1fr);
+    column-gap: 3.5rem;
     align-items: start;
   }
 
-  /* the claim spans, the rest pairs */
   .fs-panel > .fs-kicker,
   .fs-panel > .fs-h {
     grid-column: 1 / -1;
   }
 
-  .fs-panel > .fs-kicker { margin-bottom: 0.8rem; }
-  .fs-panel > .fs-h { margin: 0 0 1.6rem; max-width: 34ch; }
+  .fs-panel > .fs-kicker { grid-row: 1; margin-bottom: 0.8rem; }
+  .fs-panel > .fs-h { grid-row: 2; margin: 0 0 1.6rem; max-width: 34ch; }
 
-  /* the words */
-  .fs-panel > .fs-p { grid-column: 1; margin: 0 0 1.25rem; max-width: none; }
-  .fs-panel > .fs-p-last { grid-column: 1; margin: 1.25rem 0 0; max-width: none; }
-  .fs-panel > .fs-sub { grid-column: 1; margin: 1.25rem 0 0; }
+  /* Both on the same row, explicitly. Auto-placement puts whichever
+     comes second in the DOM on the next row down, so on the swapped
+     panels the object landed under the words instead of beside them. */
+  .fs-said  { grid-row: 3; grid-column: 1; }
+  .fs-shown { grid-row: 3; grid-column: 2; min-width: 0; }
 
-  /* and the thing they describe, held in the second column from the
-     first row of it onward */
-  .fs-panel > .ss,
-  .fs-panel > .xf,
-  .fs-panel > .sch,
-  .fs-panel > .iw,
-  .fs-panel > .fs-checks,
-  .fs-panel > .fa-thread,
-  .fs-panel > .rg-ladder {
-    grid-column: 2;
-    margin: 0 0 1.5rem;
-  }
+  .fs-said > .fs-p { margin: 0 0 1.25rem; max-width: none; }
+  .fs-said > .fs-p-last { margin: 1.25rem 0 0; max-width: none; }
+  .fs-said > .fs-p:last-child { margin-bottom: 0; }
+
+  .fs-shown > * + * { margin-top: 1.75rem; }
+  .fs-shown > .fs-sub { margin-top: 1.9rem; }
+  .fs-shown > .fs-sub + .fs-checks { margin-top: 0.9rem; }
 
   /* Live Visitors is already a two-up, so it takes the whole width */
   .fs-panel > .fs-split { grid-column: 1 / -1; margin-top: 0.5rem; }
@@ -444,4 +445,28 @@
 
 .dir-stage .dir-sec.alt.fs-sec {
   background: rgba(12, 12, 15, 0.90);
+}
+
+
+/* ==================================================================
+   The rhythm
+
+   Seven panels in a row, each one headline, words, object, words, in
+   the same order on the same side, is what made this feel endless. The
+   height is close to its floor: the eight demos are 2,634px on their
+   own and the copy most of the rest, and every arrangement I measured
+   lands within a few hundred pixels of the same number. What was
+   actually wrong is that it read as the same slab seven times.
+
+   So every other feature puts its object on the left and its words on
+   the right. Nothing moves in the DOM, so the reading order and the
+   screen-reader order are unchanged; only which side each lands on.
+   ================================================================== */
+
+@media (min-width: 861px) {
+  .fs-run > .fs-stage:nth-child(even) > .fs-panel {
+    grid-template-columns: minmax(0, 1fr) 26rem;
+  }
+  .fs-run > .fs-stage:nth-child(even) > .fs-panel > .fs-said  { grid-column: 2; }
+  .fs-run > .fs-stage:nth-child(even) > .fs-panel > .fs-shown { grid-column: 1; }
 }

@@ -35,23 +35,25 @@ function Panel({ k }: { k: Key }) {
           <br />
           from a fraction of your demand.
         </h3>
-        <p className="fs-p">
-          Meta and Google only find out someone was interested when they press submit.
-        </p>
-
-        <SignalShift />
-        <SignalCards />
-
-        <p className="fs-p fs-p-last">
+        <div className="fs-said">
+          <p className="fs-p">
+            Meta and Google only find out someone was interested when they press submit.
+          </p>
+          <p className="fs-p fs-p-last">
           Every event is weighted by how much intent the person actually showed, so the
           algorithm learns hardest from your strongest prospects instead of treating
           every unfinished form the same. A third-time returner does not look like a
           bounce.
         </p>
-        <p className="fs-p fs-p-last">
-          You keep running your campaigns exactly as you do now. The platforms just stop
-          working from the leftovers, and you finally know which ones are working.
-        </p>
+          <p className="fs-p fs-p-last">
+            You keep running your campaigns exactly as you do now. The platforms just stop
+            working from the leftovers, and you finally know which ones are working.
+          </p>
+        </div>
+        <div className="fs-shown">
+          <SignalShift />
+          <SignalCards />
+        </div>
       </>
     )
   }
@@ -65,24 +67,26 @@ function Panel({ k }: { k: Key }) {
           <br />
           Nobody tells the platforms what a bad lead looks like.
         </h3>
-        <p className="fs-p">
-          Which is exactly why they keep finding you more of them. An ad platform learns
-          from what you feed it, and if the only thing you ever feed it is your successes
-          it has no idea what failure looks like.
-        </p>
+        <div className="fs-said">
+          <p className="fs-p">
+            Which is exactly why they keep finding you more of them. An ad platform learns
+            from what you feed it, and if the only thing you ever feed it is your successes
+            it has no idea what failure looks like.
+          </p>
 
-        <ExclusionFlow />
-        <p className="fs-p">
-          Bots, four-second bounces and anything your team marks as junk go back to Meta
-          and Google as a negative signal. They stop hunting for more people like that,
-          and your budget stops paying to find them.
-        </p>
-        <p className="fs-p fs-p-last">
-          This is the one thing here that nobody else does. Ask any tool you are
-          comparing us against whether it sends exclusions. It does not, and that is the
-          difference between a platform that learns and a platform that only ever hears
-          good news.
-        </p>
+          <p className="fs-p">
+            Bots, four-second bounces and anything your team marks as junk go back to Meta
+            and Google as a negative signal. They stop hunting for more people like that,
+            and your budget stops paying to find them.
+          </p>
+          <p className="fs-p fs-p-last">
+            This is the one thing here that nobody else does. Ask any tool you are
+            comparing us against whether it sends exclusions. It does not, and that is the
+            difference between a platform that learns and a platform that only ever hears
+            good news.
+          </p>
+        </div>
+        <div className="fs-shown"><ExclusionFlow /></div>
       </>
     )
   }
@@ -96,13 +100,20 @@ function Panel({ k }: { k: Key }) {
           <br />
           looks exactly like a quiet week.
         </h3>
-        <p className="fs-p">
-          This is the failure nobody in this category checks for. A consent banner
-          goes up, a form moves to a new page, a domain changes, and the tracking
-          stops. Your visitor count keeps moving. No error is raised anywhere. The
-          first sign is that the leads went quiet, and by then it has been a month.
-        </p>
+        <div className="fs-said">
+          <p className="fs-p">
+            This is the failure nobody in this category checks for. A consent banner
+            goes up, a form moves to a new page, a domain changes, and the tracking
+            stops. Your visitor count keeps moving. No error is raised anywhere. The
+            first sign is that the leads went quiet, and by then it has been a month.
+          </p>
+          <p className="fs-p fs-p-last">
+            Checked continuously and written in plain words, so when something does
+            break you know what to tell whoever looks after your site.
+          </p>
+        </div>
 
+        <div className="fs-shown">
         <IntegrityWatch />
 
         <p className="fs-sub">What the check actually looks at, on every page, every day:</p>
@@ -123,10 +134,7 @@ function Panel({ k }: { k: Key }) {
           ))}
         </div>
 
-        <p className="fs-p fs-p-last">
-          Checked continuously and written in plain words, so when something does
-          break you know what to tell whoever looks after your site.
-        </p>
+        </div>
       </>
     )
   }
@@ -140,18 +148,19 @@ function Panel({ k }: { k: Key }) {
           <br />
           You do not know where.
         </h3>
-        <p className="fs-p">
-          Analytics stops at the pageview. Your CRM starts at the submission. The part in
-          between, where people actually give up, is invisible to every tool you own.
-        </p>
+        <div className="fs-said">
+          <p className="fs-p">
+            Analytics stops at the pageview. Your CRM starts at the submission. The part in
+            between, where people actually give up, is invisible to every tool you own.
+          </p>
 
-        <BreakpointSim />
-
-        <p className="fs-p fs-p-last">
-          Breakpoint names the field, split by mobile and desktop, using the sessions that
-          never submitted. One broken phone input on a mobile layout can cost a third of
-          your inquiries, and nothing else you run would ever tell you.
-        </p>
+          <p className="fs-p fs-p-last">
+            Breakpoint names the field, split by mobile and desktop, using the sessions that
+            never submitted. One broken phone input on a mobile layout can cost a third of
+            your inquiries, and nothing else you run would ever tell you.
+          </p>
+        </div>
+        <div className="fs-shown"><BreakpointSim /></div>
       </>
     )
   }
@@ -190,12 +199,21 @@ function Panel({ k }: { k: Key }) {
           <br />
           and fills it in again.
         </h3>
-        <p className="fs-p">
-          Every recovery tool sends a link and asks the person to start over. Retyping
-          what you already typed is worse than never starting, so almost nobody does it.
-          This removes the going back.
-        </p>
+        <div className="fs-said">
+          <p className="fs-p">
+            Every recovery tool sends a link and asks the person to start over. Retyping
+            what you already typed is worse than never starting, so almost nobody does it.
+            This removes the going back.
+          </p>
+          <p className="fs-p fs-p-last">
+            The answer lands on the lead next to everything they already typed. No link, no
+            second visit, no retyping. It only runs for businesses who have added a consent
+            line to their form, because this is a text to somebody who never pressed submit,
+            and that is not a corner worth cutting.
+          </p>
+        </div>
 
+        <div className="fs-shown">
         <div className="fa-thread">
           <div className="fa-msg fa-out">
             Hi, it&apos;s Northgate Furniture. You started getting in touch and did not
@@ -208,12 +226,7 @@ function Panel({ k }: { k: Key }) {
           </div>
         </div>
 
-        <p className="fs-p fs-p-last">
-          The answer lands on the lead next to everything they already typed. No link, no
-          second visit, no retyping. It only runs for businesses who have added a consent
-          line to their form, because this is a text to somebody who never pressed submit,
-          and that is not a corner worth cutting.
-        </p>
+        </div>
       </>
     )
   }
@@ -226,12 +239,21 @@ function Panel({ k }: { k: Key }) {
         <br />
         was the easy part.
       </h3>
-      <p className="fs-p">
-        The alert arrives, the front desk is busy, it scrolls up the channel, and an
-        inquiry worth thousands sits there for three days. Response Guard puts a clock
-        on it.
-      </p>
+      <div className="fs-said">
+        <p className="fs-p">
+          The alert arrives, the front desk is busy, it scrolls up the channel, and an
+          inquiry worth thousands sits there for three days. Response Guard puts a clock
+          on it.
+        </p>
+        <p className="fs-p fs-p-last">
+          The money is the part that works. Three uncontacted leads is easy to ignore.
+          Nineteen thousand dollars waiting is not. The clock only runs during your own
+          opening hours, so nothing is overdue at midnight, and it stops the moment
+          somebody marks the lead contacted.
+        </p>
+      </div>
 
+      <div className="fs-shown">
       <div className="rg-ladder">
         <div className="rg-step">
           <span className="rg-when">5 minutes</span>
@@ -247,12 +269,7 @@ function Panel({ k }: { k: Key }) {
         </div>
       </div>
 
-      <p className="fs-p fs-p-last">
-        The money is the part that works. Three uncontacted leads is easy to ignore.
-        Nineteen thousand dollars waiting is not. The clock only runs during your own
-        opening hours, so nothing is overdue at midnight, and it stops the moment
-        somebody marks the lead contacted.
-      </p>
+      </div>
     </>
   )
 }

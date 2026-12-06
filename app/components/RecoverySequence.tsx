@@ -282,36 +282,63 @@ export default function RecoverySequence() {
               <div className="rseq-submit" data-row aria-hidden="true">Request a consultation</div>
             </div>
 
-            {/* 03: captured. */}
+            {/* 03: captured. The same three values, now ours. The card is
+                deliberately the form's own record rather than a summary
+                table: the point of this step is that nothing was retyped
+                and nothing was lost. */}
             <div className="rseq-card rseq-lead">
-              <p className="rseq-card-title">Captured<span className="rseq-chip hot"><i />Hot</span></p>
-              <div className="rseq-row" data-row>
-                <span>Intent score</span>
+              <div className="rseq-form-head">
+                <span className="rseq-chip hot"><i />Captured</span>
+                <span className="rseq-time">9:47 PM</span>
+              </div>
+
+              <div className="rseq-kept" data-row>
+                <div className="rseq-kept-row"><span>Name</span><b>Sarah Mitchell</b></div>
+                <div className="rseq-kept-row"><span>Email</span><b>sarah.m@gmail.com</b></div>
+                <div className="rseq-kept-row"><span>Phone</span><b>(214) 555-0188</b></div>
+              </div>
+
+              <div className="rseq-scoreline" data-row>
+                <span className="rseq-score-label">Intent score</span>
                 <span className="rseq-score" data-score>0</span>
               </div>
               <div className="rseq-meter" data-row><i data-meter /></div>
-              <div className="rseq-row" data-row><span>Fields completed</span><strong>3 of 4</strong></div>
-              <div className="rseq-row" data-row><span>Estimated value</span><strong>$4,200</strong></div>
+              <p className="rseq-scorenote" data-row>
+                3 of 4 fields reached &middot; worth about $4,200 to this firm
+              </p>
             </div>
 
-            {/* 04: recovery fires. */}
+            {/* 04: recovery fires. A log, so it is set as one: what
+                happened, when, and that it did. */}
             <div className="rseq-card rseq-recovery">
-              <p className="rseq-card-title">Recovery fired</p>
-              <div className="rseq-row" data-row>
-                <span className="rseq-row-text">Email from <strong>your sender name</strong></span>
+              <div className="rseq-form-head">
+                <span className="rseq-chip hot"><i />Recovery fired</span>
+                <span className="rseq-time">9:49 PM</span>
+              </div>
+              <div className="rseq-log" data-row>
+                <span className="rseq-log-text">Email from <strong>your sender name</strong></span>
                 <span className="rseq-pill">Sent</span>
               </div>
-              <div className="rseq-row" data-row>
-                <span className="rseq-row-text">Text to <strong>your intake team</strong></span>
+              <div className="rseq-log" data-row>
+                <span className="rseq-log-text">Text to <strong>your intake team</strong></span>
                 <span className="rseq-pill">Sent</span>
               </div>
             </div>
 
             {/* 05: the platforms learn. */}
             <div className="rseq-card rseq-signal">
-              <p className="rseq-card-title">Conversion signal sent</p>
-              <div className="rseq-row" data-row><span className="rseq-row-text">Meta Conversions API</span><span className="rseq-pill">Received</span></div>
-              <div className="rseq-row" data-row><span className="rseq-row-text">Google Ads conversion</span><span className="rseq-pill">Received</span></div>
+              <div className="rseq-form-head">
+                <span className="rseq-chip hot"><i />Conversion signal sent</span>
+                <span className="rseq-time">9:49 PM</span>
+              </div>
+              <div className="rseq-log" data-row>
+                <span className="rseq-log-text">Meta Conversions API</span>
+                <span className="rseq-pill">Received</span>
+              </div>
+              <div className="rseq-log" data-row>
+                <span className="rseq-log-text">Google Ads conversion</span>
+                <span className="rseq-pill">Received</span>
+              </div>
             </div>
           </div>
         </div>
