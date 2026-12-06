@@ -70,7 +70,7 @@ function SmsMockup() {
   return (
     <div style={{ background: '#0d0d0d', borderRadius: 10, padding: '1.5rem 1.25rem' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: '0.75rem' }}>
-        <div style={{ width: 6, height: 6, borderRadius: '50%', background: '#22c55e' }} />
+        <div style={{ width: 6, height: 6, borderRadius: '50%', background: '#ff6b35' }} />
         <span style={{ fontSize: '0.7rem', color: '#666' }}>Text Message</span>
         <span style={{ fontSize: '0.65rem', color: '#444', marginLeft: 'auto' }}>Just now</span>
       </div>
@@ -145,7 +145,7 @@ function AutoRecoveryMockup() {
         </div>
       </div>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5, marginTop: '0.75rem' }}>
-        <svg width="10" height="10" viewBox="0 0 14 14" fill="none" stroke="#22c55e" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 7L5.5 10L11.5 4"/></svg>
+        <svg width="10" height="10" viewBox="0 0 14 14" fill="none" stroke="#ff6b35" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 7L5.5 10L11.5 4"/></svg>
         <span style={{ fontSize: '0.65rem', color: '#444' }}>Sent automatically — branded to your business, not ours</span>
       </div>
     </div>

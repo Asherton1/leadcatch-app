@@ -107,7 +107,7 @@ export default function InstantAuditPage() {
   }
 
   const gradeColor = result
-    ? result.healthScore >= 80 ? '#22c55e' : result.healthScore >= 60 ? '#f59e0b' : '#ef4444'
+    ? result.healthScore >= 80 ? '#ff6b35' : result.healthScore >= 60 ? '#f59e0b' : '#ef4444'
     : '#ffffff'
 
   const gradeStatus = result
@@ -225,7 +225,7 @@ export default function InstantAuditPage() {
                 >
                   {i < loadingStep && (
                     <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-                      <path d="M3 7.5l2.5 2.5L11 4" stroke="#22c55e" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                      <path d="M3 7.5l2.5 2.5L11 4" stroke="#ff6b35" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
                   )}
                   {step}

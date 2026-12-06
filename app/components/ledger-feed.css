@@ -52,7 +52,7 @@
   font-variant-numeric: tabular-nums;
 }
 .lf-stat-risk .lf-stat-num { color: #ff6b35; text-shadow: 0 0 36px rgba(255,107,53,0.3); }
-.lf-stat-good .lf-stat-num { color: #22c55e; text-shadow: 0 0 36px rgba(34,197,94,0.24); }
+.lf-stat-good .lf-stat-num { color: #ff6b35; text-shadow: 0 0 36px rgba(255, 107, 53,0.24); }
 .lf-stat-label {
   font-size: 0.64rem;
   letter-spacing: 0.15em;
@@ -86,12 +86,12 @@
 }
 .lf-pip {
   width: 6px; height: 6px; border-radius: 50%;
-  background: #22c55e;
+  background: #ff6b35;
   animation: lf-pip 2s ease-in-out infinite;
 }
 @keyframes lf-pip {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(34,197,94,0.5); opacity: 1; }
-  50%      { box-shadow: 0 0 0 5px rgba(34,197,94,0); opacity: 0.55; }
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 107, 53,0.5); opacity: 1; }
+  50%      { box-shadow: 0 0 0 5px rgba(255, 107, 53,0); opacity: 0.55; }
 }
 .lf-feed-count {
   margin-left: auto;
@@ -142,7 +142,7 @@
 }
 .lf-status-open      { color: #6b6b6b; border-color: rgba(255,255,255,0.1); }
 .lf-status-contacted { color: #f59e0b; border-color: rgba(245,158,11,0.3); background: rgba(245,158,11,0.08); }
-.lf-status-converted { color: #22c55e; border-color: rgba(34,197,94,0.32); background: rgba(34,197,94,0.09); }
+.lf-status-converted { color: #ff6b35; border-color: rgba(255, 107, 53,0.32); background: rgba(255, 107, 53,0.09); }
 
 .lf-feed-foot {
   padding: 1.15rem 1.5rem 1.25rem;

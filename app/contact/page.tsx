@@ -184,7 +184,7 @@ export default function ContactPage() {
 
           {submitted ? (
             <div className="contact-success">
-              <svg className="contact-success-icon" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#22c55e" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+              <svg className="contact-success-icon" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#ff6b35" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
               <h2 className="contact-success-headline">Message received.</h2>
               <p className="contact-success-body">
                 Thanks <strong>{submittedName}</strong> &mdash; we got it.

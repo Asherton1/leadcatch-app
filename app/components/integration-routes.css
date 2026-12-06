@@ -173,7 +173,7 @@
   font-size: 0.54rem; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase;
   padding: 0.16rem 0.42rem; border-radius: 999px; white-space: nowrap; border: 1px solid transparent;
 }
-.ir-badge-live    { color: #22c55e; background: rgba(34,197,94,0.1);  border-color: rgba(34,197,94,0.22); }
+.ir-badge-live    { color: #ff6b35; background: rgba(255, 107, 53,0.1);  border-color: rgba(255, 107, 53,0.22); }
 .ir-badge-webhook { color: #ff6b35; background: rgba(255,107,53,0.1); border-color: rgba(255,107,53,0.22); }
 .ir-badge-beta    { color: #f59e0b; background: rgba(245,158,11,0.1); border-color: rgba(245,158,11,0.25); }
 .ir-badge-coming  { color: #555;    border-color: #2e2e2e; }

@@ -242,7 +242,7 @@
   background: #4a4a4a;
   flex-shrink: 0;
 }
-.ag-dot.on { background: #22c55e; box-shadow: 0 0 0 3px rgba(34,197,94,0.12); }
+.ag-dot.on { background: #ff6b35; box-shadow: 0 0 0 3px rgba(255, 107, 53,0.12); }
 .ag-card-open {
   display: inline-flex;
   align-items: center;

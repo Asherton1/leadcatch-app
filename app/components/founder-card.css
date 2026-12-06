@@ -79,8 +79,8 @@
 }
 .fc-dot {
   width: 6px; height: 6px; border-radius: 50%;
-  background: #22c55e;
-  box-shadow: 0 0 0 3px rgba(34,197,94,0.12);
+  background: #ff6b35;
+  box-shadow: 0 0 0 3px rgba(255, 107, 53,0.12);
 }
 .fc-intro {
   font-size: 0.94rem;

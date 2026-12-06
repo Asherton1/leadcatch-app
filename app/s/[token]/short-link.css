@@ -815,14 +815,14 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #22c55e;
-  box-shadow: 0 0 0 3px rgba(34,197,94,0.15), 0 0 10px rgba(34,197,94,0.7);
+  background: #ff6b35;
+  box-shadow: 0 0 0 3px rgba(255, 107, 53,0.15), 0 0 10px rgba(255, 107, 53,0.7);
   animation: sl-briefing-pulse 1.8s ease-in-out infinite;
   flex-shrink: 0;
 }
 @keyframes sl-briefing-pulse {
-  0%, 100% { opacity: 1; box-shadow: 0 0 0 3px rgba(34,197,94,0.15), 0 0 10px rgba(34,197,94,0.7); }
-  50%      { opacity: 0.7; box-shadow: 0 0 0 5px rgba(34,197,94,0.05), 0 0 6px rgba(34,197,94,0.4); }
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 3px rgba(255, 107, 53,0.15), 0 0 10px rgba(255, 107, 53,0.7); }
+  50%      { opacity: 0.7; box-shadow: 0 0 0 5px rgba(255, 107, 53,0.05), 0 0 6px rgba(255, 107, 53,0.4); }
 }
 .sl-briefing-label {
   font-size: 0.6875rem;

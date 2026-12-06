@@ -66,7 +66,7 @@ export default function FormAuditPage() {
 
         {submitted ? (
           <div className="audit-success">
-            <svg className="audit-success-icon" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#22c55e" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+            <svg className="audit-success-icon" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#ff6b35" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
             <h2 className="audit-success-headline">Audit started.</h2>
             <p className="audit-success-body">
               We&rsquo;re analyzing <strong>{url}</strong> right now. Your report lands in your inbox within the next 2&ndash;3 hours.

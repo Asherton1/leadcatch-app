@@ -179,8 +179,8 @@
   transition: background .4s ease, box-shadow .4s ease;
 }
 
-.lcd-status.watching { color: #4ade80; }
-.lcd-status.watching i { background: #4ade80; box-shadow: 0 0 10px rgba(74,222,128,0.6); }
+.lcd-status.watching { color: #ff6b35; }
+.lcd-status.watching i { background: #ff6b35; box-shadow: 0 0 10px rgba(255, 107, 53,0.6); }
 
 .lcd-status.caught { color: #ff6b35; }
 .lcd-status.caught i { background: #ff6b35; box-shadow: 0 0 12px rgba(255,107,53,0.8); }

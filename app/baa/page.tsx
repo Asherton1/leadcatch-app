@@ -60,7 +60,7 @@ export default function BAAPage() {
           {[
             { label: 'Effective Date', value: 'April 17, 2026', color: '#bbb', span: false },
             { label: 'Applies To', value: 'Enterprise', color: '#bbb', span: false },
-            { label: 'Status', value: 'Active', color: '#22c55e', span: false },
+            { label: 'Status', value: 'Active', color: '#ff6b35', span: false },
             { label: 'Governing Law', value: 'State of Texas', color: '#bbb', span: false },
             { label: 'Standard', value: 'HIPAA / HITECH', color: '#bbb', span: false },
             { label: 'Data Retention', value: 'Deleted on cancel', color: '#bbb', span: false },

@@ -325,7 +325,7 @@
 .rseq-row strong { color: #fff; font-weight: 600; }
 .rseq-row-text { flex: 1; min-width: 0; }
 
-/* No filled pill and no green. #4ade80 is the stock success green that
+/* No filled pill and no green. #ff6b35 is the stock success green that
    ships with every component kit, and nothing else on this site is
    green, so two of them on a card read as borrowed parts. On this page
    orange means ReCapture did something, which is exactly what these

@@ -41,8 +41,8 @@
 }
 .tv-live-dot {
   width: 6px; height: 6px; border-radius: 50%;
-  background: #22c55e;
-  box-shadow: 0 0 7px rgba(34,197,94,0.7);
+  background: #ff6b35;
+  box-shadow: 0 0 7px rgba(255, 107, 53,0.7);
   animation: tvPulse 2s ease-in-out infinite;
   flex-shrink: 0;
 }
@@ -58,7 +58,7 @@
   margin-top: 0.5rem;
   font-variant-numeric: tabular-nums;
 }
-.tv-card-value.green { color: #22c55e; }
+.tv-card-value.green { color: #ff6b35; }
 .tv-card-sub {
   font-size: 0.5625rem;
   color: #5a5a5f;
@@ -297,7 +297,7 @@
   font-variant-numeric: tabular-nums;
   transition: opacity .3s ease;
 }
-.tv-rep-delta { color: #22c55e; }
+.tv-rep-delta { color: #ff6b35; }
 .tv-rep-label {
   font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase;
   color: #6b6b6b; font-weight: 600;
@@ -387,7 +387,7 @@
 .tv-ac-row.flag { background: rgba(239,68,68,0.045); }
 .tv-ac-dot {
   width: 6px; height: 6px; border-radius: 50%;
-  background: #22c55e;
+  background: #ff6b35;
 }
 .tv-ac-row.flag .tv-ac-dot { background: #ef4444; }
 .tv-ac-name { color: #e4e4e7; font-weight: 500; }

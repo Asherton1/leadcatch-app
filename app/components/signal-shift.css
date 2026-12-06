@@ -84,7 +84,7 @@
   color: #9ca3af;
   transition: color .6s ease;
 }
-.ss-cost.is-down { color: #22c55e; }
+.ss-cost.is-down { color: #ff6b35; }
 
 .ss-learn { display: flex; flex-direction: column; gap: 0.3rem; }
 .ss-learn-bar {

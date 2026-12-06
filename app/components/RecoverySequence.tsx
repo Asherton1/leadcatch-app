@@ -172,8 +172,12 @@ export default function RecoverySequence() {
       // The form going cold as they leave.
       const dead = ease(clamp01(s - 0.45))
       if (formCard) formCard.style.setProperty('--dead', dead.toFixed(3))
-      if (chipLive) chipLive.style.opacity = (1 - dead).toFixed(3)
-      if (chipGone) chipGone.style.opacity = dead.toFixed(3)
+      /* The two chips share one grid cell, so a straight cross-fade put
+         both at readable opacity at the same moment and rendered as
+         VISITOR LEFTVE. One leaves before the other arrives: a blank
+         frame between them beats two words on top of each other. */
+      if (chipLive) chipLive.style.opacity = clamp01(1 - dead * 2.2).toFixed(3)
+      if (chipGone) chipGone.style.opacity = clamp01(dead * 2.2 - 1.2).toFixed(3)
 
       // The score counting as ReCapture picks them up.
       const leadT = ease(clamp01((s - 2 + 0.9) / 0.9))

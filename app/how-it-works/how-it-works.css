@@ -80,7 +80,7 @@
 }
 
 .hiw-step-number-green {
-  color: rgba(34, 197, 94, 0.15);
+  color: rgba(255, 107, 53, 0.15);
 }
 
 .hiw-step-content {
@@ -101,8 +101,8 @@
 }
 
 .hiw-step-final .hiw-step-content {
-  border-color: rgba(34, 197, 94, 0.2);
-  background: linear-gradient(135deg, rgba(34, 197, 94, 0.04) 0%, #111 100%);
+  border-color: rgba(255, 107, 53, 0.2);
+  background: linear-gradient(135deg, rgba(255, 107, 53, 0.04) 0%, #111 100%);
 }
 
 .hiw-step-icon {
@@ -123,8 +123,8 @@
 }
 
 .hiw-icon-green-bg {
-  background: rgba(34, 197, 94, 0.08);
-  border-color: rgba(34, 197, 94, 0.2);
+  background: rgba(255, 107, 53, 0.08);
+  border-color: rgba(255, 107, 53, 0.2);
 }
 
 .hiw-step-content h2 {
@@ -167,7 +167,7 @@
 }
 
 .hiw-connector-green {
-  background: linear-gradient(to bottom, rgba(255, 107, 53, 0.3), rgba(34, 197, 94, 0.4));
+  background: linear-gradient(to bottom, rgba(255, 107, 53, 0.3), rgba(255, 107, 53, 0.4));
 }
 
 .hiw-connector-dot {
@@ -183,8 +183,8 @@
 }
 
 .hiw-connector-dot-green {
-  background: #22c55e;
-  box-shadow: 0 0 8px rgba(34, 197, 94, 0.4);
+  background: #ff6b35;
+  box-shadow: 0 0 8px rgba(255, 107, 53, 0.4);
 }
 
 /* ─── Detail Card ─── */
@@ -368,8 +368,8 @@
 /* ─── ROI Card ─── */
 .hiw-roi-card {
   margin-top: 1.5rem;
-  background: rgba(34, 197, 94, 0.04);
-  border: 1px solid rgba(34, 197, 94, 0.15);
+  background: rgba(255, 107, 53, 0.04);
+  border: 1px solid rgba(255, 107, 53, 0.15);
   border-radius: 0.75rem;
   padding: 1.25rem 1.5rem;
 }
@@ -398,12 +398,12 @@
 }
 
 .hiw-roi-total .hiw-roi-label {
-  color: #22c55e;
+  color: #ff6b35;
   font-weight: 600;
 }
 
 .hiw-roi-total .hiw-roi-value {
-  color: #22c55e;
+  color: #ff6b35;
   font-size: 1.125rem;
 }
 
@@ -457,7 +457,7 @@
 
 .hiw-code-dot.red { background: #ef4444; }
 .hiw-code-dot.yellow { background: #f59e0b; }
-.hiw-code-dot.green { background: #22c55e; }
+.hiw-code-dot.green { background: #ff6b35; }
 
 .hiw-code-filename {
   margin-left: 8px;
@@ -468,7 +468,7 @@
 .hiw-code-block code {
   display: block;
   padding: 1rem 1.25rem;
-  color: #22c55e;
+  color: #ff6b35;
   font-family: 'SF Mono', 'Fira Code', monospace;
   font-size: 0.8125rem;
   line-height: 1.6;
@@ -561,8 +561,8 @@
 }
 
 @keyframes pulseGlowGreen {
-  0%, 100% { box-shadow: 0 0 4px rgba(34, 197, 94, 0.3); transform: scale(1); }
-  50% { box-shadow: 0 0 16px rgba(34, 197, 94, 0.7); transform: scale(1.4); }
+  0%, 100% { box-shadow: 0 0 4px rgba(255, 107, 53, 0.3); transform: scale(1); }
+  50% { box-shadow: 0 0 16px rgba(255, 107, 53, 0.7); transform: scale(1.4); }
 }
 
 @keyframes fadeInUp {
@@ -721,7 +721,7 @@
 }
 
 .hiw-step:hover .hiw-icon-green-bg {
-  border-color: #22c55e;
+  border-color: #ff6b35;
 }
 
 /* Reduce motion for accessibility */
@@ -839,12 +839,12 @@
 }
 
 .hiw-tier-essentials {
-  color: #16a34a;
+  color: #e2561f;
   opacity: 0.85;
 }
 .hiw-tier-essentials::before {
-  background: #16a34a;
-  box-shadow: 0 0 6px rgba(22, 163, 74, 0.5);
+  background: #e2561f;
+  box-shadow: 0 0 6px rgba(255, 107, 53, 0.5);
 }
 
 .hiw-tier-pro {
@@ -943,7 +943,7 @@
 }
 .hiw-step-final .hiw-step-content {
   background: #111 !important;
-  border-left: 2px solid rgba(34,197,94,0.5);
+  border-left: 2px solid rgba(255, 107, 53,0.5);
 }
 .hiw-step-alert .hiw-step-content {
   border-left: 2px solid rgba(239,68,68,0.45);
@@ -1087,7 +1087,7 @@
 
 /* number ignites */
 .hiw-step.is-lit .hiw-step-number { color: rgba(255,107,53,0.9); }
-.hiw-step.is-lit .hiw-step-number-green { color: rgba(34,197,94,0.9); }
+.hiw-step.is-lit .hiw-step-number-green { color: rgba(255, 107, 53,0.9); }
 
 /* icon brightens */
 .hiw-step .hiw-step-icon svg { opacity: 0.7; }
@@ -1099,7 +1099,7 @@
   box-shadow: 0 16px 40px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,107,53,0.28);
 }
 .hiw-step-final.is-lit .hiw-step-content {
-  box-shadow: 0 16px 40px rgba(0,0,0,0.5), 0 0 0 1px rgba(34,197,94,0.3);
+  box-shadow: 0 16px 40px rgba(0,0,0,0.5), 0 0 0 1px rgba(255, 107, 53,0.3);
 }
 .hiw-step-alert.is-lit .hiw-step-content {
   box-shadow: 0 16px 40px rgba(0,0,0,0.5), 0 0 0 1px rgba(239,68,68,0.28);
@@ -1120,7 +1120,7 @@
 
 /* number ignites */
 .hiw-step.is-lit .hiw-step-number { color: rgba(255,107,53,0.9); }
-.hiw-step.is-lit .hiw-step-number-green { color: rgba(34,197,94,0.9); }
+.hiw-step.is-lit .hiw-step-number-green { color: rgba(255, 107, 53,0.9); }
 
 /* icon brightens */
 .hiw-step .hiw-step-icon svg { opacity: 0.7; }
@@ -1132,7 +1132,7 @@
   box-shadow: 0 16px 40px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,107,53,0.28);
 }
 .hiw-step-final.is-lit .hiw-step-content {
-  box-shadow: 0 16px 40px rgba(0,0,0,0.5), 0 0 0 1px rgba(34,197,94,0.3);
+  box-shadow: 0 16px 40px rgba(0,0,0,0.5), 0 0 0 1px rgba(255, 107, 53,0.3);
 }
 .hiw-step-alert.is-lit .hiw-step-content {
   box-shadow: 0 16px 40px rgba(0,0,0,0.5), 0 0 0 1px rgba(239,68,68,0.28);
@@ -1153,7 +1153,7 @@
 
 /* number ignites */
 .hiw-step.is-lit .hiw-step-number { color: rgba(255,107,53,0.9); }
-.hiw-step.is-lit .hiw-step-number-green { color: rgba(34,197,94,0.9); }
+.hiw-step.is-lit .hiw-step-number-green { color: rgba(255, 107, 53,0.9); }
 
 /* icon brightens */
 .hiw-step .hiw-step-icon svg { opacity: 0.7; }
@@ -1165,7 +1165,7 @@
   box-shadow: 0 16px 40px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,107,53,0.28);
 }
 .hiw-step-final.is-lit .hiw-step-content {
-  box-shadow: 0 16px 40px rgba(0,0,0,0.5), 0 0 0 1px rgba(34,197,94,0.3);
+  box-shadow: 0 16px 40px rgba(0,0,0,0.5), 0 0 0 1px rgba(255, 107, 53,0.3);
 }
 .hiw-step-alert.is-lit .hiw-step-content {
   box-shadow: 0 16px 40px rgba(0,0,0,0.5), 0 0 0 1px rgba(239,68,68,0.28);
@@ -1314,10 +1314,10 @@
   box-shadow: 0 0 0 5px rgba(255,107,53,0.12), 0 6px 22px rgba(255,107,53,0.3) !important;
 }
 .hiw-step-number-green {
-  background: #22c55e !important;
-  border-color: #22c55e !important;
+  background: #ff6b35 !important;
+  border-color: #ff6b35 !important;
   color: #0a0a0a !important;
-  box-shadow: 0 0 0 5px rgba(34,197,94,0.12), 0 6px 22px rgba(34,197,94,0.26) !important;
+  box-shadow: 0 0 0 5px rgba(255, 107, 53,0.12), 0 6px 22px rgba(255, 107, 53,0.26) !important;
 }
 
 /* Content as a card on the site's surface */
@@ -1337,7 +1337,7 @@
 }
 .hiw-step-capture .hiw-step-content { border-color: rgba(255,107,53,0.22) !important; }
 .hiw-step-alert .hiw-step-content   { border-color: rgba(239,68,68,0.22) !important; }
-.hiw-step-final .hiw-step-content   { border-color: rgba(34,197,94,0.22) !important; }
+.hiw-step-final .hiw-step-content   { border-color: rgba(255, 107, 53,0.22) !important; }
 
 .hiw-step-content h2 {
   font-size: clamp(1.15rem, 2.6vw, 1.45rem) !important;

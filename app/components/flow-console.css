@@ -179,7 +179,7 @@
   .fc-empty-label { font-size: 0.9375rem; margin-top: 1.25rem; }
 }
 
-.fc-card-win { border-color: rgba(74, 222, 128, 0.28); }
+.fc-card-win { border-color: rgba(255, 107, 53, 0.28); }
 
 .fc-card-head {
   display: flex;
@@ -200,7 +200,7 @@
   background: #ff6b35;
   flex: 0 0 6px;
 }
-.fc-pip-green { background: #4ade80; }
+.fc-pip-green { background: #ff6b35; }
 
 .fc-rows { display: flex; flex-direction: column; }
 
@@ -284,7 +284,7 @@
   font-family: var(--font-geist-mono), ui-monospace, monospace;
   font-size: 2.5rem;
   font-weight: 700;
-  color: #4ade80;
+  color: #ff6b35;
   letter-spacing: -0.03em;
 }
 .fc-win-label { font-size: 0.875rem; color: #8a8a92; }
@@ -359,9 +359,9 @@
                 0 0 0 1px rgba(255, 107, 53, 0.10);
   }
   .fc-dock.is-win {
-    border-color: rgba(74, 222, 128, 0.42);
+    border-color: rgba(255, 107, 53, 0.42);
     box-shadow: 0 18px 44px rgba(0, 0, 0, 0.6),
-                0 0 0 1px rgba(74, 222, 128, 0.12);
+                0 0 0 1px rgba(255, 107, 53, 0.12);
   }
 
   .fc-dock-head {
@@ -384,8 +384,8 @@
     box-shadow: 0 0 8px rgba(255, 107, 53, 0.7);
   }
   .fc-dock.is-win .fc-dock-pip {
-    background: #4ade80;
-    box-shadow: 0 0 8px rgba(74, 222, 128, 0.7);
+    background: #ff6b35;
+    box-shadow: 0 0 8px rgba(255, 107, 53, 0.7);
   }
 
   .fc-dock-label {
@@ -408,7 +408,7 @@
     white-space: nowrap;
   }
   .fc-dock.is-live .fc-dock-status { color: #ff6b35; }
-  .fc-dock.is-win .fc-dock-status { color: #4ade80; font-weight: 700; }
+  .fc-dock.is-win .fc-dock-status { color: #ff6b35; font-weight: 700; }
 
   /* Two lines' worth whether the copy needs them or not, so the dock
      does not change height as you scroll from step to step. */

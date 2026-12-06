@@ -333,7 +333,7 @@
 }
 
 .flr-hero-num-orange { color: var(--orange-light, #ff8659); }
-.flr-hero-num-green { color: #22c55e; }
+.flr-hero-num-green { color: #ff6b35; }
 
 .flr-hero-lbl {
   display: block;
@@ -460,7 +460,7 @@
 }
 
 .flr-hero-num-green {
-  text-shadow: 0 0 40px rgba(34,197,94,0.35);
+  text-shadow: 0 0 40px rgba(255, 107, 53,0.35);
 }
 
 /* Panels lift on hover */
