@@ -201,14 +201,19 @@
   margin: 0 auto;
   padding: 7rem 2rem 3rem;
 }
+/* #444 on #0a0a0a is 2.1:1, and the link was 17px tall. The only way
+   back to the index on a phone was a dim 17px target. #8a8a8e clears
+   4.5:1, and the padding takes the hit area to 44px without moving the
+   text: the margin below absorbs it. */
 .blog-post-back {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
   font-size: 0.875rem;
-  color: #444;
+  color: #8a8a8e;
   text-decoration: none;
-  margin-bottom: 3rem;
+  padding: 0.85rem 0;
+  margin-bottom: 2.1rem;
   font-weight: 500;
   transition: color 0.2s;
 }
@@ -245,7 +250,9 @@
 .blog-post-header .post-subtitle {
   font-family: 'Inter', -apple-system, sans-serif;
   font-size: 1.0625rem;
-  color: #777;
+  /* #777 is 4.42:1, just under the 4.5:1 floor for body text, and this
+     is the standfirst every reader starts on. */
+  color: #8f8f8f;
   line-height: 1.8;
   max-width: 600px;
 }
