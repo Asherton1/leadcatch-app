@@ -166,6 +166,11 @@
     scrollbar-width: none;
     margin: 2rem -1.25rem 0;
     padding: 0 1.25rem;
+    /* Snap, so a card is never half off the edge. Without it the rail
+       stopped wherever the thumb left it and every card was clipped. */
+    scroll-snap-type: x mandatory;
+    scroll-padding-left: 1.25rem;
+    overscroll-behavior-x: contain;
   }
 
   .ind-rail::-webkit-scrollbar { display: none; }
@@ -184,11 +189,58 @@
     will-change: transform;
   }
 
+  /* Wide enough to read a whole card at once, narrow enough that the
+     next one shows by 38px. That peek is the only thing telling a
+     visitor there are six industries rather than one. */
   .ind-card {
-    flex: 0 0 280px;
-    width: 280px;
+    flex: 0 0 calc(100vw - 4.5rem);
+    width: calc(100vw - 4.5rem);
+    max-width: 340px;
     align-self: flex-start !important;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
   }
+
+  /* ---- the index under the rail ---- */
+  /* Same numerals and gliding rule as the recovery sequence. */
+  .ind-marks {
+    display: flex;
+    gap: 0.9rem;
+    align-items: center;
+    margin: 1.1rem 0 0;
+    padding: 0 1.25rem;
+  }
+
+  .ind-mark {
+    appearance: none;
+    -webkit-appearance: none;
+    background: none;
+    border: 0;
+    padding: 0 0 0.45rem;
+    font: inherit;
+    font-size: 0.6875rem;
+    letter-spacing: 0.14em;
+    font-variant-numeric: tabular-nums;
+    color: #4e4e55;
+    cursor: pointer;
+    position: relative;
+    transition: color 0.3s ease;
+  }
+
+  .ind-mark i {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: #ff6b35;
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .ind-mark.is-on { color: #ff6b35; }
+  .ind-mark.is-on i { transform: scaleX(1); box-shadow: 0 0 5px rgba(255, 107, 53, 0.55); }
 
   /* Card height was following its own text, so the six ranged 210px to
      233px and the row looked ragged. A floor on the trigger makes every
@@ -200,7 +252,14 @@
 
 /* The wrapper must do nothing at all on desktop. */
 @media (min-width: 901px) {
+  .ind-railwrap,
   .ind-rail { display: contents; }
+  .ind-marks { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ind-rail { scroll-behavior: auto; }
+  .ind-mark i { transition: none; }
 }
 
 

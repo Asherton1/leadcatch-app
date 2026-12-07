@@ -108,69 +108,57 @@ export default function IndustryDrawers() {
   }, [])
 
   // On a phone the six cards are a horizontal rail instead of a 1,362px
-  // vertical stack, and vertical scrolling drives them sideways. Not
-  // pinned on purpose: a pin would ADD scroll and the point is to remove
-  // it, so the travel rides the height the section already has.
-  //
-  // This drives native scrollLeft rather than a transform, so a thumb can
-  // still swipe the rail. A transform cannot be swiped, and a horizontal
-  // card rail that refuses to swipe feels broken on a phone.
+  // vertical stack. The rail used to be driven sideways by the page's
+  // vertical scroll. That was the wrong idea twice over: a card was only
+  // ever whole by accident, so at any moment you were reading one and a
+  // half of them, and a thumb swipe had to fight a loop that pulled the
+  // rail back. It is a snap carousel now. The thumb owns it, every card
+  // lands flush against the left edge, and the next one peeks in by 38px
+  // so nobody has to guess that there are six.
+  const [idx, setIdx] = useState(0)
+
   useEffect(() => {
     const rail = railRef.current
     if (!rail) return
     if (!window.matchMedia('(max-width: 900px)').matches) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
     let raf = 0
-    let target = 0
-    let userHeld = 0
-
     const read = () => {
-      const r = rail.getBoundingClientRect()
-      // Travel runs from the rail entering the lower third to it leaving
-      // the upper third, so the first card is still whole when the
-      // section is centred rather than already half gone.
-      // Start once the rail is actually on screen. Beginning below the
-      // fold meant the first card had already slid 260px away before it
-      // could be seen.
-      const from = innerHeight * 0.8
-      const to = -r.height - innerHeight * 0.35
-      const p = Math.min(1, Math.max(0, (from - r.top) / (from - to)))
-      // Travel over a wider stretch of scroll, and only 75% of the way,
-      // leaving the last of it to a swipe. Together that is roughly half
-      // the sideways speed it had.
-      target = p * Math.max(0, rail.scrollWidth - rail.clientWidth) * 0.6
+      raf = 0
+      const cards = rail.querySelectorAll<HTMLElement>('.ind-card')
+      if (!cards.length) return
+      // Nearest card to the rail's left edge, which is where snap puts it.
+      const left = rail.scrollLeft
+      let best = 0
+      let bestD = Infinity
+      cards.forEach((c, i) => {
+        const d = Math.abs(c.offsetLeft - rail.offsetLeft - left)
+        if (d < bestD) { bestD = d; best = i }
+      })
+      setIdx(best)
     }
-
-    const tick = () => {
-      raf = requestAnimationFrame(tick)
-      if (Date.now() < userHeld) return          // their swipe wins
-      const cur = rail.scrollLeft
-      const next = cur + (target - cur) * 0.1
-      if (Math.abs(next - cur) > 0.3) rail.scrollLeft = next
-    }
-
-    // Any touch hands control over for a moment so the two do not fight.
-    const hold = () => { userHeld = Date.now() + 2500 }
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(read) }
 
     read()
-    rail.scrollLeft = target
-    tick()
-    addEventListener('scroll', read, { passive: true })
-    addEventListener('resize', read)
-    rail.addEventListener('touchstart', hold, { passive: true })
-    rail.addEventListener('touchmove', hold, { passive: true })
-
+    rail.addEventListener('scroll', onScroll, { passive: true })
+    addEventListener('resize', onScroll)
     return () => {
-      cancelAnimationFrame(raf)
-      removeEventListener('scroll', read)
-      removeEventListener('resize', read)
-      rail.removeEventListener('touchstart', hold)
-      rail.removeEventListener('touchmove', hold)
+      if (raf) cancelAnimationFrame(raf)
+      rail.removeEventListener('scroll', onScroll)
+      removeEventListener('resize', onScroll)
     }
   }, [])
 
+  const goTo = (i: number) => {
+    const rail = railRef.current
+    if (!rail) return
+    const card = rail.querySelectorAll<HTMLElement>('.ind-card')[i]
+    if (!card) return
+    rail.scrollTo({ left: card.offsetLeft - rail.offsetLeft, behavior: 'smooth' })
+  }
+
   return (
+    <div className="ind-railwrap">
     <div className="ind-rail" ref={railRef}>
     <div className="ind-grid" ref={gridRef}>
       {INDUSTRIES.map((ind, i) => {
@@ -218,6 +206,27 @@ export default function IndustryDrawers() {
           </div>
         )
       })}
+    </div>
+    </div>
+
+    {/* The same numeral rail the recovery sequence uses, so the two
+        sections speak with one voice. It is a control, not only a
+        readout: tapping a numeral brings that industry over. */}
+    <div className="ind-marks" role="tablist" aria-label="Industries">
+      {INDUSTRIES.map((ind, i) => (
+        <button
+          key={ind.slug}
+          type="button"
+          role="tab"
+          aria-selected={i === idx}
+          aria-label={ind.label}
+          className={'ind-mark' + (i === idx ? ' is-on' : '')}
+          onClick={() => goTo(i)}
+        >
+          {String(i + 1).padStart(2, '0')}
+          <i />
+        </button>
+      ))}
     </div>
     </div>
   )

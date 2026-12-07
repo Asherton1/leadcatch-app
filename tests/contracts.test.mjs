@@ -195,3 +195,21 @@ test('the pinned composition fits on a phone screen', () => {
   assert.ok(/body \.rseq \.rseq-field\s*\{/.test(phone),
     'the phone .rseq-field rule lost its body prefix and is being overridden by .rseq .rseq-field again')
 })
+
+test('the industries rail is a carousel a thumb can drive', () => {
+  // The rail used to be driven sideways by the page's vertical scroll.
+  // A card was whole only by accident, every stop left one clipped at
+  // each edge, and a swipe had to fight a loop that pulled it back.
+  const src = readFileSync(new URL('../app/components/IndustryDrawers.tsx', import.meta.url), 'utf8')
+  const css = readFileSync(new URL('../app/components/industry-drawers.css', import.meta.url), 'utf8')
+
+  assert.ok(!/rail\.scrollLeft\s*=\s*next/.test(src),
+    'the scroll-driven rail loop is back; it fights the thumb and clips every card')
+  assert.ok(/scroll-snap-type:\s*x mandatory/.test(css),
+    'the rail lost its snap, so cards stop half off the edge again')
+  assert.ok(/scroll-snap-align:\s*start/.test(css), '.ind-card no longer snaps to the gutter')
+
+  // Six industries and no way to know it was the other half of the problem.
+  assert.ok(/className="ind-marks"/.test(src), 'the 01-06 index under the rail is gone')
+  assert.ok(/role="tab"/.test(src), 'the index numerals are no longer real controls')
+})
