@@ -860,3 +860,35 @@ html { scrollbar-gutter: stable; }
     font-size: 16px;
   }
 }
+
+/* ------------------------------------------------------------------
+   PHONE: the dashboard mockup on the industry pages.
+
+   The mockup is drawn as a screenshot of the product, so its labels
+   are deliberately small: at desktop size they read as UI seen from a
+   little way off, which is the point. At 390px the same inline sizes
+   land at 8.8px and 9.6px in #333 to #555 on a near-black panel, so on
+   fifteen industry landing pages, all of them ad destinations, the
+   numbers are there and the words telling you what they mean are not.
+
+   Phones only. The desktop mockup keeps the sizes and greys it was
+   designed with; these selectors exist so the override can be scoped
+   rather than applied with a hammer to every span in the component.
+   ------------------------------------------------------------------ */
+@media (max-width: 860px) {
+  body .dm-stat-label,
+  body .dm-section,
+  body .dm-period,
+  body .dm-email,
+  body .dm-live,
+  body .dm-pill {
+    font-size: 0.6875rem !important;
+  }
+
+  /* #333 and #444 on #0d0d0d are around 1.5:1 and 2:1. Body text wants
+     4.5:1; these clear it. */
+  body .dm-stat-label,
+  body .dm-section { color: #9a9a9e !important; }
+  body .dm-period,
+  body .dm-email { color: #8a8a8e !important; }
+}

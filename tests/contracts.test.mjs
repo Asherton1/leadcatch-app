@@ -347,3 +347,18 @@ test('no form field is small enough to make iOS zoom the page', () => {
     })
   }
 })
+
+test('the dashboard mockup is readable on a phone', () => {
+  // The mockup appears on fifteen industry landing pages, all of them ad
+  // destinations. Its inline sizes are deliberately small so it reads as
+  // a screenshot of a UI at desktop size; at 390px they land at 8.8px in
+  // #555 on near-black, so the numbers show and the labels telling you
+  // what they mean do not.
+  const tsx = readFileSync(new URL('../app/components/DashboardMockup.tsx', import.meta.url), 'utf8')
+  const css = readFileSync(new URL('../app/globals.css', import.meta.url), 'utf8')
+
+  for (const c of ['dm-stat-label', 'dm-section', 'dm-period', 'dm-email', 'dm-live', 'dm-pill']) {
+    assert.ok(tsx.includes(c), `DashboardMockup lost the ${c} hook, so the phone override cannot reach it`)
+    assert.ok(css.includes(`body .${c}`), `globals.css no longer raises ${c} on phones`)
+  }
+})
