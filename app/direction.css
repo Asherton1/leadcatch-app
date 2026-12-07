@@ -451,8 +451,14 @@
 @media (max-width: 760px) {
   .dir {
     --d-gutter: 1.25rem;
-    --d-s6: 3rem;
-    --d-s7: 4rem;
+    /* Section padding was 64px top and bottom on thirteen sections,
+       which is 1,472px of a phone page, 1.74 screens of nothing but
+       gap. Desktop breathing room does not scale down one for one:
+       44px still separates two sections on a 390px screen, and the
+       alternating backgrounds do most of that work anyway. Worth
+       roughly half a screen across the page. */
+    --d-s6: 2.25rem;
+    --d-s7: 2.75rem;
   }
   .dir-hero { min-height: 90vh; }
   .intent-field { inset: 40% -34% 0 -12%; }

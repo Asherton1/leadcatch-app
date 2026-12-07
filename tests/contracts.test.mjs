@@ -245,3 +245,25 @@ test('nothing on a phone is too small to read or too small to hit', () => {
   assert.ok(/body \.ts-dot::after[\s\S]{0,400}height: 44px/.test(css),
     'the invisible hit areas are gone; the dots are an 8px target again')
 })
+
+test('nothing on a phone sits on top of something else', () => {
+  // Measured at 390x844: .leak-num (a 5.5rem outlined numeral anchored
+  // to the row's right edge) and .leak-mark (the circled + toggle) were
+  // concentric. The outlined "0" and the outlined circle landed 9px
+  // apart and the second digit was cut off by the row.
+  const css = readFileSync(new URL('../app/components/leak-rows.css', import.meta.url), 'utf8')
+  assert.ok(/@media \(max-width: 560px\)[\s\S]{0,200}\.dir \.leak-num \{ display: none; \}/.test(css),
+    'the ghost numeral is back under the + toggle on phones')
+})
+
+test('a phone does not spend one and three quarter screens on gaps', () => {
+  // Thirteen sections at 64px top and bottom is 1,472px of a 390px
+  // page, nothing but space between things.
+  const css = readFileSync(new URL('../app/direction.css', import.meta.url), 'utf8')
+  const phone = css.slice(css.indexOf('@media (max-width: 760px)'))
+  const s7 = phone.match(/--d-s7:\s*([\d.]+)rem/)
+  const s6 = phone.match(/--d-s6:\s*([\d.]+)rem/)
+  assert.ok(s7 && s6, 'the phone section-padding overrides are gone')
+  assert.ok(parseFloat(s7[1]) <= 3, `section padding is back up to ${s7[1]}rem on phones`)
+  assert.ok(parseFloat(s6[1]) <= 2.5, `the tight sections are back up to ${s6[1]}rem on phones`)
+})

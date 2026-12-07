@@ -185,6 +185,24 @@
   }
   .leak-num { font-size: 5.5rem; right: -0.75rem; }
 }
+
+/* ------------------------------------------------------------------
+   PHONE: the ghost numeral comes out.
+
+   On a desktop row there is a metre of width between the title and the
+   toggle, so a 9rem outlined numeral in the right margin reads as a
+   watermark. At 390px the row gives both of them the same 73px: the
+   outlined circle of the "0" and the outlined circle around the "+"
+   land concentrically, 9px apart, and the pair reads as a rendering
+   fault rather than as two things.
+
+   The numeral is the one to lose. "Three ways demand disappears" is a
+   list, not a sequence, so the numbers are decoration; the toggle is
+   the control. Desktop keeps both.
+   ------------------------------------------------------------------ */
+@media (max-width: 560px) {
+  .dir .leak-num { display: none; }
+}
 @media (prefers-reduced-motion: reduce) {
   .leak-row, .leak-sweep, .leak-num, .leak-trigger,
   .leak-mark, .leak-mark-v, .leak-drawer { transition: none !important; }
