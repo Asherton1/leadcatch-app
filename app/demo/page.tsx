@@ -147,21 +147,21 @@ export default function TestForm() {
                   <div className="demo-form-row" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.25rem' }}>
                     <div>
                       <label style={{ fontSize: '0.75rem', fontWeight: 600, color: '#888', textTransform: 'uppercase', letterSpacing: '0.05em', display: 'block', marginBottom: '0.375rem' }}>Full Name</label>
-                      <input type="text" name="name" placeholder="Jane Smith" value={fields.name} onChange={e => handleChange('name', e.target.value)} autoComplete="off" style={{ width: '100%', padding: '0.75rem 1rem', background: '#0a0a0a', border: '1px solid #1e1e1e', borderRadius: 8, fontSize: '0.9375rem', color: '#fff', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
+                      <input type="text" name="name" placeholder="Jane Smith" value={fields.name} onChange={e => handleChange('name', e.target.value)} autoComplete="off" style={{ width: '100%', padding: '0.75rem 1rem', background: '#0a0a0a', border: '1px solid #1e1e1e', borderRadius: 8, fontSize: '1rem', color: '#fff', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
                     </div>
                     <div>
                       <label style={{ fontSize: '0.75rem', fontWeight: 600, color: '#888', textTransform: 'uppercase', letterSpacing: '0.05em', display: 'block', marginBottom: '0.375rem' }}>Email Address</label>
-                      <input type="email" name="email" placeholder="jane@example.com" value={fields.email} onChange={e => handleChange('email', e.target.value)} autoComplete="off" style={{ width: '100%', padding: '0.75rem 1rem', background: '#0a0a0a', border: '1px solid #1e1e1e', borderRadius: 8, fontSize: '0.9375rem', color: '#fff', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
+                      <input type="email" name="email" placeholder="jane@example.com" value={fields.email} onChange={e => handleChange('email', e.target.value)} autoComplete="off" style={{ width: '100%', padding: '0.75rem 1rem', background: '#0a0a0a', border: '1px solid #1e1e1e', borderRadius: 8, fontSize: '1rem', color: '#fff', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
                     </div>
                   </div>
                   <div className="demo-form-row" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.25rem' }}>
                     <div>
                       <label style={{ fontSize: '0.75rem', fontWeight: 600, color: '#888', textTransform: 'uppercase', letterSpacing: '0.05em', display: 'block', marginBottom: '0.375rem' }}>Phone Number</label>
-                      <input type="tel" name="phone" placeholder="(214) 555-0100" value={fields.phone} onChange={e => handleChange('phone', e.target.value)} autoComplete="off" style={{ width: '100%', padding: '0.75rem 1rem', background: '#0a0a0a', border: '1px solid #1e1e1e', borderRadius: 8, fontSize: '0.9375rem', color: '#fff', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
+                      <input type="tel" name="phone" placeholder="(214) 555-0100" value={fields.phone} onChange={e => handleChange('phone', e.target.value)} autoComplete="off" style={{ width: '100%', padding: '0.75rem 1rem', background: '#0a0a0a', border: '1px solid #1e1e1e', borderRadius: 8, fontSize: '1rem', color: '#fff', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
                     </div>
                     <div>
                       <label style={{ fontSize: '0.75rem', fontWeight: 600, color: '#888', textTransform: 'uppercase', letterSpacing: '0.05em', display: 'block', marginBottom: '0.375rem' }}>Business Type</label>
-                      <select name="service" value={fields.service} onChange={e => handleChange('service', e.target.value)} style={{ width: '100%', padding: '0.75rem 1rem', background: '#0a0a0a', border: '1px solid #1e1e1e', borderRadius: 8, fontSize: '0.9375rem', color: fields.service ? '#fff' : '#666', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box', cursor: 'pointer', appearance: 'none' as const }}>
+                      <select name="service" value={fields.service} onChange={e => handleChange('service', e.target.value)} style={{ width: '100%', padding: '0.75rem 1rem', background: '#0a0a0a', border: '1px solid #1e1e1e', borderRadius: 8, fontSize: '1rem', color: fields.service ? '#fff' : '#666', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box', cursor: 'pointer', appearance: 'none' as const }}>
                         <option value="">Select your industry…</option>
                         <option value="medspa">Med Spa</option>
                         <option value="dental">Dental Practice</option>
@@ -231,7 +231,7 @@ export default function TestForm() {
                   </div>
                   <div>
                     <label style={{ fontSize: '0.75rem', fontWeight: 600, color: '#888', textTransform: 'uppercase', letterSpacing: '0.05em', display: 'block', marginBottom: '0.375rem' }}>Message <span style={{ fontWeight: 400, color: '#444', textTransform: 'none' }}>(optional)</span></label>
-                    <textarea name="message" rows={3} placeholder="Tell us about your business…" value={fields.message} onChange={e => handleChange('message', e.target.value)} style={{ width: '100%', padding: '0.75rem 1rem', background: '#0a0a0a', border: '1px solid #1e1e1e', borderRadius: 8, fontSize: '0.9375rem', color: '#fff', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box', resize: 'vertical' as const, lineHeight: 1.5 }} />
+                    <textarea name="message" rows={3} placeholder="Tell us about your business…" value={fields.message} onChange={e => handleChange('message', e.target.value)} style={{ width: '100%', padding: '0.75rem 1rem', background: '#0a0a0a', border: '1px solid #1e1e1e', borderRadius: 8, fontSize: '1rem', color: '#fff', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box', resize: 'vertical' as const, lineHeight: 1.5 }} />
                   </div>
                   {/* Honeypot */}
                   <div style={{ position: 'absolute', left: '-9999px', opacity: 0, height: 0, overflow: 'hidden' }} aria-hidden="true" tabIndex={-1}>

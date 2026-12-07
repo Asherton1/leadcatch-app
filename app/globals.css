@@ -832,3 +832,31 @@ html { scrollbar-gutter: stable; }
      neighbour and steal its taps. Narrower, and tall instead. */
   body .ts-dot::after { left: -5px; right: -5px; }
 }
+
+/* ------------------------------------------------------------------
+   PHONE: form fields at 16px, because iOS decides what happens next.
+
+   Safari on iOS zooms the whole page in when a field with a computed
+   font-size under 16px receives focus, and it does not zoom back out.
+   Every field on the live demo was 14.72px, so a prospect who tapped
+   "Full name" on the page whose entire job is to let them try the
+   product got a page that lurched and magnified, and had to pinch
+   their way back before typing a second field.
+
+   16px exactly is the threshold. The real fix is in the components,
+   whose inline styles set 0.9375rem on every field of the demo, the
+   signup, the login, the password reset and the forgot-password forms;
+   an inline style beats a stylesheet, so this rule alone could not
+   reach them. It stays as the floor for any form added later.
+
+   No height is forced here: the honeypot fields on the demo are hidden
+   by their parents rather than by their own size, and forcing a height
+   on every input is the kind of rule that eventually reveals one.
+   ------------------------------------------------------------------ */
+@media (max-width: 860px) {
+  body input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  body textarea,
+  body select {
+    font-size: 16px;
+  }
+}

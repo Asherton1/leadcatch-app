@@ -320,3 +320,30 @@ test('the mobile menu covers the screen and the page stays put behind it', () =>
     'the page is not locked while the menu is open, so the menu can scroll away again')
   assert.ok(tsx.includes("e.key === 'Escape'"), 'Escape no longer closes the menu')
 })
+
+test('no form field is small enough to make iOS zoom the page', () => {
+  // Safari on iOS zooms the whole page in when a focused field computes
+  // under 16px, and does not zoom back out. Every field on the live
+  // demo, the signup, the login and both password forms was 0.9375rem,
+  // so tapping the first field of any of them lurched the page and the
+  // visitor had to pinch back before typing the second.
+  const files = [
+    'app/demo/page.tsx',
+    'app/signup/page.tsx',
+    'app/login/page.tsx',
+    'app/forgot-password/page.tsx',
+    'app/auth/reset/page.tsx',
+  ]
+  // A field is any line that renders or styles a text-entry control.
+  const field = /<input|<textarea|<select|^\s*input:\s*\{/
+  const tooSmall = /fontSize:\s*'(0?\.\d+rem|1[0-5](\.\d+)?px)'/
+
+  for (const f of files) {
+    const lines = readFileSync(new URL('../' + f, import.meta.url), 'utf8').split('\n')
+    lines.forEach((line, i) => {
+      if (!field.test(line)) return
+      const m = line.match(tooSmall)
+      assert.ok(!m, `${f}:${i + 1} puts a form field at ${m && m[1]}; under 16px iOS zooms on focus`)
+    })
+  }
+})

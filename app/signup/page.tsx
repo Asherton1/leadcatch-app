@@ -196,7 +196,7 @@ const s: Record<string, React.CSSProperties> = {
   label: { fontSize: '0.75rem', fontWeight: 600, color: '#777', textTransform: 'uppercase', letterSpacing: '0.08em' },
   req: { color: '#ff6b35', fontWeight: 700 },
   optional: { color: '#444', fontWeight: 400, textTransform: 'none', letterSpacing: 0, fontSize: '0.7rem' },
-  input: { padding: '0.75rem 1rem', background: '#0d0d0d', border: '1px solid #2a2a2a', borderRadius: '8px', fontSize: '0.9375rem', color: '#fff', outline: 'none', fontFamily: 'inherit', transition: 'border-color 0.15s' },
+  input: { padding: '0.75rem 1rem', background: '#0d0d0d', border: '1px solid #2a2a2a', borderRadius: '8px', fontSize: '1rem', color: '#fff', outline: 'none', fontFamily: 'inherit', transition: 'border-color 0.15s' },
   cardWrap: { padding: '0.75rem 1rem', background: '#0d0d0d', border: '1px solid #2a2a2a', borderRadius: '8px' },
   fieldErr: { fontSize: '0.75rem', color: '#f87171', marginTop: '0.125rem' },
   trialBox: { background: '#161616', borderLeft: '3px solid #ff6b35', borderRadius: '0 8px 8px 0', padding: '1rem 1.25rem' },

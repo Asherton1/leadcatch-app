@@ -149,6 +149,17 @@ export default function IndustryDrawers() {
     }
   }, [])
 
+  // Swiping to another card closes whatever was open. The rail is as
+  // tall as its tallest card, so an open drawer on card 1 leaves 400px
+  // of dead space under card 2 for anyone who swipes past it. Closing
+  // on the way out means the rail is only ever as tall as the card you
+  // are actually looking at.
+  useEffect(() => {
+    if (!open) return
+    if (!window.matchMedia('(max-width: 900px)').matches) return
+    if (INDUSTRIES[idx]?.slug !== open) setOpen(null)
+  }, [idx, open])
+
   const goTo = (i: number) => {
     const rail = railRef.current
     if (!rail) return
