@@ -416,3 +416,24 @@ test('the feature tabs look like things you can open', () => {
   assert.ok(/\.fs-sweep \{ display: none; \}/.test(rm),
     'the light ignores prefers-reduced-motion')
 })
+
+test('the comparison table does not make a phone read three rivals it did not ask about', () => {
+  // Stacked, the matrix is one card per feature naming all four
+  // columns: twenty features, eighty repetitions of the same four
+  // names. On a phone the visitor picks the one tool they are
+  // actually evaluating; desktop keeps the whole matrix.
+  const tsx = readFileSync(new URL('../app/components/CompareMatrix.tsx', import.meta.url), 'utf8')
+  const css = readFileSync(new URL('../app/components/compare-matrix.css', import.meta.url), 'utf8')
+
+  assert.ok(tsx.startsWith("'use client'"), 'CompareMatrix is no longer a client component, so the picker cannot hold state')
+  assert.ok(/data-show=\{shown\}/.test(tsx), 'the wrapper no longer reports which rival is picked')
+  assert.ok(/data-i=\{i\}/.test(tsx), 'the cells lost the index the CSS hides them by')
+  assert.ok(/className="cm-pick"/.test(tsx), 'the picker is gone')
+
+  const phone = css.slice(css.lastIndexOf('@media (max-width: 860px)'))
+  for (const pair of [["1", "2"], ["1", "3"], ["2", "1"], ["2", "3"], ["3", "1"], ["3", "2"]]) {
+    const sel = `.cm[data-show='${pair[0]}'] .cm-row td[data-i='${pair[1]}']`
+    assert.ok(phone.includes(sel), `missing ${sel}, so a rival stays visible when another is picked`)
+  }
+  assert.ok(/\.cm-pick \{ display: none; \}/.test(css), 'the picker is showing on desktop, where the full matrix is the point')
+})

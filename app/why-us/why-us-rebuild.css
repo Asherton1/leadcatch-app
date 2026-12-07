@@ -363,3 +363,15 @@
 
 /* Spacing that used to be an inline style on the element itself. */
 .wu .wu-after { margin-top: 2.25rem; }
+
+/* The takedown block's own lede, in the page's voice rather than the
+   old orange section-title system it arrived with. */
+.wu .td-lede {
+  font-size: 1.0625rem;
+  line-height: 1.75;
+  color: #9a9aa2;
+  max-width: 68ch;
+  margin: 0 0 0.9rem;
+}
+.wu .td-lede:last-of-type { margin-bottom: 0; }
+.wu .td-lede em { color: #d8d8dc; font-style: italic; }

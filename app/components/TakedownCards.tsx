@@ -10,9 +10,9 @@ const takedowns: Takedown[] = [
     name: 'Podium',
     price: '$399-599/mo + $50 per extra location',
     bullets: [
-      { lead: true, text: 'Reported 8+ month implementation timelines — slowest in this comparison' },
-      { text: 'No form abandonment capture at all — messaging and reviews only' },
-      { text: "Quote-gated pricing — you can't see what you'll pay until you book a sales call" },
+      { lead: true, text: 'Reported 8+ month implementation timelines, the slowest in this comparison' },
+      { text: 'No form abandonment capture at all, messaging and reviews only' },
+      { text: "Quote-gated pricing: you can't see what you'll pay until you book a sales call" },
       { text: 'No revenue-at-risk dashboard, no lead scoring, no recovery emails' },
     ],
   },
@@ -20,19 +20,19 @@ const takedowns: Takedown[] = [
     name: 'GoHighLevel',
     price: '$297/mo + $297 HIPAA = $594/mo',
     bullets: [
-      { lead: true, text: 'HIPAA add-on is irrevocable — once enabled, it cannot be canceled, refunded, or removed' },
+      { lead: true, text: 'HIPAA add-on is irrevocable: once enabled, it cannot be canceled, refunded, or removed' },
       { text: 'No native integrations with Dentrix, Boulevard, AppFolio, or Nextech' },
       { text: 'Partial capture only on multi-step surveys where email is collected on page 1' },
-      { text: 'Built for agencies — steep DIY learning curve for in-house teams' },
+      { text: 'Built for agencies, with a steep DIY learning curve for in-house teams' },
     ],
   },
   {
     name: 'CartStack',
     price: '$39-169/mo',
     bullets: [
-      { lead: true, text: 'Built for Shopify carts and hotel bookings — not high-ticket service forms' },
-      { text: 'No HIPAA, no BAA — disqualified for any healthcare practice' },
-      { text: 'SMS goes to the abandoner — your staff never finds out' },
+      { lead: true, text: 'Built for Shopify carts and hotel bookings, not high-ticket service forms' },
+      { text: 'No HIPAA, no BAA, so it is disqualified for any healthcare practice' },
+      { text: 'SMS goes to the abandoner, so your staff never finds out' },
       { text: 'No multi-location dashboard, no AI voice callback, no service-intent scoring' },
     ],
   },
@@ -190,13 +190,14 @@ function Card({ data, index }: { data: Takedown; index: number }) {
 export default function TakedownCards() {
   return (
     <section className="lc-section reveal td-section">
-      <h2 className="section-title" style={{ fontSize: 'clamp(1.5rem, 3.4vw, 2.1rem)', fontWeight: 800, letterSpacing: '-0.03em', lineHeight: 1.2, marginBottom: '0.75rem', textAlign: 'left' }}>
-        What Sets Us Apart
-      </h2>
-      <p className="section-subtitle" style={{ textAlign: 'left', maxWidth: '68ch', margin: '0 0 0.9rem' }}>
-        Every competitor in this space tells you <em>where</em> people drop off. None of them give you <em>who</em> dropped off &mdash; with their name, email, phone number, and what they were looking for. And none of them do what comes next.
+      {/* No heading of its own. The page already says "Where each of
+          them stops." directly above this, and a second h2 in the old
+          orange section-title style put two design languages on one
+          screen. */}
+      <p className="td-lede">
+        Every competitor in this space tells you <em>where</em> people drop off. None of them give you <em>who</em> dropped off: their name, email, phone number, and what they were looking for. And none of them do what comes next.
       </p>
-      <p className="section-subtitle" style={{ textAlign: 'left', maxWidth: '68ch', margin: 0 }}>
+      <p className="td-lede">
         Here are the three tools your clients are evaluating right now, and what their sales reps will not mention on the demo call.
       </p>
 
@@ -206,7 +207,7 @@ export default function TakedownCards() {
 
       <div className="td-summary">
         <p>
-          ReCapture starts at <strong>$397/mo</strong>. Transparent pricing, no add-ons, HIPAA included on Pro with no lock-in, one-day install. Built specifically for high-ticket service businesses — the buyers these tools weren&apos;t designed for.
+          ReCapture starts at <strong>$397/mo</strong>. Transparent pricing, no add-ons, HIPAA included on Pro with no lock-in, one-day install. Built specifically for high-ticket service businesses, the buyers these tools weren&apos;t designed for.
         </p>
       </div>
 

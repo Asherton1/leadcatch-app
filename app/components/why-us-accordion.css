@@ -1,38 +1,124 @@
+/* ==================================================================
+   THIRTEEN THINGS RECAPTURE DOES
+
+   This was thirteen identical rounded cards in a three-up grid, each
+   with its own gradient fill, 1.125rem radius, inset highlight and
+   drop shadow, lifting on hover. That is the stock SaaS card kit, and
+   thirteen of them in a row is the least distinctive thing a page can
+   do: the boxes say "thirteen equal objects" when the content is a
+   list, and the chrome outweighs the words inside it.
+
+   It is an index now. Two columns of rows on a desktop, divided by
+   hairlines, aligned to the same 1180px wrap as every other section
+   so the page reads on one grid instead of three. One column on a
+   phone. No fill, no radius, no shadow: the rule and the number
+   carry the structure, and the only colour is on the thing you just
+   opened.
+   ================================================================== */
+
 .wu-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1.25rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 3.5rem;
   align-items: start;
-  margin: 2.5rem 0 3rem;
-  width: calc(100vw - 4rem);
-  max-width: 1100px;
-  position: relative;
-  left: 50%;
-  transform: translateX(-50%);
+  margin: 2.5rem 0 0;
+  width: 100%;
 }
+
 .wu-card {
-  background: linear-gradient(150deg, #1c1c1c 0%, #161616 55%, #121212 100%);
-  border: 1px solid rgba(255,255,255,0.055);
-  border-radius: 1.125rem;
-  overflow: hidden;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
   margin: 0 !important;
-  box-shadow: 0 1px 0 rgba(255,255,255,0.04) inset, 0 10px 32px rgba(0,0,0,0.22);
-  transition: border-color .22s ease, transform .22s ease;
 }
-.wu-card:hover { border-color: rgba(255,107,53,0.2); transform: translateY(-2px); }
-.wu-card.wu-open { border-color: rgba(255,107,53,0.3); }
-@media (max-width: 1000px) {
-  .wu-grid { grid-template-columns: repeat(2, 1fr); }
+
+.wu-card-trigger {
+  appearance: none;
+  -webkit-appearance: none;
+  background: none;
+  border: 0;
+  width: 100%;
+  min-height: 56px;
+  padding: 0.95rem 0;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+  color: inherit;
 }
-@media (max-width: 700px) {
-  .wu-grid {
-    grid-template-columns: 1fr;
-    gap: 1rem;
-    width: 100%;
-    left: auto;
-    transform: none;
-  }
+
+.wu-card-icon {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.75;
+  transition: opacity 0.2s ease;
 }
+
+.wu-card-label { flex: 1 1 auto; min-width: 0; }
+
+.wu-card-title {
+  display: block;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: #d8d8dc;
+  line-height: 1.35;
+  transition: color 0.2s ease;
+}
+
+.wu-card-badge {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 107, 53, 0.75);
+}
+
+.wu-card-mark {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #5a5a62;
+  transition: color 0.25s ease, transform 0.25s ease;
+}
+
+.wu-card-trigger:hover .wu-card-title { color: #fff; }
+.wu-card-trigger:hover .wu-card-icon { opacity: 1; }
+.wu-card-trigger:hover .wu-card-mark { color: #9a9aa2; }
+
+.wu-card.wu-open .wu-card-title { color: #fff; }
+.wu-card.wu-open .wu-card-icon { opacity: 1; }
+.wu-card.wu-open .wu-card-mark { color: #ff6b35; transform: rotate(45deg); }
+
+.wu-card-drawer {
+  overflow: hidden;
+  transition: max-height 0.4s ease;
+}
+
+.wu-card-drawer-in { padding: 0 0 1.5rem 2.85rem; }
+
+.wu-card-desc {
+  color: #9a9aa2;
+  line-height: 1.8;
+  margin: 0 0 1.25rem;
+  font-size: 0.875rem;
+  max-width: 54ch;
+}
+
+@media (max-width: 860px) {
+  .wu-grid { grid-template-columns: 1fr; column-gap: 0; margin-top: 2rem; }
+  .wu-card-drawer-in { padding-left: 0; }
+  .wu-card-trigger { min-height: 60px; }
+}
+
 
 /* ── Why-us: one rhythm for the whole page ───────────────────────────────── */
 

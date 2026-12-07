@@ -17,46 +17,27 @@ function AccordionItem({ item }: { item: FeatureItem }) {
   return (
     <div className={'wu-card' + (open ? ' wu-open' : '')}>
       <button
+        className="wu-card-trigger"
         onClick={() => setOpen(!open)}
-        style={{
-          width: '100%', background: 'none', border: 'none', cursor: 'pointer',
-          display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-          padding: '1.25rem 1.5rem', gap: '12px',
-        }}
+        aria-expanded={open}
         type="button"
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <div style={{ width: 36, height: 36, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-            {item.icon}
-          </div>
-          <div style={{ textAlign: 'left' }}>
-            <h3 style={{ margin: 0, color: '#fff', fontSize: '1.05rem', fontWeight: 600 }}>{item.title}</h3>
-            {item.badge && (
-              <span style={{ fontSize: '0.65rem', fontWeight: 600, color: '#ff6b35', letterSpacing: '0.1em', textTransform: 'uppercase' as const }}>{item.badge}</span>
-            )}
-          </div>
-        </div>
-        <div style={{
-          width: 28, height: 28, borderRadius: '50%', border: '1px solid #333',
-          display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
-          transition: 'transform 0.3s ease, border-color 0.3s ease',
-          transform: open ? 'rotate(45deg)' : 'rotate(0deg)',
-          borderColor: open ? '#ff6b35' : '#333',
-        }}>
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke={open ? '#ff6b35' : '#666'} strokeWidth="1.75" strokeLinecap="round">
-            <line x1="7" y1="2" x2="7" y2="12" />
+        <span className="wu-card-icon">{item.icon}</span>
+        <span className="wu-card-label">
+          <span className="wu-card-title">{item.title}</span>
+          {item.badge && <span className="wu-card-badge">{item.badge}</span>}
+        </span>
+        <span className="wu-card-mark" aria-hidden="true">
+          <svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round">
+            <line x1="7" y1="2" x2="7" y2="12" className="wu-card-mark-v" />
             <line x1="2" y1="7" x2="12" y2="7" />
           </svg>
-        </div>
+        </span>
       </button>
 
-      <div style={{
-        maxHeight: open ? '1200px' : '0',
-        overflow: 'hidden',
-        transition: 'max-height 0.4s ease',
-      }}>
-        <div style={{ padding: '0 1.5rem 1.5rem' }}>
-          <p style={{ color: '#999', lineHeight: 1.8, margin: '0 0 1.25rem 0', fontSize: '0.9rem' }}>{item.description}</p>
+      <div className="wu-card-drawer" style={{ maxHeight: open ? '1200px' : '0' }}>
+        <div className="wu-card-drawer-in">
+          <p className="wu-card-desc">{item.description}</p>
           {item.visual}
         </div>
       </div>

@@ -123,3 +123,70 @@
   }
   .cm-row td.cm-col-mine::before { color: #ff6b35; font-weight: 700; }
 }
+
+/* ==================================================================
+   PHONE: compare against one rival at a time.
+
+   Stacked, this table was one card per feature naming all four
+   columns. Twenty features is eighty repetitions of the same four
+   names, and a visitor evaluating one of these tools read three
+   columns they did not care about, twenty times over.
+
+   The picker is phone-only. On a desktop the whole matrix side by
+   side is the point, and four columns cost nothing there.
+   ================================================================== */
+
+.cm-pick { display: none; }
+
+@media (max-width: 860px) {
+  .cm-pick {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0 0 1.4rem;
+  }
+
+  .cm-pick-lead {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #8a8a92;
+    margin-right: 0.25rem;
+  }
+
+  .cm-pick-btn {
+    appearance: none;
+    -webkit-appearance: none;
+    min-height: 40px;
+    padding: 0.45rem 0.8rem;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: none;
+    color: #9a9aa2;
+    font: inherit;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+  }
+
+  .cm-pick-btn.is-on {
+    color: #ff6b35;
+    border-color: rgba(255, 107, 53, 0.55);
+    background: rgba(255, 107, 53, 0.08);
+  }
+
+  /* Hide the rivals that were not picked. Enumerated rather than
+     generated because CSS cannot read the chosen index; three rivals
+     is the shape this page has, and a fourth would need a line here. */
+  .cm[data-show='1'] .cm-row td[data-i='2'],
+  .cm[data-show='1'] .cm-row td[data-i='3'],
+  .cm[data-show='2'] .cm-row td[data-i='1'],
+  .cm[data-show='2'] .cm-row td[data-i='3'],
+  .cm[data-show='3'] .cm-row td[data-i='1'],
+  .cm[data-show='3'] .cm-row td[data-i='2'] {
+    display: none;
+  }
+}

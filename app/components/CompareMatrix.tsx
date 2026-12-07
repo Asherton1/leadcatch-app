@@ -1,4 +1,6 @@
-import { Fragment } from 'react'
+'use client'
+
+import { Fragment, useState } from 'react'
 import './compare-matrix.css'
 
 export type Cell = string | boolean
@@ -45,8 +47,37 @@ export default function CompareMatrix({
   sections: CompareSection[]
   caption?: string
 }) {
+  /* On a phone the table turns into one card per feature, and each
+     card named all four columns. Twenty features meant eighty
+     repetitions of "ReCapture / Podium / GoHighLevel / CartStack",
+     and a visitor comparing against one of them read three columns
+     they did not care about, twenty times.
+
+     So on a phone they pick the one they are actually evaluating.
+     Desktop still shows the whole matrix, where four columns side by
+     side is the point and costs nothing. */
+  const rivals = columns.slice(1)
+  const [shown, setShown] = useState(1)
+
   return (
-    <div className="cm">
+    <div className="cm" data-show={shown}>
+      {rivals.length > 1 && (
+        <div className="cm-pick" role="tablist" aria-label="Compare against">
+          <span className="cm-pick-lead">ReCapture vs</span>
+          {rivals.map((r, i) => (
+            <button
+              key={r}
+              type="button"
+              role="tab"
+              aria-selected={shown === i + 1}
+              className={'cm-pick-btn' + (shown === i + 1 ? ' is-on' : '')}
+              onClick={() => setShown(i + 1)}
+            >
+              {r}
+            </button>
+          ))}
+        </div>
+      )}
       <table className="cm-table">
         {caption ? <caption className="cm-caption">{caption}</caption> : null}
         <thead>
@@ -70,6 +101,7 @@ export default function CompareMatrix({
                     <td
                       key={columns[i]}
                       data-col={columns[i]}
+                      data-i={i}
                       className={i === 0 ? 'cm-col-mine' : undefined}
                     >
                       <Val v={v} />
