@@ -16,13 +16,59 @@
    opened.
    ================================================================== */
 
-.wu-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 3.5rem;
-  align-items: start;
-  margin: 2.5rem 0 0;
-  width: 100%;
+/* Desktop: list on the left, the open item in a panel on the right.
+   Phone: the list only, with the detail dropping under its own row. */
+.wu-index { margin: 2.5rem 0 0; width: 100%; }
+
+.wu-grid { display: block; }
+
+@media (min-width: 981px) {
+  .wu-index {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    column-gap: 4rem;
+    align-items: start;
+  }
+
+  .wu-detail {
+    position: sticky;
+    top: 6rem;
+    border-top: 1px solid rgba(255, 107, 53, 0.4);
+    padding-top: 1.4rem;
+  }
+
+  .wu-detail-title {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: -0.01em;
+  }
+
+  .wu-detail-badge {
+    display: inline-block;
+    margin-top: 0.4rem;
+    font-size: 0.625rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255, 107, 53, 0.85);
+  }
+
+  .wu-detail-desc {
+    color: #9a9aa2;
+    line-height: 1.8;
+    font-size: 0.9375rem;
+    margin: 0.85rem 0 1.4rem;
+    max-width: 52ch;
+  }
+
+  /* the detail is in the panel, so the row keeps it closed */
+  .wu-card-drawer { display: none; }
+}
+
+@media (max-width: 980px) {
+  .wu-detail { display: none; }
 }
 
 .wu-card {
@@ -93,6 +139,14 @@
 .wu-card-trigger:hover .wu-card-title { color: #fff; }
 .wu-card-trigger:hover .wu-card-icon { opacity: 1; }
 .wu-card-trigger:hover .wu-card-mark { color: #9a9aa2; }
+
+/* The open row is the one the panel beside it is describing, so it
+   needs to be obviously the selected one. A tint rather than a left
+   rule or added padding, because either of those would shift the row
+   sideways every time the selection moved. */
+.wu-card.wu-open .wu-card-trigger {
+  background: linear-gradient(90deg, rgba(255, 107, 53, 0.07), rgba(255, 107, 53, 0) 72%);
+}
 
 .wu-card.wu-open .wu-card-title { color: #fff; }
 .wu-card.wu-open .wu-card-icon { opacity: 1; }

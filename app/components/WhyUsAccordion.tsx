@@ -11,14 +11,20 @@ interface FeatureItem {
   visual: React.ReactNode
 }
 
-function AccordionItem({ item }: { item: FeatureItem }) {
-  const [open, setOpen] = useState(false)
-
+function IndexRow({
+  item,
+  open,
+  onOpen,
+}: {
+  item: FeatureItem
+  open: boolean
+  onOpen: () => void
+}) {
   return (
     <div className={'wu-card' + (open ? ' wu-open' : '')}>
       <button
         className="wu-card-trigger"
-        onClick={() => setOpen(!open)}
+        onClick={onOpen}
         aria-expanded={open}
         type="button"
       >
@@ -29,13 +35,16 @@ function AccordionItem({ item }: { item: FeatureItem }) {
         </span>
         <span className="wu-card-mark" aria-hidden="true">
           <svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round">
-            <line x1="7" y1="2" x2="7" y2="12" className="wu-card-mark-v" />
+            <line x1="7" y1="2" x2="7" y2="12" />
             <line x1="2" y1="7" x2="12" y2="7" />
           </svg>
         </span>
       </button>
 
-      <div className="wu-card-drawer" style={{ maxHeight: open ? '1200px' : '0' }}>
+      {/* Phone only: the detail drops under the row it belongs to.
+          On a desktop the same content is in the panel to the right,
+          and this is display:none. */}
+      <div className="wu-card-drawer" style={{ maxHeight: open ? '1600px' : '0' }}>
         <div className="wu-card-drawer-in">
           <p className="wu-card-desc">{item.description}</p>
           {item.visual}
@@ -279,11 +288,40 @@ const features: FeatureItem[] = [
 ]
 
 export default function WhyUsAccordion() {
+  /* Thirteen rows used to own their own open state, which meant any
+     number could be open at once. In two columns that pulled the two
+     sides out of step: open one on the left and the right column kept
+     its old rhythm with a hole punched in it.
+
+     One at a time now, and on a desktop the detail does not live in
+     the list at all. The list is the left column and the open item
+     fills a panel beside it, so nothing below the row you pressed
+     ever moves. On a phone there is no room for a panel, so it stays
+     an accordion and the detail drops under its own row. */
+  const [open, setOpen] = useState(0)
+  const current = features[open]
+
   return (
-    <div className="wu-grid">
-      {features.map((item, i) => (
-        <AccordionItem key={i} item={item} />
-      ))}
+    <div className="wu-index">
+      <div className="wu-grid">
+        {features.map((item, i) => (
+          <IndexRow
+            key={i}
+            item={item}
+            open={open === i}
+            onOpen={() => setOpen(i)}
+          />
+        ))}
+      </div>
+
+      <aside className="wu-detail" aria-live="polite">
+        <div className="wu-detail-in">
+          <h3 className="wu-detail-title">{current.title}</h3>
+          {current.badge && <span className="wu-detail-badge">{current.badge}</span>}
+          <p className="wu-detail-desc">{current.description}</p>
+          {current.visual}
+        </div>
+      </aside>
     </div>
   )
 }
