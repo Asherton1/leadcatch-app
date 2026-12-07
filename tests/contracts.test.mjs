@@ -437,3 +437,15 @@ test('the comparison table does not make a phone read three rivals it did not as
   }
   assert.ok(/\.cm-pick \{ display: none; \}/.test(css), 'the picker is showing on desktop, where the full matrix is the point')
 })
+
+// The two signal tracks must stay on one shared scale. Built with flex
+// the six-bar row stretched to the full width and read as the LARGER
+// number, which inverts the claim the figure exists to make.
+test('why-us signal tracks share one 18-cell scale', () => {
+  const css = readFileSync('app/why-us/why-us-rebuild.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+  const m = css.match(/\.wu\s+\.wu-sig-track\s*\{([^}]*)\}/)
+  assert.ok(m, '.wu .wu-sig-track rule is missing')
+  assert.match(m[1], /display:\s*grid/, 'signal track must be a grid, not flex')
+  assert.match(m[1], /grid-template-columns:\s*repeat\(18,/, 'both tracks must span the same 18 cells')
+  assert.ok(!/\.wu-sig-track\s+i[^{]*\{[^}]*flex:\s*1/.test(css), 'bars must not stretch to fill the row')
+})

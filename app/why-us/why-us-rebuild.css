@@ -375,3 +375,152 @@
 }
 .wu .td-lede:last-of-type { margin-bottom: 0; }
 .wu .td-lede em { color: #d8d8dc; font-style: italic; }
+
+/* ---------------- who this is built for ----------------
+
+   The four examples were one sentence listing four businesses and
+   four numbers: "A dental group with eight offices. A med spa
+   franchise with fifteen." That is a table written as prose, and it
+   sat in a 68ch column with the right half of the screen empty, the
+   same fault the hero had.
+
+   The sentence is a list now, and on a desktop it sits beside the
+   copy rather than under it. On a phone it drops below, where a
+   two-column key and value still reads as a list rather than prose.
+   ------------------------------------------------------- */
+
+.wu .wu-who-list {
+  margin: 2.25rem 0 0;
+  padding: 0;
+}
+
+.wu .wu-who-list > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 0.95rem 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.wu .wu-who-list dt {
+  font-size: 0.9375rem;
+  color: #c4c4ca;
+}
+
+.wu .wu-who-list dd {
+  margin: 0;
+  flex: none;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: #ff6b35;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The last row gets a rule too, so the list closes instead of
+   trailing off. */
+.wu .wu-who-list > div:last-child {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+@media (min-width: 981px) {
+  .wu .wu-who {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(360px, 42%);
+    column-gap: 4.5rem;
+    align-items: start;
+  }
+  .wu .wu-who-list { margin-top: 0.6rem; }
+}
+
+/* Phone: the list is full width under the copy, so the rows are
+   tighter and the type a step smaller. Measured at 320px, the longest
+   label ("A property management company") still holds one line. */
+@media (max-width: 860px) {
+  .wu .wu-who-list { margin-top: 1.75rem; }
+  .wu .wu-who-list > div { padding: 0.72rem 0; gap: 1rem; }
+  .wu .wu-who-list dt,
+  .wu .wu-who-list dd { font-size: 0.875rem; }
+}
+
+/* ---------------- the difference ----------------
+
+   The claim is that every rival sends the platforms only its wins.
+   That is a comparison of two quantities, so it is drawn as two
+   tracks rather than asserted in a sentence and left there.
+
+   Both tracks are the SAME 18-cell grid, so one bar is the same
+   width in each row and the lengths can be read against each other.
+   A flex track was tried first and stretched the six-bar row to the
+   full width, which made the smaller number look like the bigger
+   one. The grid is what keeps the figure honest.
+   ------------------------------------------------- */
+
+.wu .wu-diff-fig { margin: 2.75rem 0 0; }
+
+.wu .wu-sig-track {
+  display: grid;
+  grid-template-columns: repeat(18, 1fr);
+  gap: 5px;
+}
+
+.wu .wu-sig-track i {
+  display: block;
+  height: 34px;
+  border-radius: 1px;
+  background: #4e4e57;
+}
+
+.wu .wu-sig-track i.is-junk { background: #ff6b35; }
+
+.wu .wu-sig-label {
+  font-size: 0.8125rem;
+  color: #9a9aa2;
+  margin: 0 0 0.6rem;
+}
+
+.wu .wu-sig-row.is-us .wu-sig-label { color: #fff; font-weight: 600; }
+
+.wu .wu-sig-row + .wu-sig-row {
+  margin-top: 1.4rem;
+  padding-top: 1.4rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.wu .wu-sig-key {
+  display: flex;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  margin: 1.4rem 0 0;
+  padding: 0;
+  font-size: 0.75rem;
+  color: #8f8f97;
+}
+
+.wu .wu-sig-key span { display: inline-flex; align-items: center; gap: 0.5rem; }
+
+.wu .wu-sig-key b {
+  display: block;
+  width: 10px;
+  height: 14px;
+  border-radius: 1px;
+  background: #4e4e57;
+}
+
+.wu .wu-sig-key b.is-junk { background: #ff6b35; }
+
+/* Desktop puts the figure in the empty half, spanning the quote and
+   the paragraphs. On a phone the source order stands, so the figure
+   falls directly under the quote and proves it before the prose
+   explains it. */
+@media (min-width: 981px) {
+  .wu .wu-diff {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(340px, 38%);
+    column-gap: 4.5rem;
+    align-items: start;
+  }
+  .wu .wu-diff .wu-pull { grid-column: 1; grid-row: 1; }
+  .wu .wu-diff .wu-after { grid-column: 1; grid-row: 2; }
+  .wu .wu-diff-fig { grid-column: 2; grid-row: 1 / span 2; margin-top: 0.3rem; }
+}

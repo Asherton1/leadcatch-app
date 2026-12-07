@@ -183,31 +183,63 @@ export default function WhyUsPage() {
       </section>
 
       <section className="wu-sec">
-        <div className="wu-wrap">
-          <h2 className="wu-h2">Who this is built for.</h2>
-          <div className="wu-prose">
-            <p>
-              Any business with a contact form and more than one location losing leads
-              every day. A dental group with eight offices. A med spa franchise with
-              fifteen. A property management company with two hundred units. A luxury
-              real estate team covering three markets.
-            </p>
-            <p>
-              The common thread is high-ticket services where one recovered lead is
-              worth $1,500 to $10,000, and where Baymard Institute puts form abandonment
-              at 60 to 70 percent.
-            </p>
+        <div className="wu-wrap wu-who">
+          <div className="wu-who-copy">
+            <h2 className="wu-h2">Who this is built for.</h2>
+            <div className="wu-prose">
+              <p>
+                Any business with a contact form and more than one location losing
+                leads every day.
+              </p>
+              <p>
+                The common thread is high-ticket services where one recovered lead is
+                worth $1,500 to $10,000, and where Baymard Institute puts form
+                abandonment at 60 to 70 percent.
+              </p>
+            </div>
           </div>
+
+          {/* The four examples were a sentence listing four things with
+              four numbers in it, which is a table written as prose. */}
+          <dl className="wu-who-list">
+            <div><dt>A dental group</dt><dd>8 offices</dd></div>
+            <div><dt>A med spa franchise</dt><dd>15 locations</dd></div>
+            <div><dt>A property management company</dt><dd>200 units</dd></div>
+            <div><dt>A luxury real estate team</dt><dd>3 markets</dd></div>
+          </dl>
         </div>
       </section>
 
       <section className="wu-sec">
-        <div className="wu-wrap">
-          <p className="wu-eyebrow">The difference</p>
+        {/* The eyebrow is gone. A tracked-out "THE DIFFERENCE" above the
+            quote labelled what the quote already says, and the figure
+            now carries the claim instead. */}
+        <div className="wu-wrap wu-diff">
           <blockquote className="wu-pull">
             Every tool in this category sends the platforms its wins. Not one of them
             sends the junk.
           </blockquote>
+
+          <figure className="wu-diff-fig">
+            <div className="wu-sig-row">
+              <p className="wu-sig-label">Every other tool</p>
+              <div className="wu-sig-track" aria-hidden="true">
+                {Array.from({ length: 6 }, (_, i) => <i key={i} />)}
+              </div>
+            </div>
+            <div className="wu-sig-row is-us">
+              <p className="wu-sig-label">ReCapture</p>
+              <div className="wu-sig-track" aria-hidden="true">
+                {Array.from({ length: 6 }, (_, i) => <i key={i} />)}
+                {Array.from({ length: 12 }, (_, i) => <i key={`j${i}`} className="is-junk" />)}
+              </div>
+            </div>
+            <figcaption className="wu-sig-key">
+              <span><b aria-hidden="true" />Conversions sent back</span>
+              <span><b aria-hidden="true" className="is-junk" />Junk sent back</span>
+            </figcaption>
+          </figure>
+
           <div className="wu-prose wu-after">
             <p>
               Which is why your campaigns keep finding you more bad leads. An ad platform
