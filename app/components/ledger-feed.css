@@ -202,7 +202,9 @@
   .lf-value  { grid-area: value;  text-align: right !important; font-size: 0.9rem; }
 
   .lf-stat { padding: 1.4rem 1rem 1.2rem !important; text-align: left; }
-  .lf-stat-label { font-size: 0.58rem !important; letter-spacing: 0.1em !important; }
+  /* 0.58rem is 9.3px. Nothing on a phone should be set at 9px, least
+     of all the label that says what the number above it counts. */
+  .lf-stat-label { font-size: 0.6875rem !important; letter-spacing: 0.07em !important; }
   .lf-stat-num { font-size: 1.6rem !important; }
 
   .lh { padding: 0 1.15rem 0 2.9rem !important; }

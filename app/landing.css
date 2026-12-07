@@ -986,8 +986,17 @@
   .footer-col-label {
     margin-bottom: 0.15rem;
   }
+  /* 33 links at 20px tall, stacked 0.4rem apart, is a column of
+     targets smaller than a fingertip. Padding rather than font size,
+     so the footer reads the same and only the hit area grows. */
   .footer-link {
     line-height: 1.5;
+    display: block;
+    padding: 0.6rem 0;
+  }
+  .footer-bottom-link {
+    display: inline-block;
+    padding: 0.55rem 0;
   }
   .footer-trust {
     margin: 1.25rem auto 1rem;

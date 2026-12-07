@@ -686,3 +686,51 @@ html { scrollbar-gutter: stable; }
 @media (max-width: 720px) {
   .mf-pull { padding-left: 0; max-width: none; }
 }
+
+/* ==================================================================
+   MOBILE LEGIBILITY FLOOR
+
+   Sixteen classes of micro-label render between 9px and 10.9px on a
+   390px phone: status pills, card clocks, field labels, stat captions,
+   table headers. Those sizes are set for a demo panel on a desktop at
+   arm's length. On a phone they are decoration that happens to contain
+   words, which fails the rule that every one of these surfaces has to
+   be readable by someone who knows nothing about the product.
+
+   Prefixed with `body` on purpose, not for weight but for cascade
+   order: globals.css is imported by the layout and therefore loads
+   before every component stylesheet, so a bare `.rseq-pill` here loses
+   to the identical selector in recovery-sequence.css. One element in
+   the selector is enough to win it, and it beats a file full of
+   !important.
+
+   Tracked uppercase labels go to 11px, the rest to 11.5px. Desktop is
+   untouched.
+   ================================================================== */
+
+@media (max-width: 860px) {
+  body .rseq-pill,
+  body .rseq-time,
+  body .rseq-field-label,
+  body .rseq-score-label,
+  body .rseq-kept-row span,
+  body .lf-stat-label,
+  body .lf-status,
+  body .ss-tag,
+  body .ss-learn-label,
+  body .ss-chrome-title,
+  body .ss-row-head span,
+  body .lcd-label,
+  body .lcd-score-label,
+  body .leak-eyebrow,
+  body .sfl-kicker {
+    font-size: 0.6875rem;
+    letter-spacing: 0.07em;
+  }
+
+  body .lf-feed-count,
+  body .sfl-stat-label,
+  body .rseq-scorenote {
+    font-size: 0.71875rem;
+  }
+}
