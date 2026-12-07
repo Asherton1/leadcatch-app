@@ -72,7 +72,7 @@ function SmsMockup() {
       <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: '0.75rem' }}>
         <div style={{ width: 6, height: 6, borderRadius: '50%', background: '#ff6b35' }} />
         <span style={{ fontSize: '0.7rem', color: '#666' }}>Text Message</span>
-        <span style={{ fontSize: '0.65rem', color: '#444', marginLeft: 'auto' }}>Just now</span>
+        <span style={{ fontSize: '0.6875rem', color: '#8f8f93', marginLeft: 'auto' }}>Just now</span>
       </div>
       <div style={{ background: '#151515', borderRadius: 8, padding: '1.25rem' }}>
         <div style={{ fontSize: '0.7rem', color: '#ff6b35', fontWeight: 600, marginBottom: '0.75rem', letterSpacing: '0.05em' }}>ReCapture Lead Alert</div>
@@ -83,9 +83,9 @@ function SmsMockup() {
           <div style={{ fontSize: '0.75rem', color: '#bbb' }}><span style={{ color: '#555' }}>Service: </span>Botox + Filler</div>
           <div style={{ fontSize: '0.75rem', color: '#bbb' }}><span style={{ color: '#555' }}>Fields: </span>4/5</div>
         </div>
-        <div style={{ marginTop: '0.75rem', paddingTop: '0.75rem', borderTop: '1px solid #1e1e1e', fontSize: '0.7rem', color: '#ff6b35', fontWeight: 600 }}>Form abandoned — follow up now</div>
+        <div style={{ marginTop: '0.75rem', paddingTop: '0.75rem', borderTop: '1px solid #1e1e1e', fontSize: '0.7rem', color: '#ff6b35', fontWeight: 600 }}>Form abandoned. Follow up now</div>
       </div>
-      <div style={{ textAlign: 'center', marginTop: '0.75rem', fontSize: '0.65rem', color: '#444' }}>Delivered within 60 seconds of form abandonment. Voice callback is in beta.</div>
+      <div style={{ textAlign: 'center', marginTop: '0.75rem', fontSize: '0.6875rem', color: '#8f8f93' }}>Delivered within 60 seconds of form abandonment. Voice callback is in beta.</div>
     </div>
   )
 }
@@ -109,8 +109,8 @@ function LeadScoringMockup() {
                 <span style={{ fontSize: '0.7rem', fontWeight: 700, color: lead.color }}>{lead.label} ({lead.score})</span>
               </div>
             </div>
-            <div style={{ fontSize: '0.65rem', color: '#555', marginBottom: '0.4rem' }}>{lead.email}</div>
-            <div style={{ display: 'flex', gap: '1rem', fontSize: '0.65rem', color: '#444' }}>
+            <div style={{ fontSize: '0.6875rem', color: '#9a9a9e', marginBottom: '0.4rem' }}>{lead.email}</div>
+            <div style={{ display: 'flex', gap: '1rem', fontSize: '0.6875rem', color: '#8f8f93' }}>
               <span>{lead.service}</span>
               <span>{lead.fields}</span>
               <span>{lead.time}</span>
@@ -118,7 +118,7 @@ function LeadScoringMockup() {
           </div>
         ))}
       </div>
-      <div style={{ textAlign: 'center', marginTop: '0.75rem', fontSize: '0.65rem', color: '#444' }}>Every lead scored automatically — your team knows who to call first</div>
+      <div style={{ textAlign: 'center', marginTop: '0.75rem', fontSize: '0.6875rem', color: '#8f8f93' }}>Every lead scored automatically, so your team knows who to call first</div>
     </div>
   )
 }
@@ -130,23 +130,23 @@ function AutoRecoveryMockup() {
         <div style={{ padding: '1rem 1.25rem', borderBottom: '1px solid #1e1e1e' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem' }}>
             <span style={{ fontSize: '0.7rem', fontWeight: 600, color: '#ccc' }}>From: Luxe MedSpa</span>
-            <span style={{ fontSize: '0.6rem', color: '#444' }}>1 hour ago</span>
+            <span style={{ fontSize: '0.6875rem', color: '#8f8f93' }}>1 hour ago</span>
           </div>
-          <div style={{ fontSize: '0.6rem', color: '#555' }}>To: sarah@gmail.com</div>
+          <div style={{ fontSize: '0.6875rem', color: '#9a9a9e' }}>To: sarah@gmail.com</div>
           <div style={{ fontSize: '0.75rem', color: '#bbb', fontWeight: 600, marginTop: '0.4rem' }}>Still interested? Pick up where you left off</div>
         </div>
         <div style={{ padding: '1.25rem' }}>
           <p style={{ fontSize: '0.75rem', color: '#888', lineHeight: 1.7, margin: '0 0 0.75rem 0' }}>Hi Sarah,</p>
-          <p style={{ fontSize: '0.75rem', color: '#888', lineHeight: 1.7, margin: '0 0 1rem 0' }}>We noticed you started booking a consultation but didn&apos;t get to finish. No worries — your information is saved and ready whenever you are.</p>
+          <p style={{ fontSize: '0.75rem', color: '#888', lineHeight: 1.7, margin: '0 0 1rem 0' }}>We noticed you started booking a consultation but didn&apos;t get to finish. No worries, your information is saved and ready whenever you are.</p>
           <div style={{ textAlign: 'center' as const, margin: '1rem 0' }}>
             <div style={{ display: 'inline-block', background: '#ff6b35', color: '#fff', fontWeight: 600, padding: '0.5rem 1.25rem', borderRadius: 6, fontSize: '0.7rem' }}>Complete Your Booking</div>
           </div>
-          <p style={{ fontSize: '0.6rem', color: '#444', lineHeight: 1.6, margin: '0.75rem 0 0 0', textAlign: 'center' as const }}>Luxe MedSpa — Dallas, TX<br/>Questions? Call us at (214) 555-1200</p>
+          <p style={{ fontSize: '0.6875rem', color: '#8f8f93', lineHeight: 1.6, margin: '0.75rem 0 0 0', textAlign: 'center' as const }}>Luxe MedSpa, Dallas, TX<br/>Questions? Call us at (214) 555-1200</p>
         </div>
       </div>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5, marginTop: '0.75rem' }}>
         <svg width="10" height="10" viewBox="0 0 14 14" fill="none" stroke="#ff6b35" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 7L5.5 10L11.5 4"/></svg>
-        <span style={{ fontSize: '0.65rem', color: '#444' }}>Sent automatically — branded to your business, not ours</span>
+        <span style={{ fontSize: '0.6875rem', color: '#8f8f93' }}>Sent automatically, branded to your business, not ours</span>
       </div>
     </div>
   )
@@ -160,7 +160,7 @@ const features: FeatureItem[] = [
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ff6b35" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
     ),
     title: 'Live Visitor Tracking',
-    description: 'Recovery is the second half. The first is seeing who is on your site right now — what page they are on, where they came from, what device, and an intent score that climbs as they engage. When someone opens your form, you watch it happen. When they leave without submitting, you already know who they were. No other tool in this comparison shows you the visitor before they become a lead.',
+    description: 'Recovery is the second half. The first is seeing who is on your site right now: what page they are on, where they came from, what device, and an intent score that climbs as they engage. When someone opens your form, you watch it happen. When they leave without submitting, you already know who they were. No other tool in this comparison shows you the visitor before they become a lead.',
     visual: null,
   },
   {
@@ -208,7 +208,7 @@ const features: FeatureItem[] = [
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ff6b35" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
     ),
     title: 'Inquiry Timing',
-    description: 'A twenty-four hour breakdown of when inquiries actually arrive, split between business hours and after hours, with your busiest windows ranked. For most high-consideration businesses the answer is nights and weekends, from a phone, right after something happened. If your peak sits at nine in the evening, that is not a marketing insight — it is a staffing decision, and this is the chart that starts the conversation.',
+    description: 'A twenty-four hour breakdown of when inquiries actually arrive, split between business hours and after hours, with your busiest windows ranked. For most high-consideration businesses the answer is nights and weekends, from a phone, right after something happened. If your peak sits at nine in the evening, that is not a marketing insight, it is a staffing decision, and this is the chart that starts the conversation.',
     visual: null,
   },
   {
@@ -248,7 +248,7 @@ const features: FeatureItem[] = [
       </svg>
     ),
     title: 'Auto-Recovery Emails',
-    description: 'When someone abandons your form and they entered an email, ReCapture automatically sends a branded recovery email on your behalf. Not from us — from your business, with your name and your booking link. This closes the loop without your team lifting a finger.',
+    description: 'When someone abandons your form and they entered an email, ReCapture automatically sends a branded recovery email on your behalf. Not from us, from your business, with your name and your booking link. This closes the loop without your team lifting a finger.',
     visual: <AutoRecoveryMockup />,
   },
   {
@@ -258,7 +258,7 @@ const features: FeatureItem[] = [
       </svg>
     ),
     title: 'Real-Time Slack Alerts',
-    description: 'The moment someone abandons your form, your entire team sees it in Slack. Name, email, phone, lead score, timestamp. No checking dashboards, no waiting for reports. Your front desk picks up the phone and calls the lead back while they are still thinking about you. Speed to lead is everything — responding within 60 seconds makes you 391% more likely to convert.',
+    description: 'The moment someone abandons your form, your entire team sees it in Slack. Name, email, phone, lead score, timestamp. No checking dashboards, no waiting for reports. Your front desk picks up the phone and calls the lead back while they are still thinking about you. Speed to lead is everything: responding within 60 seconds makes you 391% more likely to convert.',
     visual: null,
   },
   {
@@ -292,7 +292,7 @@ const features: FeatureItem[] = [
       </svg>
     ),
     title: 'Free Form Audit Report',
-    description: 'Before you become a client, we scan your site and send back what we can actually measure — how your form is built, how many fields it asks for, whether abandonment tracking exists, what analytics can and cannot see inside it, and how it compares to benchmarks for your industry. We do not estimate your revenue or guess at your traffic, because those are numbers only you have. Free, no commitment, and no competitor offers it.',
+    description: 'Before you become a client, we scan your site and send back what we can actually measure: how your form is built, how many fields it asks for, whether abandonment tracking exists, what analytics can and cannot see inside it, and how it compares to benchmarks for your industry. We do not estimate your revenue or guess at your traffic, because those are numbers only you have. Free, no commitment, and no competitor offers it.',
     visual: null,
   },
 ]
