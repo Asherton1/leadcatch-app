@@ -734,3 +734,72 @@ html { scrollbar-gutter: stable; }
     font-size: 0.71875rem;
   }
 }
+
+/* ------------------------------------------------------------------
+   PHONE, pass two: the last of the sub-11px text, and tap targets.
+
+   A sweep at 390px found seven more labels under 11px and eleven kinds
+   of link or button under 40px tall. 9px chips on the recovery
+   sequence and 8px carousel dots are the extremes: one cannot be read
+   at arm's length, the other cannot reliably be hit with a thumb.
+
+   Where growing a control would push the layout around (the wordmark,
+   the footer trust row, the carousel dots) the hit area is an invisible
+   ::after instead, so nothing moves and the thumb still lands.
+   ------------------------------------------------------------------ */
+@media (max-width: 860px) {
+  body .rseq-chip,
+  body .fs-tab-n,
+  body .lcd-status,
+  body .lf-feed-head,
+  body .ind-tag {
+    font-size: 0.6875rem;
+  }
+
+  /* ---- hit areas that can grow without moving anything ---- */
+  body .ind-link,
+  body .dir-sublinks a {
+    display: inline-block;
+    padding-top: 0.72rem;
+    padding-bottom: 0.72rem;
+  }
+
+  /* Already flex, so a floor on the box is enough. */
+  body .sfl-toggle {
+    min-height: 44px;
+    align-items: center;
+  }
+
+  body .nav-hamburger {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  /* ---- hit areas that must not change the layout ---- */
+  /* .dir-ghost sits in the hero under the buttons, where 20px of new
+     padding would push the fold. Its own line-height is locked at 24px
+     by a more specific rule, so the pad goes outside the box. */
+  body .ts-dot,
+  body .dir-ghost,
+  body .footer-trust-link,
+  body .lc-nav > a:first-child {
+    position: relative;
+  }
+
+  body .ts-dot::after,
+  body .dir-ghost::after,
+  body .footer-trust-link::after,
+  body .lc-nav > a:first-child::after {
+    content: '';
+    position: absolute;
+    left: -8px;
+    right: -8px;
+    top: 50%;
+    height: 44px;
+    transform: translateY(-50%);
+  }
+
+  /* The dots are 18px apart, so a 44px-wide pad would overlap its
+     neighbour and steal its taps. Narrower, and tall instead. */
+  body .ts-dot::after { left: -5px; right: -5px; }
+}

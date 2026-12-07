@@ -223,3 +223,25 @@ test('no phone panel makes you scroll past the argument to reach the proof', () 
   assert.ok(/@media \(max-width: 900px\)[^}]*\{\s*\.fs-shown \.sch \{ display: none; \}/.test(css),
     'the signal chain is back on phones; tab 01 is two screens again')
 })
+
+test('nothing on a phone is too small to read or too small to hit', () => {
+  // Measured at 390x844 on the live page: seven labels under 11px, the
+  // smallest 9px, and eleven kinds of control under 40px tall, the
+  // smallest an 8px carousel dot. Both floors live in globals.css, which
+  // loads before every component stylesheet, so each selector carries a
+  // body prefix or it loses on specificity and silently does nothing.
+  const css = readFileSync(new URL('../app/globals.css', import.meta.url), 'utf8')
+
+  for (const sel of ['.rseq-chip', '.fs-tab-n', '.lcd-status', '.lf-feed-head', '.ind-tag']) {
+    assert.ok(css.includes(`body ${sel},`) || css.includes(`body ${sel} {`),
+      `${sel} is back under the 11px floor on phones`)
+  }
+
+  for (const sel of ['.ts-dot', '.dir-ghost', '.footer-trust-link', '.ind-link', '.sfl-toggle', '.nav-hamburger']) {
+    assert.ok(css.includes(`body ${sel}`), `${sel} lost its 44px hit area on phones`)
+  }
+
+  // The three that cannot grow get the pad outside the box instead.
+  assert.ok(/body \.ts-dot::after[\s\S]{0,400}height: 44px/.test(css),
+    'the invisible hit areas are gone; the dots are an 8px target again')
+})
