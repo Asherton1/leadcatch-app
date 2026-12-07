@@ -160,3 +160,38 @@ test('every scheduled job is actually scheduled somewhere', () => {
     assert.ok(inVercel.has(j.path), `${j.path} claims the vercel runner but is not in vercel.json`)
   }
 })
+
+test('a phone is not held in one place for three and a half screens', () => {
+  // The recovery sequence is pinned: the page stops and the cards change
+  // under you. At 65% of viewport height per step that is 260% on top of
+  // the screen itself, which on a 390x844 phone measured 3,040px, or 3.6
+  // screens of a page that refuses to move. Ash's note on this section was
+  // the same one he has given all week: less scrolling, not more.
+  const src = readFileSync(new URL('../app/components/RecoverySequence.tsx', import.meta.url), 'utf8')
+
+  const end = src.match(/end:\s*\(\)\s*=>\s*`\+=\$\{LAST \* \(window\.innerWidth <= (\d+) \? (\d+) : (\d+)\)\}%`/)
+  assert.ok(end, 'the pin length no longer branches on viewport width; a phone is back on the desktop figure')
+
+  const [, breakpoint, phone, desktop] = end.map(Number)
+  assert.equal(breakpoint, 860, 'the phone branch should use the same 860px breakpoint as the rest of the page')
+  assert.ok(phone < desktop, `a phone holds the page for ${phone}% per step against the desktop's ${desktop}%`)
+  assert.ok(phone * 4 <= 150,
+    `four steps at ${phone}% is ${phone * 4}% of the viewport on top of the pinned screen itself, ` +
+    'which puts this section back over two and a half screens on a phone')
+})
+
+test('the pinned composition fits on a phone screen', () => {
+  // Everything in a pinned section is above the fold or it is never seen:
+  // you cannot scroll to it, because scrolling is what drives the cards.
+  // The form card used to run 32px past the bottom at 390x844 and its
+  // submit button was cut off for the whole length of the pin.
+  const css = readFileSync(new URL('../app/components/recovery-sequence.css', import.meta.url), 'utf8')
+  const phone = css.slice(css.indexOf('@media (max-width: 900px)'))
+
+  assert.ok(/\.rseq-inner\s*\{[^}]*padding:\s*2\.5rem/.test(phone),
+    'the phone padding on .rseq-inner is back above 2.5rem, which pushes the card past the fold')
+  assert.ok(/\.rseq-stage\s*\{\s*min-height:\s*330px/.test(phone),
+    '.rseq-stage no longer reserves the tallest card\'s height, so the stage resizes under a cross-dissolve')
+  assert.ok(/body \.rseq \.rseq-field\s*\{/.test(phone),
+    'the phone .rseq-field rule lost its body prefix and is being overridden by .rseq .rseq-field again')
+})

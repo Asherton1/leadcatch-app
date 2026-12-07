@@ -357,12 +357,20 @@
    stage; it takes the same height at the top now. */
 
 @media (max-width: 900px) {
+  /* The whole composition has to clear a phone's smallest viewport, because
+     it is pinned: anything past the fold is not scrolled to, it is simply
+     never seen. Measured at 390x844, the four cards used to run 32px past
+     the bottom and the form's submit button was cut off for the length of
+     the pin. The numbers below bring head, copy, stage and card to 653px
+     together, inside the ~740px an iPhone leaves with its chrome showing. */
   .rseq-inner {
     max-width: 100%;
-    padding: 5rem 1.25rem 2.5rem;
+    padding: 2.5rem 1.25rem 1.25rem;
   }
 
-  .rseq-blocks { min-height: clamp(180px, 25vh, 240px); margin-bottom: 1.25rem; }
+  .rseq-head { margin-bottom: 0.9rem; }
+
+  .rseq-blocks { min-height: clamp(160px, 23vh, 195px); margin-bottom: 1rem; }
 
   .rseq-title { max-width: 100%; }
   .rseq-body  { max-width: 100%; }
@@ -373,15 +381,21 @@
      they read as its caption instead of a right-aligned orphan. */
   .rseq-rail { flex-basis: 100%; max-width: 138px; }
 
-  .rseq-stage { min-height: clamp(230px, 31vh, 290px); }
+  /* Sized to the tallest card, the form, so the stage does not resize
+     under a cross-dissolve. The three shorter cards share its top edge. */
+  .rseq-stage { min-height: 330px; }
 
   .rseq-card {
     width: 100%;
-    padding: 1.1rem;
+    padding: 0.85rem 0.9rem;
     border-radius: 14px;
   }
 
-  .rseq-field { padding: 0 0 0.45rem; margin-bottom: 0.75rem; }
+  .rseq-form-head { margin-bottom: 0.85rem; }
+  /* body prefix: .rseq .rseq-field further down the file sets 0.62rem and
+     would otherwise win on specificity, whatever the media query says. */
+  body .rseq .rseq-field { padding: 0.3rem 0; margin-bottom: 0.375rem; }
+  .rseq-submit { margin-top: 0.5rem; padding: 0.6rem 1rem; }
   .rseq-field-value { font-size: 0.875rem; }
   .rseq-score { font-size: 1.35rem; }
 }

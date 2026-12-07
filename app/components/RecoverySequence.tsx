@@ -197,9 +197,9 @@ export default function RecoverySequence() {
 
     const mm = gsap.matchMedia()
 
-    // Pinned and scrubbed on desktop only. A tall pinned stage on a phone
-    // fights the browser chrome and reads as broken scrolling, so there the
-    // steps become a plain vertical narrative instead.
+    // Pinned and scrubbed everywhere, phones included: the composition is
+    // the section, and without the pin there is nothing for the scrub to
+    // hold. What changes on a phone is the length of the hold, below.
     mm.add('(prefers-reduced-motion: no-preference)', () => {
       apply(0)
       const st = ScrollTrigger.create({
@@ -207,10 +207,16 @@ export default function RecoverySequence() {
         start: 'top top',
         // 115% per step made this section 4,773px, a third of the whole
         // page. 65% keeps every bit of the scrub and gives back ~1,700px.
-        end: () => `+=${LAST * 65}%`,
+        // On a phone the same 65% reads as a scroll-jack: 260% of a short
+        // viewport is 3.6 screens of the page refusing to move. 34% keeps
+        // all five beats and all of the scrub at ~2 screens instead.
+        end: () => `+=${LAST * (window.innerWidth <= 860 ? 34 : 65)}%`,
         pin,
         pinSpacing: true,
-        scrub: 0.55,
+        // A shorter pin on a phone means less scroll per step, so the
+        // smoothing has to tighten with it or a fast flick outruns the
+        // stage and the cards catch up after the pin has already let go.
+        scrub: window.innerWidth <= 860 ? 0.35 : 0.55,
         invalidateOnRefresh: true,
         onUpdate: self => apply(self.progress * LAST),
       })
