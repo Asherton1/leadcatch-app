@@ -37,9 +37,209 @@
 
 .wu .wu-muted { color: #51515a; }
 
-/* ---------------- hero ---------------- */
+/* ---------------- hero ----------------
+
+   The copy used to sit alone in a 20ch column on the left of a
+   1180px wrap, which on a 1440px monitor left the right half of the
+   first screen empty and made the page read as unfinished.
+
+   The space holds the argument now. "Everything else starts at
+   submit" is the whole page, so the hero draws it: six moments in one
+   person filling a form, the competitors' span starting at the last
+   one, ReCapture's running the length of it.
+
+   Horizontal on a desktop, where there is width to spend on six
+   stations. Vertical on a phone, where six stations across 350px
+   would be unreadable, so the axis turns and the spans run down the
+   side of it. Same markup, same grid, one axis swapped.
+   ------------------------------------- */
 
 .wu .wu-hero { padding: 9rem 0 4.5rem; }
+
+.wu .wu-axis-note {
+  margin: 1.5rem 0 0;
+  font-size: 0.8125rem;
+  color: #6f6f78;
+}
+
+/* ---- phone: the axis runs down, labels stay horizontal ---- */
+
+.wu .wu-axis {
+  display: block;
+  position: relative;
+  margin: 3rem 0 0;
+  padding-left: 1.5rem;
+}
+
+/* The ReCapture rail: one line down the whole list. A pseudo on the
+   container rather than an element, so it cannot be caught by the
+   list's own row sizing. */
+.wu .wu-axis::before {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 2.1rem;
+  bottom: 2.6rem;
+  width: 2px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #ff6b35, rgba(255, 107, 53, 0.5));
+  box-shadow: 0 0 12px rgba(255, 107, 53, 0.3);
+}
+
+.wu .wu-axis-steps {
+  display: block;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: wuax;
+}
+
+.wu .wu-axis-steps li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.7rem;
+  padding: 0.72rem 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  counter-increment: wuax;
+  font-size: 0.9375rem;
+  color: #8a8a92;
+}
+
+.wu .wu-axis-steps li:first-child { border-top: 0; }
+.wu .wu-axis-steps li:last-child { color: #e8e8ea; font-weight: 600; }
+
+.wu .wu-axis-steps li::before {
+  content: counter(wuax, decimal-leading-zero);
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.625rem;
+  letter-spacing: 0.12em;
+  color: rgba(255, 107, 53, 0.5);
+}
+
+/* Both labels horizontal, one above the list and one below it. Set
+   vertically first, and the long one stretched its own row and tore a
+   250px hole between "Stops" and "Presses submit". */
+.wu .wu-axis-span { display: block; width: auto; position: static; }
+.wu .wu-axis-span::before { display: none; }
+
+.wu .wu-axis-span b {
+  writing-mode: horizontal-tb;
+  white-space: normal;
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.wu .wu-axis-us { margin: 0 0 0.85rem; }
+.wu .wu-axis-us b { color: #ff6b35; }
+
+.wu .wu-axis-them {
+  margin: 0.85rem 0 0;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.wu .wu-axis-them b { color: #83838c; }
+.wu .wu-axis-them::after {
+  content: '';
+  order: -1;
+  width: 14px;
+  height: 2px;
+  background: #4a4a52;
+  border-radius: 2px;
+  flex: none;
+}
+
+/* ---- desktop: the axis runs across, beside the copy ---- */
+
+@media (min-width: 981px) {
+  .wu .wu-hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(430px, 46%);
+    column-gap: 4.5rem;
+    align-items: center;
+  }
+
+  .wu .wu-hero-copy { grid-column: 1; grid-row: 1; }
+  .wu .wu-axis { grid-column: 2; grid-row: 1; }
+
+  .wu .wu-axis {
+    display: grid;
+    position: static;
+    padding-left: 0;
+    margin: 0;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    row-gap: 0.6rem;
+  }
+
+  .wu .wu-axis::before { display: none; }
+
+  .wu .wu-axis-steps {
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .wu .wu-axis-steps li {
+    display: block;
+    border-top: 0;
+    padding: 0 0.6rem 0 0;
+    min-height: 3.4rem;
+    font-size: 0.75rem;
+    line-height: 1.35;
+    align-self: start;
+  }
+
+  .wu .wu-axis-steps li::before { display: block; margin-bottom: 0.35rem; }
+
+  .wu .wu-axis-span {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 2.1rem;
+  }
+  .wu .wu-axis-span b { font-size: 0.6875rem; }
+
+  .wu .wu-axis-span::before {
+    content: '';
+    display: block;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -0.45rem;
+    height: 2px;
+    border-radius: 2px;
+  }
+
+  .wu .wu-axis-us { grid-column: 1 / -1; grid-row: 1; margin: 0; }
+  .wu .wu-axis-us::before {
+    background: linear-gradient(90deg, #ff6b35, rgba(255, 107, 53, 0.55));
+    box-shadow: 0 0 12px rgba(255, 107, 53, 0.3);
+  }
+
+  /* The label is wider than a sixth of the axis, so it hangs to the
+     left of its own cell, where there is nothing to collide with. */
+  .wu .wu-axis-them {
+    grid-column: 4 / -1;
+    grid-row: 3;
+    margin-top: 0.9rem;
+    justify-content: flex-end;
+  }
+  .wu .wu-axis-them b { white-space: nowrap; }
+  .wu .wu-axis-them::after { display: none; }
+  .wu .wu-axis-them::before {
+    left: auto;
+    right: 0;
+    width: 16.6%;
+    bottom: auto;
+    top: -0.5rem;
+    background: #4a4a52;
+  }
+
+  .wu .wu-axis-note { grid-column: 1 / -1; grid-row: 4; margin-top: 1.4rem; }
+}
 
 .wu .wu-h1 {
   font-size: clamp(2.5rem, 5.6vw, 4.5rem);

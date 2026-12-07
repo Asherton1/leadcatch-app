@@ -96,17 +96,43 @@ export default function WhyUsPage() {
       <ScrollReveal />
 
       <section className="wu-hero">
-        <div className="wu-wrap">
-          <p className="wu-eyebrow">Why us</p>
-          <h1 className="wu-h1">
-            Everything else starts at <span className="wu-muted">submit.</span>
-          </h1>
-          <p className="wu-sub">
-            Podium tells you who messaged you. GoHighLevel follows up with the leads
-            that arrived. CartStack recovers shopping carts. All three begin at the same
-            instant, the moment somebody presses the button, which is the one moment
-            that tells you nothing at all about the people who did not.
-          </p>
+        <div className="wu-wrap wu-hero-grid">
+          <div className="wu-hero-copy">
+            <p className="wu-eyebrow">Why us</p>
+            <h1 className="wu-h1">
+              Everything else starts at <span className="wu-muted">submit.</span>
+            </h1>
+            <p className="wu-sub">
+              Podium tells you who messaged you. GoHighLevel follows up with the leads
+              that arrived. CartStack recovers shopping carts. All three begin at the same
+              instant, the moment somebody presses the button, which is the one moment
+              that tells you nothing at all about the people who did not.
+            </p>
+          </div>
+
+          {/* The argument, drawn. Six moments in one person filling a form,
+              with the span each tool can actually see laid over them. Runs
+              left to right on a desktop, where there is width to spend, and
+              top to bottom on a phone, where there is not. */}
+          <figure className="wu-axis" aria-hidden="true">
+            <div className="wu-axis-span wu-axis-us">
+              <b>ReCapture</b>
+            </div>
+            <ol className="wu-axis-steps">
+              <li><span>Lands on your page</span></li>
+              <li><span>Types a name</span></li>
+              <li><span>Types an email</span></li>
+              <li><span>Types a phone number</span></li>
+              <li><span>Stops</span></li>
+              <li><span>Presses submit</span></li>
+            </ol>
+            <div className="wu-axis-span wu-axis-them">
+              <b>Podium, GoHighLevel and CartStack start here</b>
+            </div>
+            <figcaption className="wu-axis-note">
+              Four of those six people never press the button.
+            </figcaption>
+          </figure>
         </div>
       </section>
 
