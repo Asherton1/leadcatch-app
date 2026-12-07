@@ -55,13 +55,18 @@
     color: rgba(255, 107, 53, 0.85);
   }
 
+  /* Thirteen of the sixteen features have no mock to show, so most
+     panels are a heading and a paragraph. Set large enough and on a
+     short enough measure, that is a panel rather than a leftover. */
   .wu-detail-desc {
-    color: #9a9aa2;
-    line-height: 1.8;
-    font-size: 0.9375rem;
-    margin: 0.85rem 0 1.4rem;
-    max-width: 52ch;
+    color: #a4a4ac;
+    line-height: 1.85;
+    font-size: 1.0625rem;
+    margin: 1rem 0 1.5rem;
+    max-width: 44ch;
   }
+
+  .wu-detail-title { font-size: 1.25rem; }
 
   /* the detail is in the panel, so the row keeps it closed */
   .wu-card-drawer { display: none; }
