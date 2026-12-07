@@ -213,3 +213,13 @@ test('the industries rail is a carousel a thumb can drive', () => {
   assert.ok(/className="ind-marks"/.test(src), 'the 01-06 index under the rail is gone')
   assert.ok(/role="tab"/.test(src), 'the index numerals are no longer real controls')
 })
+
+test('no phone panel makes you scroll past the argument to reach the proof', () => {
+  // Tab 01 is the panel the section opens on, and it was 1,700px: the
+  // claim in prose, then the table that proves it, then four blocks
+  // restating the claim, one sentence of it word for word. Two full
+  // screens for one tab, with the other six below all of it.
+  const css = readFileSync(new URL('../app/components/signal-chain.css', import.meta.url), 'utf8')
+  assert.ok(/@media \(max-width: 900px\)[^}]*\{\s*\.fs-shown \.sch \{ display: none; \}/.test(css),
+    'the signal chain is back on phones; tab 01 is two screens again')
+})

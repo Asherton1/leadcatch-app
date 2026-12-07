@@ -87,3 +87,19 @@
     max-width: none;
   }
 }
+
+
+/* ------------------------------------------------------------------
+   PHONE: the chain comes out.
+
+   This panel carries two objects. The table (.ss) is the evidence:
+   18 submissions against 65 people who showed real intent, with the
+   cost per result beside it. The chain is the setup, and the setup is
+   already in the two paragraphs above it, word for word. On a desktop
+   there is room for both side by side. On a phone they stack, which
+   put the default panel at 1,700px, two full screens for one tab, and
+   made a visitor scroll past the argument twice to reach the proof.
+   ------------------------------------------------------------------ */
+@media (max-width: 900px) {
+  .fs-shown .sch { display: none; }
+}
