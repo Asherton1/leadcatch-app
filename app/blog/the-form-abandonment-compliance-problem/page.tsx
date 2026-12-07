@@ -186,7 +186,7 @@ export default function Post() {
 
         <h3>HIPAA-Ready Architecture and BAA on Enterprise</h3>
         <p>
-          ReCapture is built HIPAA-ready by design. Our subprocessor stack is restricted to vendors that themselves offer BAAs — we will only deploy healthcare workloads through HIPAA-eligible infrastructure. Business Associate Agreements are executed with HIPAA-covered customers on Enterprise plans, activated upon signed commitment. The standard agreement terms are published openly on our <Link href="/baa" style={{ color: '#ff6b35' }}>BAA page</Link> for your legal team to review before any conversation.
+          ReCapture is built HIPAA-ready by design. Our subprocessor stack is restricted to vendors that themselves offer BAAs: we will only deploy healthcare workloads through HIPAA-eligible infrastructure. Business Associate Agreements are executed with HIPAA-covered customers on Enterprise plans, activated upon signed commitment. The standard agreement terms are published openly on our <Link href="/baa" style={{ color: '#ff6b35' }}>BAA page</Link> for your legal team to review before any conversation.
         </p>
 
         <h3>Public Trust Page</h3>
@@ -254,7 +254,7 @@ export default function Post() {
       <div className="blog-post-cta">
         <div className="blog-post-cta-box">
           <h3>See how much revenue your forms are leaking</h3>
-          <p>ReCapture shows you every lead that starts your form but never submits — with names, emails, phone numbers, and the dollar value at stake. One script tag. Results within 48 hours.</p>
+          <p>ReCapture shows you every lead that starts your form but never submits: with names, emails, phone numbers, and the dollar value at stake. One script tag. Results within 48 hours.</p>
           <Link href="/demo">Try the Live Demo →</Link>
         </div>
       </div>

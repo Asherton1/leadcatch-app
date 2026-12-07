@@ -42,10 +42,10 @@ function prospectConfirmationHtml(name: string) {
             Got your demo request. Thanks for the interest.
           </p>
           <p style="margin:0 0 16px 0;font-family:'Inter',sans-serif;font-size:16px;line-height:1.7;color:#c4c4c4;">
-            Quick note &mdash; you don't have to wait for me to set up a call. ReCapture is fully self-serve. You can start your 7-day free trial right now, install the script in 60 seconds, and see your first abandoned lead come through today.
+            Quick note: you don't have to wait for me to set up a call. ReCapture is fully self-serve. You can start your 7-day free trial right now, install the script in 60 seconds, and see your first abandoned lead come through today.
           </p>
           <p style="margin:0 0 16px 0;font-family:'Inter',sans-serif;font-size:16px;line-height:1.7;color:#c4c4c4;">
-            No card required to start. Most clients recover one lead in the first week &mdash; usually pays for the year.
+            No card required to start. Most clients recover one lead in the first week, usually pays for the year.
           </p>
         </td></tr>
 
@@ -106,7 +106,7 @@ export async function POST(req: NextRequest) {
   await resend.emails.send({
     from: 'ReCapture <hello@userecapture.com>',
     to: 'hello@userecapture.com',
-    subject: `New Demo Request — ${name}`,
+    subject: `New Demo Request: ${name}`,
     html: `
       <h2>New Demo Request</h2>
       <p><strong>Name:</strong> ${name}</p>
@@ -121,7 +121,7 @@ export async function POST(req: NextRequest) {
   await resend.emails.send({
     from: 'Ash from ReCapture <hello@userecapture.com>',
     to: email,
-    subject: 'Your ReCapture demo — start your trial today',
+    subject: 'Your ReCapture demo: start your trial today',
     html: prospectConfirmationHtml(name),
     replyTo: 'hello@userecapture.com',
   })

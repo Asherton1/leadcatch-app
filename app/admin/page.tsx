@@ -25,7 +25,7 @@ function DetailRow({ label, value, copy, mono }: { label: string; value: string;
   return (
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.5rem 0', borderBottom: '1px solid #1a1a1a' }}>
       <span style={{ fontSize: '0.65rem', fontWeight: 600, color: '#555', textTransform: 'uppercase', letterSpacing: '0.08em' }}>{label}</span>
-      <span style={{ fontSize: mono ? '0.7rem' : '0.8rem', color: '#fff', fontFamily: mono ? 'monospace' : 'inherit', display: 'flex', alignItems: 'center', wordBreak: 'break-all', textAlign: 'right', maxWidth: '60%' }}>{value || '—'}{copy && value && <CopyBtn text={value} />}</span>
+      <span style={{ fontSize: mono ? '0.7rem' : '0.8rem', color: '#fff', fontFamily: mono ? 'monospace' : 'inherit', display: 'flex', alignItems: 'center', wordBreak: 'break-all', textAlign: 'right', maxWidth: '60%' }}>{value || 'None'}{copy && value && <CopyBtn text={value} />}</span>
     </div>
   )
 }
@@ -82,7 +82,7 @@ export default function AdminPage() {
   return (
     <div style={{ minHeight: '100vh', background: '#0a0a0a', fontFamily: "'Inter', sans-serif" }}>
       <AdminNav />
-      {/* Utility actions — external tools + sign out, no redundant logo or ADMIN badge */}
+      {/* Utility actions: external tools + sign out, no redundant logo or ADMIN badge */}
       <div className="admin-utility" style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', padding: '0.625rem 1.5rem', borderBottom: '1px solid #1a1a1a', background: '#0a0a0a', gap: '0.5rem', flexWrap: 'wrap' }}>
         <a href="https://resend.com" target="_blank" style={{ fontSize: '0.7rem', color: '#555', textDecoration: 'none', padding: '0.3rem 0.6rem', border: '1px solid #1e1e1e', borderRadius: 6 }}>Resend</a>
         <a href="https://dashboard.stripe.com" target="_blank" style={{ fontSize: '0.7rem', color: '#555', textDecoration: 'none', padding: '0.3rem 0.6rem', border: '1px solid #1e1e1e', borderRadius: 6 }}>Stripe</a>
@@ -118,8 +118,8 @@ export default function AdminPage() {
               <div key={d.id}>
                 <div onClick={() => toggle(d.id)} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: expandedId === d.id ? '#1a1a1a' : '#111', border: expandedId === d.id ? '1px solid #ff6b35' : '1px solid #1e1e1e', borderRadius: expandedId === d.id ? '10px 10px 0 0' : 10, padding: '1rem 1.25rem', cursor: 'pointer', transition: 'all 0.15s' }}>
                   <div style={{ flex: 1 }}>
-                    <div style={{ fontSize: '0.85rem', fontWeight: 600, color: '#fff' }}>{d.name || '—'}</div>
-                    <div style={{ fontSize: '0.7rem', color: '#555' }}>{d.email} · {d.service || '—'}</div>
+                    <div style={{ fontSize: '0.85rem', fontWeight: 600, color: '#fff' }}>{d.name || 'None'}</div>
+                    <div style={{ fontSize: '0.7rem', color: '#555' }}>{d.email} · {d.service || 'None'}</div>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
                     <span style={{ fontSize: '0.65rem', color: '#444' }}>{timeAgo(d.created_at)}</span>
@@ -148,7 +148,7 @@ export default function AdminPage() {
             {tab === 'signups' && (fClients.length === 0 ? <p style={{ color: '#444', textAlign: 'center', padding: '3rem 0' }}>No signups found.</p> : fClients.map(c => {
               const trialDays = daysUntil(c.trial_ends_at)
               const expiring = trialDays !== null && trialDays >= 0 && trialDays <= 3
-              const clientName = [c.first_name, c.last_name].filter(Boolean).join(' ') || c.name || c.email || '—'
+              const clientName = [c.first_name, c.last_name].filter(Boolean).join(' ') || c.name || c.email || 'None'
               return (
                 <div key={c.id}>
                   <div onClick={() => toggle(c.id)} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: expandedId === c.id ? '#1a1a1a' : '#111', border: expandedId === c.id ? '1px solid #ff6b35' : '1px solid #1e1e1e', borderRadius: expandedId === c.id ? '10px 10px 0 0' : 10, padding: '1rem 1.25rem', cursor: 'pointer', transition: 'all 0.15s' }}>
@@ -169,11 +169,11 @@ export default function AdminPage() {
                     <div style={{ background: '#141414', border: '1px solid #ff6b35', borderTop: 'none', borderRadius: '0 0 10px 10px', padding: '1.25rem', animation: 'fadeDown 0.2s ease' }}>
                       <div className="admin-detail-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
                         <DetailRow label="Name" value={clientName} />
-                        <DetailRow label="Email" value={c.email || '—'} copy />
-                        <DetailRow label="Company" value={c.company_name || '—'} />
+                        <DetailRow label="Email" value={c.email || 'None'} copy />
+                        <DetailRow label="Company" value={c.company_name || 'None'} />
                         <DetailRow label="Status" value={c.active ? 'Active' : 'Inactive'} />
-                        <DetailRow label="Trial Ends" value={c.trial_ends_at ? formatDate(c.trial_ends_at) : '—'} />
-                        <DetailRow label="Stripe ID" value={c.stripe_customer_id || '—'} copy mono />
+                        <DetailRow label="Trial Ends" value={c.trial_ends_at ? formatDate(c.trial_ends_at) : 'None'} />
+                        <DetailRow label="Stripe ID" value={c.stripe_customer_id || 'None'} copy mono />
                         <DetailRow label="API Key" value={c.api_key} copy mono />
                         <DetailRow label="Signed Up" value={formatDate(c.created_at)} />
                       </div>
@@ -196,7 +196,7 @@ export default function AdminPage() {
                     <div onClick={() => toggle(id)} style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', background: expandedId === id ? '#1a1a1a' : '#111', border: expandedId === id ? '1px solid #ff6b35' : '1px solid #1e1e1e', borderRadius: expandedId === id ? '10px 10px 0 0' : 10, padding: '1rem 1.25rem', cursor: 'pointer' }}>
                       <span style={{ fontSize: '0.55rem', fontWeight: 700, padding: '3px 6px', borderRadius: 4, background: 'rgba(255,107,53,0.1)', color: '#ff6b35', textTransform: 'uppercase', letterSpacing: '0.06em', flexShrink: 0 }}>Demo</span>
                       <div style={{ flex: 1 }}>
-                        <div style={{ fontSize: '0.85rem', fontWeight: 600, color: '#fff' }}>{d.name || '—'}</div>
+                        <div style={{ fontSize: '0.85rem', fontWeight: 600, color: '#fff' }}>{d.name || 'None'}</div>
                         <div style={{ fontSize: '0.65rem', color: '#555' }}>{d.email}</div>
                       </div>
                       <span style={{ fontSize: '0.65rem', color: '#444' }}>{timeAgo(d.created_at)}</span>
@@ -222,7 +222,7 @@ export default function AdminPage() {
                 )
               }
               const c = a.data as Client
-              const cn = [c.first_name, c.last_name].filter(Boolean).join(' ') || c.name || c.email || '—'
+              const cn = [c.first_name, c.last_name].filter(Boolean).join(' ') || c.name || c.email || 'None'
               return (
                 <div key={id}>
                   <div onClick={() => toggle(id)} style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', background: expandedId === id ? '#1a1a1a' : '#111', border: expandedId === id ? '1px solid #ff6b35' : '1px solid #1e1e1e', borderRadius: expandedId === id ? '10px 10px 0 0' : 10, padding: '1rem 1.25rem', cursor: 'pointer' }}>
@@ -238,11 +238,11 @@ export default function AdminPage() {
                     <div style={{ background: '#141414', border: '1px solid #ff6b35', borderTop: 'none', borderRadius: '0 0 10px 10px', padding: '1.25rem', animation: 'fadeDown 0.2s ease' }}>
                       <div className="admin-detail-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
                         <DetailRow label="Name" value={cn} />
-                        <DetailRow label="Email" value={c.email || '—'} copy />
-                        <DetailRow label="Company" value={c.company_name || '—'} />
+                        <DetailRow label="Email" value={c.email || 'None'} copy />
+                        <DetailRow label="Company" value={c.company_name || 'None'} />
                         <DetailRow label="API Key" value={c.api_key} copy mono />
-                        <DetailRow label="Trial Ends" value={c.trial_ends_at ? formatDate(c.trial_ends_at) : '—'} />
-                        <DetailRow label="Stripe" value={c.stripe_customer_id || '—'} copy mono />
+                        <DetailRow label="Trial Ends" value={c.trial_ends_at ? formatDate(c.trial_ends_at) : 'None'} />
+                        <DetailRow label="Stripe" value={c.stripe_customer_id || 'None'} copy mono />
                       </div>
                       <div style={{ display: 'flex', gap: '0.5rem', marginTop: '1rem' }}>
                         <a href={`mailto:${c.email}`} style={{ flex: 1, padding: '0.6rem', background: '#ff6b35', color: '#fff', fontWeight: 700, borderRadius: 8, textDecoration: 'none', fontSize: '0.75rem', textAlign: 'center' }}>Email</a>

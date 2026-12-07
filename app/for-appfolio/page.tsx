@@ -9,12 +9,12 @@ import '../blog/blog.css'
 import '../landing.css'
 
 export const metadata = {
-  title: 'ReCapture for AppFolio — Push Leasing Prospects Into Your Pipeline',
+  title: 'ReCapture for AppFolio: Push Leasing Prospects Into Your Pipeline',
   description: 'AppFolio tracks submitted leasing inquiries. ReCapture captures the majority who start an inquiry and never finish. Push abandoned prospects into AppFolio in real-time via webhook.',
   keywords: 'AppFolio form abandonment, AppFolio lead recovery, AppFolio integration, multifamily lead capture, property management leasing forms, multifamily Zapier',
   alternates: { canonical: '/for-appfolio' },
   openGraph: {
-    title: 'ReCapture for AppFolio — Multifamily Lead Recovery',
+    title: 'ReCapture for AppFolio: Multifamily Lead Recovery',
     description: 'AppFolio tracks submitted inquiries. ReCapture catches the ones who start and never finish. Real-time webhook into your AppFolio pipeline.',
     url: 'https://www.userecapture.com/for-appfolio',
     siteName: 'ReCapture',
@@ -28,7 +28,7 @@ export const metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'ReCapture for AppFolio — Multifamily Lead Recovery',
+    title: 'ReCapture for AppFolio: Multifamily Lead Recovery',
     description: 'Most leasing inquiries never submit. ReCapture catches them and pushes them to AppFolio.',
     images: ['https://www.userecapture.com/api/og?title=ReCapture%20for%20AppFolio&eyebrow=AppFolio'],
   },
@@ -42,8 +42,8 @@ const SAMPLE_LEADS = [
 
 const FAQS: { question: string; answer: string }[] = [
   { question: "How does the AppFolio integration work?", answer: "Native integration via webhook. When someone abandons a leasing inquiry form, ReCapture creates a new Prospect in AppFolio with captured data (name, email, phone, property of interest, completed fields). The Prospect appears in your leasing pipeline immediately, ready for your team to follow up." },
-  { question: "Does this work for both residential and student housing?", answer: "Yes — works with any AppFolio property type (multifamily, student, single-family, condo association, commercial). The integration is identical regardless of vertical." },
-  { question: "Will abandoned leads appear in my AppFolio leasing reports?", answer: "Yes — abandoned-and-recovered Prospects flow into your standard leasing reports just like any other lead. We add a ReCapture-Recovery source tag so you can filter and track channel performance separately if you want." },
+  { question: "Does this work for both residential and student housing?", answer: "Yes: works with any AppFolio property type (multifamily, student, single-family, condo association, commercial). The integration is identical regardless of vertical." },
+  { question: "Will abandoned leads appear in my AppFolio leasing reports?", answer: "Yes, abandoned-and-recovered Prospects flow into your standard leasing reports just like any other lead. We add a ReCapture-Recovery source tag so you can filter and track channel performance separately if you want." },
 ]
 
 export default function ForAppFolio() {
@@ -52,7 +52,7 @@ export default function ForAppFolio() {
       <BlogNav />
       <ScrollReveal />
 
-      {/* HERO — two-column editorial. Text left, dashboard mockup right. */}
+      {/* HERO, two-column editorial. Text left, dashboard mockup right. */}
       <section className="hero-section" style={{ maxWidth: '1240px', margin: '0 auto', padding: '7rem 2rem 4rem' }}>
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1.1fr)', gap: '4rem', alignItems: 'center' }} className="hero-grid">
           <div>
@@ -63,7 +63,7 @@ export default function ForAppFolio() {
               AppFolio tracks the prospects who hit submit. We capture the leasing inquiries who didn't.
             </h1>
             <p className="hero-sub" style={{ fontSize: '1.0625rem', color: '#a1a1aa', lineHeight: 1.7, marginBottom: '2rem' }}>
-              Baymard Institute's research shows Baymard Institute puts form abandonment at 60-70%. AppFolio tracks the prospects who finish. ReCapture is the layer that captures the rest — and pushes them straight into AppFolio in real-time.
+              Baymard Institute's research shows Baymard Institute puts form abandonment at 60-70%. AppFolio tracks the prospects who finish. ReCapture is the layer that captures the rest, and pushes them straight into AppFolio in real-time.
             </p>
             <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
               <Link href="/signup?plan=pro" style={{ display: 'inline-block', background: '#ff6b35', color: '#0a0a0a', fontWeight: 700, padding: '0.875rem 1.75rem', borderRadius: '8px', textDecoration: 'none', fontSize: '0.95rem' }}>
@@ -89,10 +89,10 @@ export default function ForAppFolio() {
       {/* MAIN CONTENT BAND */}
       <div style={{ maxWidth: '720px', margin: '0 auto', padding: '2rem' }}>
 
-        {/* Section 01 — The problem */}
+        {/* Section 01, The problem */}
         <section className="reveal" style={{ marginBottom: '3rem' }}>
           <p style={{ fontSize: '0.7rem', fontWeight: 700, color: '#ff6b35', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: '0.75rem' }}>
-            01 — The problem
+            01 / The problem
           </p>
           <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff', marginBottom: '1.25rem', lineHeight: 1.25, letterSpacing: '-0.02em' }}>
             AppFolio is the lease. ReCapture is the catch.
@@ -105,18 +105,18 @@ export default function ForAppFolio() {
               The problem: Baymard Institute's 2024 research shows Baymard Institute puts form abandonment at 60-70%. AppFolio never sees those people. They show up in your site analytics as bounce-rate or unattributed traffic. Your ad budget paid for the click. The prospect disappeared. Your unit stays vacant.
             </p>
             <p>
-              ReCapture is the layer that captures them — before they leave the site. One script tag per client. The lead lands in their dashboard. Recovery via SMS or AI voice callback (beta) fires automatically.
+              ReCapture is the layer that captures them, before they leave the site. One script tag per client. The lead lands in their dashboard. Recovery via SMS or AI voice callback (beta) fires automatically.
             </p>
           </div>
         </section>
 
       </div>
 
-      {/* SECTION 02 — Full-width architectural stat scene */}
+      {/* SECTION 02, Full-width architectural stat scene */}
       <section className="reveal stat-band" style={{ background: '#0d0d0d', borderTop: '1px solid #1a1a1a', borderBottom: '1px solid #1a1a1a', padding: '5rem 2rem', margin: '2rem 0' }}>
         <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
           <p style={{ fontSize: '0.7rem', fontWeight: 700, color: '#ff6b35', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: '0.75rem' }}>
-            02 — The math
+            02 / The math
           </p>
           <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff', marginBottom: '3rem', lineHeight: 1.25, letterSpacing: '-0.02em', maxWidth: '720px' }}>
             Most leasing inquiries are abandoned. AppFolio only sees the rest.
@@ -140,7 +140,7 @@ export default function ForAppFolio() {
             </div>
             <div style={{ color: '#a1a1aa', lineHeight: 1.8, fontSize: '1rem' }}>
               <p>
-                For a multifamily portfolio with 200 units and ~800 monthly leasing inquiry starters across your site, that's roughly <strong style={{ color: '#fff' }}>500-560 abandoned inquiries per month</strong>. At a 10% recovery rate, a figure worth testing rather than assuming, you would be capturing <strong style={{ color: '#fff' }}>50-56 additional qualified prospects monthly</strong> — feeding the top of your AppFolio leasing pipeline with applicants who would otherwise have disappeared into your bounce rate.
+                For a multifamily portfolio with 200 units and ~800 monthly leasing inquiry starters across your site, that's roughly <strong style={{ color: '#fff' }}>500-560 abandoned inquiries per month</strong>. At a 10% recovery rate, a figure worth testing rather than assuming, you would be capturing <strong style={{ color: '#fff' }}>50-56 additional qualified prospects monthly</strong>, feeding the top of your AppFolio leasing pipeline with applicants who would otherwise have disappeared into your bounce rate.
               </p>
               <p>
                 ReCapture pushes captured prospects directly into AppFolio via webhook. One install on your leasing site, real-time sync, and your existing AppFolio prospect workflows fire as if the inquiry submitted normally. No automation rebuild, no migration, no platform switch.
@@ -156,24 +156,24 @@ export default function ForAppFolio() {
       {/* MAIN CONTENT BAND continues */}
       <div style={{ maxWidth: '720px', margin: '0 auto', padding: '2rem' }}>
 
-        {/* Section 03 — The recovery layer */}
+        {/* Section 03: The recovery layer */}
         <section className="reveal" style={{ marginBottom: '3rem', paddingTop: '2rem' }}>
           <p style={{ fontSize: '0.7rem', fontWeight: 700, color: '#ff6b35', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: '0.75rem' }}>
-            03 — The recovery layer
+            03 / The recovery layer
           </p>
           <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff', marginBottom: '1.25rem', lineHeight: 1.25, letterSpacing: '-0.02em' }}>
             Capture every visitor who started typing. Recover them in under five minutes.
           </h2>
           <div style={{ color: '#a1a1aa', lineHeight: 1.8, fontSize: '1rem', marginBottom: '2.5rem' }}>
             <p>
-              Drop the ReCapture tracker on your leasing site (works with AppFolio's built-in marketing sites, Knock, Rently, RentCafe, Funnel, or any custom builds). The moment a visitor types into a leasing inquiry form, we capture the field. If they leave without submitting, the prospect lands in your ReCapture dashboard, fires a webhook into AppFolio as a new prospect, an SMS fires to your leasing team, and Marissa — our AI voice concierge — places a callback within five minutes.
+              Drop the ReCapture tracker on your leasing site (works with AppFolio's built-in marketing sites, Knock, Rently, RentCafe, Funnel, or any custom builds). The moment a visitor types into a leasing inquiry form, we capture the field. If they leave without submitting, the prospect lands in your ReCapture dashboard, fires a webhook into AppFolio as a new prospect, an SMS fires to your leasing team, and Marissa (our AI voice concierge) places a callback within five minutes.
             </p>
             <p>
               Prospect webhook-routes into your existing AppFolio leasing pipeline and triggers your existing workflows. No re-platforming. No AppFolio replacement. Pure additive layer that captures the leases you were already losing to vacant units.
             </p>
           </div>
 
-          {/* The Marissa scene — editorial chat transcript */}
+          {/* The Marissa scene, editorial chat transcript */}
           <div style={{ background: '#0f0f0f', border: '1px solid #1a1a1a', borderRadius: '12px', overflow: 'hidden' }}>
             <div style={{ padding: '0.875rem 1.25rem', borderBottom: '1px solid #1a1a1a', display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: '#0a0a0a' }}>
               <div style={{ fontSize: '0.7rem', color: '#666', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 600 }}>
@@ -229,11 +229,11 @@ export default function ForAppFolio() {
 
       </div>
 
-      {/* SECTION 04 — Specifics 2x2 grid, full-width band */}
+      {/* SECTION 04: Specifics 2x2 grid, full-width band */}
       <section className="reveal specs-band" style={{ background: '#0d0d0d', borderTop: '1px solid #1a1a1a', borderBottom: '1px solid #1a1a1a', padding: '5rem 2rem', margin: '2rem 0' }}>
         <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
           <p style={{ fontSize: '0.7rem', fontWeight: 700, color: '#ff6b35', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: '0.75rem' }}>
-            04 — Built for AppFolio property managers
+            04 / Built for AppFolio property managers
           </p>
           <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff', marginBottom: '3rem', lineHeight: 1.25, letterSpacing: '-0.02em', maxWidth: '720px' }}>
             Real-time, AppFolio-native, no rebuild required.
@@ -291,13 +291,13 @@ export default function ForAppFolio() {
         </div>
       </section>
 
-      {/* MAIN CONTENT BAND continues — Pricing + closing */}
+      {/* MAIN CONTENT BAND continues, Pricing + closing */}
       <div style={{ maxWidth: '720px', margin: '0 auto', padding: '2rem' }}>
 
-        {/* Section 05 — Pricing */}
+        {/* Section 05, Pricing */}
         <section className="reveal" style={{ marginTop: '2rem', marginBottom: '3rem' }}>
           <p style={{ fontSize: '0.7rem', fontWeight: 700, color: '#ff6b35', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: '0.75rem' }}>
-            05 — Pricing
+            05 / Pricing
           </p>
           <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff', marginBottom: '1.25rem', lineHeight: 1.25, letterSpacing: '-0.02em' }}>
             Plans start at $397/mo. 7-day free trial.

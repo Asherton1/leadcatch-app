@@ -10,7 +10,7 @@ export default function StatsBar() {
         </p>
       </div>
 
-      {/* Supporting context stats — smaller, side-by-side below */}
+      {/* Supporting context stats: smaller, side-by-side below */}
       <div className="stats-hero-supporting">
         <div className="stats-hero-stat">
           <span className="stats-hero-stat-num">60–80%</span>

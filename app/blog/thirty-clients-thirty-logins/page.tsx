@@ -6,7 +6,7 @@ import '../blog.css'
 import '../../landing.css'
 
 const TITLE = 'Thirty Clients, Thirty Logins: Why Agencies Do Not Resell Software'
-const DESC = 'Most agencies would happily add a recurring revenue line. What stops them is not margin or interest — it is the operational weight of managing a tool across thirty client accounts. Here is what that actually costs, and what removes it.'
+const DESC = 'Most agencies would happily add a recurring revenue line. What stops them is not margin or interest: it is the operational weight of managing a tool across thirty client accounts. Here is what that actually costs, and what removes it.'
 const URL = 'https://www.userecapture.com/blog/thirty-clients-thirty-logins'
 const OG = 'https://www.userecapture.com/api/og?title=Thirty+Clients+Thirty+Logins&eyebrow=Blog'
 
@@ -96,7 +96,7 @@ export default function Post() {
           What changes the math is a single screen that answers the two questions an agency actually has: is this working across the book, and is anything on fire right now.
         </p>
         <p>
-          That means one login, not thirty. Every client in one view with the numbers that matter beside their name. A rolled-up total across the whole book, because that is the figure an agency principal reports on and the one they show a client when justifying the line item. And an alert when a specific client has something waiting &mdash; not a digest email nobody reads, but a visible flag on the screen they already have open.
+          That means one login, not thirty. Every client in one view with the numbers that matter beside their name. A rolled-up total across the whole book, because that is the figure an agency principal reports on and the one they show a client when justifying the line item. And an alert when a specific client has something waiting, not a digest email nobody reads, but a visible flag on the screen they already have open.
         </p>
         <p>
           The alert matters more than it sounds. The failure mode of a resold tool is not that it breaks. It is that it works, captures something valuable, and nobody acts on it in time. A screen that says <em>this client has three inquiries from the last two days that nobody has contacted</em> turns a passive dashboard into a work queue.
@@ -107,7 +107,7 @@ export default function Post() {
           There is a version of this argument that is purely about convenience, and it undersells the point.
         </p>
         <p>
-          An agency reselling a tool is not just adding revenue. They are taking on the risk that the tool makes them look bad &mdash; that a client pays for something, gets nothing visible from it, and blames the agency who recommended it. That risk is the real reason resale programs stall. Nobody wants to put their name on something they cannot see.
+          An agency reselling a tool is not just adding revenue. They are taking on the risk that the tool makes them look bad: that a client pays for something, gets nothing visible from it, and blames the agency who recommended it. That risk is the real reason resale programs stall. Nobody wants to put their name on something they cannot see.
         </p>
         <p>
           Visibility across the whole book is what makes it safe to recommend. If an agency can see at a glance which clients are getting value and which are not, they can intervene before a renewal conversation goes badly. That is worth more to them than the margin.

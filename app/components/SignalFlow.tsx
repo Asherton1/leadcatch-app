@@ -53,12 +53,12 @@ export default function SignalFlow() {
         <div className={'sf-leg' + (stage >= 1 ? ' in' : '')}>
           <span className="sf-key sf-key-sub" />
           <span className="sf-leg-n">32</span>
-          <span className="sf-leg-t">pressed submit &mdash; all your ad platforms ever see</span>
+          <span className="sf-leg-t">pressed submit: all your ad platforms ever see</span>
         </div>
         <div className={'sf-leg' + (stage >= 2 ? ' in' : '')}>
           <span className="sf-key sf-key-caught" />
           <span className="sf-leg-n">68</span>
-          <span className="sf-leg-t">started and left &mdash; captured, followed up, attributed</span>
+          <span className="sf-leg-t">started and left: captured, followed up, attributed</span>
         </div>
       </div>
 

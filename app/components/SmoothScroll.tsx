@@ -11,7 +11,7 @@ export default function SmoothScroll() {
 
   // Initialize Lenis once on mount
   useEffect(() => {
-    // Respect visitors who've asked their device to reduce motion —
+    // Respect visitors who've asked their device to reduce motion , 
     // they keep plain native scroll, no smoothing forced on them.
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 

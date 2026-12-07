@@ -91,7 +91,7 @@ export default function LiveVisitorsDemo() {
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
           <polyline points="20 6 9 17 4 12" />
         </svg>
-        Left without submitting — captured
+        Left without submitting, captured
       </div>
     </div>
   )

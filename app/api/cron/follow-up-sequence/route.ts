@@ -25,9 +25,9 @@ function followUp1Html(name: string) {
   const greeting = firstName ? 'Hi ' + firstName + ',' : 'Hi,'
   return '<div style="font-family:Inter,-apple-system,sans-serif;color:#333;max-width:600px;line-height:1.7;font-size:15px">' +
     '<p>' + greeting + '</p>' +
-    '<p>Following up on your demo request — wanted to make sure my last note didn\'t get buried.</p>' +
+    '<p>Following up on your demo request, wanted to make sure my last note didn\'t get buried.</p>' +
     '<p>If you\'re still curious about ReCapture, I\'d love to walk you through it on a quick 15-min call. We can pull up your site live, install the script in 60 seconds, and you\'ll see your first abandoned lead come through before we hang up.</p>' +
-    '<p>If now isn\'t the right time, no problem at all — just let me know and I\'ll stop pinging you.</p>' +
+    '<p>If now isn\'t the right time, no problem at all, just let me know and I\'ll stop pinging you.</p>' +
     '<p>Best,<br/>Ash<br/>Founder, ReCapture<br/><a href="https://userecapture.com" style="color:#ff6b35;text-decoration:none">userecapture.com</a></p>' +
     '</div>'
 }
@@ -37,9 +37,9 @@ function followUp2Html(name: string) {
   const greeting = firstName ? 'Hi ' + firstName + ',' : 'Hi,'
   return '<div style="font-family:Inter,-apple-system,sans-serif;color:#333;max-width:600px;line-height:1.7;font-size:15px">' +
     '<p>' + greeting + '</p>' +
-    '<p>Last note on this — I don\'t want to be the person who fills your inbox.</p>' +
+    '<p>Last note on this: I don\'t want to be the person who fills your inbox.</p>' +
     '<p>You signed up for a demo a couple weeks back and I haven\'t heard from you since. If timing or priorities shifted, totally understand.</p>' +
-    '<p>If you ever want to revisit, the door\'s open — 14-day trial is still available, no card required to start. Just reply to this email or head to <a href="https://userecapture.com" style="color:#ff6b35;text-decoration:none">userecapture.com</a>.</p>' +
+    '<p>If you ever want to revisit, the door\'s open: 14-day trial is still available, no card required to start. Just reply to this email or head to <a href="https://userecapture.com" style="color:#ff6b35;text-decoration:none">userecapture.com</a>.</p>' +
     '<p>Wishing you a strong quarter.</p>' +
     '<p>Ash<br/>Founder, ReCapture</p>' +
     '</div>'
@@ -98,7 +98,7 @@ export async function GET(req: Request) {
 
   if (fu2Demos) {
     for (const d of fu2Demos) {
-      const subject = 'Last note — your ReCapture demo'
+      const subject = 'Last note on your ReCapture demo'
       const html = followUp2Html(d.name)
       const res = await sendEmail(d.email, subject, html, RESEND_KEY)
       await supabase
@@ -111,7 +111,7 @@ export async function GET(req: Request) {
 
   if (results.length > 0) {
     const notifyHtml = '<div style="font-family:Inter,sans-serif;color:#333;font-size:14px"><p><strong>' + results.length + ' demo follow-ups sent:</strong></p>' + results.map(r => '<p>' + r + '</p>').join('') + '</div>'
-    await sendEmail('hello@userecapture.com', 'ReCapture demo follow-ups — ' + results.length + ' sent', notifyHtml, RESEND_KEY)
+    await sendEmail('hello@userecapture.com', 'ReCapture demo follow-ups: ' + results.length + ' sent', notifyHtml, RESEND_KEY)
   }
 
   return NextResponse.json({

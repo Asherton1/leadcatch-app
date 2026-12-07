@@ -6,11 +6,11 @@ import '../../landing.css'
 import Image from 'next/image'
 
 export const metadata = {
-  title: 'The $2M Intake Form: Why Law Firms Leak Their Best Cases Before the First Call — ReCapture Blog',
+  title: 'The $2M Intake Form: Why Law Firms Leak Their Best Cases Before the First Call | ReCapture Blog',
   description: 'Legal is the highest-stakes form-abandonment vertical in America. A single case is worth $50K to $5M. And the intake form is where firms lose them before the first conversation ever happens.',
   alternates: { canonical: '/blog/why-law-firms-leak-their-best-cases' },
   openGraph: {
-    title: 'The $2M Intake Form: Why Law Firms Leak Their Best Cases Before the First Call — ReCapture Blog',
+    title: 'The $2M Intake Form: Why Law Firms Leak Their Best Cases Before the First Call | ReCapture Blog',
     description: 'Legal is the highest-stakes form-abandonment vertical in America. A single case is worth $50K to $5M. And the intake form is where firms lose them before the first conversation ever happens.',
     url: 'https://www.userecapture.com/blog/why-law-firms-leak-their-best-cases',
     siteName: 'ReCapture',
@@ -24,7 +24,7 @@ export const metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'The $2M Intake Form: Why Law Firms Leak Their Best Cases Before the First Call — ReCapture Blog',
+    title: 'The $2M Intake Form: Why Law Firms Leak Their Best Cases Before the First Call | ReCapture Blog',
     description: 'Legal is the highest-stakes form-abandonment vertical in America. A single case is worth $50K to $5M.',
     images: ['https://www.userecapture.com/api/og?title=The+%242M+Intake+Form&eyebrow=Blog'],
   },
@@ -40,7 +40,7 @@ export default function Post() {
           __html: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'Article',
-            headline: 'The $2M Intake Form: Why Law Firms Leak Their Best Cases Before the First Call — ReCapture Blog',
+            headline: 'The $2M Intake Form: Why Law Firms Leak Their Best Cases Before the First Call | ReCapture Blog',
             description: 'Legal is the highest-stakes form-abandonment vertical in America. A single case is worth $50K to $5M. And the intake form is where firms lose them before the first conversation ever happens.',
             image: 'https://www.userecapture.com/api/og?title=The+%242M+Intake+Form&eyebrow=Blog',
             datePublished: '2026-07-30T00:00:00Z',
@@ -75,7 +75,7 @@ export default function Post() {
           <span className="blog-post-readtime">8 min read</span>
         </div>
         <h1>The $2M Intake Form: Why Law Firms Leak Their Best Cases Before the First Call</h1>
-        <p className="post-subtitle">Legal is the highest-stakes form-abandonment vertical in America. A single case is worth fifty thousand to five million dollars. And the intake form is exactly where firms lose their most valuable prospects — before the first phone call ever happens.</p>
+        <p className="post-subtitle">Legal is the highest-stakes form-abandonment vertical in America. A single case is worth fifty thousand to five million dollars. And the intake form is exactly where firms lose their most valuable prospects, before the first phone call ever happens.</p>
       </div>
 
       <div style={{ maxWidth: '720px', margin: '0 auto 2.25rem', padding: '0 2rem' }}>
@@ -105,7 +105,7 @@ export default function Post() {
 
         <p>She fills out the first four fields. Her husband walks in and asks about dinner. She closes the tab.</p>
 
-        <p>The next morning, that inquiry does not exist. Not in the firm&apos;s CRM. Not in any dashboard. Not in the intake coordinator&apos;s morning report. The paid search ad that brought her in worked exactly as designed. The landing page did its job. The firm even spent money to rank second on the exact query she typed. And she is gone — because a form asked her for seven fields on a Sunday night while her husband was hungry.</p>
+        <p>The next morning, that inquiry does not exist. Not in the firm&apos;s CRM. Not in any dashboard. Not in the intake coordinator&apos;s morning report. The paid search ad that brought her in worked exactly as designed. The landing page did its job. The firm even spent money to rank second on the exact query she typed. And she is gone, because a form asked her for seven fields on a Sunday night while her husband was hungry.</p>
 
         <p>That is a $250,000 to $2 million case that never entered the funnel.</p>
 
@@ -133,7 +133,7 @@ export default function Post() {
 
         <p>Take a mid-size personal injury firm running $30,000 a month in Google Ads and Facebook. Reasonable spend for a firm in a major metro. That media drives roughly 400 form starts a month on the intake form.</p>
 
-        <p>Industry data on high-consideration multi-field forms puts the abandonment rate at 55 to 70 percent. On legal intake forms specifically — which are longer and more emotionally loaded than average — the abandonment rate runs closer to 65 to 75 percent.</p>
+        <p>Industry data on high-consideration multi-field forms puts the abandonment rate at 55 to 70 percent. On legal intake forms specifically (which are longer and more emotionally loaded than average) the abandonment rate runs closer to 65 to 75 percent.</p>
 
         <p>Take the low end of that range at 65 percent. That means <strong>260 form starts per month never become submitted intakes.</strong> They do not appear anywhere in the firm&apos;s CRM. They do not generate a missed call. They do not become a callback list. They simply do not exist on paper.</p>
 
@@ -145,9 +145,9 @@ export default function Post() {
 
         <h2>What Recovery Actually Looks Like on a Legal Intake Form</h2>
 
-        <p>The mechanics are straightforward. A recovery layer watches every field on the intake form. The moment a prospect types their name, email, phone number, or case type — any partial data — the layer captures it server-side. If the prospect does not submit within a defined window, the recovery layer triggers a personalized re-engagement inside 60 seconds. A text message, an email, or in the higher-tier deployment, an AI voice callback that references the specific case type they started to describe.</p>
+        <p>The mechanics are straightforward. A recovery layer watches every field on the intake form. The moment a prospect types their name, email, phone number, or case type, any partial data, the layer captures it server-side. If the prospect does not submit within a defined window, the recovery layer triggers a personalized re-engagement inside 60 seconds. A text message, an email, or in the higher-tier deployment, an AI voice callback that references the specific case type they started to describe.</p>
 
-        <p>For the woman rear-ended on the tollway, that means her phone rings at 9:48 PM Sunday. A calm, non-pushy voice: &ldquo;Hi, we saw you started an inquiry with our firm and wanted to check if there is anything we can help you with. If this is not a good time, no worries — call us back whenever works.&rdquo; She takes the call. She is on the phone with an intake coordinator by 9:52 PM. The firm has her signed retainer by Tuesday.</p>
+        <p>For the woman rear-ended on the tollway, that means her phone rings at 9:48 PM Sunday. A calm, non-pushy voice: &ldquo;Hi, we saw you started an inquiry with our firm and wanted to check if there is anything we can help you with. If this is not a good time, no worries, call us back whenever works.&rdquo; She takes the call. She is on the phone with an intake coordinator by 9:52 PM. The firm has her signed retainer by Tuesday.</p>
 
         <p>For a family law inquiry that abandoned mid-form Sunday night, that means the prospect gets a compassionate text Monday morning: &ldquo;We saw you reached out over the weekend. Would a private consultation this week be helpful?&rdquo; That message is timed exactly when the prospect is at their desk, coffee in hand, ready to actually make the call they could not make Sunday night.</p>
 
@@ -175,7 +175,7 @@ export default function Post() {
 
         <h2>The Bottom Line</h2>
 
-        <p>Legal is the vertical where form abandonment costs the most and where recovery infrastructure pays back the fastest. Every firm running paid media against a multi-field intake form is watching cases evaporate before the intake coordinator ever knew they existed. The math on a single recovered case is so lopsided against the annual cost of recovery infrastructure that the question is not whether recovery is worth deploying — it is why the firm has not deployed it yet.</p>
+        <p>Legal is the vertical where form abandonment costs the most and where recovery infrastructure pays back the fastest. Every firm running paid media against a multi-field intake form is watching cases evaporate before the intake coordinator ever knew they existed. The math on a single recovered case is so lopsided against the annual cost of recovery infrastructure that the question is not whether recovery is worth deploying: it is why the firm has not deployed it yet.</p>
 
         <p>The woman rear-ended on the tollway is a real prospect. She exists in every legal funnel in America right now, and she abandons in the middle of the intake form because her husband walked in and asked about dinner. The firm that catches her by 9:48 PM Sunday wins the case. The firm that waits until Monday morning to check the inbox does not.</p>
 

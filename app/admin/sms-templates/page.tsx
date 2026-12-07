@@ -20,7 +20,7 @@ const TOPIC_INFO: Record<string, { label: string; description: string }> = {
   trial: { label: 'Trial', description: 'Sent when caller wants to start a free trial' },
   enterprise: { label: 'Enterprise', description: 'Sent when caller asks about multi-location/enterprise' },
   form_audit: { label: 'Form Audit', description: 'Sent when caller wants the free form audit' },
-  general: { label: 'General', description: 'Default — anything else / general info' },
+  general: { label: 'General', description: 'Default: anything else / general info' },
 }
 
 const MERGE_TAGS = [

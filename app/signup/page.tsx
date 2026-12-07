@@ -59,7 +59,7 @@ function SignupForm() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     if (!stripe || !elements) return
-    // BAA acknowledgment removed from Pro signup flow — BAAs are activated only on Enterprise contracts
+    // BAA acknowledgment removed from Pro signup flow, BAAs are activated only on Enterprise contracts
     setError(''); setCardError(''); setLoading(true)
     const { data, error: authErr } = await supabase.auth.signUp({
       email, password,
@@ -68,7 +68,7 @@ function SignupForm() {
     if (authErr) { setError(authErr.message); setLoading(false); return }
     const session = data.session
     const cardElement = elements.getElement(CardElement)
-    if (!cardElement) { setError('Card element not found — please refresh and try again.'); setLoading(false); return }
+    if (!cardElement) { setError('Card element not found, please refresh and try again.'); setLoading(false); return }
     const { paymentMethod, error: pmErr } = await stripe.createPaymentMethod({
       type: 'card', card: cardElement,
       billing_details: { name: `${firstName} ${lastName}`.trim(), email },
@@ -95,7 +95,7 @@ function SignupForm() {
         <button style={s.closeBtn} onClick={() => { if (typeof window !== 'undefined' && window.history.length > 1) router.back(); else router.push('/pricing') }}>✕</button>
         <div style={s.cardHeader}>
           <h1 style={s.title}>Create your account</h1>
-          <p style={s.subtitle}>Start your 7-day free trial — no charge today</p>
+          <p style={s.subtitle}>Start your 7-day free trial, no charge today</p>
         </div>
         <form onSubmit={handleSubmit} style={s.form} noValidate>
           <p style={s.sectionLabel}>Your Info</p>
@@ -158,7 +158,7 @@ function SignupForm() {
           <div style={s.trialBox}>
             <div style={s.trialBoxTop}>
               <span style={s.trialIcon}>Secure</span>
-              <span style={s.trialTitle}>Free Trial — No Charge Today</span>
+              <span style={s.trialTitle}>Free Trial, No Charge Today</span>
             </div>
             <p style={s.trialSub}>
               Plan: <strong style={s.trialAmount}>{planName}</strong> · Your card will be charged <strong style={s.trialAmount}>${planPrice}/month</strong> on <strong style={s.trialAmount}>{trialEndDate}</strong>. Cancel anytime before then and you won&apos;t be billed.

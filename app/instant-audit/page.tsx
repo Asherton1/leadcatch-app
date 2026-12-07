@@ -287,7 +287,7 @@ export default function InstantAuditPage() {
               <h2 className="ia-cta-headline">Let&apos;s get that revenue back.</h2>
               <p className="ia-cta-sub">
                 Book a free 15-minute Recovery Strategy Session. I&apos;ll show you exactly which
-                leads you&apos;re losing and the fastest way to recover them &mdash; no pitch, just the plan.
+                leads you&apos;re losing and the fastest way to recover them: no pitch, just the plan.
               </p>
               <a className="ia-cta-btn" href={CAL_LINK} target="_blank" rel="noopener noreferrer">
                 Book My Recovery Session

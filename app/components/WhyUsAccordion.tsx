@@ -84,7 +84,7 @@ function LeadScoringMockup() {
   const leads = [
     { name: 'Sarah Martinez', email: 'sarah@gmail.com', score: 82, label: 'Hot', color: '#ef4444', service: 'Botox + Filler', fields: '4/5', time: '0:38s' },
     { name: 'James Cooper', email: 'jcooper@yahoo.com', score: 55, label: 'Warm', color: '#f59e0b', service: 'Consultation', fields: '3/5', time: '0:22s' },
-    { name: 'Unknown', email: 'No contact info', score: 15, label: 'Cold', color: '#6b7280', service: '—', fields: '1/5', time: '0:04s' },
+    { name: 'Unknown', email: 'No contact info', score: 15, label: 'Cold', color: '#6b7280', service: 'None', fields: '1/5', time: '0:04s' },
   ]
 
   return (

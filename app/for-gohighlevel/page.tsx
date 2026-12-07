@@ -8,12 +8,12 @@ import '../blog/blog.css'
 import '../landing.css'
 
 export const metadata = {
-  title: 'ReCapture for GoHighLevel Agencies — Form Abandonment Recovery Add-On',
+  title: 'ReCapture for GoHighLevel Agencies: Form Abandonment Recovery Add-On',
   description: 'GoHighLevel captures submitted leads. ReCapture captures the 60-70% who never submit. Add form abandonment recovery to any GHL client site with one script tag.',
   keywords: 'GoHighLevel form abandonment, GHL lead recovery, GoHighLevel add-on, HighLevel partial form capture, GHL agency tools',
   alternates: { canonical: '/for-gohighlevel' },
   openGraph: {
-    title: 'ReCapture for GoHighLevel — Form Abandonment Recovery Add-On',
+    title: 'ReCapture for GoHighLevel: Form Abandonment Recovery Add-On',
     description: 'GoHighLevel captures submitted leads. ReCapture captures the 60-70% who never submit. One script tag, any GHL client site.',
     url: 'https://www.userecapture.com/for-gohighlevel',
     siteName: 'ReCapture',
@@ -27,7 +27,7 @@ export const metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'ReCapture for GoHighLevel — Form Abandonment Recovery Add-On',
+    title: 'ReCapture for GoHighLevel: Form Abandonment Recovery Add-On',
     description: 'GHL captures submits. ReCapture catches the 60-70% who never finish. One script tag.',
     images: ['https://www.userecapture.com/api/og?title=ReCapture%20for%20GoHighLevel&eyebrow=GoHighLevel'],
   },
@@ -45,7 +45,7 @@ export default function ForGoHighLevel() {
       <BlogNav />
       <ScrollReveal />
 
-      {/* HERO — two-column editorial. Text left, dashboard mockup right. */}
+      {/* HERO, two-column editorial. Text left, dashboard mockup right. */}
       <section className="hero-section" style={{ maxWidth: '1240px', margin: '0 auto', padding: '7rem 2rem 4rem' }}>
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1.1fr)', gap: '4rem', alignItems: 'center' }} className="hero-grid">
           <div>
@@ -56,7 +56,7 @@ export default function ForGoHighLevel() {
               GHL captures submitted leads. We get the 60-70% who never hit submit.
             </h1>
             <p className="hero-sub" style={{ fontSize: '1.0625rem', color: '#a1a1aa', lineHeight: 1.7, marginBottom: '2rem' }}>
-              Baymard Institute's research shows Baymard Institute puts form abandonment at 60-70%. GoHighLevel only sees the 30-40% who finished. ReCapture is the layer that captures the rest — deployable across every GHL client site you manage.
+              Baymard Institute's research shows Baymard Institute puts form abandonment at 60-70%. GoHighLevel only sees the 30-40% who finished. ReCapture is the layer that captures the rest, deployable across every GHL client site you manage.
             </p>
             <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
               <Link href="/signup?plan=pro" style={{ display: 'inline-block', background: '#ff6b35', color: '#0a0a0a', fontWeight: 700, padding: '0.875rem 1.75rem', borderRadius: '8px', textDecoration: 'none', fontSize: '0.95rem' }}>
@@ -82,10 +82,10 @@ export default function ForGoHighLevel() {
       {/* MAIN CONTENT BAND */}
       <div style={{ maxWidth: '720px', margin: '0 auto', padding: '2rem' }}>
 
-        {/* Section 01 — The problem */}
+        {/* Section 01, The problem */}
         <section className="reveal" style={{ marginBottom: '3rem' }}>
           <p style={{ fontSize: '0.7rem', fontWeight: 700, color: '#ff6b35', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: '0.75rem' }}>
-            01 — The problem
+            01 / The problem
           </p>
           <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff', marginBottom: '1.25rem', lineHeight: 1.25, letterSpacing: '-0.02em' }}>
             GHL is the close. ReCapture is the catch.
@@ -98,18 +98,18 @@ export default function ForGoHighLevel() {
               The problem: Baymard Institute's 2024 research shows Baymard Institute puts form abandonment at 60-70%. GHL never sees those people. They show up in your client's analytics as bounce-rate or unattributed traffic. Your client paid for the click. The lead disappeared into a black hole.
             </p>
             <p>
-              ReCapture is the layer that captures them — before they leave the site. One script tag per client. The lead lands in their dashboard. Recovery via SMS or AI voice callback (beta) fires automatically.
+              ReCapture is the layer that captures them, before they leave the site. One script tag per client. The lead lands in their dashboard. Recovery via SMS or AI voice callback (beta) fires automatically.
             </p>
           </div>
         </section>
 
       </div>
 
-      {/* SECTION 02 — Full-width architectural stat scene */}
+      {/* SECTION 02, Full-width architectural stat scene */}
       <section className="reveal stat-band" style={{ background: '#0d0d0d', borderTop: '1px solid #1a1a1a', borderBottom: '1px solid #1a1a1a', padding: '5rem 2rem', margin: '2rem 0' }}>
         <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
           <p style={{ fontSize: '0.7rem', fontWeight: 700, color: '#ff6b35', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: '0.75rem' }}>
-            02 — The math
+            02 / The math
           </p>
           <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff', marginBottom: '3rem', lineHeight: 1.25, letterSpacing: '-0.02em', maxWidth: '720px' }}>
             Baymard Institute puts form abandonment at 60-70%. GHL only sees the rest.
@@ -149,24 +149,24 @@ export default function ForGoHighLevel() {
       {/* MAIN CONTENT BAND continues */}
       <div style={{ maxWidth: '720px', margin: '0 auto', padding: '2rem' }}>
 
-        {/* Section 03 — The recovery layer */}
+        {/* Section 03: The recovery layer */}
         <section className="reveal" style={{ marginBottom: '3rem', paddingTop: '2rem' }}>
           <p style={{ fontSize: '0.7rem', fontWeight: 700, color: '#ff6b35', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: '0.75rem' }}>
-            03 — The recovery layer
+            03 / The recovery layer
           </p>
           <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff', marginBottom: '1.25rem', lineHeight: 1.25, letterSpacing: '-0.02em' }}>
             Capture every visitor who started typing. Recover them in under five minutes.
           </h2>
           <div style={{ color: '#a1a1aa', lineHeight: 1.8, fontSize: '1rem', marginBottom: '2.5rem' }}>
             <p>
-              Drop the ReCapture tracker on any GHL client site (or any other CMS — we don't care). The moment a visitor types into a form on the site, we capture the field. If they leave without submitting, the lead lands in your ReCapture dashboard, an SMS fires to whatever number is configured, and Marissa — our AI voice concierge — places a callback within five minutes.
+              Drop the ReCapture tracker on any GHL client site (or any other CMS, we don't care). The moment a visitor types into a form on the site, we capture the field. If they leave without submitting, the lead lands in your ReCapture dashboard, an SMS fires to whatever number is configured, and Marissa (our AI voice concierge) places a callback within five minutes.
             </p>
             <p>
               Lead can be webhook-routed into the existing GHL CRM and workflow your client already uses. No re-platforming. No GHL replacement. Pure additive layer.
             </p>
           </div>
 
-          {/* The Marissa scene — editorial chat transcript */}
+          {/* The Marissa scene, editorial chat transcript */}
           <div style={{ background: '#0f0f0f', border: '1px solid #1a1a1a', borderRadius: '12px', overflow: 'hidden' }}>
             <div style={{ padding: '0.875rem 1.25rem', borderBottom: '1px solid #1a1a1a', display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: '#0a0a0a' }}>
               <div style={{ fontSize: '0.7rem', color: '#666', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 600 }}>
@@ -222,11 +222,11 @@ export default function ForGoHighLevel() {
 
       </div>
 
-      {/* SECTION 04 — Specifics 2x2 grid, full-width band */}
+      {/* SECTION 04: Specifics 2x2 grid, full-width band */}
       <section className="reveal specs-band" style={{ background: '#0d0d0d', borderTop: '1px solid #1a1a1a', borderBottom: '1px solid #1a1a1a', padding: '5rem 2rem', margin: '2rem 0' }}>
         <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
           <p style={{ fontSize: '0.7rem', fontWeight: 700, color: '#ff6b35', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: '0.75rem' }}>
-            04 — Built for GoHighLevel agencies
+            04 / Built for GoHighLevel agencies
           </p>
           <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff', marginBottom: '3rem', lineHeight: 1.25, letterSpacing: '-0.02em', maxWidth: '720px' }}>
             White-label, multi-client, GHL-native.
@@ -284,13 +284,13 @@ export default function ForGoHighLevel() {
         </div>
       </section>
 
-      {/* MAIN CONTENT BAND continues — Pricing + closing */}
+      {/* MAIN CONTENT BAND continues, Pricing + closing */}
       <div style={{ maxWidth: '720px', margin: '0 auto', padding: '2rem' }}>
 
-        {/* Section 05 — Pricing */}
+        {/* Section 05, Pricing */}
         <section className="reveal" style={{ marginTop: '2rem', marginBottom: '3rem' }}>
           <p style={{ fontSize: '0.7rem', fontWeight: 700, color: '#ff6b35', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: '0.75rem' }}>
-            05 — Pricing
+            05 / Pricing
           </p>
           <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff', marginBottom: '1.25rem', lineHeight: 1.25, letterSpacing: '-0.02em' }}>
             Plans start at $397/mo. 7-day free trial.

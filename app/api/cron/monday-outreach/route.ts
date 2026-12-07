@@ -13,7 +13,7 @@ export async function GET(request: NextRequest) {
     {
       to: 'communications@mintdentistry.com',
       cc: 'jennifersgrillo@mintdentistry.com',
-      subject: 'From your neighbor in Harwood — quick question about your online forms',
+      subject: 'From your neighbor in Harwood: quick question about your online forms',
       body: `<div style="font-family: Arial, sans-serif; font-size: 14px; color: #333; line-height: 1.7;">
 <p>Hi there,</p>
 

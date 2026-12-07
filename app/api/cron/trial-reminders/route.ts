@@ -57,7 +57,7 @@ function trialReminderHtml(firstName: string, trialEndDateLong: string, plan: st
     <h1 style="margin:0;font-size:30px;font-weight:700;color:#fff;letter-spacing:-0.5px;line-height:1.2;">Your trial ends ${trialEndDateLong}.</h1>
   </td></tr>
   <tr><td style="color:#aaa;font-size:16px;line-height:1.7;padding:0 0 56px 0;">
-    Hi ${firstName} &mdash; here's what ReCapture has captured for you so far.
+    Hi ${firstName}, here's what ReCapture has captured for you so far.
   </td></tr>
 
   <tr><td style="font-size:11px;color:#ff6b35;text-transform:uppercase;letter-spacing:1.5px;padding:0 0 16px 0;font-weight:700;">Your Trial Performance</td></tr>
@@ -120,7 +120,7 @@ function trialReminderHtml(firstName: string, trialEndDateLong: string, plan: st
 
   <tr><td style="padding:0 0 48px 0;">
     <p style="margin:0;font-size:14px;color:#888;line-height:1.7;">
-      Questions or need to make changes? Just reply to this email &mdash; I read every message.
+      Questions or need to make changes? Just reply to this email: I read every message.
     </p>
   </td></tr>
 
@@ -187,7 +187,7 @@ export async function GET(req: Request) {
       const planLabel = c.plan === 'essentials' ? 'Essentials' : 'Pro'
       const planPrice = c.plan === 'essentials' ? 197 : 397
 
-      const subject = `Your ReCapture trial ends ${new Date(c.trial_ends_at).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })} — here's what you've captured`
+      const subject = `Your ReCapture trial ends ${new Date(c.trial_ends_at).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}, here's what you've captured`
       const html = trialReminderHtml(firstName, trialEndDateLong, planLabel, planPrice, totalLeads, atRisk, recovered, saved)
 
       const res = await sendEmail(c.email, subject, html, RESEND_KEY)
@@ -201,7 +201,7 @@ export async function GET(req: Request) {
 
   if (results.length > 0) {
     const notifyHtml = '<div style="font-family:Inter,sans-serif;color:#333;font-size:14px"><p><strong>' + results.length + ' trial reminders sent:</strong></p>' + results.map(r => '<p>' + r + '</p>').join('') + '</div>'
-    await sendEmail('hello@userecapture.com', 'ReCapture trial reminders — ' + results.length + ' sent', notifyHtml, RESEND_KEY)
+    await sendEmail('hello@userecapture.com', 'ReCapture trial reminders: ' + results.length + ' sent', notifyHtml, RESEND_KEY)
   }
 
   return NextResponse.json({

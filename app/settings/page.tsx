@@ -852,7 +852,7 @@ export default function SettingsPage() {
                 <div className="settings-field">
                   <label className="settings-label">Test Event Code <span style={{ color: "#666", fontWeight: 400 }}>(optional)</span></label>
                   <input type="text" className="settings-input" value={settings.meta_test_event_code ?? ""} onChange={e => update("meta_test_event_code", e.target.value)} placeholder="TEST12345" />
-                  <span className="settings-hint">Use only while testing — leave blank in production</span>
+                  <span className="settings-hint">Use only while testing, leave blank in production</span>
                 </div>
                 <div className="settings-field">
                   <label className="settings-label">Ad Account ID <span style={{ color: "#666", fontWeight: 400 }}>(optional)</span></label>

@@ -115,7 +115,7 @@ export default function FamilyLawROI() {
   useEffect(() => {
     const v = videoRef.current
     if (!v) return
-    // Skip video entirely on mobile — saves data and battery
+    // Skip video entirely on mobile, saves data and battery
     if (window.matchMedia('(max-width: 820px)').matches) return
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     let dir = 1
@@ -228,7 +228,7 @@ export default function FamilyLawROI() {
                 </div>
               </div>
               <p className="flr-leak-note">
-                These inquiries never reach the CRM. No missed call, no callback list, no record — they simply do not exist on paper.
+                These inquiries never reach the CRM. No missed call, no callback list, no record: they simply do not exist on paper.
               </p>
             </div>
           </section>

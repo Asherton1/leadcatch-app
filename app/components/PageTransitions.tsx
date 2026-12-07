@@ -15,7 +15,7 @@ export default function PageTransitions() {
       if (!href || href.startsWith('http') || href.startsWith('mailto') || href.startsWith('tel') || href.startsWith('#')) return
       if (link.getAttribute('target') === '_blank') return
       
-      // Internal link — add transition
+      // Internal link, add transition
       e.preventDefault()
       
       const landing = document.querySelector('.landing')

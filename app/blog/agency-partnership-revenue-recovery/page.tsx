@@ -6,11 +6,11 @@ import '../../landing.css'
 import Image from 'next/image'
 
 export const metadata = {
-  title: 'Why the Best Agencies Are Adding Revenue Recovery to Their Retainer Structures — ReCapture Blog',
+  title: 'Why the Best Agencies Are Adding Revenue Recovery to Their Retainer Structures | ReCapture Blog',
   description: 'The strongest boutique marketing agencies are quietly adding a new revenue layer to their client relationships. Here is why form-abandonment recovery is the differentiator that separates project shops from long-term partners.',
   alternates: { canonical: '/blog/agency-partnership-revenue-recovery' },
   openGraph: {
-    title: 'Why the Best Agencies Are Adding Revenue Recovery to Their Retainer Structures — ReCapture Blog',
+    title: 'Why the Best Agencies Are Adding Revenue Recovery to Their Retainer Structures | ReCapture Blog',
     description: 'The strongest boutique marketing agencies are quietly adding a new revenue layer to their client relationships. Here is why form-abandonment recovery is the differentiator that separates project shops from long-term partners.',
     url: 'https://www.userecapture.com/blog/agency-partnership-revenue-recovery',
     siteName: 'ReCapture',
@@ -24,7 +24,7 @@ export const metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Why the Best Agencies Are Adding Revenue Recovery to Their Retainer Structures — ReCapture Blog',
+    title: 'Why the Best Agencies Are Adding Revenue Recovery to Their Retainer Structures | ReCapture Blog',
     description: 'The strongest boutique marketing agencies are quietly adding a new revenue layer to their client relationships.',
     images: ['https://www.userecapture.com/api/og?title=Why+the+Best+Agencies+Are+Adding+Revenue+Recovery&eyebrow=Blog'],
   },
@@ -40,7 +40,7 @@ export default function Post() {
           __html: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'Article',
-            headline: 'Why the Best Agencies Are Adding Revenue Recovery to Their Retainer Structures — ReCapture Blog',
+            headline: 'Why the Best Agencies Are Adding Revenue Recovery to Their Retainer Structures | ReCapture Blog',
             description: 'The strongest boutique marketing agencies are quietly adding a new revenue layer to their client relationships. Here is why form-abandonment recovery is the differentiator that separates project shops from long-term partners.',
             image: 'https://www.userecapture.com/api/og?title=Why+the+Best+Agencies+Are+Adding+Revenue+Recovery&eyebrow=Blog',
             datePublished: '2026-07-17T00:00:00Z',
@@ -75,7 +75,7 @@ export default function Post() {
           <span className="blog-post-readtime">8 min read</span>
         </div>
         <h1>Why the Best Agencies Are Adding Revenue Recovery to Their Retainer Structures</h1>
-        <p className="post-subtitle">There is a quiet shift happening at the top of the boutique agency market. The shops that used to compete on creative are now competing on measurable revenue outcomes their clients can attribute directly to the partnership — and form-abandonment recovery is the layer making it possible.</p>
+        <p className="post-subtitle">There is a quiet shift happening at the top of the boutique agency market. The shops that used to compete on creative are now competing on measurable revenue outcomes their clients can attribute directly to the partnership, and form-abandonment recovery is the layer making it possible.</p>
       </div>
 
       <div style={{ position: 'relative', width: '100%', height: '400px', borderRadius: '12px', overflow: 'hidden', margin: '0 0 2rem 0' }}>
@@ -85,7 +85,7 @@ export default function Post() {
       <div className="blog-post-divider"><hr /></div>
 
       <div className="blog-post-body">
-        <p>The boutique marketing agency business has quietly changed shape over the last three years. The shops that used to compete on brand, creative, and campaign work are increasingly finding themselves in a different conversation with their clients — one where "how did the paid media perform" has been replaced by "what did the paid media actually recover in revenue."</p>
+        <p>The boutique marketing agency business has quietly changed shape over the last three years. The shops that used to compete on brand, creative, and campaign work are increasingly finding themselves in a different conversation with their clients: one where "how did the paid media perform" has been replaced by "what did the paid media actually recover in revenue."</p>
 
         <p>That shift is being driven by a specific truth most agencies do not want to say out loud: the client&apos;s biggest lead-generation problem is not the front of the funnel. It is the middle. And the middle is where recovery infrastructure lives.</p>
 
@@ -95,7 +95,7 @@ export default function Post() {
 
         <p>And then the client asks a question that no dashboard answers cleanly: <em>why isn&apos;t this converting into more inquiries?</em></p>
 
-        <p>The agency&apos;s answer, historically, has been one of four things. It is a seasonality issue. The market is soft. The buyer is being more selective. Or — most awkwardly — the client&apos;s in-house sales team is not following up fast enough.</p>
+        <p>The agency&apos;s answer, historically, has been one of four things. It is a seasonality issue. The market is soft. The buyer is being more selective. Or, most awkwardly, the client&apos;s in-house sales team is not following up fast enough.</p>
 
         <p>None of those answers is satisfying. And all four of them share a common structural problem: they assume the agency&apos;s job ends the moment the buyer clicks through to the inquiry form. Whatever happens after that is somebody else&apos;s responsibility.</p>
 
@@ -103,23 +103,23 @@ export default function Post() {
 
         <h2>The Real Leak Is at the Form, Not the Ad</h2>
 
-        <p>Industry data on form completion rates is consistently uncomfortable. Across high-consideration verticals — luxury residential, hospitality, senior living, private club membership — abandonment rates on multi-field inquiry forms routinely run 55 to 70 percent. That means for every 10 buyers your paid media successfully drives to the sales gallery form, six or seven of them start filling it out and never finish.</p>
+        <p>Industry data on form completion rates is consistently uncomfortable. Across high-consideration verticals (luxury residential, hospitality, senior living, private club membership) abandonment rates on multi-field inquiry forms routinely run 55 to 70 percent. That means for every 10 buyers your paid media successfully drives to the sales gallery form, six or seven of them start filling it out and never finish.</p>
 
         <p>Those six or seven buyers are invisible to the client. They do not appear in the CRM. They do not generate a missed call. They do not send an email. To the client&apos;s sales team, they simply do not exist.</p>
 
-        <p>Except they do exist. And what makes them particularly costly is that they are the highest-intent visitors your paid media brought in. They were engaged enough to click through. They were interested enough to start the form. They had already entered their name — sometimes their phone number, sometimes their preferred floor plan or move-in timing — before something interrupted them and they closed the tab.</p>
+        <p>Except they do exist. And what makes them particularly costly is that they are the highest-intent visitors your paid media brought in. They were engaged enough to click through. They were interested enough to start the form. They had already entered their name (sometimes their phone number, sometimes their preferred floor plan or move-in timing) before something interrupted them and they closed the tab.</p>
 
         <p>The agency reporting says the paid media worked. The client&apos;s CRM says nothing happened. Both are technically right. And in that gap is the exact revenue leak your best clients would pay a premium to close.</p>
 
         <h2>What Recovery Actually Looks Like at the Agency Level</h2>
 
-        <p>Form-abandonment recovery is not a new concept in e-commerce. Shopify stores have been doing it for a decade — the abandoned cart email is table stakes. What has changed recently is that the same technical infrastructure now works for lead-generation forms at high-consideration price points, and it works exceptionally well.</p>
+        <p>Form-abandonment recovery is not a new concept in e-commerce. Shopify stores have been doing it for a decade: the abandoned cart email is table stakes. What has changed recently is that the same technical infrastructure now works for lead-generation forms at high-consideration price points, and it works exceptionally well.</p>
 
-        <p>The mechanics are simple. A recovery layer watches every form on the site. The moment a visitor starts typing into any field — name, email, phone, floor plan interest, timeline — that partial data is captured server-side. If the visitor does not submit within a defined window, the recovery layer triggers a personalized re-engagement inside sixty seconds: a text, an email, or an AI voice callback that references what the buyer was researching.</p>
+        <p>The mechanics are simple. A recovery layer watches every form on the site. The moment a visitor starts typing into any field (name, email, phone, floor plan interest, timeline) that partial data is captured server-side. If the visitor does not submit within a defined window, the recovery layer triggers a personalized re-engagement inside sixty seconds: a text, an email, or an AI voice callback that references what the buyer was researching.</p>
 
-        <p>For a luxury real estate brokerage, that means the buyer who abandoned at 8:47 PM Sunday hears from someone at 8:48 PM Sunday — while the buyer is still in the tab, still interested, still deciding between your client&apos;s listing and one comparable address down the street.</p>
+        <p>For a luxury real estate brokerage, that means the buyer who abandoned at 8:47 PM Sunday hears from someone at 8:48 PM Sunday, while the buyer is still in the tab, still interested, still deciding between your client&apos;s listing and one comparable address down the street.</p>
 
-        <p>For a senior living community, it means the adult child who started researching a memory care option for a parent at 10 PM Wednesday gets a thoughtful, non-intrusive follow-up first thing Thursday morning — before they resume the same research across two other communities.</p>
+        <p>For a senior living community, it means the adult child who started researching a memory care option for a parent at 10 PM Wednesday gets a thoughtful, non-intrusive follow-up first thing Thursday morning, before they resume the same research across two other communities.</p>
 
         <p>For a pre-construction condo sales gallery, it means the buyer who abandoned mid-inquiry on "preferred unit size" gets a call the same evening from someone who can walk them through the two floor plans at their price point.</p>
 

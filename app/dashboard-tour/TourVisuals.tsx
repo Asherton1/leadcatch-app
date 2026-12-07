@@ -207,7 +207,7 @@ export function PipelineBands() {
   ]
   return (
     <div className="tv-frame" ref={ref}>
-      <div className="tv-frame-title">Pipeline at Risk &mdash; by intent</div>
+      <div className="tv-frame-title">Pipeline at Risk by intent</div>
       {bands.map((b, i) => (
         <div className="tv-band" key={b.label}>
           <div className="tv-band-head">
@@ -400,7 +400,7 @@ export function AgencyConsole() {
             <span className="tv-ac-stat">{c.captured}</span>
             <span className="tv-ac-stat">{c.signals}</span>
             <span className="tv-ac-wait">
-              {c.waiting > 0 ? `${c.waiting} waiting` : '—'}
+              {c.waiting > 0 ? `${c.waiting} waiting` : 'None'}
             </span>
           </div>
         ))}
@@ -443,7 +443,7 @@ export function ChannelAttribution() {
       ))}
 
       <div className="tv-att-foot">
-        Paid rows include people who started a form and never submitted &mdash; inquiries
+        Paid rows include people who started a form and never submitted, inquiries
         no campaign report you receive today accounts for.
       </div>
     </div>

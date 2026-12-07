@@ -32,7 +32,7 @@ export default function DemoMobileStatusBar({ hasStarted, status, completed, tot
               {!hasStarted ? 'Live Tracking' : (isAbandoned ? 'Abandoned' : 'Capturing')}
             </span>
             <span className="dmb-sublabel">
-              {!hasStarted ? 'Start typing — data appears here' : (fields.name.trim() || 'Unknown visitor')}
+              {!hasStarted ? 'Start typing, data appears here' : (fields.name.trim() || 'Unknown visitor')}
             </span>
           </div>
         </div>

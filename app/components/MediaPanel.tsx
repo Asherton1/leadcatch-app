@@ -58,7 +58,7 @@ export default function MediaPanel() {
         </div>
         <span className="mp-divider" aria-hidden="true" />
         <div className="mp-stat">
-          <span className="mp-stat-num">${conv > 0 ? Math.round(total / conv).toLocaleString() : '—'}</span>
+          <span className="mp-stat-num">${conv > 0 ? Math.round(total / conv).toLocaleString() : 'None'}</span>
           <span className="mp-stat-label">Cost per conversion</span>
         </div>
       </div>

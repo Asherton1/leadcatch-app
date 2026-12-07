@@ -39,7 +39,7 @@ function firstLeadHtml(params: FirstLeadParams): string {
     '</td></tr>',
 
     '<tr><td style="color:#aaa;font-size:15px;line-height:1.7;padding:0 0 32px 0;">',
-    greeting + ' ReCapture just captured your first abandoned lead. This is the moment everything is built around &mdash; someone started filling out a form on your site, did not complete it, and would have been invisible to you. Now you have their info.',
+    greeting + ' ReCapture just captured your first abandoned lead. This is the moment everything is built around: someone started filling out a form on your site, did not complete it, and would have been invisible to you. Now you have their info.',
     '</td></tr>',
 
     '<tr><td style="font-size:11px;color:#ff6b35;text-transform:uppercase;letter-spacing:1.5px;padding:0 0 12px 0;font-weight:700;">The Lead</td></tr>',

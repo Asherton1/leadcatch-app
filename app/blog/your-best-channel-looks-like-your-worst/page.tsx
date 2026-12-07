@@ -6,7 +6,7 @@ import '../blog.css'
 import '../../landing.css'
 
 const TITLE = 'Your Best Channel Might Look Like Your Worst One'
-const DESC = 'Attribution reports count submissions. So the channels that produce careful, high-consideration prospects score worse than the ones producing impulsive clicks — and businesses defund the channel that was actually working.'
+const DESC = 'Attribution reports count submissions. So the channels that produce careful, high-consideration prospects score worse than the ones producing impulsive clicks, and businesses defund the channel that was actually working.'
 const URL = 'https://www.userecapture.com/blog/your-best-channel-looks-like-your-worst'
 const OG = 'https://www.userecapture.com/api/og?title=Your+Best+Channel+Might+Look+Like+Your+Worst&eyebrow=Blog'
 
@@ -59,7 +59,7 @@ export default function Post() {
           <span className="blog-post-readtime">6 min read</span>
         </div>
         <h1>Your Best Channel Might Look Like Your Worst One</h1>
-        <p className="post-subtitle">Every attribution report you have ever read counts submissions. That sounds neutral until you notice what it does to channels that attract careful, expensive, slow-moving buyers &mdash; the ones who think before they type, and often stop halfway.</p>
+        <p className="post-subtitle">Every attribution report you have ever read counts submissions. That sounds neutral until you notice what it does to channels that attract careful, expensive, slow-moving buyers: the ones who think before they type, and often stop halfway.</p>
       </div>
 
       <div style={{ position: 'relative', width: '100%', height: '400px', borderRadius: '12px', overflow: 'hidden', margin: '0 0 2rem 0' }}>
@@ -76,7 +76,7 @@ export default function Post() {
           Campaign A sends four hundred people to your site. Twelve submit the form. Campaign B sends four hundred people. Six submit. Any dashboard you open will tell you Campaign A is twice as good, and any sensible marketer will shift budget accordingly.
         </p>
         <p>
-          Now add the part nobody measures. Campaign A produced twenty people who started the form and left. Campaign B produced ninety. Same four hundred visitors, and one campaign generated more than four times as much demonstrated interest &mdash; none of which appears anywhere.
+          Now add the part nobody measures. Campaign A produced twenty people who started the form and left. Campaign B produced ninety. Same four hundred visitors, and one campaign generated more than four times as much demonstrated interest, none of which appears anywhere.
         </p>
 
         <h2>Why this is systematic, not occasional</h2>
@@ -98,7 +98,7 @@ export default function Post() {
           Budget follows the numbers, so the channel producing thoughtful prospects gets cut and the one producing quick clicks gets scaled. Six months later lead volume is up and close rate is down, and nobody can point to the decision that caused it.
         </p>
         <p>
-          The ad platforms compound it. Meta and Google optimise on the conversions you report. If your reported conversions skew toward impulsive submitters, the algorithm goes and finds more people like them. The bias does not just sit in a spreadsheet &mdash; it gets baked into who sees your ads next month.
+          The ad platforms compound it. Meta and Google optimise on the conversions you report. If your reported conversions skew toward impulsive submitters, the algorithm goes and finds more people like them. The bias does not just sit in a spreadsheet: it gets baked into who sees your ads next month.
         </p>
         <p>
           None of this involves anyone making a mistake. Every step is defensible. The premise underneath was just wrong.
@@ -106,7 +106,7 @@ export default function Post() {
 
         <h2>Counting the other group</h2>
         <p>
-          The fix is not a better attribution model. Multi-touch, data-driven, first click, last click &mdash; they all still start from the same event, which is somebody pressing submit. Reweighting credit among submissions does nothing about the people who never submitted.
+          The fix is not a better attribution model. Multi-touch, data-driven, first click, last click: they all still start from the same event, which is somebody pressing submit. Reweighting credit among submissions does nothing about the people who never submitted.
         </p>
         <p>
           What changes the picture is counting the abandoned inquiry as an outcome in its own right. Someone who typed their name, their email, and their phone number into your form told you something real. That they closed the tab before finishing is information about their circumstances, not their intent.
@@ -117,7 +117,7 @@ export default function Post() {
 
         <h2>What this looks like in a dashboard</h2>
         <p>
-          Every inquiry we capture is attributed back to the channel that produced it &mdash; paid search, paid social, organic, referral, direct &mdash; and broken out by campaign name across Google and Meta. Submitted or not.
+          Every inquiry we capture is attributed back to the channel that produced it (paid search, paid social, organic, referral, direct) and broken out by campaign name across Google and Meta. Submitted or not.
         </p>
         <p>
           Untagged traffic is handled rather than discarded, which matters more than it sounds. If an agency manages your campaigns, UTM discipline is usually imperfect, and Local Services Ads carry no campaign parameter at all. Anything without tagging is attributed by platform instead of dropped into a bucket labelled direct, which is where a surprising amount of paid traffic quietly ends up.

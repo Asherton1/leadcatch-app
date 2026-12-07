@@ -90,7 +90,7 @@ export default function DashboardMockup({ abandoned, revenueAtRisk, recovered, r
           animation: status-pulse-recovered 2.4s ease-in-out infinite;
         }
 
-        /* MOBILE RESPONSIVE — collapse 4-col grids to 2-col stat grid + readable lead rows */
+        /* MOBILE RESPONSIVE, collapse 4-col grids to 2-col stat grid + readable lead rows */
         @media (max-width: 640px) {
           .dashboard-mockup-wrap {
             margin: 1.5rem auto !important;
@@ -145,7 +145,7 @@ export default function DashboardMockup({ abandoned, revenueAtRisk, recovered, r
         </div>
       </div>
 
-      {/* Stats — animated counters */}
+      {/* Stats, animated counters */}
       <div className="dashboard-stats-row" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', background: '#0d0d0d' }}>
         <div className="dashboard-stats-cell" style={{ padding: '1.25rem 1rem', borderRight: '1px solid #141414', borderBottom: '1px solid #1a1a1a' }}>
           <div className="dm-stat-label" style={{ fontSize: '0.55rem', color: '#555', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600, marginBottom: '0.4rem' }}>Abandoned</div>
@@ -172,7 +172,7 @@ export default function DashboardMockup({ abandoned, revenueAtRisk, recovered, r
           <span className="dm-period" style={{ fontSize: '0.55rem', color: '#333' }}>This month</span>
         </div>
 
-        {/* Column headers — hidden on mobile */}
+        {/* Column headers, hidden on mobile */}
         <div className="dashboard-lead-headers" style={{ display: 'grid', gridTemplateColumns: '2fr 2fr 1.5fr 1fr', padding: '0.5rem 1.25rem', borderBottom: '1px solid #111' }}>
           <span style={{ fontSize: '0.55rem', color: '#444', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 600 }}>Contact</span>
           <span style={{ fontSize: '0.55rem', color: '#444', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 600 }}>Service</span>

@@ -8,12 +8,12 @@ import '../blog/blog.css'
 import '../landing.css'
 
 export const metadata = {
-  title: 'Form Abandonment Recovery for Luxury Auto — ReCapture',
+  title: 'Form Abandonment Recovery for Luxury Auto | ReCapture',
   description: 'Average auto dealer response time is 42-47 hours. Responding within 5 minutes makes you 21-100x more likely to convert. ReCapture captures every visitor who started typing on your inquiry form.',
   keywords: 'form abandonment luxury auto, dealership lead recovery, auto lead generation',
   alternates: { canonical: '/for-luxury-auto' },
   openGraph: {
-    title: 'Form Abandonment Recovery for Luxury Auto — ReCapture',
+    title: 'Form Abandonment Recovery for Luxury Auto | ReCapture',
     description: 'Average dealer response time is 42-47 hours. Responding in 5 minutes makes you 21-100x more likely to convert. ReCapture catches every form starter.',
     url: 'https://www.userecapture.com/for-luxury-auto',
     siteName: 'ReCapture',
@@ -27,7 +27,7 @@ export const metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Form Abandonment Recovery for Luxury Auto — ReCapture',
+    title: 'Form Abandonment Recovery for Luxury Auto | ReCapture',
     description: 'Dealer avg response: 42-47 hours. ReCapture cuts it to five minutes.',
     images: ['https://www.userecapture.com/api/og?title=Form%20Recovery%20for%20Luxury%20Auto&eyebrow=Luxury%20Auto'],
   },
@@ -45,7 +45,7 @@ export default function ForLuxuryAuto() {
       <BlogNav />
       <ScrollReveal />
 
-      {/* HERO — two-column editorial. Text left, dashboard mockup right. */}
+      {/* HERO, two-column editorial. Text left, dashboard mockup right. */}
       <section className="hero-section" style={{ maxWidth: '1240px', margin: '0 auto', padding: '7rem 2rem 4rem' }}>
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1.1fr)', gap: '4rem', alignItems: 'center' }} className="hero-grid">
           <div>
@@ -82,10 +82,10 @@ export default function ForLuxuryAuto() {
       {/* MAIN CONTENT BAND */}
       <div style={{ maxWidth: '720px', margin: '0 auto', padding: '2rem' }}>
 
-        {/* Section 01 — The problem */}
+        {/* Section 01, The problem */}
         <section className="reveal" style={{ marginBottom: '3rem' }}>
           <p style={{ fontSize: '0.7rem', fontWeight: 700, color: '#ff6b35', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: '0.75rem' }}>
-            01 — The problem
+            01 / The problem
           </p>
           <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff', marginBottom: '1.25rem', lineHeight: 1.25, letterSpacing: '-0.02em' }}>
             The conversion gap between 5 minutes and 30 minutes is 21x. Most dealers wait 42 hours.
@@ -105,11 +105,11 @@ export default function ForLuxuryAuto() {
 
       </div>
 
-      {/* SECTION 02 — Full-width architectural stat scene */}
+      {/* SECTION 02, Full-width architectural stat scene */}
       <section className="reveal stat-band" style={{ background: '#0d0d0d', borderTop: '1px solid #1a1a1a', borderBottom: '1px solid #1a1a1a', padding: '5rem 2rem', margin: '2rem 0' }}>
         <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
           <p style={{ fontSize: '0.7rem', fontWeight: 700, color: '#ff6b35', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: '0.75rem' }}>
-            02 — The math
+            02 / The math
           </p>
           <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff', marginBottom: '3rem', lineHeight: 1.25, letterSpacing: '-0.02em', maxWidth: '720px' }}>
             $42 average cost-per-lead. Recovering 5 leads pays for the year.
@@ -149,10 +149,10 @@ export default function ForLuxuryAuto() {
       {/* MAIN CONTENT BAND continues */}
       <div style={{ maxWidth: '720px', margin: '0 auto', padding: '2rem' }}>
 
-        {/* Section 03 — The recovery layer */}
+        {/* Section 03: The recovery layer */}
         <section className="reveal" style={{ marginBottom: '3rem', paddingTop: '2rem' }}>
           <p style={{ fontSize: '0.7rem', fontWeight: 700, color: '#ff6b35', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: '0.75rem' }}>
-            03 — The recovery layer
+            03 / The recovery layer
           </p>
           <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff', marginBottom: '1.25rem', lineHeight: 1.25, letterSpacing: '-0.02em' }}>
             Capture every visitor who started typing. Recover them in under five minutes.
@@ -162,11 +162,11 @@ export default function ForLuxuryAuto() {
               ReCapture is a single line of JavaScript on your dealership site. The moment a visitor types into your test drive request, finance pre-qual, or vehicle inquiry form, we capture the field. If they leave without submitting, your sales floor gets an SMS within seconds, and Marissa places a callback within five minutes.
             </p>
             <p>
-              For luxury auto, the recovery scene turns an abandoned internet form into a phone-quality lead — the kind that closes at 14% instead of 6%.
+              For luxury auto, the recovery scene turns an abandoned internet form into a phone-quality lead: the kind that closes at 14% instead of 6%.
             </p>
           </div>
 
-          {/* The Marissa scene — editorial chat transcript */}
+          {/* The Marissa scene, editorial chat transcript */}
           <div style={{ background: '#0f0f0f', border: '1px solid #1a1a1a', borderRadius: '12px', overflow: 'hidden' }}>
             <div style={{ padding: '0.875rem 1.25rem', borderBottom: '1px solid #1a1a1a', display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: '#0a0a0a' }}>
               <div style={{ fontSize: '0.7rem', color: '#666', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 600 }}>
@@ -222,11 +222,11 @@ export default function ForLuxuryAuto() {
 
       </div>
 
-      {/* SECTION 04 — Specifics 2x2 grid, full-width band */}
+      {/* SECTION 04: Specifics 2x2 grid, full-width band */}
       <section className="reveal specs-band" style={{ background: '#0d0d0d', borderTop: '1px solid #1a1a1a', borderBottom: '1px solid #1a1a1a', padding: '5rem 2rem', margin: '2rem 0' }}>
         <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
           <p style={{ fontSize: '0.7rem', fontWeight: 700, color: '#ff6b35', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: '0.75rem' }}>
-            04 — Built for luxury auto specifics
+            04 / Built for luxury auto specifics
           </p>
           <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff', marginBottom: '3rem', lineHeight: 1.25, letterSpacing: '-0.02em', maxWidth: '720px' }}>
             Test-drive specific, multi-rooftop, finance-aware.
@@ -284,13 +284,13 @@ export default function ForLuxuryAuto() {
         </div>
       </section>
 
-      {/* MAIN CONTENT BAND continues — Pricing + closing */}
+      {/* MAIN CONTENT BAND continues, Pricing + closing */}
       <div style={{ maxWidth: '720px', margin: '0 auto', padding: '2rem' }}>
 
-        {/* Section 05 — Pricing */}
+        {/* Section 05, Pricing */}
         <section className="reveal" style={{ marginTop: '2rem', marginBottom: '3rem' }}>
           <p style={{ fontSize: '0.7rem', fontWeight: 700, color: '#ff6b35', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: '0.75rem' }}>
-            05 — Pricing
+            05 / Pricing
           </p>
           <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff', marginBottom: '1.25rem', lineHeight: 1.25, letterSpacing: '-0.02em' }}>
             Plans start at $397/mo. 7-day free trial.

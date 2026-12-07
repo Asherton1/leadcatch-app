@@ -53,8 +53,8 @@ function installNudgeHtml(firstName: string, apiKey: string, daysSinceSignup: nu
     '</td></tr>',
 
     '<tr><td style="color:#aaa;font-size:15px;line-height:1.7;padding:0 0 24px 0;">',
-    greeting + ' &mdash; you signed up ' + daysSinceSignup + ' days ago and I haven\'t seen any tracker activity from your site yet. ',
-    'No worries at all &mdash; most installs take 5 minutes once you have the script in front of the right person. I just wanted to make sure nothing is stuck.',
+    greeting + ': you signed up ' + daysSinceSignup + ' days ago and I haven\'t seen any tracker activity from your site yet. ',
+    'No worries at all: most installs take 5 minutes once you have the script in front of the right person. I just wanted to make sure nothing is stuck.',
     '</td></tr>',
 
     '<tr><td style="color:#aaa;font-size:15px;line-height:1.7;padding:0 0 24px 0;">',

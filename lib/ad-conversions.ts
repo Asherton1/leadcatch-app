@@ -261,7 +261,7 @@ interface SuppressionPayload {
 }
 
 export async function addToSuppressionAudience(payload: SuppressionPayload) {
-  const { adAccountId, accessToken, audienceName = 'ReCapture — Converted (Exclude)' } = payload
+  const { adAccountId, accessToken, audienceName = 'ReCapture | Converted (Exclude)' } = payload
   let { audienceId } = payload
 
   if (!adAccountId || !accessToken) {

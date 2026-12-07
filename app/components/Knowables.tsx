@@ -8,7 +8,7 @@ const ITEMS = [
     id: 'typed',
     num: '01',
     title: 'What they typed before they left',
-    body: 'Name, email, phone — the contact fields, captured as they are completed rather than when the form is sent. Never keystrokes, never free-text boxes. Someone who fills four fields and gets interrupted is a real inquiry that no other system in your stack will ever record.',
+    body: 'Name, email, phone: the contact fields, captured as they are completed rather than when the form is sent. Never keystrokes, never free-text boxes. Someone who fills four fields and gets interrupted is a real inquiry that no other system in your stack will ever record.',
   },
   {
     id: 'back',
@@ -26,13 +26,13 @@ const ITEMS = [
     id: 'channel',
     num: '04',
     title: 'Which channel actually produced them',
-    body: 'Every report you get today counts submissions, so the channels that produce hesitant, high-consideration prospects look worse than they are. We attribute every captured inquiry back to the channel that produced it, submitted or not — paid search, paid social, organic, referral, direct, broken out by campaign across Google and Meta. Untagged traffic is handled rather than dropped, which matters when somebody else manages your tagging.',
+    body: 'Every report you get today counts submissions, so the channels that produce hesitant, high-consideration prospects look worse than they are. We attribute every captured inquiry back to the channel that produced it, submitted or not: paid search, paid social, organic, referral, direct, broken out by campaign across Google and Meta. Untagged traffic is handled rather than dropped, which matters when somebody else manages your tagging.',
   },
   {
     id: 'platforms',
     num: '05',
     title: 'And what your ad platforms get back',
-    body: 'Every recovered inquiry goes to Meta\u2019s Conversions API and Google Ads as a server-side conversion event — hashed, deduplicated against your existing pixel, and weighted by how much intent the person showed. Your campaigns stop optimizing against the fraction who finished. What you do with better data is your team\u2019s call. Getting it there is ours.',
+    body: 'Every recovered inquiry goes to Meta\u2019s Conversions API and Google Ads as a server-side conversion event: hashed, deduplicated against your existing pixel, and weighted by how much intent the person showed. Your campaigns stop optimizing against the fraction who finished. What you do with better data is your team\u2019s call. Getting it there is ours.',
   },
 ]
 

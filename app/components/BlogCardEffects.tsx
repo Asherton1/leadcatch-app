@@ -33,7 +33,7 @@ export default function BlogCardEffects() {
         card.style.setProperty('--mx', `${(px * 100).toFixed(1)}%`)
         card.style.setProperty('--my', `${(py * 100).toFixed(1)}%`)
 
-        // magnetic CTA — pull toward cursor, clamped
+        // magnetic CTA: pull toward cursor, clamped
         if (cta) {
           const cr = cta.getBoundingClientRect()
           const dx = (e.clientX - (cr.left + cr.width / 2)) * 0.2

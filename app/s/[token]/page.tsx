@@ -85,7 +85,7 @@ function detectIndustry(notes: string | null): {
   }
 }
 
-// Format clean date — no timezone confusion, just the day
+// Format clean date: no timezone confusion, just the day
 function formatCallDate(date: Date): string {
   return date.toLocaleDateString('en-US', {
     weekday: 'long',
@@ -182,7 +182,7 @@ export default async function ShortLinkPage({ params }: PageProps) {
     <div className="landing" style={{ minHeight: '100vh', background: '#0a0a0a' }}>
       <BlogNav />
 
-      {/* HERO — Editorial split headline */}
+      {/* HERO, Editorial split headline */}
       <section className="sl-hero">
         <div className="sl-hero-inner">
           <p className="sl-hero-eyebrow">Call summary</p>
@@ -216,7 +216,7 @@ export default async function ShortLinkPage({ params }: PageProps) {
             <span className="sl-hero-headline-muted">{industry.key !== 'general' && link.notes ? `Built around your ${industry.label.toLowerCase()} setup. ` : ``}Everything below comes from what you just told Marissa.</span>
           </h1>
           <p className="sl-hero-fineprint">
-            If anything looks off, just call us back at <a href="tel:+18886060630">(888) 606-0630</a> — Marissa will pick up.
+            If anything looks off, just call us back at <a href="tel:+18886060630">(888) 606-0630</a>, Marissa will pick up.
           </p>
         </div>
       </section>
@@ -242,7 +242,7 @@ export default async function ShortLinkPage({ params }: PageProps) {
         </div>
       </section>
 
-      {/* WHAT TO DO NEXT — 3 paths */}
+      {/* WHAT TO DO NEXT, 3 paths */}
       <section className="sl-next-steps">
         <div className="sl-section-inner">
           <p className="sl-eyebrow">What to do next</p>
@@ -631,7 +631,7 @@ function GeneralContent({ industry }: { firstName: string; industry: ReturnType<
       <section className="sl-section">
         <div className="sl-section-inner">
           <p className="sl-eyebrow">How ReCapture works</p>
-          <h2 className="sl-section-headline">The leads you&apos;re losing — recovered.</h2>
+          <h2 className="sl-section-headline">The leads you&apos;re losing, recovered.</h2>
 
           <div className="sl-how-grid">
             <div className="sl-how-card">
@@ -642,7 +642,7 @@ function GeneralContent({ industry }: { firstName: string; industry: ReturnType<
             <div className="sl-how-card">
               <div className="sl-how-num">02</div>
               <div className="sl-how-title">Score</div>
-              <p className="sl-how-desc">Each abandoned lead is scored hot, warm, or cold based on intent signals — time on page, fields filled, repeat visits, source.</p>
+              <p className="sl-how-desc">Each abandoned lead is scored hot, warm, or cold based on intent signals: time on page, fields filled, repeat visits, source.</p>
             </div>
             <div className="sl-how-card">
               <div className="sl-how-num">03</div>

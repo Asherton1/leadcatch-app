@@ -77,7 +77,7 @@ export async function POST(req: NextRequest) {
         if (!allowed) {
           return NextResponse.json({ error: 'Domain not allowed' }, { status: 403, headers: corsHeaders })
         }
-      } catch { /* invalid URL — allow through */ }
+      } catch { /* invalid URL, allow through */ }
     }
 
     const ip = req.headers.get('x-forwarded-for')?.split(',')[0].trim() || 'unknown'

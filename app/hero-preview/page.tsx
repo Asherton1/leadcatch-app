@@ -2,7 +2,7 @@ import '../landing.css'
 import HeroFused from '../components/HeroFused'
 
 export const metadata = {
-  title: 'Hero preview — ReCapture',
+  title: 'Hero preview | ReCapture',
   robots: { index: false, follow: false },
 }
 

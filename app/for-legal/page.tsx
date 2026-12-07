@@ -9,12 +9,12 @@ import '../blog/blog.css'
 import '../landing.css'
 
 export const metadata = {
-  title: 'Form Abandonment Recovery for Law Firms — ReCapture',
+  title: 'Form Abandonment Recovery for Law Firms | ReCapture',
   description: 'Law firms lose two-thirds of intake form starters before they submit. At family law and personal injury case values, a single recovered inquiry pays for years of recovery infrastructure.',
   keywords: 'law firm lead recovery, legal intake form abandonment, family law marketing, personal injury lead recovery, law firm intake software',
   alternates: { canonical: '/for-legal' },
   openGraph: {
-    title: 'Form Abandonment Recovery for Law Firms — ReCapture',
+    title: 'Form Abandonment Recovery for Law Firms | ReCapture',
     description: 'Law firms lose two-thirds of intake form starters before they submit. ReCapture captures and recovers them in under five minutes.',
     url: 'https://www.userecapture.com/for-legal',
     siteName: 'ReCapture',
@@ -28,7 +28,7 @@ export const metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Form Abandonment Recovery for Law Firms — ReCapture',
+    title: 'Form Abandonment Recovery for Law Firms | ReCapture',
     description: 'Most intake form starters never submit. ReCapture recovers them in under five minutes.',
     images: ['https://www.userecapture.com/api/og?title=Form%20Recovery%20for%20Law%20Firms&eyebrow=For%20Law%20Firms'],
   },
@@ -41,10 +41,10 @@ const SAMPLE_LEADS = [
 ]
 
 const FAQS: { question: string; answer: string }[] = [
-  { question: "Is ReCapture compliant with the Texas DTPA?", answer: "Yes. Every recovery message clearly identifies the firm as the sender, references the specific inquiry the visitor voluntarily started on the firm's own website, and includes clear opt-out language. There is no misrepresentation, no false urgency, and no bait-and-switch. The visitor initiated the conversation — the follow-up completes it. We provide template consent language for the intake form to remove any ambiguity." },
+  { question: "Is ReCapture compliant with the Texas DTPA?", answer: "Yes. Every recovery message clearly identifies the firm as the sender, references the specific inquiry the visitor voluntarily started on the firm's own website, and includes clear opt-out language. There is no misrepresentation, no false urgency, and no bait-and-switch. The visitor initiated the conversation: the follow-up completes it. We provide template consent language for the intake form to remove any ambiguity." },
   { question: "What about TCPA for text and voice follow-up?", answer: "Prior express consent is established when a visitor voluntarily enters a phone number into the firm's intake form alongside clear consent language on the form. Quiet hours are enforced by default. The National Do Not Call Registry and the firm's internal DNC list are cross-referenced before any message is sent. AI voice callbacks disclose that they are automated and honor an in-call opt-out. Every communication is logged with a full consent audit trail." },
-  { question: "Does ReCapture integrate with Lawmatics and Clio?", answer: "Yes. Recovered inquiries push into Lawmatics or Clio Grow as new leads with all captured fields — name, phone, email, matter type, and completed form data — via webhook or Zapier. The lead lands in the same intake pipeline the firm already uses, so no one has to change how they work or watch a second dashboard." },
-  { question: "Is it appropriate to follow up on a family law inquiry?", answer: "Discretion is the default. Recovery messages never reference the practice area, the matter type, or anything the visitor typed about their situation. They reference only that the visitor reached out to the firm and offer a way to continue. For sensitive verticals, firms typically use email-only recovery and disable voice callback entirely — that is a per-firm setting." },
+  { question: "Does ReCapture integrate with Lawmatics and Clio?", answer: "Yes. Recovered inquiries push into Lawmatics or Clio Grow as new leads with all captured fields (name, phone, email, matter type, and completed form data) via webhook or Zapier. The lead lands in the same intake pipeline the firm already uses, so no one has to change how they work or watch a second dashboard." },
+  { question: "Is it appropriate to follow up on a family law inquiry?", answer: "Discretion is the default. Recovery messages never reference the practice area, the matter type, or anything the visitor typed about their situation. They reference only that the visitor reached out to the firm and offer a way to continue. For sensitive verticals, firms typically use email-only recovery and disable voice callback entirely: that is a per-firm setting." },
   { question: "What recovery rate should a law firm expect?", answer: "Between 8% and 12% of abandoned intake form starters, depending on follow-up speed and channel mix. On a firm seeing roughly 340 form starts per month, that is 18 to 26 recovered inquiries monthly flowing into the existing consult pipeline." },
   { question: "Will our intake form change in any way?", answer: "No. ReCapture is a passive layer on top of the form you already have. It does not alter the UI, the validation, the routing, or the submission flow. Visitors who submit normally continue exactly as they do today. ReCapture only acts when someone abandons." },
 ]
@@ -95,7 +95,7 @@ export default function ForLegal() {
         {/* Section 01 */}
         <section className="reveal" style={{ marginBottom: '3rem' }}>
           <p style={{ fontSize: '0.7rem', fontWeight: 700, color: '#ff6b35', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: '0.75rem' }}>
-            01 — The problem
+            01 / The problem
           </p>
           <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff', marginBottom: '1.25rem', lineHeight: 1.25, letterSpacing: '-0.02em' }}>
             Your intake form was designed by lawyers, for lawyers.
@@ -105,7 +105,7 @@ export default function ForLegal() {
               The form captures what the intake coordinator needs to open a file. Matter type. Date of incident. Opposing party. Prior counsel. Whether there are children. Whether assets are contested. Whether a police report was filed.
             </p>
             <p>
-              That is a checklist a firm wants. It is not what a person sitting at their kitchen table at 9:47 PM wants to fill out about the worst week of their life. The gap between what the form asks and what the prospect is willing to give — on a phone, at night, while upset — is the entire mechanism of legal form abandonment.
+              That is a checklist a firm wants. It is not what a person sitting at their kitchen table at 9:47 PM wants to fill out about the worst week of their life. The gap between what the form asks and what the prospect is willing to give (on a phone, at night, while upset) is the entire mechanism of legal form abandonment.
             </p>
             <p>
               Nothing about that person appears in your CRM. No missed call. No callback list. No line item in the monthly report. Your paid search worked exactly as designed and delivered them to the door. The form is where they were lost, and it is the one part of the funnel nobody is measuring.
@@ -115,11 +115,11 @@ export default function ForLegal() {
 
       </div>
 
-      {/* SECTION 02 — stat band */}
+      {/* SECTION 02, stat band */}
       <section className="reveal stat-band" style={{ background: '#0d0d0d', borderTop: '1px solid #1a1a1a', borderBottom: '1px solid #1a1a1a', padding: '5rem 2rem', margin: '2rem 0' }}>
         <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
           <p style={{ fontSize: '0.7rem', fontWeight: 700, color: '#ff6b35', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: '0.75rem' }}>
-            02 — The math
+            02 / The math
           </p>
           <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff', marginBottom: '3rem', lineHeight: 1.25, letterSpacing: '-0.02em', maxWidth: '720px' }}>
             One recovered case covers the year fifty times over.
@@ -146,7 +146,7 @@ export default function ForLegal() {
                 A contested divorce runs <strong style={{ color: '#fff' }}>$22,000</strong>. Custody and modification matters run closer to <strong style={{ color: '#fff' }}>$15,000</strong>. Personal injury runs from <strong style={{ color: '#fff' }}>$50,000</strong> to seven figures. ReCapture costs <strong style={{ color: '#fff' }}>$397</strong> per month.
               </p>
               <p>
-                A single recovered matter — one, in an entire year — returns roughly <strong style={{ color: '#fff' }}>fifty times</strong> the annual cost of the platform. There is no other line item in a firm&apos;s marketing budget where the math is this lopsided, because there is no other line item where the asset being recovered is worth five figures on its own.
+                A single recovered matter (one, in an entire year) returns roughly <strong style={{ color: '#fff' }}>fifty times</strong> the annual cost of the platform. There is no other line item in a firm&apos;s marketing budget where the math is this lopsided, because there is no other line item where the asset being recovered is worth five figures on its own.
               </p>
               <p>
                 <Link href="/family-law-roi" style={{ color: '#ff6b35' }}>Model your own numbers →</Link>
@@ -162,14 +162,14 @@ export default function ForLegal() {
         {/* Section 03 */}
         <section className="reveal" style={{ marginBottom: '3rem', paddingTop: '2rem' }}>
           <p style={{ fontSize: '0.7rem', fontWeight: 700, color: '#ff6b35', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: '0.75rem' }}>
-            03 — The recovery layer
+            03 / The recovery layer
           </p>
           <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff', marginBottom: '1.25rem', lineHeight: 1.25, letterSpacing: '-0.02em' }}>
             Reach them while they are still on the couch.
           </h2>
           <div style={{ color: '#a1a1aa', lineHeight: 1.8, fontSize: '1rem', marginBottom: '2.5rem' }}>
             <p>
-              ReCapture is a single line of JavaScript on your site. The moment a visitor types into your intake form, the field is captured server-side. If they leave without submitting, the inquiry appears in your dashboard and pushes into Lawmatics or Clio as a new lead — with an estimated matter value based on the practice area they were inquiring about.
+              ReCapture is a single line of JavaScript on your site. The moment a visitor types into your intake form, the field is captured server-side. If they leave without submitting, the inquiry appears in your dashboard and pushes into Lawmatics or Clio as a new lead, with an estimated matter value based on the practice area they were inquiring about.
             </p>
             <p>
               Recovery messages are discreet by default. They never reference the practice area or anything the visitor typed about their situation. Here is what that actually looks like.
@@ -197,15 +197,15 @@ export default function ForLegal() {
               <div style={{ display: 'grid', gridTemplateColumns: '68px 1fr', gap: '0.75rem', marginBottom: '1.25rem' }}>
                 <div style={{ fontSize: '0.7rem', color: '#666', fontFamily: 'Menlo, Monaco, monospace', paddingTop: '0.15rem' }}>9:48 PM</div>
                 <div style={{ color: '#a1a1aa', fontSize: '0.95rem', lineHeight: 1.7 }}>
-                  She closes the tab. ReCapture captures the partial inquiry and pushes it into Lawmatics as a new lead. Quiet hours are active — nothing fires tonight.
+                  She closes the tab. ReCapture captures the partial inquiry and pushes it into Lawmatics as a new lead. Quiet hours are active, nothing fires tonight.
                 </div>
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: '68px 1fr', gap: '0.75rem', marginBottom: '1.25rem', padding: '1rem', background: '#0a0a0a', borderRadius: '8px', border: '1px solid #1a1a1a' }}>
                 <div style={{ fontSize: '0.7rem', color: '#ff6b35', fontFamily: 'Menlo, Monaco, monospace', paddingTop: '0.15rem', fontWeight: 700 }}>8:02 AM</div>
                 <div>
-                  <div style={{ fontSize: '0.7rem', color: '#ff6b35', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 700, marginBottom: '0.5rem' }}>Recovery email — discreet template</div>
+                  <div style={{ fontSize: '0.7rem', color: '#ff6b35', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 700, marginBottom: '0.5rem' }}>Recovery email: discreet template</div>
                   <div style={{ color: '#e4e4e7', fontSize: '0.95rem', lineHeight: 1.7, fontStyle: 'italic' }}>
-                    &ldquo;Hi — we saw you reached out to our office over the weekend but the form did not come through. If it would be helpful, you can reply here or call us directly and we will find a time that works. No obligation either way.&rdquo;
+                    &ldquo;Hi: we saw you reached out to our office over the weekend but the form did not come through. If it would be helpful, you can reply here or call us directly and we will find a time that works. No obligation either way.&rdquo;
                   </div>
                 </div>
               </div>
@@ -229,17 +229,17 @@ export default function ForLegal() {
           </p>
         </section>
 
-      {/* SECTION 04 — intent layer */}
+      {/* SECTION 04, intent layer */}
       <section className="reveal" style={{ marginBottom: '3rem', paddingTop: '2rem' }}>
         <p style={{ fontSize: '0.7rem', fontWeight: 700, color: '#ff6b35', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: '0.75rem' }}>
-          04 — The intent layer
+          04 / The intent layer
         </p>
         <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff', marginBottom: '1.25rem', lineHeight: 1.25, letterSpacing: '-0.02em' }}>
           Your ad platforms think every case is worth the same.
         </h2>
         <div style={{ color: '#a1a1aa', lineHeight: 1.8, fontSize: '1rem', marginBottom: '2rem' }}>
           <p>
-            Meta and Google only find out somebody needed a lawyer when that person presses submit. Every intake form that gets started and abandoned is, to them, indistinguishable from a bounce. So your campaigns are optimizing against a fraction of the people who actually reached out &mdash; and treating a wrongful death inquiry and a traffic citation as the identical event.
+            Meta and Google only find out somebody needed a lawyer when that person presses submit. Every intake form that gets started and abandoned is, to them, indistinguishable from a bounce. So your campaigns are optimizing against a fraction of the people who actually reached out, and treating a wrongful death inquiry and a traffic citation as the identical event.
           </p>
           <p>
             ReCapture sends the abandoned inquiries back to Meta&rsquo;s Conversions API and Google Ads as server-side conversion events. Identifiers are hashed before they leave. Events are deduplicated against your existing pixel. And each one carries a value weighted by how much intent the person actually showed, so the platforms stop treating every inquiry as interchangeable.
@@ -251,7 +251,7 @@ export default function ForLegal() {
         </h3>
         <div style={{ color: '#a1a1aa', lineHeight: 1.8, fontSize: '1rem', marginBottom: '2rem' }}>
           <p>
-            People do not fill out a family law intake form on a whim, and they rarely do it once. They start it at eleven at night, close the tab, think about it for four days, and start it again. Because none of those attempts ended in a submission, there is no record of the pattern anywhere in your firm &mdash; not in Clio, not in Lawmatics, not in analytics.
+            People do not fill out a family law intake form on a whim, and they rarely do it once. They start it at eleven at night, close the tab, think about it for four days, and start it again. Because none of those attempts ended in a submission, there is no record of the pattern anywhere in your firm, not in Clio, not in Lawmatics, not in analytics.
           </p>
           <p>
             ReCapture surfaces the repeat visits, weights them into the lead score, and shows your intake team exactly who has been circling. In legal, that pattern is not noise. It is the signature of a real case.
@@ -276,11 +276,11 @@ export default function ForLegal() {
 
       </div>
 
-      {/* SECTION 05 — specs */}
+      {/* SECTION 05, specs */}
       <section className="reveal specs-band" style={{ background: '#0d0d0d', borderTop: '1px solid #1a1a1a', borderBottom: '1px solid #1a1a1a', padding: '5rem 2rem', margin: '2rem 0' }}>
         <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
           <p style={{ fontSize: '0.7rem', fontWeight: 700, color: '#ff6b35', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: '0.75rem' }}>
-            05 — Built for legal specifics
+            05 / Built for legal specifics
           </p>
           <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff', marginBottom: '3rem', lineHeight: 1.25, letterSpacing: '-0.02em', maxWidth: '720px' }}>
             After hours, on mobile, and discreet by default.
@@ -319,7 +319,7 @@ export default function ForLegal() {
                 Sensitive matters, handled sensitively.
               </h3>
               <p style={{ color: '#a1a1aa', fontSize: '0.9rem', lineHeight: 1.7, margin: 0 }}>
-                Recovery messages never reference the practice area or anything the visitor typed about their situation. Firms handling family law and criminal defense typically run email-only recovery with voice disabled — a per-firm setting, not a workaround.
+                Recovery messages never reference the practice area or anything the visitor typed about their situation. Firms handling family law and criminal defense typically run email-only recovery with voice disabled: a per-firm setting, not a workaround.
               </p>
             </div>
 
@@ -343,7 +343,7 @@ export default function ForLegal() {
 
         <section className="reveal" style={{ marginTop: '2rem', marginBottom: '3rem' }}>
           <p style={{ fontSize: '0.7rem', fontWeight: 700, color: '#ff6b35', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: '0.75rem' }}>
-            06 — Pricing
+            06 / Pricing
           </p>
           <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff', marginBottom: '1.25rem', lineHeight: 1.25, letterSpacing: '-0.02em' }}>
             $397 per month. 7-day free trial.

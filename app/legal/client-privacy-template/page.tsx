@@ -9,11 +9,11 @@ import "../../landing.css"
 export const dynamic = "force-dynamic"
 
 export const metadata = {
-  title: "Client Privacy Policy Template — ReCapture",
+  title: "Client Privacy Policy Template | ReCapture",
   description: "Copy-paste privacy policy language for businesses deploying ReCapture. Add this to your existing privacy policy to disclose form abandonment recovery technology.",
   alternates: { canonical: "/legal/client-privacy-template" },
   openGraph: {
-    title: "Client Privacy Policy Template — ReCapture",
+    title: "Client Privacy Policy Template | ReCapture",
     description: "Copy-paste privacy policy language for businesses deploying ReCapture form abandonment recovery technology.",
     url: "https://www.userecapture.com/legal/client-privacy-template",
     siteName: "ReCapture",
@@ -27,7 +27,7 @@ export const metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Client Privacy Policy Template — ReCapture",
+    title: "Client Privacy Policy Template | ReCapture",
     description: "Copy-paste privacy policy language for ReCapture deployments.",
     images: ["https://www.userecapture.com/api/og?title=Client%20Privacy%20Template&eyebrow=Legal"],
   },
@@ -76,7 +76,7 @@ To exercise any of these rights, please contact us using the information at the 
     heading: "Data Sharing and Service Providers",
     body: `We use ReCapture as a service provider to process the data described in this section. ReCapture acts on our behalf and is contractually restricted from using your information for any purpose other than providing the form recovery service to us.
 
-ReCapture does not use visitor data to train AI models or for any purpose other than fulfilling the recovery workflows we have configured. ReCapture\'s subprocessors may include cloud hosting, email delivery, SMS, voice infrastructure, and database providers — all of which are bound by data processing agreements requiring confidentiality and limited-purpose use.
+ReCapture does not use visitor data to train AI models or for any purpose other than fulfilling the recovery workflows we have configured. ReCapture\'s subprocessors may include cloud hosting, email delivery, SMS, voice infrastructure, and database providers: all of which are bound by data processing agreements requiring confidentiality and limited-purpose use.
 
 We do not sell your personal information to any third party.`,
   },
@@ -140,7 +140,7 @@ export default function ClientPrivacyTemplate() {
         {sections.map((section, idx) => (
           <section key={section.id} className="reveal" style={{ marginTop: "3rem", paddingTop: "3rem", borderTop: "1px solid #1a1a1a" }}>
             <p style={{ fontSize: "0.7rem", fontWeight: 700, color: "#ff6b35", letterSpacing: "0.15em", textTransform: "uppercase", marginBottom: "0.75rem" }}>
-              {String(idx + 1).padStart(2, "0")} — Section
+              {String(idx + 1).padStart(2, "0")}, Section
             </p>
             <h2 style={{ fontSize: "1.5rem", fontWeight: 700, color: "#fff", marginBottom: "1.25rem", lineHeight: 1.3 }}>
               {section.heading}

@@ -8,11 +8,11 @@ import './blog.css'
 import '../landing.css'
 
 export const metadata = {
-  title: 'ReCapture Blog — Form Abandonment Recovery, Lead Strategy',
+  title: 'ReCapture Blog | Form Abandonment Recovery, Lead Strategy',
   description: 'Strategy, data, and tactics on form abandonment recovery, AI voice callbacks, and lead conversion for high-ticket service businesses.',
   alternates: { canonical: '/blog' },
   openGraph: {
-    title: 'ReCapture Blog — Form Abandonment Recovery, Lead Strategy',
+    title: 'ReCapture Blog | Form Abandonment Recovery, Lead Strategy',
     description: 'Strategy, data, and tactics on form abandonment recovery, AI voice callbacks, and lead conversion for high-ticket service businesses.',
     url: 'https://www.userecapture.com/blog',
     siteName: 'ReCapture',
@@ -26,7 +26,7 @@ export const metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'ReCapture Blog — Form Abandonment Recovery, Lead Strategy',
+    title: 'ReCapture Blog | Form Abandonment Recovery, Lead Strategy',
     description: 'Strategy, data, and tactics on form abandonment recovery, AI voice callbacks, and lead conversion.',
     images: ['https://www.userecapture.com/api/og?title=ReCapture%20Blog%20%E2%80%94%20Insights%20on%20Lead%20Recovery&eyebrow=Insights'],
   },
@@ -186,7 +186,7 @@ export default function BlogIndex() {
             <div style={{ padding: '1.5rem 2rem 2rem' }}>
               <div style={{ fontSize: '0.7rem', fontWeight: 700, color: '#ff6b35', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '0.75rem' }}>Med Spa &amp; Aesthetics</div>
               <div style={{ fontSize: '0.8rem', color: '#666', marginBottom: '0.75rem' }}><span>June 11, 2026</span><span style={{ margin: '0 0.5rem' }}>·</span><span>7 min read</span></div>
-              <div style={{ fontSize: '1.15rem', fontWeight: 700, color: '#fff', lineHeight: 1.4, marginBottom: '0.75rem' }}>Why Med Spa Leads Vanish After Hours — And What It Costs You</div>
+              <div style={{ fontSize: '1.15rem', fontWeight: 700, color: '#fff', lineHeight: 1.4, marginBottom: '0.75rem' }}>Why Med Spa Leads Vanish After Hours, and What It Costs You</div>
               <div style={{ fontSize: '0.9rem', color: '#888', lineHeight: 1.6, marginBottom: '1rem' }}>Aesthetic inquiries arrive after 5 PM, on mobile, with zero patience. Here is the form-abandonment math behind why med spas lose their highest-intent leads.</div>
               <span style={{ color: '#ff6b35', fontSize: '0.85rem', fontWeight: 600 }}>Read article →</span>
             </div>
@@ -223,7 +223,7 @@ export default function BlogIndex() {
               <div style={{ fontSize: '0.7rem', fontWeight: 700, color: '#ff6b35', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '0.75rem' }}>Revenue</div>
               <div style={{ fontSize: '0.8rem', color: '#666', marginBottom: '0.75rem' }}><span>April 3, 2026</span><span style={{ margin: '0 0.5rem' }}>·</span><span>7 min read</span></div>
               <div style={{ fontSize: '1.15rem', fontWeight: 700, color: '#fff', lineHeight: 1.4, marginBottom: '0.75rem' }}>The Hidden Cost of Form Abandonment</div>
-              <div style={{ fontSize: '0.9rem', color: '#888', lineHeight: 1.6, marginBottom: '1rem' }}>Most businesses track traffic and ad spend but ignore the leads that start a form and never finish — and that blind spot is quietly expensive.</div>
+              <div style={{ fontSize: '0.9rem', color: '#888', lineHeight: 1.6, marginBottom: '1rem' }}>Most businesses track traffic and ad spend but ignore the leads that start a form and never finish, and that blind spot is quietly expensive.</div>
               <span style={{ color: '#ff6b35', fontSize: '0.85rem', fontWeight: 600 }}>Read article →</span>
             </div>
           </Link>

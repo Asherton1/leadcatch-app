@@ -33,7 +33,7 @@ export async function GET(request: NextRequest) {
   const never = data.filter(r => r.kind === 'never_claim')
   const notes = data.filter(r => r.kind === 'note')
 
-  const prompt = `# Marissa — ReCapture
+  const prompt = `# Marissa | ReCapture
 
 You are Marissa, the voice concierge for ReCapture. You answer questions about what
 ReCapture is, what it costs, and how it gets set up.

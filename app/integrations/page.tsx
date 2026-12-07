@@ -47,10 +47,10 @@ function Icon({ type }: { type: string }) {
 }
 
 const categoryDescriptions: Record<string, string> = {
-  'Alerts & Notifications': 'Speed to lead is everything. Lead response research has consistently found that contacting someone within the first minute converts dramatically better than waiting even an hour. When someone abandons your form, your front desk gets an instant alert with their name, email, phone, and lead score. They pick up the phone while the prospect is still thinking about you — before they book with your competitor down the street.',
-  'CRM & Sales': 'Recovered leads flow directly into your existing sales pipeline. No copy-pasting, no CSV imports, no manual data entry. Your team works from the tools they already know — the lead just appears, ready to follow up.',
-  'Scheduling & Booking': 'Drop your booking link into ReCapture once. Every recovery email becomes a direct path to a booked appointment — no back-and-forth, no scheduling tag.',
-  'Ad Platforms': 'Google and Meta only ever learn from the people who press submit, so campaigns optimize against a fraction of the real demand. ReCapture sends the ones who did not finish back as server-side conversion events — hashed, deduplicated against your existing pixel, and weighted by how much intent each person actually showed.',
+  'Alerts & Notifications': 'Speed to lead is everything. Lead response research has consistently found that contacting someone within the first minute converts dramatically better than waiting even an hour. When someone abandons your form, your front desk gets an instant alert with their name, email, phone, and lead score. They pick up the phone while the prospect is still thinking about you: before they book with your competitor down the street.',
+  'CRM & Sales': 'Recovered leads flow directly into your existing sales pipeline. No copy-pasting, no CSV imports, no manual data entry. Your team works from the tools they already know: the lead just appears, ready to follow up.',
+  'Scheduling & Booking': 'Drop your booking link into ReCapture once. Every recovery email becomes a direct path to a booked appointment: no back-and-forth, no scheduling tag.',
+  'Ad Platforms': 'Google and Meta only ever learn from the people who press submit, so campaigns optimize against a fraction of the real demand. ReCapture sends the ones who did not finish back as server-side conversion events: hashed, deduplicated against your existing pixel, and weighted by how much intent each person actually showed.',
   'Practice Management': 'Your PMS is where patients and clients actually live. Boulevard and AppFolio connect today via webhook, which pushes recovered leads straight into your system in real time. The rest are on the roadmap \u2014 and if you need one of them, tell us and it moves up.',
   'Automation': 'Connect ReCapture to any tool in your stack. Webhooks fire in real time, APIs give you full control, and platforms like Zapier let you build any workflow without writing code.',
 }
@@ -112,7 +112,7 @@ const integrations = [
     category: 'Automation',
     items: [
       { name: 'Zapier', desc: 'Connect ReCapture to 6,000+ apps with no code', status: 'live', icon: 'zapier' },
-      { name: 'Make (Integromat)', desc: 'Advanced workflow automation via webhooks — fires in real time', status: 'live', icon: 'make' },
+      { name: 'Make (Integromat)', desc: 'Advanced workflow automation via webhooks: fires in real time', status: 'live', icon: 'make' },
       { name: 'Webhooks', desc: 'Send lead data to any endpoint in real time', status: 'live', icon: 'webhook' },
       { name: 'REST API', desc: 'Full API access for custom integrations', status: 'live', icon: 'api' },
       { name: 'AI Voice Callback', desc: 'Trigger automated AI callbacks via API when leads abandon forms. Built and tested, not yet run on live traffic.', status: 'beta', icon: 'callrail' },

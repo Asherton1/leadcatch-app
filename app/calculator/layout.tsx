@@ -1,11 +1,11 @@
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Lead Recovery ROI Calculator — ReCapture',
+  title: 'Lead Recovery ROI Calculator | ReCapture',
   description: 'Calculate how much revenue you are losing to form abandonment. Enter traffic, conversion rate, and average customer value. See your monthly recovery potential.',
   alternates: { canonical: '/calculator' },
   openGraph: {
-    title: 'Lead Recovery ROI Calculator — ReCapture',
+    title: 'Lead Recovery ROI Calculator | ReCapture',
     description: 'Calculate how much revenue you are losing to form abandonment. Enter traffic, conversion rate, and average customer value. See your monthly recovery potential.',
     url: 'https://www.userecapture.com/calculator',
     siteName: 'ReCapture',
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Lead Recovery ROI Calculator — ReCapture',
+    title: 'Lead Recovery ROI Calculator | ReCapture',
     description: 'Calculate how much revenue you are losing to form abandonment. See your monthly recovery potential in seconds.',
     images: ['https://www.userecapture.com/api/og?title=Lead%20Recovery%20ROI%20Calculator%20%E2%80%94%20ReCapture&eyebrow=Calculator'],
   },

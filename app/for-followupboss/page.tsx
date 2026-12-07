@@ -9,12 +9,12 @@ import '../blog/blog.css'
 import '../landing.css'
 
 export const metadata = {
-  title: 'ReCapture for Follow Up Boss — Push Real Estate Leads Into Your Pipeline',
+  title: 'ReCapture for Follow Up Boss: Push Real Estate Leads Into Your Pipeline',
   description: 'Follow Up Boss captures submitted leads. ReCapture captures the property inquiries that never submit. Push abandoned leads into Follow Up Boss in real-time via webhook.',
   keywords: 'Follow Up Boss form abandonment, FUB lead recovery, Follow Up Boss integration, real estate lead capture, IDX form abandonment, real estate Zapier',
   alternates: { canonical: '/for-followupboss' },
   openGraph: {
-    title: 'ReCapture for Follow Up Boss — Real Estate Lead Recovery',
+    title: 'ReCapture for Follow Up Boss: Real Estate Lead Recovery',
     description: 'FUB captures submits. ReCapture catches the property inquiries that never submit. Real-time webhook into your FUB pipeline.',
     url: 'https://www.userecapture.com/for-followupboss',
     siteName: 'ReCapture',
@@ -28,7 +28,7 @@ export const metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'ReCapture for Follow Up Boss — Real Estate Lead Recovery',
+    title: 'ReCapture for Follow Up Boss: Real Estate Lead Recovery',
     description: 'Most property inquiries never submit. ReCapture catches them and pushes them to FUB.',
     images: ['https://www.userecapture.com/api/og?title=ReCapture%20for%20Follow%20Up%20Boss&eyebrow=Follow%20Up%20Boss'],
   },
@@ -42,8 +42,8 @@ const SAMPLE_LEADS = [
 
 const FAQS: { question: string; answer: string }[] = [
   { question: "How does the Follow Up Boss integration work?", answer: "Native integration. Abandoned property inquiry forms create a new Lead in Follow Up Boss with captured data (name, email, phone, property of interest, completed fields) and trigger your existing action plan. We also tag leads as ReCapture-Recovery so you can track channel performance separately." },
-  { question: "Can I assign abandoned leads to specific agents?", answer: "Yes. ReCapture pushes leads via Follow Up Boss standard lead routing — your existing round-robin, geo, or floor rules apply. You can also set a specific agent for ReCapture-sourced leads if you want a designated specialist." },
-  { question: "Will ReCapture trigger Follow Up Boss action plans automatically?", answer: "Yes — every abandoned lead pushed to Follow Up Boss triggers the action plan you configure. We recommend creating a dedicated Abandoned Lead Recovery action plan with aggressive follow-up cadence (call within 5 minutes, text within 15 minutes) to maximize conversion." },
+  { question: "Can I assign abandoned leads to specific agents?", answer: "Yes. ReCapture pushes leads via Follow Up Boss standard lead routing: your existing round-robin, geo, or floor rules apply. You can also set a specific agent for ReCapture-sourced leads if you want a designated specialist." },
+  { question: "Will ReCapture trigger Follow Up Boss action plans automatically?", answer: "Yes: every abandoned lead pushed to Follow Up Boss triggers the action plan you configure. We recommend creating a dedicated Abandoned Lead Recovery action plan with aggressive follow-up cadence (call within 5 minutes, text within 15 minutes) to maximize conversion." },
 ]
 
 export default function ForFollowUpBoss() {
@@ -52,7 +52,7 @@ export default function ForFollowUpBoss() {
       <BlogNav />
       <ScrollReveal />
 
-      {/* HERO — two-column editorial. Text left, dashboard mockup right. */}
+      {/* HERO, two-column editorial. Text left, dashboard mockup right. */}
       <section className="hero-section" style={{ maxWidth: '1240px', margin: '0 auto', padding: '7rem 2rem 4rem' }}>
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1.1fr)', gap: '4rem', alignItems: 'center' }} className="hero-grid">
           <div>
@@ -63,7 +63,7 @@ export default function ForFollowUpBoss() {
               Follow Up Boss only sees the leads who finished. We get the property inquiries who didn't.
             </h1>
             <p className="hero-sub" style={{ fontSize: '1.0625rem', color: '#a1a1aa', lineHeight: 1.7, marginBottom: '2rem' }}>
-              Baymard Institute's research shows Baymard Institute puts form abandonment at 60-70%. Follow Up Boss sees only the ones who hit submit. ReCapture is the layer that captures the rest — and pushes them straight into Follow Up Boss in real-time.
+              Baymard Institute's research shows Baymard Institute puts form abandonment at 60-70%. Follow Up Boss sees only the ones who hit submit. ReCapture is the layer that captures the rest, and pushes them straight into Follow Up Boss in real-time.
             </p>
             <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
               <Link href="/signup?plan=pro" style={{ display: 'inline-block', background: '#ff6b35', color: '#0a0a0a', fontWeight: 700, padding: '0.875rem 1.75rem', borderRadius: '8px', textDecoration: 'none', fontSize: '0.95rem' }}>
@@ -89,10 +89,10 @@ export default function ForFollowUpBoss() {
       {/* MAIN CONTENT BAND */}
       <div style={{ maxWidth: '720px', margin: '0 auto', padding: '2rem' }}>
 
-        {/* Section 01 — The problem */}
+        {/* Section 01, The problem */}
         <section className="reveal" style={{ marginBottom: '3rem' }}>
           <p style={{ fontSize: '0.7rem', fontWeight: 700, color: '#ff6b35', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: '0.75rem' }}>
-            01 — The problem
+            01 / The problem
           </p>
           <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff', marginBottom: '1.25rem', lineHeight: 1.25, letterSpacing: '-0.02em' }}>
             Follow Up Boss is the close. ReCapture is the catch.
@@ -105,18 +105,18 @@ export default function ForFollowUpBoss() {
               The problem: Baymard Institute's 2024 research shows Baymard Institute puts form abandonment at 60-70%. Follow Up Boss never sees those people. They show up in your IDX analytics as bounce-rate or unattributed traffic. You paid for the click. The lead disappeared into a black hole.
             </p>
             <p>
-              ReCapture is the layer that captures them — before they leave the site. One script tag per client. The lead lands in their dashboard. Recovery via SMS or AI voice callback (beta) fires automatically.
+              ReCapture is the layer that captures them, before they leave the site. One script tag per client. The lead lands in their dashboard. Recovery via SMS or AI voice callback (beta) fires automatically.
             </p>
           </div>
         </section>
 
       </div>
 
-      {/* SECTION 02 — Full-width architectural stat scene */}
+      {/* SECTION 02, Full-width architectural stat scene */}
       <section className="reveal stat-band" style={{ background: '#0d0d0d', borderTop: '1px solid #1a1a1a', borderBottom: '1px solid #1a1a1a', padding: '5rem 2rem', margin: '2rem 0' }}>
         <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
           <p style={{ fontSize: '0.7rem', fontWeight: 700, color: '#ff6b35', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: '0.75rem' }}>
-            02 — The math
+            02 / The math
           </p>
           <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff', marginBottom: '3rem', lineHeight: 1.25, letterSpacing: '-0.02em', maxWidth: '720px' }}>
             71% of property inquiry starters never submit. Follow Up Boss only sees the rest.
@@ -140,7 +140,7 @@ export default function ForFollowUpBoss() {
             </div>
             <div style={{ color: '#a1a1aa', lineHeight: 1.8, fontSize: '1rem' }}>
               <p>
-                For a real estate team with 3,000 monthly site visitors and 30 property inquiry starters per day, that's roughly <strong style={{ color: '#fff' }}>600-700 abandoned inquiries per month</strong>. At a 10% recovery rate, a figure worth testing rather than assuming, you would be capturing <strong style={{ color: '#fff' }}>60-70 additional qualified buyers/sellers monthly</strong> — at an average $12K commission, that's <strong style={{ color: '#fff' }}>$720K+ in annual pipeline</strong> that would never have entered Follow Up Boss otherwise.
+                For a real estate team with 3,000 monthly site visitors and 30 property inquiry starters per day, that's roughly <strong style={{ color: '#fff' }}>600-700 abandoned inquiries per month</strong>. At a 10% recovery rate, a figure worth testing rather than assuming, you would be capturing <strong style={{ color: '#fff' }}>60-70 additional qualified buyers/sellers monthly</strong>, at an average $12K commission, that's <strong style={{ color: '#fff' }}>$720K+ in annual pipeline</strong> that would never have entered Follow Up Boss otherwise.
               </p>
               <p>
                 ReCapture pushes captured leads directly into Follow Up Boss via webhook. One install on your IDX/MLS site, real-time sync, and your existing Follow Up Boss action plans fire as if the lead submitted the form normally. No automation rebuild, no migration, no platform switch.
@@ -156,24 +156,24 @@ export default function ForFollowUpBoss() {
       {/* MAIN CONTENT BAND continues */}
       <div style={{ maxWidth: '720px', margin: '0 auto', padding: '2rem' }}>
 
-        {/* Section 03 — The recovery layer */}
+        {/* Section 03: The recovery layer */}
         <section className="reveal" style={{ marginBottom: '3rem', paddingTop: '2rem' }}>
           <p style={{ fontSize: '0.7rem', fontWeight: 700, color: '#ff6b35', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: '0.75rem' }}>
-            03 — The recovery layer
+            03 / The recovery layer
           </p>
           <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff', marginBottom: '1.25rem', lineHeight: 1.25, letterSpacing: '-0.02em' }}>
             Capture every visitor who started typing. Recover them in under five minutes.
           </h2>
           <div style={{ color: '#a1a1aa', lineHeight: 1.8, fontSize: '1rem', marginBottom: '2.5rem' }}>
             <p>
-              Drop the ReCapture tracker on your IDX/MLS site (works with Real Geeks, Sierra Interactive, BoomTown, kvCORE, custom builds, anything). The moment a visitor types into a property inquiry form, we capture the field. If they leave without submitting, the lead lands in your ReCapture dashboard, fires a webhook into Follow Up Boss as a new lead, an SMS fires to your assigned agent, and Marissa — our AI voice concierge — places a callback within five minutes.
+              Drop the ReCapture tracker on your IDX/MLS site (works with Real Geeks, Sierra Interactive, BoomTown, kvCORE, custom builds, anything). The moment a visitor types into a property inquiry form, we capture the field. If they leave without submitting, the lead lands in your ReCapture dashboard, fires a webhook into Follow Up Boss as a new lead, an SMS fires to your assigned agent, and Marissa (our AI voice concierge) places a callback within five minutes.
             </p>
             <p>
               Lead webhook-routes into your existing Follow Up Boss pipeline and triggers your existing action plans. No re-platforming. No Follow Up Boss replacement. Pure additive layer that captures the commissions you were already losing.
             </p>
           </div>
 
-          {/* The Marissa scene — editorial chat transcript */}
+          {/* The Marissa scene, editorial chat transcript */}
           <div style={{ background: '#0f0f0f', border: '1px solid #1a1a1a', borderRadius: '12px', overflow: 'hidden' }}>
             <div style={{ padding: '0.875rem 1.25rem', borderBottom: '1px solid #1a1a1a', display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: '#0a0a0a' }}>
               <div style={{ fontSize: '0.7rem', color: '#666', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 600 }}>
@@ -229,11 +229,11 @@ export default function ForFollowUpBoss() {
 
       </div>
 
-      {/* SECTION 04 — Specifics 2x2 grid, full-width band */}
+      {/* SECTION 04: Specifics 2x2 grid, full-width band */}
       <section className="reveal specs-band" style={{ background: '#0d0d0d', borderTop: '1px solid #1a1a1a', borderBottom: '1px solid #1a1a1a', padding: '5rem 2rem', margin: '2rem 0' }}>
         <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
           <p style={{ fontSize: '0.7rem', fontWeight: 700, color: '#ff6b35', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: '0.75rem' }}>
-            04 — Built for Follow Up Boss teams
+            04 / Built for Follow Up Boss teams
           </p>
           <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff', marginBottom: '3rem', lineHeight: 1.25, letterSpacing: '-0.02em', maxWidth: '720px' }}>
             Real-time, Follow Up Boss-native, no rebuild required.
@@ -291,13 +291,13 @@ export default function ForFollowUpBoss() {
         </div>
       </section>
 
-      {/* MAIN CONTENT BAND continues — Pricing + closing */}
+      {/* MAIN CONTENT BAND continues, Pricing + closing */}
       <div style={{ maxWidth: '720px', margin: '0 auto', padding: '2rem' }}>
 
-        {/* Section 05 — Pricing */}
+        {/* Section 05, Pricing */}
         <section className="reveal" style={{ marginTop: '2rem', marginBottom: '3rem' }}>
           <p style={{ fontSize: '0.7rem', fontWeight: 700, color: '#ff6b35', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: '0.75rem' }}>
-            05 — Pricing
+            05 / Pricing
           </p>
           <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff', marginBottom: '1.25rem', lineHeight: 1.25, letterSpacing: '-0.02em' }}>
             Plans start at $397/mo. 7-day free trial.

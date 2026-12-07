@@ -130,7 +130,7 @@ export default function FormAuditPage() {
           <p className="audit-preview-eyebrow">What you&apos;ll get</p>
           <h2 className="audit-preview-headline">A real report. Real numbers. Real findings.</h2>
           <p className="audit-preview-sub">
-            Here&rsquo;s a preview of what your audit looks like &mdash; modeled on a real report we sent to a Texas med spa earlier this month.
+            Here&rsquo;s a preview of what your audit looks like, modeled on a real report we sent to a Texas med spa earlier this month.
           </p>
 
           <div className="audit-preview-card">
@@ -216,7 +216,7 @@ export default function FormAuditPage() {
           </div>
           <div className="partners-row-divider" />
           <p className="partners-row-desc">
-            Auto-detected from your site&rsquo;s content. <strong>Med spa, dental, plastic surgery, real estate, fertility, LASIK &mdash; each has a different average lead value.</strong> We use your industry&rsquo;s actual numbers, not a generic average.
+            Auto-detected from your site&rsquo;s content. <strong>Med spa, dental, plastic surgery, real estate, fertility, LASIK: each has a different average lead value.</strong> We use your industry&rsquo;s actual numbers, not a generic average.
           </p>
         </div>
 
@@ -236,7 +236,7 @@ export default function FormAuditPage() {
           </div>
           <div className="partners-row-divider" />
           <p className="partners-row-desc">
-            Estimated monthly and annual revenue you&rsquo;re losing to abandonment, calculated against <strong>your industry&rsquo;s average lead value</strong>. Not a hypothetical &mdash; a dollar figure you can take to your next ad budget meeting.
+            Estimated monthly and annual revenue you&rsquo;re losing to abandonment, calculated against <strong>your industry&rsquo;s average lead value</strong>. Not a hypothetical: a dollar figure you can take to your next ad budget meeting.
           </p>
         </div>
 
@@ -266,7 +266,7 @@ export default function FormAuditPage() {
           </div>
           <div className="partners-row-divider" />
           <p className="partners-row-desc">
-            <strong>Specific recommendations, ranked by impact.</strong> Not &ldquo;improve your form&rdquo; &mdash; actual changes you can make in 30 minutes. Field removal targets, tracking install steps, mobile fixes.
+            <strong>Specific recommendations, ranked by impact.</strong> Not &ldquo;improve your form&rdquo;, actual changes you can make in 30 minutes. Field removal targets, tracking install steps, mobile fixes.
           </p>
         </div>
       </section>

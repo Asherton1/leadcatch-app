@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { sources, read, linesOf } from './_helpers.mjs'
 
 /**
@@ -448,4 +449,26 @@ test('why-us signal tracks share one 18-cell scale', () => {
   assert.match(m[1], /display:\s*grid/, 'signal track must be a grid, not flex')
   assert.match(m[1], /grid-template-columns:\s*repeat\(18,/, 'both tracks must span the same 18 cells')
   assert.ok(!/\.wu-sig-track\s+i[^{]*\{[^}]*flex:\s*1/.test(css), 'bars must not stretch to fill the row')
+})
+
+// Em dashes read as an AI tell. They are gone from every surface a
+// visitor or a lead sees: pages, components, and the email and SMS
+// copy. Developer logs and code comments are deliberately exempt,
+// since nobody outside the repo reads those.
+test('no em dash in anything a visitor or a lead reads', () => {
+  const offenders = []
+  const walk = (dir) => {
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      const p = join(dir, e.name)
+      if (e.isDirectory()) { if (e.name !== 'node_modules' && e.name !== '.next') walk(p); continue }
+      if (!/\.tsx?$/.test(e.name)) continue
+      readFileSync(p, 'utf8').split('\n').forEach((line, i) => {
+        const t = line.trim()
+        if (t.includes('console.') || t.startsWith('//') || t.startsWith('*') || t.startsWith('/*')) return
+        if (line.includes('\u2014') || line.includes('&mdash;')) offenders.push(`${p}:${i + 1}`)
+      })
+    }
+  }
+  walk('app'); walk('lib')
+  assert.deepEqual(offenders, [], `em dash in user-facing copy:\n  ${offenders.join('\n  ')}`)
 })

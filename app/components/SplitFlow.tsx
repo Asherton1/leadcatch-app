@@ -100,7 +100,7 @@ const STEPS: Step[] = [
   {
     num: '07',
     title: 'The signal goes back to your ad platforms',
-    body: 'Meta and Google only ever learn from people who press submit. We send them the ones who did not — hashed, deduplicated against your pixel, and weighted by how much intent each one showed.',
+    body: 'Meta and Google only ever learn from people who press submit. We send them the ones who did not: hashed, deduplicated against your pixel, and weighted by how much intent each one showed.',
     visible: true,
     right: (
       <div className="sp-card">

@@ -9,12 +9,12 @@ import '../blog/blog.css'
 import '../landing.css'
 
 export const metadata = {
-  title: 'Form Abandonment Recovery for Plastic Surgery — ReCapture',
+  title: 'Form Abandonment Recovery for Plastic Surgery | ReCapture',
   description: 'Cosmetic surgery practices spend $100+ per lead and only 22% convert to procedures. ReCapture captures every visitor who started typing on your consultation form and recovers them in under five minutes.',
   keywords: 'form abandonment plastic surgery, plastic surgery lead recovery, cosmetic surgery lead generation',
   alternates: { canonical: '/for-plastic-surgery' },
   openGraph: {
-    title: 'Form Abandonment Recovery for Plastic Surgery — ReCapture',
+    title: 'Form Abandonment Recovery for Plastic Surgery | ReCapture',
     description: 'Cosmetic surgery practices spend $100+ per lead and only 22% convert. ReCapture captures every form starter and recovers them in five minutes.',
     url: 'https://www.userecapture.com/for-plastic-surgery',
     siteName: 'ReCapture',
@@ -28,7 +28,7 @@ export const metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Form Abandonment Recovery for Plastic Surgery — ReCapture',
+    title: 'Form Abandonment Recovery for Plastic Surgery | ReCapture',
     description: 'Cosmetic surgery costs $100+ per lead, 22% conversion. ReCapture recovers every form starter.',
     images: ['https://www.userecapture.com/api/og?title=Form%20Recovery%20for%20Plastic%20Surgery&eyebrow=For%20Plastic%20Surgery'],
   },
@@ -41,9 +41,9 @@ const SAMPLE_LEADS = [
 ]
 
 const FAQS: { question: string; answer: string }[] = [
-  { question: "Is ReCapture HIPAA compliant for plastic surgery practices?", answer: "Yes — HIPAA-eligible on Enterprise plans with a Business Associate Agreement (BAA). Cosmetic surgery consultation forms collect highly sensitive PHI (areas of concern, body imaging interest, medical history). ReCapture handles that with the same standards as your EMR." },
+  { question: "Is ReCapture HIPAA compliant for plastic surgery practices?", answer: "Yes, HIPAA-eligible on Enterprise plans with a Business Associate Agreement (BAA). Cosmetic surgery consultation forms collect highly sensitive PHI (areas of concern, body imaging interest, medical history). ReCapture handles that with the same standards as your EMR." },
   { question: "How much revenue can a plastic surgery practice expect to recover?", answer: "Recovery rate depends on follow-up speed, your consultation process, and how far people got before leaving, so anyone quoting you a figure before you have run it is guessing. Here is the arithmetic instead. A practice seeing 100 form abandonments a month, recovering 8% of them, at an average procedure value of $15,000, is $120,000. Run the trial and you will have your own number." },
-  { question: "Will my consultation forms still work the same way?", answer: "Yes, exactly the same. ReCapture is a passive tracking layer — it does not alter your form UI, validation, or submission flow. Visitors who complete the form still route to your booking system. ReCapture only acts when someone abandons." },
+  { question: "Will my consultation forms still work the same way?", answer: "Yes, exactly the same. ReCapture is a passive tracking layer: it does not alter your form UI, validation, or submission flow. Visitors who complete the form still route to your booking system. ReCapture only acts when someone abandons." },
 ]
 
 export default function ForPlasticSurgery() {
@@ -52,7 +52,7 @@ export default function ForPlasticSurgery() {
       <BlogNav />
       <ScrollReveal />
 
-      {/* HERO — two-column editorial. Text left, dashboard mockup right. */}
+      {/* HERO, two-column editorial. Text left, dashboard mockup right. */}
       <section className="hero-section" style={{ maxWidth: '1240px', margin: '0 auto', padding: '7rem 2rem 4rem' }}>
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1.1fr)', gap: '4rem', alignItems: 'center' }} className="hero-grid">
           <div>
@@ -89,10 +89,10 @@ export default function ForPlasticSurgery() {
       {/* MAIN CONTENT BAND */}
       <div style={{ maxWidth: '720px', margin: '0 auto', padding: '2rem' }}>
 
-        {/* Section 01 — The problem */}
+        {/* Section 01, The problem */}
         <section className="reveal" style={{ marginBottom: '3rem' }}>
           <p style={{ fontSize: '0.7rem', fontWeight: 700, color: '#ff6b35', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: '0.75rem' }}>
-            01 — The problem
+            01 / The problem
           </p>
           <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff', marginBottom: '1.25rem', lineHeight: 1.25, letterSpacing: '-0.02em' }}>
             Cosmetic surgery has the most expensive leads in healthcare, and the worst follow-up.
@@ -112,11 +112,11 @@ export default function ForPlasticSurgery() {
 
       </div>
 
-      {/* SECTION 02 — Full-width architectural stat scene */}
+      {/* SECTION 02, Full-width architectural stat scene */}
       <section className="reveal stat-band" style={{ background: '#0d0d0d', borderTop: '1px solid #1a1a1a', borderBottom: '1px solid #1a1a1a', padding: '5rem 2rem', margin: '2rem 0' }}>
         <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
           <p style={{ fontSize: '0.7rem', fontWeight: 700, color: '#ff6b35', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: '0.75rem' }}>
-            02 — The math
+            02 / The math
           </p>
           <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff', marginBottom: '3rem', lineHeight: 1.25, letterSpacing: '-0.02em', maxWidth: '720px' }}>
             $12,500 average patient lifetime value. One recovery covers two years of subscription.
@@ -143,7 +143,7 @@ export default function ForPlasticSurgery() {
                 The average plastic surgery patient lifetime value is <strong style={{ color: '#fff' }}>$12,500+ over three years</strong> (CuFinder 2026), with single high-ticket procedures like BBL exceeding <strong style={{ color: '#fff' }}>$15,000 in lifetime value</strong>. Pro plan ReCapture costs <strong style={{ color: '#fff' }}>$397/month</strong>. One recovered procedure pays for two years of subscription.
               </p>
               <p>
-                For a practice generating 200 monthly form starts, an 8-22% recovery rate translates to <strong style={{ color: '#fff' }}>16 to 44 additional procedure consults monthly</strong> — from leads you already paid $20,000 in ad spend to acquire.
+                For a practice generating 200 monthly form starts, an 8-22% recovery rate translates to <strong style={{ color: '#fff' }}>16 to 44 additional procedure consults monthly</strong>: from leads you already paid $20,000 in ad spend to acquire.
               </p>
               <p style={{ fontSize: '0.75rem', color: '#555', marginTop: '1.5rem', fontStyle: 'italic' }}>
                 Sources: InfluxMD 2025 Medical Practice Lead Conversion Crisis Report; CuFinder Plastic Surgery Industry Marketing Benchmarks 2026.
@@ -156,24 +156,24 @@ export default function ForPlasticSurgery() {
       {/* MAIN CONTENT BAND continues */}
       <div style={{ maxWidth: '720px', margin: '0 auto', padding: '2rem' }}>
 
-        {/* Section 03 — The recovery layer */}
+        {/* Section 03: The recovery layer */}
         <section className="reveal" style={{ marginBottom: '3rem', paddingTop: '2rem' }}>
           <p style={{ fontSize: '0.7rem', fontWeight: 700, color: '#ff6b35', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: '0.75rem' }}>
-            03 — The recovery layer
+            03 / The recovery layer
           </p>
           <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff', marginBottom: '1.25rem', lineHeight: 1.25, letterSpacing: '-0.02em' }}>
             Capture every visitor who started typing. Recover them in under five minutes.
           </h2>
           <div style={{ color: '#a1a1aa', lineHeight: 1.8, fontSize: '1rem', marginBottom: '2.5rem' }}>
             <p>
-              ReCapture is a single line of JavaScript on your site. The moment a visitor types into your consultation form, we capture the field. If they leave without submitting, your coordinator gets an SMS, and Marissa — our AI voice concierge — places a callback within five minutes.
+              ReCapture is a single line of JavaScript on your site. The moment a visitor types into your consultation form, we capture the field. If they leave without submitting, your coordinator gets an SMS, and Marissa (our AI voice concierge) places a callback within five minutes.
             </p>
             <p>
               For plastic surgery, discretion matters. Marissa is configured to never discuss specifics that would compromise patient privacy. She references the page they visited and offers to schedule a private consultation, nothing more.
             </p>
           </div>
 
-          {/* The Marissa scene — editorial chat transcript */}
+          {/* The Marissa scene, editorial chat transcript */}
           <div style={{ background: '#0f0f0f', border: '1px solid #1a1a1a', borderRadius: '12px', overflow: 'hidden' }}>
             <div style={{ padding: '0.875rem 1.25rem', borderBottom: '1px solid #1a1a1a', display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: '#0a0a0a' }}>
               <div style={{ fontSize: '0.7rem', color: '#666', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 600 }}>
@@ -229,11 +229,11 @@ export default function ForPlasticSurgery() {
 
       </div>
 
-      {/* SECTION 04 — Specifics 2x2 grid, full-width band */}
+      {/* SECTION 04: Specifics 2x2 grid, full-width band */}
       <section className="reveal specs-band" style={{ background: '#0d0d0d', borderTop: '1px solid #1a1a1a', borderBottom: '1px solid #1a1a1a', padding: '5rem 2rem', margin: '2rem 0' }}>
         <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
           <p style={{ fontSize: '0.7rem', fontWeight: 700, color: '#ff6b35', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: '0.75rem' }}>
-            04 — Built for plastic surgery specifics
+            04 / Built for plastic surgery specifics
           </p>
           <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff', marginBottom: '3rem', lineHeight: 1.25, letterSpacing: '-0.02em', maxWidth: '720px' }}>
             Discretion-first, HIPAA-ready, high-touch.
@@ -291,13 +291,13 @@ export default function ForPlasticSurgery() {
         </div>
       </section>
 
-      {/* MAIN CONTENT BAND continues — Pricing + closing */}
+      {/* MAIN CONTENT BAND continues, Pricing + closing */}
       <div style={{ maxWidth: '720px', margin: '0 auto', padding: '2rem' }}>
 
-        {/* Section 05 — Pricing */}
+        {/* Section 05, Pricing */}
         <section className="reveal" style={{ marginTop: '2rem', marginBottom: '3rem' }}>
           <p style={{ fontSize: '0.7rem', fontWeight: 700, color: '#ff6b35', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: '0.75rem' }}>
-            05 — Pricing
+            05 / Pricing
           </p>
           <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff', marginBottom: '1.25rem', lineHeight: 1.25, letterSpacing: '-0.02em' }}>
             Plans start at $397/mo. 7-day free trial.

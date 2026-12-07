@@ -8,11 +8,11 @@ import '../../how-it-works/how-it-works.css'
 import './api-docs.css'
 
 export const metadata = {
-  title: 'API Documentation — ReCapture',
+  title: 'API Documentation | ReCapture',
   description: 'Complete reference for the ReCapture tracking script, REST API endpoints, and webhook payloads. Built for developers and engineering teams.',
   alternates: { canonical: '/docs/api' },
   openGraph: {
-    title: 'API Documentation — ReCapture',
+    title: 'API Documentation | ReCapture',
     description: 'Complete reference for the ReCapture tracking script, REST API endpoints, and webhook payloads. Built for developers.',
     url: 'https://www.userecapture.com/docs/api',
     siteName: 'ReCapture',
@@ -26,7 +26,7 @@ export const metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'API Documentation — ReCapture',
+    title: 'API Documentation | ReCapture',
     description: 'Complete reference for tracking script, REST API, and webhook payloads.',
     images: ['https://www.userecapture.com/api/og?title=API%20Documentation&eyebrow=Docs'],
   },
@@ -65,7 +65,7 @@ export default function ApiDocsPage() {
         async></script>`}</code></pre>
             </div>
 
-            <p className="api-note">Find your API key in <Link href="/settings" className="hiw-orange">Settings → Integrations</Link>. The script auto-detects every form on the page — no per-form configuration required.</p>
+            <p className="api-note">Find your API key in <Link href="/settings" className="hiw-orange">Settings → Integrations</Link>. The script auto-detects every form on the page: no per-form configuration required.</p>
           </div>
         </div>
 
@@ -106,7 +106,7 @@ export default function ApiDocsPage() {
           <div className="hiw-step-number">03</div>
           <div className="hiw-step-content">
             <h2>Track an Abandoned Lead</h2>
-            <p>Push a lead manually when the tracker script can&apos;t see your form — custom-rendered React forms, native mobile apps, or backend captures from third-party tools.</p>
+            <p>Push a lead manually when the tracker script can&apos;t see your form: custom-rendered React forms, native mobile apps, or backend captures from third-party tools.</p>
 
             <div className="api-endpoint">
               <span className="api-method">POST</span>
@@ -133,14 +133,14 @@ export default function ApiDocsPage() {
             </div>
 
             <div className="api-code-block">
-              <div className="api-code-label">Response — 200 OK</div>
+              <div className="api-code-label">Response: 200 OK</div>
               <pre className="api-code"><code>{`{
   "success": true,
   "lead_id": "9f3b0c12-..."
 }`}</code></pre>
             </div>
 
-            <p className="api-note">Required: <code className="api-inline">api_key</code>, <code className="api-inline">session_id</code>. All other fields optional. <code className="api-inline">session_id</code> doubles as the dedup key — repeat calls update the same lead instead of creating duplicates.</p>
+            <p className="api-note">Required: <code className="api-inline">api_key</code>, <code className="api-inline">session_id</code>. All other fields optional. <code className="api-inline">session_id</code> doubles as the dedup key, repeat calls update the same lead instead of creating duplicates.</p>
           </div>
         </div>
 
@@ -170,7 +170,7 @@ export default function ApiDocsPage() {
             </div>
 
             <div className="api-code-block">
-              <div className="api-code-label">Response — 200 OK</div>
+              <div className="api-code-label">Response: 200 OK</div>
               <pre className="api-code"><code>{`{
   "success": true,
   "id": "resend_message_id"
@@ -194,7 +194,7 @@ export default function ApiDocsPage() {
             <p>Configure a Webhook URL in <Link href="/settings" className="hiw-orange">Settings → Integrations</Link> and ReCapture POSTs every captured lead to your endpoint in real time. Standard JSON, signed with your API key&apos;s session.</p>
 
             <div className="api-code-block">
-              <div className="api-code-label">Event — lead.abandoned</div>
+              <div className="api-code-label">Event: lead.abandoned</div>
               <pre className="api-code"><code>{`{
   "event": "lead.abandoned",
   "timestamp": "2026-04-28T18:42:11.207Z",

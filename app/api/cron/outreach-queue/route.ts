@@ -21,7 +21,7 @@ Asherton Chraibi<br/>
 Founder, ReCapture<br/>
 Recovering the leads your forms are losing</p>
 
-<p>(888) 606-0630 — Concierge line<br/>
+<p>(888) 606-0630, Concierge line<br/>
 <a href="mailto:hello@userecapture.com" style="color: #ff6b35;">hello@userecapture.com</a><br/>
 <a href="https://userecapture.com" style="color: #ff6b35;">www.userecapture.com</a></p>`
 
@@ -61,11 +61,11 @@ function getDay4Html(vertical: string | null | undefined, firstName: string, com
       return `${wrapperOpen}
 <p>Hi ${firstName},</p>
 
-<p>Following up on my note from earlier this week. Inboxes are brutal — wanted to make sure this didn't get buried.</p>
+<p>Following up on my note from earlier this week. Inboxes are brutal, wanted to make sure this didn't get buried.</p>
 
 <p>Quick recap: 70% of leasing inquiries on ${c}'s site get abandoned before submit. ReCapture captures every started-but-not-submitted inquiry and pushes it into AppFolio (or Yardi, Buildium, RentCafe) via webhook within 60 seconds.</p>
 
-<p>For a 200-unit portfolio that's typically 50+ extra qualified prospects feeding the leasing pipeline every month — without changing your stack.</p>
+<p>For a 200-unit portfolio that's typically 50+ extra qualified prospects feeding the leasing pipeline every month, without changing your stack.</p>
 
 <p>Worth a 15-min walkthrough this week?</p>
 
@@ -77,7 +77,7 @@ ${psHtml(company)}
       return `${wrapperOpen}
 <p>Hi ${firstName},</p>
 
-<p>Following up on my note from earlier this week — wanted to make sure it didn't get buried.</p>
+<p>Following up on my note from earlier this week, wanted to make sure it didn't get buried.</p>
 
 <p>Quick recap: most consultation forms on ${c}'s site get abandoned before submit. ReCapture captures every consultation that didn't finish and pushes it into Boulevard (or Mindbody, Aesthetic Record, Vagaro) within 60 seconds.</p>
 
@@ -160,11 +160,11 @@ ${psHtml(company)}
 
 <p>Following up on my note from earlier this week. Inboxes get buried fast mid-week.</p>
 
-<p>Quick recap: Strolid's analysis of 2.3 million auto leads found dealers who respond within 5 minutes are 21-100x more likely to convert than those waiting 30 minutes. But the average dealership takes 42-47 hours. The prospect who started a finance pre-qual or test-drive request at 9 PM Tuesday — and got a Thursday afternoon callback — already walked into the dealership down the street.</p>
+<p>Quick recap: Strolid's analysis of 2.3 million auto leads found dealers who respond within 5 minutes are 21-100x more likely to convert than those waiting 30 minutes. But the average dealership takes 42-47 hours. The prospect who started a finance pre-qual or test-drive request at 9 PM Tuesday (and got a Thursday afternoon callback) already walked into the dealership down the street.</p>
 
-<p>ReCapture closes that gap with one line of JavaScript: every visitor who started typing on a finance, test-drive, or vehicle inquiry form on ${c}'s site is captured and pushed to your floor with an SMS within seconds — even if they never hit submit. Optional AI voice callback in under 5 minutes for high-intent leads.</p>
+<p>ReCapture closes that gap with one line of JavaScript: every visitor who started typing on a finance, test-drive, or vehicle inquiry form on ${c}'s site is captured and pushed to your floor with an SMS within seconds, even if they never hit submit. Optional AI voice callback in under 5 minutes for high-intent leads.</p>
 
-<p>For a dealer group ${c}'s caliber, recovering even 10% of abandoned forms is typically several additional vehicle sales per month — from leads you already paid Google or Meta to acquire.</p>
+<p>For a dealer group ${c}'s caliber, recovering even 10% of abandoned forms is typically several additional vehicle sales per month, from leads you already paid Google or Meta to acquire.</p>
 
 <p>15-minute walkthrough this week?</p>
 
@@ -178,9 +178,9 @@ ${psHtml(company)}
 
 <p>Following up on my note from earlier this week. I know fertility inboxes are heavy.</p>
 
-<p>Quick recap: fertility prospects are some of the most research-intensive in healthcare. Industry data shows 70%+ of initial consultation inquiries get abandoned before submit — these are couples who are anxious, comparing three or four clinics, and second-guessing every click. The cost of one lost cycle inquiry isn't $200 — it's $15-30K plus lifetime patient value across multiple cycles.</p>
+<p>Quick recap: fertility prospects are some of the most research-intensive in healthcare. Industry data shows 70%+ of initial consultation inquiries get abandoned before submit: these are couples who are anxious, comparing three or four clinics, and second-guessing every click. The cost of one lost cycle inquiry isn't $200 ,  it's $15-30K plus lifetime patient value across multiple cycles.</p>
 
-<p>ReCapture captures every started-but-not-submitted inquiry on ${c}'s site and pushes it to your patient coordinator within 60 seconds, with a AI voice callback for high-intent prospects. BAA available. Built specifically so anxious patients get a warm, human-feeling response within minutes — not the 24-48 hour delay that sends them to the next clinic.</p>
+<p>ReCapture captures every started-but-not-submitted inquiry on ${c}'s site and pushes it to your patient coordinator within 60 seconds, with a AI voice callback for high-intent prospects. BAA available. Built specifically so anxious patients get a warm, human-feeling response within minutes, not the 24-48 hour delay that sends them to the next clinic.</p>
 
 <p>15-minute walkthrough this week?</p>
 
@@ -194,7 +194,7 @@ ${psHtml(company)}
 
 <p>Following up on my note from earlier this week.</p>
 
-<p>Quick recap: LASIK is the most comparison-shopped elective procedure in the US. 70%+ of prospects fill out two or three consultation request forms before booking — and they pick the clinic that responds first and with the most reassurance. Industry data shows the average LASIK clinic responds in 8-12 hours, and 67% of started consult forms on sites like ${c}'s never get submitted at all.</p>
+<p>Quick recap: LASIK is the most comparison-shopped elective procedure in the US. 70%+ of prospects fill out two or three consultation request forms before booking, and they pick the clinic that responds first and with the most reassurance. Industry data shows the average LASIK clinic responds in 8-12 hours, and 67% of started consult forms on sites like ${c}'s never get submitted at all.</p>
 
 <p>ReCapture captures every visitor who started a consultation request and pushes them into your CRM within 60 seconds, with an optional AI voice callback that answers the most common pre-consult question: "Am I a candidate?" Most prospects book the consult right there on the call.</p>
 
@@ -214,7 +214,7 @@ ${psHtml(company)}
 
 <p>Quick recap: roughly 60% of new-patient inquiries on ${c}'s site get abandoned before submit. ReCapture captures every unfinished appointment or consultation request and pushes it to your front desk within 60 seconds, so someone can follow up while the patient is still deciding.</p>
 
-<p>Recovering even a handful of new patients a month — each worth ongoing visit revenue — adds up fast.</p>
+<p>Recovering even a handful of new patients a month (each worth ongoing visit revenue) adds up fast.</p>
 
 <p>Worth a 15-min walkthrough this week?</p>
 
@@ -228,7 +228,7 @@ ${psHtml(company)}
 
 <p>Following up on my note from earlier this week.</p>
 
-<p>Quick recap: a large share of membership and first-visit inquiries on ${c}'s site get started and abandoned before submit. ReCapture captures every unfinished inquiry within 60 seconds — and since IV wellness runs on recurring memberships, one recovered first visit is months of revenue, not a one-time drip.</p>
+<p>Quick recap: a large share of membership and first-visit inquiries on ${c}'s site get started and abandoned before submit. ReCapture captures every unfinished inquiry within 60 seconds, and since IV wellness runs on recurring memberships, one recovered first visit is months of revenue, not a one-time drip.</p>
 
 <p>Across your locations, that compounds quickly.</p>
 
@@ -258,7 +258,7 @@ ${psHtml(company)}
       return `${wrapperOpen}
 <p>Hi ${firstName},</p>
 
-<p>Following up on my note from earlier this week. Inboxes are brutal — wanted to make sure this didn't get buried.</p>
+<p>Following up on my note from earlier this week. Inboxes are brutal, wanted to make sure this didn't get buried.</p>
 
 <p>Quick recap: 60-70% of visitors filling out forms on ${c} never hit submit. ReCapture captures them in real-time so your team can follow up before they go elsewhere.</p>
 
@@ -280,7 +280,7 @@ function getDay10Html(vertical: string | null | undefined, firstName: string, co
       return `${wrapperOpen}
 <p>Hi ${firstName},</p>
 
-<p>Last note — won't keep pestering.</p>
+<p>Last note, won't keep pestering.</p>
 
 <p>If pipeline recovery isn't a priority right now, totally understand. If you ever want to see how much paid ad spend is disappearing into bounce-rate on ${c}'s leasing pages, you know where to find me.</p>
 
@@ -308,9 +308,9 @@ ${psHtml(company)}
       return `${wrapperOpen}
 <p>Hi ${firstName},</p>
 
-<p>Last note — won't keep bumping.</p>
+<p>Last note, won't keep bumping.</p>
 
-<p>If lead recovery isn't a priority right now, totally understand. If it becomes one — especially heading into peak buyer season — you know where to find me.</p>
+<p>If lead recovery isn't a priority right now, totally understand. If it becomes one (especially heading into peak buyer season) you know where to find me.</p>
 
 <p>Otherwise, wishing you strong listings and clean closings at ${c}.</p>
 
@@ -365,9 +365,9 @@ ${psHtml(company)}
       return `${wrapperOpen}
 <p>Hi ${firstName},</p>
 
-<p>Last note — won't keep pestering.</p>
+<p>Last note, won't keep pestering.</p>
 
-<p>If speed-to-lead isn't on the priority list right now, totally understand. Dealer floors juggle a lot. If it ever becomes one — especially heading into your next quarterly model push or peak buying season — you know where to find me.</p>
+<p>If speed-to-lead isn't on the priority list right now, totally understand. Dealer floors juggle a lot. If it ever becomes one (especially heading into your next quarterly model push or peak buying season) you know where to find me.</p>
 
 <p>Otherwise, wishing you strong delivery numbers and clean CSI scores at ${c}.</p>
 
@@ -379,9 +379,9 @@ ${psHtml(company)}
       return `${wrapperOpen}
 <p>Hi ${firstName},</p>
 
-<p>Last note from me — fertility is too sensitive an area to bombard inboxes.</p>
+<p>Last note from me, fertility is too sensitive an area to bombard inboxes.</p>
 
-<p>If patient inquiry recovery isn't a priority right now, totally understand. If it ever becomes one — especially heading into the next benefits or insurance cycle — you know where to find me.</p>
+<p>If patient inquiry recovery isn't a priority right now, totally understand. If it ever becomes one (especially heading into the next benefits or insurance cycle) you know where to find me.</p>
 
 <p>Otherwise, wishing you a great rest of the year and many positive outcomes for the patients at ${c}.</p>
 
@@ -395,7 +395,7 @@ ${psHtml(company)}
 
 <p>Last note from me.</p>
 
-<p>If LASIK consultation recovery isn't a priority right now, totally understand. The summer push is short and intense — if it becomes one heading into your next paid ad cycle, you know where to find me.</p>
+<p>If LASIK consultation recovery isn't a priority right now, totally understand. The summer push is short and intense: if it becomes one heading into your next paid ad cycle, you know where to find me.</p>
 
 <p>Otherwise, wishing you a great year at ${c}.</p>
 
@@ -449,7 +449,7 @@ ${psHtml(company)}
       return `${wrapperOpen}
 <p>Hi ${firstName},</p>
 
-<p>Last note from me — I don't want to be a pest.</p>
+<p>Last note from me: I don't want to be a pest.</p>
 
 <p>If form abandonment isn't a priority right now, totally understand. If it ever becomes one, you know where to find me. Otherwise, wishing you the best with ${c}.</p>
 
@@ -468,11 +468,11 @@ function getBatch2AuditFollowupHtml(firstName: string, company: string | null | 
   return `${wrapperOpen}
 <p>Hi ${firstName},</p>
 
-<p>Sent over a form audit for ${website} Friday afternoon — likely got buried right before the holiday weekend.</p>
+<p>Sent over a form audit for ${website} Friday afternoon, likely got buried right before the holiday weekend.</p>
 
 <p>If you got a chance to skim it: did the estimated monthly revenue lost feel close to your gut, or off?</p>
 
-<p>Genuinely curious. Most folks tell me the abandonment rate is what surprises them — not the dollar figure.</p>
+<p>Genuinely curious. Most folks tell me the abandonment rate is what surprises them, not the dollar figure.</p>
 
 <p>If you missed it entirely, the tool's at <a href="https://userecapture.com/form-audit" style="color: #ff6b35;">userecapture.com/form-audit</a> (30 seconds).</p>
 
@@ -522,7 +522,7 @@ export async function GET(request: NextRequest) {
         .replace(/\{firstName\}/g, firstName)
         .replace(/\{first_name\}/g, firstName)
         .replace(/\{company\}/g, item.prospect_company || '')
-        .replace(/&mdash;/g, '—')
+        .replace(/, /g, ', ')
         .replace(/&ndash;/g, '–')
         .replace(/&amp;/g, '&')
       const payload: Record<string, unknown> = {
@@ -612,14 +612,14 @@ export async function GET(request: NextRequest) {
 
       if (item.template_variant === 'batch_2_audit_followup') {
         const emailDomain = (item.prospect_email.split('@')[1] || 'your site')
-        followupSubject = 'That ReCapture audit on Friday — anything land?'
+        followupSubject = 'That ReCapture audit on Friday, anything land?'
         followupHtml = getBatch2AuditFollowupHtml(firstName, item.prospect_company, emailDomain)
       } else {
         followupSubject = 'Re: ' + (item.email_subject || '')
           .replace(/\{firstName\}/g, firstName)
           .replace(/\{first_name\}/g, firstName)
           .replace(/\{company\}/g, item.prospect_company || '')
-          .replace(/&mdash;/g, '—')
+          .replace(/, /g, ', ')
           .replace(/&ndash;/g, '–')
           .replace(/&amp;/g, '&')
         followupHtml = getDay4Html(item.vertical, firstName, item.prospect_company)
@@ -707,7 +707,7 @@ export async function GET(request: NextRequest) {
       const errorPreview = results.errors.slice(0, 5).map(e => `• ${e}`).join('\n')
       const moreErrors = results.errors.length > 5 ? `\n• ...and ${results.errors.length - 5} more` : ''
       const ctTime = new Date().toLocaleString('en-US', { timeZone: 'America/Chicago' })
-      const text = `📬 *Outreach cron — ${ctTime} CT*
+      const text = `📬 *Outreach cron, ${ctTime} CT*
 - Initial sends: ${results.sent} sent, ${results.failed} failed
 - Day 4 follow-ups: ${results.followups_4} sent
 - Day 10 breakups: ${results.followups_10} sent${results.errors.length > 0 ? `\n*Errors:*\n${errorPreview}${moreErrors}` : ''}`

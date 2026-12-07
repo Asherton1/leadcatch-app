@@ -10,16 +10,16 @@ export default function GSAPAnimations() {
   useEffect(() => {
     const ctx = gsap.context(() => {
 
-      // Hero entrance is handled by CSS (.hero-animate*) — GSAP duplicate removed to stop double-animation
+      // Hero entrance is handled by CSS (.hero-animate*), GSAP duplicate removed to stop double-animation
 
-      // ── Stats bar — count up effect ──
+      // ── Stats bar, count up effect ──
       gsap.fromTo('.stats-bridge',
         { opacity: 0, y: 40 },
         { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out',
           scrollTrigger: { trigger: '.stats-bridge', start: 'top 85%' } }
       )
 
-      // ── Problem cards — stagger in ──
+      // ── Problem cards, stagger in ──
       gsap.fromTo('.problem-card',
         { opacity: 0, y: 50, scale: 0.95 },
         { opacity: 1, y: 0, scale: 1, duration: 0.7, stagger: 0.12, ease: 'power3.out',
@@ -33,28 +33,28 @@ export default function GSAPAnimations() {
           scrollTrigger: { trigger: '.how-it-works-section', start: 'top 80%' } }
       )
 
-      // ── Dashboard mock — dramatic entrance ──
+      // ── Dashboard mock, dramatic entrance ──
       gsap.fromTo('.screenshot-mock',
         { opacity: 0, y: 80, scale: 0.9 },
         { opacity: 1, y: 0, scale: 1, duration: 1, ease: 'power2.out',
           scrollTrigger: { trigger: '.screenshot-section', start: 'top 80%' } }
       )
 
-      // ── Feature wow-cards — stagger with scale ──
+      // ── Feature wow-cards, stagger with scale ──
       gsap.fromTo('.wow-card',
         { opacity: 0, y: 40, scale: 0.95 },
         { opacity: 1, y: 0, scale: 1, duration: 0.6, stagger: 0.15, ease: 'power3.out',
           scrollTrigger: { trigger: '.wow-card', start: 'top 85%' } }
       )
 
-      // ── Industry cards — stagger in ──
+      // ── Industry cards, stagger in ──
       gsap.fromTo('.industries-grid > a',
         { opacity: 0, y: 30 },
         { opacity: 1, y: 0, duration: 0.5, stagger: 0.1, ease: 'power3.out',
           scrollTrigger: { trigger: '.industries-grid', start: 'top 85%' } }
       )
 
-      // ── Testimonials — slide in from sides ──
+      // ── Testimonials, slide in from sides ──
       gsap.fromTo('.testimonials-grid > div:nth-child(odd)',
         { opacity: 0, x: -30 },
         { opacity: 1, x: 0, duration: 0.7, stagger: 0.15, ease: 'power3.out',
@@ -66,14 +66,14 @@ export default function GSAPAnimations() {
           scrollTrigger: { trigger: '.testimonials-grid', start: 'top 85%' } }
       )
 
-      // ── Final CTA — scale up ──
+      // ── Final CTA, scale up ──
       gsap.fromTo('.final-cta h2',
         { opacity: 0, y: 40, scale: 0.95 },
         { opacity: 1, y: 0, scale: 1, duration: 0.8, ease: 'power3.out',
           scrollTrigger: { trigger: '.final-cta', start: 'top 80%' } }
       )
 
-      // ── Section dividers — fade in ──
+      // ── Section dividers, fade in ──
       gsap.fromTo('.section-divider',
         { scaleX: 0 },
         { scaleX: 1, duration: 0.8, ease: 'power2.inOut',
@@ -81,7 +81,7 @@ export default function GSAPAnimations() {
           stagger: 0.2 }
       )
 
-      // ── Ledger stats — count up from 0 on scroll-in ──
+      // ── Ledger stats, count up from 0 on scroll-in ──
       document.querySelectorAll<HTMLElement>('.ledger-stat-num').forEach((el) => {
         const raw = (el.textContent || '').trim()
         const isCurrency = raw.startsWith('$')

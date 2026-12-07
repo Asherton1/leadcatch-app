@@ -46,7 +46,7 @@ export default function HeroFused() {
             <span className="hf-mask"><span className="hf-line hf-l1">Your best leads</span></span>
             <span className="hf-mask"><span className="hf-line hf-l2">never hit <span className="hf-accent">submit.<span className="hf-strike" /></span></span></span>
           </h1>
-          <p className="hf-sub">High-value prospects start typing, then vanish. ReCapture captures them the moment they begin — so the lead is never truly gone.</p>
+          <p className="hf-sub">High-value prospects start typing, then vanish. ReCapture captures them the moment they begin, so the lead is never truly gone.</p>
           <a className="hf-cta" href="/start-trial">
             Start your 7-day free trial
             <svg viewBox="0 0 24 24" fill="none" stroke="#0a0a0a" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>

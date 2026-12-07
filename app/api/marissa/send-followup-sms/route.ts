@@ -158,12 +158,12 @@ export async function POST(req: NextRequest) {
       } else {
         // Fallback if template not found
         const greeting = name ? `Hi ${name}!` : 'Hi!'
-        smsBody = `${greeting} As promised — here's your ${topicLabel(cleanTopic)} from ReCapture: ${shortLink}\n\nReply STOP to opt out.`
+        smsBody = `${greeting} As promised, here's your ${topicLabel(cleanTopic)} from ReCapture: ${shortLink}\n\nReply STOP to opt out.`
       }
     } catch (err) {
       console.error('[marissa-sms] template lookup failed, using fallback:', err)
       const greeting = name ? `Hi ${name}!` : 'Hi!'
-      smsBody = `${greeting} As promised — here's your ${topicLabel(cleanTopic)} from ReCapture: ${shortLink}\n\nReply STOP to opt out.`
+      smsBody = `${greeting} As promised, here's your ${topicLabel(cleanTopic)} from ReCapture: ${shortLink}\n\nReply STOP to opt out.`
     }
 
     // CAN-SPAM / TCPA: ensure every visitor SMS includes opt-out language.
@@ -270,7 +270,7 @@ export async function POST(req: NextRequest) {
   <a href="${shortLink}" style="display:inline-block;background:#ff6b35;color:#fff;text-decoration:none;padding:14px 28px;border-radius:8px;font-size:15px;font-weight:600;">View ${topicLabel(cleanTopic)} →</a>
 </td></tr>
 <tr><td style="padding:28px 0 0 0;border-top:1px solid #1a1a1a;">
-  <p style="margin:0 0 28px 0;font-size:14px;color:#aaa;line-height:1.6;">Questions? Just reply to this email — someone will personally check every message.</p>
+  <p style="margin:0 0 28px 0;font-size:14px;color:#aaa;line-height:1.6;">Questions? Just reply to this email, someone will personally check every message.</p>
 <p style="margin:0 0 18px 0;font-size:14px;font-weight:700;letter-spacing:-0.01em;color:#ffffff;line-height:1;"><span style="color:#ff6b35;font-weight:800;padding-right:3px;">+</span>Re<span style="color:#ff6b35;">Capture</span></p>
 <p style="margin:0 0 2px 0;font-size:15px;font-weight:700;color:#ffffff;letter-spacing:-0.01em;line-height:1.4;">Marissa</p>
 <p style="margin:0 0 2px 0;font-size:13px;color:#888888;line-height:1.5;">ReCapture Concierge</p>

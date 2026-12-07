@@ -63,7 +63,7 @@ export default function Post() {
           <span className="blog-post-readtime">7 min read</span>
         </div>
         <h1>Your Ad Platforms Are Optimizing on a Fraction of Your Demand</h1>
-        <p className="post-subtitle">Meta and Google only find out that someone wanted what you sell when that person presses submit. Everyone who started your form and walked away is invisible to them. That gap is not a reporting problem &mdash; it is a training-data problem, and it compounds every day your campaigns keep running.</p>
+        <p className="post-subtitle">Meta and Google only find out that someone wanted what you sell when that person presses submit. Everyone who started your form and walked away is invisible to them. That gap is not a reporting problem: it is a training-data problem, and it compounds every day your campaigns keep running.</p>
       </div>
 
       <div style={{ position: 'relative', width: '100%', height: '400px', borderRadius: '12px', overflow: 'hidden', margin: '0 0 2rem 0' }}>
@@ -97,7 +97,7 @@ export default function Post() {
           To Meta and Google, none of that happened. No conversion event fired, so no signal exists. Those seventy people are indistinguishable from someone who landed on your page by accident and bounced in two seconds.
         </p>
         <p>
-          So the algorithm builds its picture of your ideal customer from thirty people instead of a hundred. Every lookalike audience, every bid adjustment, every decision about which impression is worth buying &mdash; all of it derived from the minority who happened to finish a form.
+          So the algorithm builds its picture of your ideal customer from thirty people instead of a hundred. Every lookalike audience, every bid adjustment, every decision about which impression is worth buying: all of it derived from the minority who happened to finish a form.
         </p>
 
         <h2>Why this compounds rather than sits still</h2>
@@ -105,7 +105,7 @@ export default function Post() {
           A one-time reporting gap would be annoying. This is worse, because the platforms are learning continuously and every cycle builds on the last one.
         </p>
         <p>
-          The algorithm finds people who resemble your converters. Those people convert. That reinforces the pattern. Meanwhile an entire population of genuinely interested prospects &mdash; the ones who start forms and get interrupted &mdash; never enters the model at all, so the platform never learns to look for them.
+          The algorithm finds people who resemble your converters. Those people convert. That reinforces the pattern. Meanwhile an entire population of genuinely interested prospects (the ones who start forms and get interrupted) never enters the model at all, so the platform never learns to look for them.
         </p>
         <p>
           If the people who abandon differ systematically from the people who finish, and they do, then you are not just missing volume. You are training the system to avoid a segment of your market. Mobile users abandon at higher rates than desktop users. People browsing at eleven at night abandon more than people at their desk at two in the afternoon. Longer forms abandon more than short ones, which means your highest-consideration purchases leak the hardest.
@@ -116,7 +116,7 @@ export default function Post() {
 
         <h2>What closing the gap actually looks like</h2>
         <p>
-          Both platforms already have the mechanism for this. It is not a workaround or a loophole &mdash; it is documented infrastructure that serious advertisers have used for years.
+          Both platforms already have the mechanism for this. It is not a workaround or a loophole: it is documented infrastructure that serious advertisers have used for years.
         </p>
         <p>
           Meta calls it the Conversions API. Instead of relying only on a browser pixel firing when someone completes an action, your server sends the conversion event directly to Meta. Google Ads has the equivalent in offline conversion import, built for exactly the case where a conversion happens somewhere the browser never saw it.
@@ -131,18 +131,18 @@ export default function Post() {
           <strong>Events carry a deterministic ID.</strong> Without one, a server-side event and a browser pixel event for the same person get counted twice, which corrupts the data instead of improving it. With a stable event ID derived from the session, the platform collapses them into one.
         </p>
         <p>
-          <strong>The events are genuinely incremental.</strong> This is the part that makes the whole argument hold. An abandoned form start, by definition, never fired a pixel &mdash; there was no submission to fire on. So every one of these events is signal the platform did not have. You are not inflating a number. You are filling a hole.
+          <strong>The events are genuinely incremental.</strong> This is the part that makes the whole argument hold. An abandoned form start, by definition, never fired a pixel: there was no submission to fire on. So every one of these events is signal the platform did not have. You are not inflating a number. You are filling a hole.
         </p>
 
         <h2>Not every abandoned form is worth the same</h2>
         <p>
-          There is a second-order point here that most implementations miss. Once you are sending these events, you have to decide what value to attach to them &mdash; and the lazy answer is to send the same number every time.
+          There is a second-order point here that most implementations miss. Once you are sending these events, you have to decide what value to attach to them, and the lazy answer is to send the same number every time.
         </p>
         <p>
           That throws away most of what you know. Someone who came back to your form a third time in eleven days, filled seven of eight fields, and selected your highest price tier is not the same prospect as someone who typed an email address and left after eight seconds. Flat-rating them tells the platform they are identical.
         </p>
         <p>
-          Both platforms support value-based optimization precisely so you can make that distinction. The constraint is that most advertisers have no behavioural data to grade with &mdash; the pixel only fires once, at submission, and knows nothing about the path that led there. Pre-submission capture changes that, because the return visits, the field progression, and the time spent are all observable before anyone converts.
+          Both platforms support value-based optimization precisely so you can make that distinction. The constraint is that most advertisers have no behavioural data to grade with: the pixel only fires once, at submission, and knows nothing about the path that led there. Pre-submission capture changes that, because the return visits, the field progression, and the time spent are all observable before anyone converts.
         </p>
 
         <h2>The honest boundary</h2>
@@ -153,7 +153,7 @@ export default function Post() {
           Feeding conversion data to an ad platform is a mechanism, not an outcome. What happens next depends on the person managing the account: how the campaigns are structured, what the creative looks like, how budget is allocated, whether anyone is watching. A media buyer with better data will usually do better work. A neglected account with better data is still a neglected account.
         </p>
         <p>
-          So the claim we will make is narrow and checkable: your campaigns are currently optimizing on the people who finished. There is a larger group who started and did not. That group can be sent through as conversion events, properly hashed and properly deduplicated. Whether that translates into better performance is the job of whoever runs the ads &mdash; and it should be, because that is their expertise, not ours.
+          So the claim we will make is narrow and checkable: your campaigns are currently optimizing on the people who finished. There is a larger group who started and did not. That group can be sent through as conversion events, properly hashed and properly deduplicated. Whether that translates into better performance is the job of whoever runs the ads, and it should be, because that is their expertise, not ours.
         </p>
         <p>
           What we can tell you is how many of them there were, and that until now, nobody was counting them at all.

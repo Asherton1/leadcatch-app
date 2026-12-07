@@ -35,14 +35,14 @@ export default function GhostLeadDemo() {
         timeouts.push(setTimeout(() => setEmailText(fullEmail.slice(0, i)), emailStart + i * 70))
       }
 
-      // Type phone (partial — they abandon)
+      // Type phone (partial, they abandon)
       const phoneStart = emailStart + fullEmail.length * 70 + 400
       timeouts.push(setTimeout(() => setStage(3), phoneStart))
       for (let i = 0; i <= fullPhone.length; i++) {
         timeouts.push(setTimeout(() => setPhoneText(fullPhone.slice(0, i)), phoneStart + i * 80))
       }
 
-      // Abandon moment — pause, then capture
+      // Abandon moment: pause, then capture
       const abandonTime = phoneStart + fullPhone.length * 80 + 800
       timeouts.push(setTimeout(() => setStage(4), abandonTime))
       timeouts.push(setTimeout(() => setCaptured(true), abandonTime + 600))

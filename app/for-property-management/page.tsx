@@ -9,12 +9,12 @@ import '../blog/blog.css'
 import '../landing.css'
 
 export const metadata = {
-  title: 'Form Abandonment Recovery for Property Management — ReCapture',
+  title: 'Form Abandonment Recovery for Property Management | ReCapture',
   description: '60%+ of renters request a tour within 24 hours of discovering a property and 41% prefer automated booking. ReCapture captures every visitor who started filling out a tour or contact form on your property websites.',
   keywords: 'form abandonment property management, apartment lead recovery, multifamily lead generation',
   alternates: { canonical: '/for-property-management' },
   openGraph: {
-    title: 'Form Abandonment Recovery for Property Management — ReCapture',
+    title: 'Form Abandonment Recovery for Property Management | ReCapture',
     description: '60%+ of renters request a tour within 24 hours. ReCapture captures every visitor who started filling out a tour form on your property sites.',
     url: 'https://www.userecapture.com/for-property-management',
     siteName: 'ReCapture',
@@ -28,7 +28,7 @@ export const metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Form Abandonment Recovery for Property Management — ReCapture',
+    title: 'Form Abandonment Recovery for Property Management | ReCapture',
     description: '60% of renters tour within 24 hours. ReCapture captures every tour form starter.',
     images: ['https://www.userecapture.com/api/og?title=Form%20Recovery%20for%20Property%20Management&eyebrow=Property%20Mgmt'],
   },
@@ -52,7 +52,7 @@ export default function ForPropertyManagement() {
       <BlogNav />
       <ScrollReveal />
 
-      {/* HERO — two-column editorial. Text left, dashboard mockup right. */}
+      {/* HERO, two-column editorial. Text left, dashboard mockup right. */}
       <section className="hero-section" style={{ maxWidth: '1240px', margin: '0 auto', padding: '7rem 2rem 4rem' }}>
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1.1fr)', gap: '4rem', alignItems: 'center' }} className="hero-grid">
           <div>
@@ -89,17 +89,17 @@ export default function ForPropertyManagement() {
       {/* MAIN CONTENT BAND */}
       <div style={{ maxWidth: '720px', margin: '0 auto', padding: '2rem' }}>
 
-        {/* Section 01 — The problem */}
+        {/* Section 01, The problem */}
         <section className="reveal" style={{ marginBottom: '3rem' }}>
           <p style={{ fontSize: '0.7rem', fontWeight: 700, color: '#ff6b35', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: '0.75rem' }}>
-            01 — The problem
+            01 / The problem
           </p>
           <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff', marginBottom: '1.25rem', lineHeight: 1.25, letterSpacing: '-0.02em' }}>
             The leasing funnel leaks at the tour-request form, not the application.
           </h2>
           <div style={{ color: '#a1a1aa', lineHeight: 1.8, fontSize: '1rem' }}>
             <p>
-              According to Apartments.com's 2025 renter behavior data, more than 60% of renters request a tour within 24 hours of discovering a property — and nearly 25% reach out within just a few hours. Speed-to-lead defines who gets the tour.
+              According to Apartments.com's 2025 renter behavior data, more than 60% of renters request a tour within 24 hours of discovering a property, and nearly 25% reach out within just a few hours. Speed-to-lead defines who gets the tour.
             </p>
             <p>
               The catch: 41% of renters across all age groups now prefer automated tools to book tours (rising to 59% for renters aged 18-24, per NMHC 2025). Tour-request forms are the most common entry point. They are also the most abandoned.
@@ -112,11 +112,11 @@ export default function ForPropertyManagement() {
 
       </div>
 
-      {/* SECTION 02 — Full-width architectural stat scene */}
+      {/* SECTION 02, Full-width architectural stat scene */}
       <section className="reveal stat-band" style={{ background: '#0d0d0d', borderTop: '1px solid #1a1a1a', borderBottom: '1px solid #1a1a1a', padding: '5rem 2rem', margin: '2rem 0' }}>
         <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
           <p style={{ fontSize: '0.7rem', fontWeight: 700, color: '#ff6b35', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: '0.75rem' }}>
-            02 — The math
+            02 / The math
           </p>
           <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff', marginBottom: '3rem', lineHeight: 1.25, letterSpacing: '-0.02em', maxWidth: '720px' }}>
             $24,000 annual lease value. One recovery covers five years of subscription.
@@ -156,24 +156,24 @@ export default function ForPropertyManagement() {
       {/* MAIN CONTENT BAND continues */}
       <div style={{ maxWidth: '720px', margin: '0 auto', padding: '2rem' }}>
 
-        {/* Section 03 — The recovery layer */}
+        {/* Section 03: The recovery layer */}
         <section className="reveal" style={{ marginBottom: '3rem', paddingTop: '2rem' }}>
           <p style={{ fontSize: '0.7rem', fontWeight: 700, color: '#ff6b35', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: '0.75rem' }}>
-            03 — The recovery layer
+            03 / The recovery layer
           </p>
           <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff', marginBottom: '1.25rem', lineHeight: 1.25, letterSpacing: '-0.02em' }}>
             Capture every visitor who started typing. Recover them in under five minutes.
           </h2>
           <div style={{ color: '#a1a1aa', lineHeight: 1.8, fontSize: '1rem', marginBottom: '2.5rem' }}>
             <p>
-              ReCapture is a single line of JavaScript on your property websites. The moment a prospective renter types into your tour request or contact form, we capture the field. If they leave without submitting, your leasing team gets an SMS within seconds, and Marissa — our AI voice concierge — places a callback within five minutes.
+              ReCapture is a single line of JavaScript on your property websites. The moment a prospective renter types into your tour request or contact form, we capture the field. If they leave without submitting, your leasing team gets an SMS within seconds, and Marissa (our AI voice concierge) places a callback within five minutes.
             </p>
             <p>
               For multifamily, the recovery scene is purpose-built around speed-to-tour.
             </p>
           </div>
 
-          {/* The Marissa scene — editorial chat transcript */}
+          {/* The Marissa scene, editorial chat transcript */}
           <div style={{ background: '#0f0f0f', border: '1px solid #1a1a1a', borderRadius: '12px', overflow: 'hidden' }}>
             <div style={{ padding: '0.875rem 1.25rem', borderBottom: '1px solid #1a1a1a', display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: '#0a0a0a' }}>
               <div style={{ fontSize: '0.7rem', color: '#666', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 600 }}>
@@ -229,11 +229,11 @@ export default function ForPropertyManagement() {
 
       </div>
 
-      {/* SECTION 04 — Specifics 2x2 grid, full-width band */}
+      {/* SECTION 04: Specifics 2x2 grid, full-width band */}
       <section className="reveal specs-band" style={{ background: '#0d0d0d', borderTop: '1px solid #1a1a1a', borderBottom: '1px solid #1a1a1a', padding: '5rem 2rem', margin: '2rem 0' }}>
         <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
           <p style={{ fontSize: '0.7rem', fontWeight: 700, color: '#ff6b35', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: '0.75rem' }}>
-            04 — Built for property management specifics
+            04 / Built for property management specifics
           </p>
           <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff', marginBottom: '3rem', lineHeight: 1.25, letterSpacing: '-0.02em', maxWidth: '720px' }}>
             Multi-property dashboard, tour-first, leasing-team SMS.
@@ -291,13 +291,13 @@ export default function ForPropertyManagement() {
         </div>
       </section>
 
-      {/* MAIN CONTENT BAND continues — Pricing + closing */}
+      {/* MAIN CONTENT BAND continues, Pricing + closing */}
       <div style={{ maxWidth: '720px', margin: '0 auto', padding: '2rem' }}>
 
-        {/* Section 05 — Pricing */}
+        {/* Section 05, Pricing */}
         <section className="reveal" style={{ marginTop: '2rem', marginBottom: '3rem' }}>
           <p style={{ fontSize: '0.7rem', fontWeight: 700, color: '#ff6b35', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: '0.75rem' }}>
-            05 — Pricing
+            05 / Pricing
           </p>
           <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff', marginBottom: '1.25rem', lineHeight: 1.25, letterSpacing: '-0.02em' }}>
             Plans start at $397/mo. 7-day free trial.

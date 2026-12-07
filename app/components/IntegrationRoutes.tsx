@@ -136,7 +136,7 @@ export default function IntegrationRoutes() {
           <div className="ir-card-name">Sarah Whitfield</div>
           <div className="ir-card-meta">s.whitfield@gmail.com &middot; 214-555-0182 &middot; 4 of 6 fields</div>
         </div>
-        <p className="ir-arrival-note">She never pressed submit. Here is everywhere she goes next &mdash; all of it at once.</p>
+        <p className="ir-arrival-note">She never pressed submit. Here is everywhere she goes next: all of it at once.</p>
       </div>
 
       {/* The branch */}
@@ -177,7 +177,7 @@ export default function IntegrationRoutes() {
         })}
       </div>
 
-      {/* Detail — desktop position, below the row */}
+      {/* Detail: desktop position, below the row */}
       <div className="ir-panel ir-panel-below" key={active.id}>
         <Panel d={active} />
       </div>

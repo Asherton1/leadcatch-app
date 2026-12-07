@@ -9,12 +9,12 @@ export const dynamic = 'force-dynamic'
 
 
 export const metadata = {
-  title: 'HIPAA Business Associate Agreement (BAA) — ReCapture',
+  title: 'HIPAA Business Associate Agreement (BAA) | ReCapture',
   description: 'The ReCapture HIPAA Business Associate Agreement, available on request for any plan and executed as part of onboarding from the Group plan upward.',
   robots: 'noindex',
   alternates: { canonical: '/baa' },
   openGraph: {
-    title: 'HIPAA Business Associate Agreement (BAA) — ReCapture',
+    title: 'HIPAA Business Associate Agreement (BAA) | ReCapture',
     description: 'ReCapture BAA for HIPAA-eligible businesses on Enterprise plans. Med spas, dental, plastic surgery, dermatology.',
     url: 'https://www.userecapture.com/baa',
     siteName: 'ReCapture',
@@ -28,7 +28,7 @@ export const metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'HIPAA Business Associate Agreement (BAA) — ReCapture',
+    title: 'HIPAA Business Associate Agreement (BAA) | ReCapture',
     description: 'ReCapture BAA for HIPAA-eligible businesses on Enterprise plans.',
     images: ['https://www.userecapture.com/api/og?title=HIPAA%20Business%20Associate%20Agreement&eyebrow=BAA'],
   },
@@ -88,7 +88,7 @@ export default function BAAPage() {
         <p><strong>2.5 Government Access.</strong> Make its practices and records available to the Secretary of HHS for HIPAA compliance determination.</p>
 
         <h2>3. Permitted Uses and Disclosures</h2>
-        <p>ReCapture may use and disclose PHI only as necessary to perform its services — including form abandonment tracking, lead capture, lead recovery, and related analytics and reporting — or as required by law. ReCapture will not use PHI for marketing purposes or sell PHI under any circumstances.</p>
+        <p>ReCapture may use and disclose PHI only as necessary to perform its services, including form abandonment tracking, lead capture, lead recovery, and related analytics and reporting ,  or as required by law. ReCapture will not use PHI for marketing purposes or sell PHI under any circumstances.</p>
 
         <h2>4. Obligations of Covered Entity</h2>
         <p>The customer agrees to notify ReCapture of any limitations in their Notice of Privacy Practices that may affect PHI handling, obtain all necessary consents and authorizations before ReCapture processes PHI, and not request that ReCapture use or disclose PHI in any manner that would violate HIPAA.</p>
@@ -97,7 +97,7 @@ export default function BAAPage() {
         <p>This BAA is effective upon acceptance during the ReCapture signup process and remains in effect for the duration of the subscription. Upon termination, ReCapture will destroy or return all PHI received from or created on behalf of the Covered Entity. If destruction is not feasible, ReCapture will extend BAA protections to such PHI and limit further use or disclosure.</p>
 
         <h2>6. Miscellaneous</h2>
-        <p>This BAA is governed by the laws of the State of Texas. ReCapture may amend this BAA with 30 days written notice — continued use of the service after the effective date constitutes acceptance. This BAA, together with the ReCapture Terms of Service, constitutes the entire agreement between parties regarding HIPAA compliance.</p>
+        <p>This BAA is governed by the laws of the State of Texas. ReCapture may amend this BAA with 30 days written notice, continued use of the service after the effective date constitutes acceptance. This BAA, together with the ReCapture Terms of Service, constitutes the entire agreement between parties regarding HIPAA compliance.</p>
 
         <h2>7. Contact</h2>
         <p>For questions regarding this BAA or HIPAA compliance, contact ReCapture at <a href="mailto:hello@userecapture.com" style={{ color: '#ff6b35' }}>hello@userecapture.com</a> before signing.</p>

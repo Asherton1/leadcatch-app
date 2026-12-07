@@ -249,7 +249,7 @@ export default function CalculatorPage() {
               <div className="calc-summary-inner">
                 <p>
                   Your {selected?.label || 'business'} is losing an estimated <strong className="calc-hl-orange">{formatNum(abandonedLeads)} leads</strong> and <strong className="calc-hl-orange">{formatCurrency(revenueAtRisk)}</strong> every month to form abandonment.
-                  With ReCapture, you could recover <strong className="calc-hl-green">{formatNum(closedFromRecovery)} closed deals</strong> worth <strong className="calc-hl-green">{formatCurrency(recoveredRevenue)}/month</strong> &mdash; a <strong className="calc-hl-white">{formatNum(monthlyROI)}% return</strong> on a {formatCurrency(recaptureCost)}/month investment.
+                  With ReCapture, you could recover <strong className="calc-hl-green">{formatNum(closedFromRecovery)} closed deals</strong> worth <strong className="calc-hl-green">{formatCurrency(recoveredRevenue)}/month</strong>: a <strong className="calc-hl-white">{formatNum(monthlyROI)}% return</strong> on a {formatCurrency(recaptureCost)}/month investment.
                 </p>
               </div>
             </div>

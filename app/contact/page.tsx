@@ -14,7 +14,7 @@ const INQUIRY_TYPES = [
   {
     value: 'sales',
     label: 'Sales inquiry',
-    placeholder: 'Tell us about your business and what you are hoping ReCapture can help with. Industry, locations, current lead flow — whatever is useful.',
+    placeholder: 'Tell us about your business and what you are hoping ReCapture can help with. Industry, locations, current lead flow: whatever is useful.',
   },
   {
     value: 'demo',
@@ -24,7 +24,7 @@ const INQUIRY_TYPES = [
   {
     value: 'partnership',
     label: 'Partnership',
-    placeholder: 'What kind of partnership are you imagining? Agency, integration, co-marketing — give us the picture.',
+    placeholder: 'What kind of partnership are you imagining? Agency, integration, co-marketing: give us the picture.',
   },
   {
     value: 'support',
@@ -187,10 +187,10 @@ export default function ContactPage() {
               <svg className="contact-success-icon" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#ff6b35" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
               <h2 className="contact-success-headline">Message received.</h2>
               <p className="contact-success-body">
-                Thanks <strong>{submittedName}</strong> &mdash; we got it.
+                Thanks <strong>{submittedName}</strong>, we got it.
               </p>
               <p className="contact-success-body contact-success-body-secondary">
-                Confirmation email on its way to <strong>{submittedEmail}</strong>. We&rsquo;ll review your inquiry today and respond within 24 hours &mdash; from a real human, not an SDR.
+                Confirmation email on its way to <strong>{submittedEmail}</strong>. We&rsquo;ll review your inquiry today and respond within 24 hours: from a real human, not an SDR.
               </p>
 
               <div className="contact-success-divider" />
@@ -327,7 +327,7 @@ export default function ContactPage() {
           <p className="contact-who-body">
             No SDR funnel, no chatbot pretending to be human, no &ldquo;someone from our team will be in touch&rdquo;
             auto-reply that goes nowhere. We read every message, write every reply, and respond same-day on most days.
-            If you reach out on a weekend, we may be a bit slower &mdash; but you&rsquo;ll still hear back.
+            If you reach out on a weekend, we may be a bit slower, but you&rsquo;ll still hear back.
           </p>
           <div className="contact-who-meta">
             <span className="contact-who-meta-bar" />

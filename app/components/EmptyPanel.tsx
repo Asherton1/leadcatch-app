@@ -24,14 +24,14 @@ export default function EmptyPanel({ variant }: { variant: 'arrive' | 'typing' |
   const [typed, setTyped] = useState(0)
   const [wiped, setWiped] = useState(false)
 
-  // 01 — pageviews tick up, records stay at zero
+  // 01: pageviews tick up, records stay at zero
   useEffect(() => {
     if (!seen || variant !== 'arrive') return
     const iv = setInterval(() => setViews(v => v + 1), 2600)
     return () => clearInterval(iv)
   }, [seen, variant])
 
-  // 02 — the form types itself, on a loop
+  // 02: the form types itself, on a loop
   useEffect(() => {
     if (!seen || variant !== 'typing') return
     let i = 0
@@ -43,7 +43,7 @@ export default function EmptyPanel({ variant }: { variant: 'arrive' | 'typing' |
     return () => clearInterval(iv)
   }, [seen, variant])
 
-  // 03 — what they entered disperses, on a loop
+  // 03: what they entered disperses, on a loop
   useEffect(() => {
     if (!seen || variant !== 'gone') return
     const iv = setInterval(() => setWiped(w => !w), 2800)

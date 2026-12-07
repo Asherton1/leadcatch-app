@@ -134,8 +134,8 @@ export async function GET(req: NextRequest) {
       const statusColor = l.status === 'converted' ? '#22c55e' : l.status === 'contacted' ? '#60a5fa' : '#fbbf24'
       const statusLabel = (l.status || 'open').charAt(0).toUpperCase() + (l.status || 'open').slice(1)
       return `<tr>
-        <td style="padding: 10px 12px; border-bottom: 1px solid #1e1e1e; color: #fff; font-size: 14px;">${l.name || '—'}</td>
-        <td style="padding: 10px 12px; border-bottom: 1px solid #1e1e1e; color: #888; font-size: 14px;">${l.email || '—'}</td>
+        <td style="padding: 10px 12px; border-bottom: 1px solid #1e1e1e; color: #fff; font-size: 14px;">${l.name || ', '}</td>
+        <td style="padding: 10px 12px; border-bottom: 1px solid #1e1e1e; color: #888; font-size: 14px;">${l.email || ', '}</td>
         <td style="padding: 10px 12px; border-bottom: 1px solid #1e1e1e;"><span style="color: ${statusColor}; font-weight: 600; font-size: 12px; background: ${statusColor}15; padding: 3px 8px; border-radius: 4px;">${statusLabel}</span></td>
       </tr>`
     }).join('')
@@ -244,7 +244,7 @@ export async function GET(req: NextRequest) {
       await resend.emails.send({
         from: 'ReCapture <hello@userecapture.com>',
         to: testMode ? 'asherton.c@me.com' : client.email,
-        subject: `Your Weekly Lead Report — ${totalLeads} leads captured, $${revenueAtRisk.toLocaleString()} at risk`,
+        subject: `Your Weekly Lead Report: ${totalLeads} leads captured, $${revenueAtRisk.toLocaleString()} at risk`,
         html,
       })
       sent++
@@ -315,7 +315,7 @@ export async function GET(req: NextRequest) {
     // New signups rows
     const signupRows = newSignups.length > 0 ? newSignups.map(s => `
       <tr>
-        <td style="padding: 8px 14px; border-bottom: 1px solid #1e1e1e; color: #fff; font-size: 13px;">${s.name || s.first_name || '—'}</td>
+        <td style="padding: 8px 14px; border-bottom: 1px solid #1e1e1e; color: #fff; font-size: 13px;">${s.name || s.first_name || ', '}</td>
         <td style="padding: 8px 14px; border-bottom: 1px solid #1e1e1e; color: #888; font-size: 13px;">${s.email}</td>
         <td style="padding: 8px 14px; border-bottom: 1px solid #1e1e1e; font-size: 12px;"><span style="background: rgba(34,197,94,0.15); color: #22c55e; padding: 3px 8px; border-radius: 4px; font-weight: 600;">NEW</span></td>
       </tr>
@@ -324,7 +324,7 @@ export async function GET(req: NextRequest) {
     // Expiring trials rows
     const expiringRows = expiringTrials.length > 0 ? expiringTrials.map(t => `
       <tr>
-        <td style="padding: 8px 14px; border-bottom: 1px solid #1e1e1e; color: #fff; font-size: 13px;">${t.name || t.first_name || '—'}</td>
+        <td style="padding: 8px 14px; border-bottom: 1px solid #1e1e1e; color: #fff; font-size: 13px;">${t.name || t.first_name || ', '}</td>
         <td style="padding: 8px 14px; border-bottom: 1px solid #1e1e1e; color: #888; font-size: 13px;">${t.email}</td>
         <td style="padding: 8px 14px; border-bottom: 1px solid #1e1e1e; color: #fbbf24; font-size: 13px;">${new Date(t.trial_ends_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</td>
       </tr>
@@ -333,7 +333,7 @@ export async function GET(req: NextRequest) {
     // Zero activity rows
     const zeroRows = zeroActivity.length > 0 ? zeroActivity.map(z => `
       <tr>
-        <td style="padding: 8px 14px; border-bottom: 1px solid #1e1e1e; color: #fff; font-size: 13px;">${z.name || z.first_name || '—'}</td>
+        <td style="padding: 8px 14px; border-bottom: 1px solid #1e1e1e; color: #fff; font-size: 13px;">${z.name || z.first_name || ', '}</td>
         <td style="padding: 8px 14px; border-bottom: 1px solid #1e1e1e; color: #888; font-size: 13px;">${z.email}</td>
         <td style="padding: 8px 14px; border-bottom: 1px solid #1e1e1e; font-size: 12px;"><span style="background: rgba(248,113,113,0.15); color: #f87171; padding: 3px 8px; border-radius: 4px; font-weight: 600;">NO DATA</span></td>
       </tr>
@@ -342,7 +342,7 @@ export async function GET(req: NextRequest) {
     await resend.emails.send({
       from: 'ReCapture <hello@userecapture.com>',
       to: 'hello@userecapture.com',
-      subject: `Monday Briefing — $${mrr}/mo MRR · ${activeCount} clients · ${totalLeadsAll} leads · $${totalAtRisk.toLocaleString()} at risk`,
+      subject: `Monday Briefing: $${mrr}/mo MRR · ${activeCount} clients · ${totalLeadsAll} leads · $${totalAtRisk.toLocaleString()} at risk`,
       html: `
         <table width="100%" cellpadding="0" cellspacing="0" style="background:#0a0a0a;font-family:'Inter',-apple-system,sans-serif;">
         <tr><td align="center" style="padding:20px 10px;">
@@ -431,7 +431,7 @@ export async function GET(req: NextRequest) {
 
           <!-- ZERO ACTIVITY -->
           ${zeroActivity.length > 0 ? `
-          <tr><td style="font-size:11px;color:#f87171;text-transform:uppercase;letter-spacing:1px;padding:0 0 10px 0;font-weight:700;">Zero Activity — Tracker Not Installed</td></tr>
+          <tr><td style="font-size:11px;color:#f87171;text-transform:uppercase;letter-spacing:1px;padding:0 0 10px 0;font-weight:700;">Zero Activity, Tracker Not Installed</td></tr>
           <tr><td style="padding:0 0 24px 0;">
             <table width="100%" cellpadding="0" cellspacing="0" style="background:#111;border-radius:8px;overflow:hidden;">
               <tr style="background:#1a1a1a;">

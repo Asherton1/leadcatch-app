@@ -178,7 +178,7 @@ export default function HeroCapture() {
                   <span className="hc-notif-when">now</span>
                 </div>
                 <div className="hc-notif-title">Sarah, we saved what you started</div>
-                <div className="hc-notif-text">Hi Sarah &mdash; looks like you didn&rsquo;t get to finish. No need to start over, just reply here.</div>
+                <div className="hc-notif-text">Hi Sarah, looks like you didn&rsquo;t get to finish. No need to start over, just reply here.</div>
               </div>
             </div>
           </div>

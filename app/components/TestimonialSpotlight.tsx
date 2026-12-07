@@ -11,13 +11,13 @@ const TESTIMONIALS = [
     initial: "D",
   },
   {
-    quote: "Three high-value Medicare clients in our first month — all from prospects who never finished our quote form. They never hit submit, never showed up in our CRM, never existed to us. ReCapture caught them the moment they typed their name and email.",
+    quote: "Three high-value Medicare clients in our first month: all from prospects who never finished our quote form. They never hit submit, never showed up in our CRM, never existed to us. ReCapture caught them the moment they typed their name and email.",
     name: "Joe & Terry S.",
     company: "Suncoast Insurance Solutions",
     initial: "J",
   },
   {
-    quote: "We run lead gen across multiple verticals and the drop-off between form views and submissions was always a black box. ReCapture opened that box. Now we see every lead that touches a form — and the ROI data makes reporting to stakeholders effortless.",
+    quote: "We run lead gen across multiple verticals and the drop-off between form views and submissions was always a black box. ReCapture opened that box. Now we see every lead that touches a form, and the ROI data makes reporting to stakeholders effortless.",
     name: "Michael T.",
     company: "3Con Partners",
     initial: "M",

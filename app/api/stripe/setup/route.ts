@@ -126,7 +126,7 @@ export async function POST(req: NextRequest) {
   await resend.emails.send({
     from: 'ReCapture <hello@userecapture.com>',
     to: user.email!,
-    subject: `Welcome to ReCapture — Let's Get You Set Up`,
+    subject: `Welcome to ReCapture: Let's Get You Set Up`,
     html: `
 <table width="100%" cellpadding="0" cellspacing="0" style="background:#0a0a0a;font-family:'Helvetica Neue',Arial,sans-serif;">
 <tr><td align="center" style="padding:40px 20px;">
@@ -153,7 +153,7 @@ export async function POST(req: NextRequest) {
     <table width="100%" cellpadding="0" cellspacing="0" style="background:#111;border:1px solid #1e1e1e;border-radius:12px;">
       <tr><td style="padding:24px;">
         <p style="font-size:11px;font-weight:700;color:#ff6b35;text-transform:uppercase;letter-spacing:1.5px;margin:0 0 12px 0;">Your plan</p>
-        <p style="font-size:24px;font-weight:700;color:#fff;margin:0 0 6px 0;">${plan === 'group' ? 'Group' : 'Pro'} — $${plan === 'group' ? '897' : '397'}/mo</p>
+        <p style="font-size:24px;font-weight:700;color:#fff;margin:0 0 6px 0;">${plan === 'group' ? 'Group' : 'Pro'}, $${plan === 'group' ? '897' : '397'}/mo</p>
         <p style="font-size:14px;color:#666;margin:0;line-height:1.6;">7-day free trial active. Your card will not be charged until <strong style="color:#bbb;">${trialEndDate}</strong>.</p>
       </td></tr>
     </table>
@@ -222,7 +222,7 @@ export async function POST(req: NextRequest) {
         <table width="100%" cellpadding="0" cellspacing="0">
           <tr><td style="padding:6px 0;font-size:13px;color:#bbb;"><span style="color:#22c55e;margin-right:8px;">&#10003;</span> Real-time partial form capture</td></tr>
           <tr><td style="padding:6px 0;font-size:13px;color:#bbb;"><span style="color:#22c55e;margin-right:8px;">&#10003;</span> Exit-intent detection</td></tr>
-          <tr><td style="padding:6px 0;font-size:13px;color:#bbb;"><span style="color:#22c55e;margin-right:8px;">&#10003;</span> Lead scoring — hot, warm, cold</td></tr>
+          <tr><td style="padding:6px 0;font-size:13px;color:#bbb;"><span style="color:#22c55e;margin-right:8px;">&#10003;</span> Lead scoring: hot, warm, cold</td></tr>
           <tr><td style="padding:6px 0;font-size:13px;color:#bbb;"><span style="color:#22c55e;margin-right:8px;">&#10003;</span> Automated branded recovery emails</td></tr>
           <tr><td style="padding:6px 0;font-size:13px;color:#bbb;"><span style="color:#22c55e;margin-right:8px;">&#10003;</span> Revenue-at-risk dashboard</td></tr>
           <tr><td style="padding:6px 0;font-size:13px;color:#bbb;"><span style="color:#22c55e;margin-right:8px;">&#10003;</span> Weekly performance reports</td></tr>
@@ -287,7 +287,7 @@ export async function POST(req: NextRequest) {
   await resend.emails.send({
     from: 'ReCapture <hello@userecapture.com>',
     to: 'hello@userecapture.com',
-    subject: `New Signup — ${displayName}`,
+    subject: `New Signup: ${displayName}`,
     html: `
       <h2>New ReCapture Signup</h2>
       <p><strong>Name:</strong> ${displayName}</p>

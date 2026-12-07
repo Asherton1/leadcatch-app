@@ -9,12 +9,12 @@ import '../blog/blog.css'
 import '../landing.css'
 
 export const metadata = {
-  title: 'Form Abandonment Recovery for Med Spas — ReCapture',
-  description: 'Med spas lose two-thirds of consultation form starters before they submit. ReCapture is the recovery layer for high-ticket service businesses — capture every visitor who started typing, recover them in under five minutes.',
+  title: 'Form Abandonment Recovery for Med Spas | ReCapture',
+  description: 'Med spas lose two-thirds of consultation form starters before they submit. ReCapture is the recovery layer for high-ticket service businesses: capture every visitor who started typing, recover them in under five minutes.',
   keywords: 'form abandonment med spa, med spa lead recovery, med spa lead generation, consultation form tracking, med spa marketing',
   alternates: { canonical: '/for-med-spas' },
   openGraph: {
-    title: 'Form Abandonment Recovery for Med Spas — ReCapture',
+    title: 'Form Abandonment Recovery for Med Spas | ReCapture',
     description: 'Med spas lose two-thirds of consultation form starters before they submit. ReCapture captures and recovers them in under five minutes.',
     url: 'https://www.userecapture.com/for-med-spas',
     siteName: 'ReCapture',
@@ -28,7 +28,7 @@ export const metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Form Abandonment Recovery for Med Spas — ReCapture',
+    title: 'Form Abandonment Recovery for Med Spas | ReCapture',
     description: 'Med spas lose 67% of consultation form starters. ReCapture recovers them in under five minutes.',
     images: ['https://www.userecapture.com/api/og?title=Form%20Recovery%20for%20Med%20Spas&eyebrow=For%20Med%20Spas'],
   },
@@ -41,11 +41,11 @@ const SAMPLE_LEADS = [
 ]
 
 const FAQS: { question: string; answer: string }[] = [
-  { question: "Is ReCapture HIPAA compliant for med spas?", answer: "Yes. ReCapture is HIPAA-eligible on Enterprise plans and includes a Business Associate Agreement (BAA). Aesthetic consultation forms often contain PHI (skin concerns, body areas, medication history) — we handle that data with the same standards as your EMR." },
+  { question: "Is ReCapture HIPAA compliant for med spas?", answer: "Yes. ReCapture is HIPAA-eligible on Enterprise plans and includes a Business Associate Agreement (BAA). Aesthetic consultation forms often contain PHI (skin concerns, body areas, medication history): we handle that data with the same standards as your EMR." },
   { question: "What recovery rate should a med spa expect?", answer: "Recovery rate depends on how fast you follow up, what you offer, and how far people got before leaving, so any figure quoted before you have run it is a guess. Here is the arithmetic instead. A med spa seeing 150 form abandonments a month, recovering 10% of them, at an average procedure value of $2,800, is $42,000. Run the trial and the number will be yours rather than ours." },
-  { question: "Does ReCapture integrate with Boulevard?", answer: "Yes, by webhook. When a consultation form is abandoned, ReCapture pushes the captured data into Boulevard in real time — name, phone, services of interest, fields completed — and triggers your recovery sequence at the same time." },
-  { question: "Will my consultation forms still work exactly the same?", answer: "Yes. ReCapture is a passive tracking layer — it does not alter your form UI, validation, or submission flow. Visitors who submit normally still route to your booking system or thank-you page. ReCapture only acts when someone abandons." },
-  { question: "Can I customize recovery emails to match my brand?", answer: "Yes. Every recovery email is fully customizable — your logo, colors, tone, signature, calls-to-action. We provide templates designed for the aesthetic vertical (warm, consultative, photo-rich) that you can edit in the dashboard. No coding required." },
+  { question: "Does ReCapture integrate with Boulevard?", answer: "Yes, by webhook. When a consultation form is abandoned, ReCapture pushes the captured data into Boulevard in real time (name, phone, services of interest, fields completed) and triggers your recovery sequence at the same time." },
+  { question: "Will my consultation forms still work exactly the same?", answer: "Yes. ReCapture is a passive tracking layer: it does not alter your form UI, validation, or submission flow. Visitors who submit normally still route to your booking system or thank-you page. ReCapture only acts when someone abandons." },
+  { question: "Can I customize recovery emails to match my brand?", answer: "Yes. Every recovery email is fully customizable: your logo, colors, tone, signature, calls-to-action. We provide templates designed for the aesthetic vertical (warm, consultative, photo-rich) that you can edit in the dashboard. No coding required." },
 ]
 
 export default function ForMedSpas() {
@@ -54,7 +54,7 @@ export default function ForMedSpas() {
       <BlogNav />
       <ScrollReveal />
 
-      {/* HERO — two-column editorial. Text left, dashboard mockup right. */}
+      {/* HERO, two-column editorial. Text left, dashboard mockup right. */}
       <section className="hero-section" style={{ maxWidth: '1240px', margin: '0 auto', padding: '7rem 2rem 4rem' }}>
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1.1fr)', gap: '4rem', alignItems: 'center' }} className="hero-grid">
           <div>
@@ -91,10 +91,10 @@ export default function ForMedSpas() {
       {/* MAIN CONTENT BAND */}
       <div style={{ maxWidth: '720px', margin: '0 auto', padding: '2rem' }}>
 
-        {/* Section 01 — The problem */}
+        {/* Section 01, The problem */}
         <section className="reveal" style={{ marginBottom: '3rem' }}>
           <p style={{ fontSize: '0.7rem', fontWeight: 700, color: '#ff6b35', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: '0.75rem' }}>
-            01 — The problem
+            01 / The problem
           </p>
           <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff', marginBottom: '1.25rem', lineHeight: 1.25, letterSpacing: '-0.02em' }}>
             Form abandonment is the silent leak in every med spa ad budget.
@@ -114,11 +114,11 @@ export default function ForMedSpas() {
 
       </div>
 
-      {/* SECTION 02 — Full-width architectural stat scene */}
+      {/* SECTION 02, Full-width architectural stat scene */}
       <section className="reveal stat-band" style={{ background: '#0d0d0d', borderTop: '1px solid #1a1a1a', borderBottom: '1px solid #1a1a1a', padding: '5rem 2rem', margin: '2rem 0' }}>
         <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
           <p style={{ fontSize: '0.7rem', fontWeight: 700, color: '#ff6b35', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: '0.75rem' }}>
-            02 — The math
+            02 / The math
           </p>
           <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff', marginBottom: '3rem', lineHeight: 1.25, letterSpacing: '-0.02em', maxWidth: '720px' }}>
             $2,800 per recovered patient. Five recoveries pays for the year.
@@ -142,10 +142,10 @@ export default function ForMedSpas() {
             </div>
             <div style={{ color: '#a1a1aa', lineHeight: 1.8, fontSize: '1rem' }}>
               <p>
-                The average med spa client lifetime value is <strong style={{ color: '#fff' }}>$2,800</strong> across Botox, fillers, laser, and skin care touchpoints. The Pro plan of ReCapture costs <strong style={{ color: '#fff' }}>$397</strong> per month. Five recovered patients in a year — total — covers the entire annual subscription.
+                The average med spa client lifetime value is <strong style={{ color: '#fff' }}>$2,800</strong> across Botox, fillers, laser, and skin care touchpoints. The Pro plan of ReCapture costs <strong style={{ color: '#fff' }}>$397</strong> per month. Five recovered patients in a year, total, covers the entire annual subscription.
               </p>
               <p>
-                The realistic recovery rate for tracked partial submissions sits between <strong style={{ color: '#fff' }}>8% and 22%</strong> depending on follow-up speed. On 180 monthly form starters, that is between <strong style={{ color: '#fff' }}>14 and 40 additional patients per month</strong> — patients who already showed buying intent on your site and would otherwise have been forgotten.
+                The realistic recovery rate for tracked partial submissions sits between <strong style={{ color: '#fff' }}>8% and 22%</strong> depending on follow-up speed. On 180 monthly form starters, that is between <strong style={{ color: '#fff' }}>14 and 40 additional patients per month</strong>, patients who already showed buying intent on your site and would otherwise have been forgotten.
               </p>
             </div>
           </div>
@@ -155,10 +155,10 @@ export default function ForMedSpas() {
       {/* MAIN CONTENT BAND continues */}
       <div style={{ maxWidth: '720px', margin: '0 auto', padding: '2rem' }}>
 
-        {/* Section 03 — The recovery layer */}
+        {/* Section 03: The recovery layer */}
         <section className="reveal" style={{ marginBottom: '3rem', paddingTop: '2rem' }}>
           <p style={{ fontSize: '0.7rem', fontWeight: 700, color: '#ff6b35', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: '0.75rem' }}>
-            03 — The recovery layer
+            03 / The recovery layer
           </p>
           <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff', marginBottom: '1.25rem', lineHeight: 1.25, letterSpacing: '-0.02em' }}>
             Capture every visitor who started typing. Recover them in under five minutes.
@@ -168,11 +168,11 @@ export default function ForMedSpas() {
               ReCapture is a single line of JavaScript on your site. The moment a visitor types into your form, we capture the field. If they leave without submitting, we send the lead to your dashboard with a value estimate based on the service they were inquiring about.
             </p>
             <p>
-              Your front desk gets an SMS within seconds. Your AI voice concierge — Marissa — places a callback within five minutes if the lead is high-value and the prospect provided a phone number. Here is what that scene actually looks like.
+              Your front desk gets an SMS within seconds. Your AI voice concierge, Marissa, places a callback within five minutes if the lead is high-value and the prospect provided a phone number. Here is what that scene actually looks like.
             </p>
           </div>
 
-          {/* The Marissa scene — editorial chat transcript */}
+          {/* The Marissa scene, editorial chat transcript */}
           <div style={{ background: '#0f0f0f', border: '1px solid #1a1a1a', borderRadius: '12px', overflow: 'hidden' }}>
             <div style={{ padding: '0.875rem 1.25rem', borderBottom: '1px solid #1a1a1a', display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: '#0a0a0a' }}>
               <div style={{ fontSize: '0.7rem', color: '#666', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 600 }}>
@@ -228,11 +228,11 @@ export default function ForMedSpas() {
 
       </div>
 
-      {/* SECTION 04 — Specifics 2x2 grid, full-width band */}
+      {/* SECTION 04: Specifics 2x2 grid, full-width band */}
       <section className="reveal specs-band" style={{ background: '#0d0d0d', borderTop: '1px solid #1a1a1a', borderBottom: '1px solid #1a1a1a', padding: '5rem 2rem', margin: '2rem 0' }}>
         <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
           <p style={{ fontSize: '0.7rem', fontWeight: 700, color: '#ff6b35', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: '0.75rem' }}>
-            04 — Built for med spa specifics
+            04 / Built for med spa specifics
           </p>
           <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff', marginBottom: '3rem', lineHeight: 1.25, letterSpacing: '-0.02em', maxWidth: '720px' }}>
             Mobile-first, multi-location, healthcare-adjacent.
@@ -290,13 +290,13 @@ export default function ForMedSpas() {
         </div>
       </section>
 
-      {/* MAIN CONTENT BAND continues — Pricing + closing */}
+      {/* MAIN CONTENT BAND continues, Pricing + closing */}
       <div style={{ maxWidth: '720px', margin: '0 auto', padding: '2rem' }}>
 
-        {/* Section 05 — Pricing */}
+        {/* Section 05, Pricing */}
         <section className="reveal" style={{ marginTop: '2rem', marginBottom: '3rem' }}>
           <p style={{ fontSize: '0.7rem', fontWeight: 700, color: '#ff6b35', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: '0.75rem' }}>
-            05 — Pricing
+            05 / Pricing
           </p>
           <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff', marginBottom: '1.25rem', lineHeight: 1.25, letterSpacing: '-0.02em' }}>
             Plans start at $397/mo. 7-day free trial.

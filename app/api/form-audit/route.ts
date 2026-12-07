@@ -248,11 +248,11 @@ export async function POST(request: NextRequest) {
 
     if (fieldsEstimated) {
       if (embeddedBuilderKnown) {
-        findings.push('Your form is embedded via ' + formBuilder + ' and is assembled by JavaScript after the page loads, so we could not read it from your page source. This is not a defect — it is how most modern embedded forms work. It does mean conventional analytics see very little of what happens inside the form, which is precisely where abandonment occurs.')
+        findings.push('Your form is embedded via ' + formBuilder + ' and is assembled by JavaScript after the page loads, so we could not read it from your page source. This is not a defect: it is how most modern embedded forms work. It does mean conventional analytics see very little of what happens inside the form, which is precisely where abandonment occurs.')
       } else {
-        findings.push('Your form is rendered by JavaScript rather than served in the page source, so we could not count its fields from outside. This is standard for modern sites and is not a defect. The relevant point is that the same thing limits what analytics tools can observe inside the form — page-level tracking sees the visit, but not the fields someone filled in before leaving.')
+        findings.push('Your form is rendered by JavaScript rather than served in the page source, so we could not count its fields from outside. This is standard for modern sites and is not a defect. The relevant point is that the same thing limits what analytics tools can observe inside the form: page-level tracking sees the visit, but not the fields someone filled in before leaving.')
       }
-      recommendations.push('Forms that load via JavaScript or third-party builders are the hardest to track and recover — ReCapture captures started-but-abandoned submissions even on these.')
+      recommendations.push('Forms that load via JavaScript or third-party builders are the hardest to track and recover | ReCapture captures started-but-abandoned submissions even on these.')
     } else if (totalFields > 7) {
       findings.push('Your form has ' + totalFields + ' fields. Research shows each field beyond 4 increases abandonment by 5-10%.')
       recommendations.push('Reduce form fields to 4-5 essentials: name, email, phone, and service interest.')
@@ -269,7 +269,7 @@ export async function POST(request: NextRequest) {
     }
 
     if (formCount === 0) {
-      findings.push('No standard HTML form elements appeared in your page source. On a JavaScript-rendered site this is expected and tells us nothing is wrong — it only means the form could not be inspected from outside the browser.')
+      findings.push('No standard HTML form elements appeared in your page source. On a JavaScript-rendered site this is expected and tells us nothing is wrong: it only means the form could not be inspected from outside the browser.')
       if (hasTypeform || hasHubspot || hasJotform) {
         findings.push('Detected embedded form: ' + formBuilder + '. Forms served inside an iFrame are isolated from page-level analytics, so abandonment inside them is generally invisible to standard tracking.')
       }
@@ -349,7 +349,7 @@ export async function POST(request: NextRequest) {
         '<p style="color:#ff6b35;font-size:11px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;margin:0 0 24px;">Overview</p>' +
         '<table style="width:100%;border-collapse:collapse;">' +
           '<tr><td style="color:#888;font-size:14px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,0.06);">Detected Industry</td><td style="color:#fff;font-size:14px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,0.06);text-align:right;font-weight:600;">' + detectedIndustry + '</td></tr>' +
-          '<tr><td style="color:#888;font-size:14px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,0.06);">Forms in Page Source</td><td style="color:' + (formCount > 0 ? '#fff' : '#f59e0b') + ';font-size:14px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,0.06);text-align:right;font-weight:600;">' + (formCount > 0 ? String(formCount) : 'None — JavaScript rendered') + '</td></tr>' +
+          '<tr><td style="color:#888;font-size:14px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,0.06);">Forms in Page Source</td><td style="color:' + (formCount > 0 ? '#fff' : '#f59e0b') + ';font-size:14px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,0.06);text-align:right;font-weight:600;">' + (formCount > 0 ? String(formCount) : 'None, JavaScript rendered') + '</td></tr>' +
           '<tr><td style="color:#888;font-size:14px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,0.06);">Total Form Fields</td><td style="color:' + (fieldsEstimated ? '#666' : '#fff') + ';font-size:14px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,0.06);text-align:right;font-weight:600;">' + (fieldsEstimated ? 'Not measurable' : String(totalFields)) + '</td></tr>' +
           '<tr><td style="color:#888;font-size:14px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,0.06);">Form Builder</td><td style="color:' + (fieldsEstimated && formBuilder === 'Custom/Native HTML' ? '#666' : '#fff') + ';font-size:14px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,0.06);text-align:right;font-weight:600;">' + (fieldsEstimated && formBuilder === 'Custom/Native HTML' ? 'Not identified' : formBuilder) + '</td></tr>' +
           '<tr><td style="color:#888;font-size:14px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,0.06);">Mobile Optimized</td><td style="color:' + (hasMobileViewport ? '#22c55e' : '#ef4444') + ';font-size:14px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,0.06);text-align:right;font-weight:600;">' + (hasMobileViewport ? 'Yes' : 'No') + '</td></tr>' +
@@ -361,7 +361,7 @@ export async function POST(request: NextRequest) {
       // WHAT WE COULD NOT MEASURE
       '<div style="padding:40px 32px;border-top:1px solid rgba(255,255,255,0.06);">' +
         '<p style="color:#ff6b35;font-size:11px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;margin:0 0 24px;">Revenue Impact</p>' +
-        '<p style="color:#ccc;font-size:14px;line-height:1.7;margin:0 0 20px;">Everything above was measured directly from your site. Revenue impact cannot be — it depends on your traffic volume, inquiry rate, and average client value, and those are numbers only you have.</p>' +
+        '<p style="color:#ccc;font-size:14px;line-height:1.7;margin:0 0 20px;">Everything above was measured directly from your site. Revenue impact cannot be: it depends on your traffic volume, inquiry rate, and average client value, and those are numbers only you have.</p>' +
         '<p style="color:#888;font-size:14px;line-height:1.7;margin:0 0 24px;">Industry abandonment for ' + detectedIndustry + ' runs around ' + estAbandonment + '%. Applied to your own funnel, that is the figure worth knowing.</p>' +
         '<a href="https://www.userecapture.com/calculator" style="display:inline-block;background:#ff6b35;color:#000;font-weight:700;padding:14px 28px;border-radius:8px;text-decoration:none;font-size:14px;">Model it with your numbers &rarr;</a>' +
       '</div>' +
@@ -411,7 +411,7 @@ export async function POST(request: NextRequest) {
       // FROM ASHERTON — personal note + CTA + full signature
       '<div style="padding:56px 32px;border-top:1px solid rgba(255,255,255,0.06);">' +
         '<p style="color:#ff6b35;font-size:11px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;margin:0 0 24px;">From Asherton</p>' +
-        '<p style="color:#ccc;font-size:15px;line-height:1.7;margin:0 0 20px;max-width:520px;">A few months back I was a marketing consultant watching high-value leads slip through forms every week. I built ReCapture to fix that. If any of this looks familiar &mdash; let&rsquo;s recover them.</p>' +
+        '<p style="color:#ccc;font-size:15px;line-height:1.7;margin:0 0 20px;max-width:520px;">A few months back I was a marketing consultant watching high-value leads slip through forms every week. I built ReCapture to fix that. If any of this looks familiar, let&rsquo;s recover them.</p>' +
         '<p style="color:#aaa;font-size:14px;line-height:1.6;margin:0 0 32px;">One script tag. No form changes. Results inside 48 hours.</p>' +
         '<a href="https://userecapture.com/start-trial" style="color:#ff6b35;font-size:15px;font-weight:600;text-decoration:none;display:inline-block;margin-bottom:24px;">' +
           '<span style="margin-right:10px;font-weight:700;">&rarr;</span>Start your free trial' +
@@ -427,7 +427,7 @@ export async function POST(request: NextRequest) {
             '<span style="color:#ff6b35;font-weight:700;letter-spacing:-0.01em;">Capture</span>' +
           '</p>' +
           '<p style="color:#888;font-size:12px;margin:0 0 14px;">Recovering the leads your forms are losing.</p>' +
-          '<p style="color:#ccc;font-size:13px;margin:0 0 4px;">(888) 606-0630 <span style="color:#666;">&mdash; Concierge line</span></p>' +
+          '<p style="color:#ccc;font-size:13px;margin:0 0 4px;">(888) 606-0630 <span style="color:#666;">,  Concierge line</span></p>' +
           '<p style="font-size:13px;margin:0 0 4px;"><a href="mailto:hello@userecapture.com" style="color:#ccc;text-decoration:none;">hello@userecapture.com</a></p>' +
           '<p style="font-size:13px;margin:0;"><a href="https://userecapture.com" style="color:#ccc;text-decoration:none;">www.userecapture.com</a></p>' +
         '</div>' +
@@ -505,7 +505,7 @@ export async function POST(request: NextRequest) {
     const recipientPayload: Record<string, unknown> = {
       from: 'ReCapture <hello@userecapture.com>',
       to: email,
-      subject: 'Your ReCapture Form Audit Report — ' + url,
+      subject: 'Your ReCapture Form Audit Report: ' + url,
       html: reportHTML,
     }
     if (delay) {
@@ -523,7 +523,7 @@ export async function POST(request: NextRequest) {
       body: JSON.stringify({
         from: 'ReCapture <hello@userecapture.com>',
         to: 'hello@userecapture.com',
-        subject: 'New Form Audit Request — ' + url,
+        subject: 'New Form Audit Request: ' + url,
         html: '<p><strong>URL:</strong> ' + url + '</p><p><strong>Email:</strong> ' + email + '</p><p><strong>Industry:</strong> ' + detectedIndustry + '</p><p><strong>Grade:</strong> ' + grade + ' (' + healthScore + '/100)</p><p><strong>Fields:</strong> ' + totalFields + '</p><p><strong>Est. abandonment:</strong> ' + estAbandonment + '%</p>',
       }),
     })

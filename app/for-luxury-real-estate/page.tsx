@@ -9,12 +9,12 @@ import '../blog/blog.css'
 import '../landing.css'
 
 export const metadata = {
-  title: 'Form Abandonment Recovery for Luxury Real Estate — ReCapture',
+  title: 'Form Abandonment Recovery for Luxury Real Estate | ReCapture',
   description: '78% of homebuyers work with the first agent who responds. The average agent takes 15+ hours. ReCapture captures every visitor who started typing on your inquiry form and gets you on the phone in five minutes.',
   keywords: 'form abandonment real estate, luxury real estate lead recovery, real estate lead generation',
   alternates: { canonical: '/for-luxury-real-estate' },
   openGraph: {
-    title: 'Form Abandonment Recovery for Luxury Real Estate — ReCapture',
+    title: 'Form Abandonment Recovery for Luxury Real Estate | ReCapture',
     description: '78% of homebuyers work with the first agent who responds. Average response: 15+ hours. ReCapture gets you on the phone in five minutes.',
     url: 'https://www.userecapture.com/for-luxury-real-estate',
     siteName: 'ReCapture',
@@ -28,7 +28,7 @@ export const metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Form Abandonment Recovery for Luxury Real Estate — ReCapture',
+    title: 'Form Abandonment Recovery for Luxury Real Estate | ReCapture',
     description: '78% of buyers pick the first agent who responds. ReCapture cuts response time to five minutes.',
     images: ['https://www.userecapture.com/api/og?title=Form%20Recovery%20for%20Luxury%20Real%20Estate&eyebrow=Luxury%20Real%20Estate'],
   },
@@ -41,8 +41,8 @@ const SAMPLE_LEADS = [
 ]
 
 const FAQS: { question: string; answer: string }[] = [
-  { question: "How does ReCapture work for luxury real estate inquiry forms?", answer: "Buyer inquiry forms — property tour requests, showing schedules, listing alerts — typically see the 60-70% abandonment Baymard Institute documented in 2024. ReCapture captures the name, email, phone, and property of interest from anyone who starts typing, and triggers immediate recovery within 60 seconds via email, SMS, or AI voice callback (beta)." },
-  { question: "Why does the 5-minute response window matter for luxury real estate?", answer: "78% of homebuyers work with the first agent who responds. The average agent takes 15+ hours. ReCapture closes that gap to under 5 minutes — your team can be on the phone with the prospect while they are still on the listing site of your competitor." },
+  { question: "How does ReCapture work for luxury real estate inquiry forms?", answer: "Buyer inquiry forms (property tour requests, showing schedules, listing alerts) typically see the 60-70% abandonment Baymard Institute documented in 2024. ReCapture captures the name, email, phone, and property of interest from anyone who starts typing, and triggers immediate recovery within 60 seconds via email, SMS, or AI voice callback (beta)." },
+  { question: "Why does the 5-minute response window matter for luxury real estate?", answer: "78% of homebuyers work with the first agent who responds. The average agent takes 15+ hours. ReCapture closes that gap to under 5 minutes: your team can be on the phone with the prospect while they are still on the listing site of your competitor." },
   { question: "Does ReCapture integrate with Follow Up Boss, Compass, or kvCORE?", answer: "Yes. Follow Up Boss, Compass and kvCORE all connect by webhook, which pushes each captured lead into your pipeline in real time with the property metadata included. Setup usually takes under ten minutes." },
 ]
 
@@ -52,7 +52,7 @@ export default function ForLuxuryRealEstate() {
       <BlogNav />
       <ScrollReveal />
 
-      {/* HERO — two-column editorial. Text left, dashboard mockup right. */}
+      {/* HERO, two-column editorial. Text left, dashboard mockup right. */}
       <section className="hero-section" style={{ maxWidth: '1240px', margin: '0 auto', padding: '7rem 2rem 4rem' }}>
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1.1fr)', gap: '4rem', alignItems: 'center' }} className="hero-grid">
           <div>
@@ -89,10 +89,10 @@ export default function ForLuxuryRealEstate() {
       {/* MAIN CONTENT BAND */}
       <div style={{ maxWidth: '720px', margin: '0 auto', padding: '2rem' }}>
 
-        {/* Section 01 — The problem */}
+        {/* Section 01, The problem */}
         <section className="reveal" style={{ marginBottom: '3rem' }}>
           <p style={{ fontSize: '0.7rem', fontWeight: 700, color: '#ff6b35', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: '0.75rem' }}>
-            01 — The problem
+            01 / The problem
           </p>
           <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff', marginBottom: '1.25rem', lineHeight: 1.25, letterSpacing: '-0.02em' }}>
             Speed-to-lead is the only metric that matters in luxury real estate.
@@ -102,21 +102,21 @@ export default function ForLuxuryRealEstate() {
               NAR's 2025 Home Buyers and Sellers Generational Trends Report makes it brutally clear: 78% of homebuyers end up working with the first real estate agent who responds to their inquiry. That number has been remarkably consistent for five straight years.
             </p>
             <p>
-              Inman's 2025 Real Estate Technology Survey found the average agent takes 917 minutes — over 15 hours — to respond to a new lead inquiry. In a market where 62% of inquiries arrive outside business hours and decisions happen in days, not weeks, that gap is fatal.
+              Inman's 2025 Real Estate Technology Survey found the average agent takes 917 minutes, over 15 hours, to respond to a new lead inquiry. In a market where 62% of inquiries arrive outside business hours and decisions happen in days, not weeks, that gap is fatal.
             </p>
             <p>
-              For luxury real estate — where a single deal generates $30,000+ in commission — every abandoned form on your inquiry page is a transaction that walks down the street to whoever answered first.
+              For luxury real estate (where a single deal generates $30,000+ in commission) every abandoned form on your inquiry page is a transaction that walks down the street to whoever answered first.
             </p>
           </div>
         </section>
 
       </div>
 
-      {/* SECTION 02 — Full-width architectural stat scene */}
+      {/* SECTION 02, Full-width architectural stat scene */}
       <section className="reveal stat-band" style={{ background: '#0d0d0d', borderTop: '1px solid #1a1a1a', borderBottom: '1px solid #1a1a1a', padding: '5rem 2rem', margin: '2rem 0' }}>
         <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
           <p style={{ fontSize: '0.7rem', fontWeight: 700, color: '#ff6b35', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: '0.75rem' }}>
-            02 — The math
+            02 / The math
           </p>
           <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff', marginBottom: '3rem', lineHeight: 1.25, letterSpacing: '-0.02em', maxWidth: '720px' }}>
             $30,000 average commission. One recovery pays for six years of subscription.
@@ -156,24 +156,24 @@ export default function ForLuxuryRealEstate() {
       {/* MAIN CONTENT BAND continues */}
       <div style={{ maxWidth: '720px', margin: '0 auto', padding: '2rem' }}>
 
-        {/* Section 03 — The recovery layer */}
+        {/* Section 03: The recovery layer */}
         <section className="reveal" style={{ marginBottom: '3rem', paddingTop: '2rem' }}>
           <p style={{ fontSize: '0.7rem', fontWeight: 700, color: '#ff6b35', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: '0.75rem' }}>
-            03 — The recovery layer
+            03 / The recovery layer
           </p>
           <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff', marginBottom: '1.25rem', lineHeight: 1.25, letterSpacing: '-0.02em' }}>
             Capture every visitor who started typing. Recover them in under five minutes.
           </h2>
           <div style={{ color: '#a1a1aa', lineHeight: 1.8, fontSize: '1rem', marginBottom: '2.5rem' }}>
             <p>
-              ReCapture is a single line of JavaScript on your luxury real estate site. The moment a buyer types into your inquiry form, we capture the field. If they leave without submitting, you get an SMS within seconds, and Marissa — our AI voice concierge — places a callback within five minutes.
+              ReCapture is a single line of JavaScript on your luxury real estate site. The moment a buyer types into your inquiry form, we capture the field. If they leave without submitting, you get an SMS within seconds, and Marissa (our AI voice concierge) places a callback within five minutes.
             </p>
             <p>
               For luxury real estate, the tone is concierge, not pushy. Marissa references the property they viewed and offers a private showing or a follow-up call from you directly.
             </p>
           </div>
 
-          {/* The Marissa scene — editorial chat transcript */}
+          {/* The Marissa scene, editorial chat transcript */}
           <div style={{ background: '#0f0f0f', border: '1px solid #1a1a1a', borderRadius: '12px', overflow: 'hidden' }}>
             <div style={{ padding: '0.875rem 1.25rem', borderBottom: '1px solid #1a1a1a', display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: '#0a0a0a' }}>
               <div style={{ fontSize: '0.7rem', color: '#666', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 600 }}>
@@ -210,7 +210,7 @@ export default function ForLuxuryRealEstate() {
               <div style={{ display: 'grid', gridTemplateColumns: '60px 1fr', gap: '0.75rem', marginBottom: '1.25rem' }}>
                 <div style={{ fontSize: '0.7rem', color: '#666', fontFamily: 'Menlo, Monaco, monospace', paddingTop: '0.15rem' }}>7:49 PM</div>
                 <div style={{ color: '#a1a1aa', fontSize: '0.95rem', lineHeight: 1.7 }}>
-                  Margaret asks for a callback. Marissa transfers the lead to your phone with full context. You're calling her back at 7:52 PM — while she's still thinking about the property.
+                  Margaret asks for a callback. Marissa transfers the lead to your phone with full context. You're calling her back at 7:52 PM, while she's still thinking about the property.
                 </div>
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: '60px 1fr', gap: '0.75rem' }}>
@@ -229,11 +229,11 @@ export default function ForLuxuryRealEstate() {
 
       </div>
 
-      {/* SECTION 04 — Specifics 2x2 grid, full-width band */}
+      {/* SECTION 04: Specifics 2x2 grid, full-width band */}
       <section className="reveal specs-band" style={{ background: '#0d0d0d', borderTop: '1px solid #1a1a1a', borderBottom: '1px solid #1a1a1a', padding: '5rem 2rem', margin: '2rem 0' }}>
         <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
           <p style={{ fontSize: '0.7rem', fontWeight: 700, color: '#ff6b35', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: '0.75rem' }}>
-            04 — Built for luxury real estate specifics
+            04 / Built for luxury real estate specifics
           </p>
           <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff', marginBottom: '3rem', lineHeight: 1.25, letterSpacing: '-0.02em', maxWidth: '720px' }}>
             Concierge tone, multi-listing, high-net-worth.
@@ -291,13 +291,13 @@ export default function ForLuxuryRealEstate() {
         </div>
       </section>
 
-      {/* MAIN CONTENT BAND continues — Pricing + closing */}
+      {/* MAIN CONTENT BAND continues, Pricing + closing */}
       <div style={{ maxWidth: '720px', margin: '0 auto', padding: '2rem' }}>
 
-        {/* Section 05 — Pricing */}
+        {/* Section 05, Pricing */}
         <section className="reveal" style={{ marginTop: '2rem', marginBottom: '3rem' }}>
           <p style={{ fontSize: '0.7rem', fontWeight: 700, color: '#ff6b35', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: '0.75rem' }}>
-            05 — Pricing
+            05 / Pricing
           </p>
           <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff', marginBottom: '1.25rem', lineHeight: 1.25, letterSpacing: '-0.02em' }}>
             Plans start at $397/mo. 7-day free trial.

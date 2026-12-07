@@ -251,7 +251,7 @@ export default function OutreachAdminPage() {
         m.get(key)!.push(ev)
       }
 
-      // Day 4 — skip if prospect replied or initial failed (cron stops follow-ups)
+      // Day 4, skip if prospect replied or initial failed (cron stops follow-ups)
       if (!item.replied_at && item.status !== 'failed') {
         const day4Date = item.follow_up_day_4_sent_at || item.follow_up_day_4_scheduled_at
         if (day4Date) {
@@ -498,7 +498,7 @@ export default function OutreachAdminPage() {
         </div>
 
         <div className="outreach-section">
-          <p className="outreach-section-eyebrow">01 — Load prospects</p>
+          <p className="outreach-section-eyebrow">01, Load prospects</p>
           <h2 className="outreach-section-h2">Paste a block of prospects, write one email, schedule across the week.</h2>
 
           <div className="outreach-field">
@@ -523,7 +523,7 @@ Mike Pennington, michael.pennington@platinumderm.com, Platinum Derm, med-spa, CE
               className="outreach-input"
               value={subject}
               onChange={e => setSubject(e.target.value)}
-              placeholder="From your neighbor in Harwood — quick question about your forms"
+              placeholder="From your neighbor in Harwood, quick question about your forms"
             />
           </div>
 
@@ -580,7 +580,7 @@ Available merge tags: {firstName}, {company}, {vertical}, {city}`}
         <div className="outreach-section">
           <div className="outreach-section-header-row">
             <div>
-              <p className="outreach-section-eyebrow">02 — Current queue</p>
+              <p className="outreach-section-eyebrow">02, Current queue</p>
               <h2 className="outreach-section-h2">All prospects, all statuses, full pipeline.</h2>
             </div>
             <div className="outreach-view-toggle">
@@ -748,7 +748,7 @@ Available merge tags: {firstName}, {company}, {vertical}, {city}`}
                             <div style={{ color: '#fff', fontWeight: 600 }}>{item.prospect_name}</div>
                             <div style={{ color: '#666', fontSize: '0.75rem' }}>{item.prospect_email}</div>
                           </td>
-                          <td>{item.prospect_company || '—'}</td>
+                          <td>{item.prospect_company || 'None'}</td>
                           <td style={{ color: '#888', fontSize: '0.75rem' }}>{item.vertical}</td>
                           <td style={{ fontSize: '0.75rem' }}>
                             {item.status === 'sent' && item.sent_at

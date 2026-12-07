@@ -70,7 +70,7 @@ export async function GET(req: NextRequest) {
         key: 'install_audit.broken',
         message:
           `${bad.length} install${bad.length === 1 ? ' is' : 's are'} not capturing:\n` +
-          bad.map(r => `  • *${r.name}* ${r.site ?? ''} — ${r.headline}`).join('\n'),
+          bad.map(r => `  • *${r.name}* ${r.site ?? ''}: ${r.headline}`).join('\n'),
         context: { audited: rows.length, broken: bad.length, at_risk: summary.at_risk },
       })
     }

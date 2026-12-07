@@ -9,12 +9,12 @@ import '../blog/blog.css'
 import '../landing.css'
 
 export const metadata = {
-  title: 'Form Abandonment Recovery for Dental Practices — ReCapture',
+  title: 'Form Abandonment Recovery for Dental Practices | ReCapture',
   description: '32% of dental practice phone calls go unanswered and the average appointment confirmation rate is just 44%. ReCapture captures every visitor who started typing on your appointment form and recovers them in under five minutes.',
   keywords: 'form abandonment dental, dental practice lead recovery, dental lead generation, patient intake form tracking',
   alternates: { canonical: '/for-dental' },
   openGraph: {
-    title: 'Form Abandonment Recovery for Dental Practices — ReCapture',
+    title: 'Form Abandonment Recovery for Dental Practices | ReCapture',
     description: '32% of dental practice phone calls go unanswered. ReCapture captures every visitor who started typing on your appointment form and recovers them in under five minutes.',
     url: 'https://www.userecapture.com/for-dental',
     siteName: 'ReCapture',
@@ -28,7 +28,7 @@ export const metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Form Abandonment Recovery for Dental Practices — ReCapture',
+    title: 'Form Abandonment Recovery for Dental Practices | ReCapture',
     description: '32% of dental phone calls go unanswered. ReCapture recovers them in under five minutes.',
     images: ['https://www.userecapture.com/api/og?title=Form%20Recovery%20for%20Dental%20Practices&eyebrow=For%20Dental'],
   },
@@ -41,7 +41,7 @@ const SAMPLE_LEADS = [
 ]
 
 const FAQS: { question: string; answer: string }[] = [
-  { question: "Is ReCapture HIPAA compliant for dental practices?", answer: "Yes — HIPAA-eligible on Enterprise plans with a Business Associate Agreement (BAA). Dental appointment forms collect PHI (treatment needs, insurance details, medical history). ReCapture handles that data with the same standards as your practice management software." },
+  { question: "Is ReCapture HIPAA compliant for dental practices?", answer: "Yes, HIPAA-eligible on Enterprise plans with a Business Associate Agreement (BAA). Dental appointment forms collect PHI (treatment needs, insurance details, medical history). ReCapture handles that data with the same standards as your practice management software." },
   { question: "What is the typical recovery rate for dental appointment forms?", answer: "Recovery rate depends on your follow-up speed, your offer, and how far people got in the form before leaving, so any number quoted before you have run it is a guess. Here is the arithmetic instead. A single-location practice seeing 80 form abandonments a month, recovering even 8% of them, at an average case value of $1,800, is $11,500 a month. Run the trial and you will have your own number rather than ours." },
   { question: "Does ReCapture integrate with Dentrix, Eaglesoft, or Open Dental?", answer: "ReCapture pushes abandoned leads via webhook to any practice management system. For Dentrix and Eaglesoft specifically, leads route through your CRM (HubSpot, Salesforce, or similar). For Open Dental, we support direct webhook integration. Setup takes under 10 minutes." },
 ]
@@ -52,7 +52,7 @@ export default function ForDental() {
       <BlogNav />
       <ScrollReveal />
 
-      {/* HERO — two-column editorial. Text left, dashboard mockup right. */}
+      {/* HERO, two-column editorial. Text left, dashboard mockup right. */}
       <section className="hero-section" style={{ maxWidth: '1240px', margin: '0 auto', padding: '7rem 2rem 4rem' }}>
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1.1fr)', gap: '4rem', alignItems: 'center' }} className="hero-grid">
           <div>
@@ -89,10 +89,10 @@ export default function ForDental() {
       {/* MAIN CONTENT BAND */}
       <div style={{ maxWidth: '720px', margin: '0 auto', padding: '2rem' }}>
 
-        {/* Section 01 — The problem */}
+        {/* Section 01, The problem */}
         <section className="reveal" style={{ marginBottom: '3rem' }}>
           <p style={{ fontSize: '0.7rem', fontWeight: 700, color: '#ff6b35', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: '0.75rem' }}>
-            01 — The problem
+            01 / The problem
           </p>
           <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff', marginBottom: '1.25rem', lineHeight: 1.25, letterSpacing: '-0.02em' }}>
             Form abandonment is the silent leak in every dental ad budget.
@@ -102,7 +102,7 @@ export default function ForDental() {
               You spent thousands on Google Ads driving prospective patients to your appointment request page. Some of them filled out the form. Most of them did not.
             </p>
             <p>
-              According to Henry Schein One's 2024 Industry Report, the average dental practice has a 44% appointment confirmation rate — meaning more than half of opportunities never reach the chair. Add to that the 32% of calls that go unanswered (Arini AI 2025), and the picture becomes clear: most dental practices are losing patients before the front desk ever sees them.
+              According to Henry Schein One's 2024 Industry Report, the average dental practice has a 44% appointment confirmation rate, meaning more than half of opportunities never reach the chair. Add to that the 32% of calls that go unanswered (Arini AI 2025), and the picture becomes clear: most dental practices are losing patients before the front desk ever sees them.
             </p>
             <p>
               Your CRM never registered them. Your reports never showed them. Your practice spent the marketing dollars to bring them to your site, and the only people equipped to bring them back never knew they existed.
@@ -112,11 +112,11 @@ export default function ForDental() {
 
       </div>
 
-      {/* SECTION 02 — Full-width architectural stat scene */}
+      {/* SECTION 02, Full-width architectural stat scene */}
       <section className="reveal stat-band" style={{ background: '#0d0d0d', borderTop: '1px solid #1a1a1a', borderBottom: '1px solid #1a1a1a', padding: '5rem 2rem', margin: '2rem 0' }}>
         <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
           <p style={{ fontSize: '0.7rem', fontWeight: 700, color: '#ff6b35', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: '0.75rem' }}>
-            02 — The math
+            02 / The math
           </p>
           <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff', marginBottom: '3rem', lineHeight: 1.25, letterSpacing: '-0.02em', maxWidth: '720px' }}>
             $1,900 average new patient value. Three recoveries pays for the year.
@@ -143,7 +143,7 @@ export default function ForDental() {
                 The average dental new patient lifetime value is approximately <strong style={{ color: '#fff' }}>$1,900</strong> across cleanings, restorative work, and cosmetic procedures (Henry Schein One, 2024). Pro plan ReCapture costs <strong style={{ color: '#fff' }}>$397/month</strong>. Three recovered patients across the year covers the entire annual subscription.
               </p>
               <p>
-                Realistic recovery rates for tracked partial submissions sit between <strong style={{ color: '#fff' }}>8% and 22%</strong> depending on follow-up speed. For a practice generating 100 form starts per month, that's <strong style={{ color: '#fff' }}>8 to 22 additional patients monthly</strong> — patients who already showed buying intent and would otherwise be invisible.
+                Realistic recovery rates for tracked partial submissions sit between <strong style={{ color: '#fff' }}>8% and 22%</strong> depending on follow-up speed. For a practice generating 100 form starts per month, that's <strong style={{ color: '#fff' }}>8 to 22 additional patients monthly</strong>, patients who already showed buying intent and would otherwise be invisible.
               </p>
               <p style={{ fontSize: '0.75rem', color: '#555', marginTop: '1.5rem', fontStyle: 'italic' }}>
                 Sources: Henry Schein One 2024 Industry Report; Arini AI Receptionist 2025 dental call analytics.
@@ -156,24 +156,24 @@ export default function ForDental() {
       {/* MAIN CONTENT BAND continues */}
       <div style={{ maxWidth: '720px', margin: '0 auto', padding: '2rem' }}>
 
-        {/* Section 03 — The recovery layer */}
+        {/* Section 03: The recovery layer */}
         <section className="reveal" style={{ marginBottom: '3rem', paddingTop: '2rem' }}>
           <p style={{ fontSize: '0.7rem', fontWeight: 700, color: '#ff6b35', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: '0.75rem' }}>
-            03 — The recovery layer
+            03 / The recovery layer
           </p>
           <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff', marginBottom: '1.25rem', lineHeight: 1.25, letterSpacing: '-0.02em' }}>
             Capture every visitor who started typing. Recover them in under five minutes.
           </h2>
           <div style={{ color: '#a1a1aa', lineHeight: 1.8, fontSize: '1rem', marginBottom: '2.5rem' }}>
             <p>
-              ReCapture is a single line of JavaScript on your site. The moment a visitor types into your appointment form, we capture the field. If they leave without submitting, your front desk gets an SMS within seconds, and our AI voice concierge — Marissa — places a callback within five minutes if the lead provided a phone number.
+              ReCapture is a single line of JavaScript on your site. The moment a visitor types into your appointment form, we capture the field. If they leave without submitting, your front desk gets an SMS within seconds, and our AI voice concierge, Marissa, places a callback within five minutes if the lead provided a phone number.
             </p>
             <p>
               Here is what that scene actually looks like.
             </p>
           </div>
 
-          {/* The Marissa scene — editorial chat transcript */}
+          {/* The Marissa scene, editorial chat transcript */}
           <div style={{ background: '#0f0f0f', border: '1px solid #1a1a1a', borderRadius: '12px', overflow: 'hidden' }}>
             <div style={{ padding: '0.875rem 1.25rem', borderBottom: '1px solid #1a1a1a', display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: '#0a0a0a' }}>
               <div style={{ fontSize: '0.7rem', color: '#666', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 600 }}>
@@ -229,11 +229,11 @@ export default function ForDental() {
 
       </div>
 
-      {/* SECTION 04 — Specifics 2x2 grid, full-width band */}
+      {/* SECTION 04: Specifics 2x2 grid, full-width band */}
       <section className="reveal specs-band" style={{ background: '#0d0d0d', borderTop: '1px solid #1a1a1a', borderBottom: '1px solid #1a1a1a', padding: '5rem 2rem', margin: '2rem 0' }}>
         <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
           <p style={{ fontSize: '0.7rem', fontWeight: 700, color: '#ff6b35', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: '0.75rem' }}>
-            04 — Built for dental practice specifics
+            04 / Built for dental practice specifics
           </p>
           <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff', marginBottom: '3rem', lineHeight: 1.25, letterSpacing: '-0.02em', maxWidth: '720px' }}>
             Multi-location, HIPAA-ready, insurance-aware.
@@ -291,13 +291,13 @@ export default function ForDental() {
         </div>
       </section>
 
-      {/* MAIN CONTENT BAND continues — Pricing + closing */}
+      {/* MAIN CONTENT BAND continues, Pricing + closing */}
       <div style={{ maxWidth: '720px', margin: '0 auto', padding: '2rem' }}>
 
-        {/* Section 05 — Pricing */}
+        {/* Section 05, Pricing */}
         <section className="reveal" style={{ marginTop: '2rem', marginBottom: '3rem' }}>
           <p style={{ fontSize: '0.7rem', fontWeight: 700, color: '#ff6b35', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: '0.75rem' }}>
-            05 — Pricing
+            05 / Pricing
           </p>
           <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff', marginBottom: '1.25rem', lineHeight: 1.25, letterSpacing: '-0.02em' }}>
             Plans start at $397/mo. 7-day free trial.

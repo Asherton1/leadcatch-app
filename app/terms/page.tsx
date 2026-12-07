@@ -7,11 +7,11 @@ import "../blog/blog.css"
 import "../landing.css"
 
 export const metadata: Metadata = {
-  title: "Terms of Service — ReCapture",
+  title: "Terms of Service | ReCapture",
   description: "The terms governing use of ReCapture's form-abandonment recovery service: subscriptions, trials, acceptable use, data handling, and each party's responsibilities.",
   alternates: { canonical: "/terms" },
   openGraph: {
-    title: "Terms of Service — ReCapture",
+    title: "Terms of Service | ReCapture",
     description: "The terms governing use of ReCapture's form-abandonment recovery service.",
     url: "https://www.userecapture.com/terms",
     siteName: "ReCapture",
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Terms of Service — ReCapture",
+    title: "Terms of Service | ReCapture",
     description: "The terms governing use of ReCapture's form-abandonment recovery service.",
     images: ["https://www.userecapture.com/api/og?title=Terms%20of%20Service&eyebrow=Legal"],
   },
@@ -59,7 +59,7 @@ export default function TermsPage() {
           <p style={eyebrow}>01 · The service</p>
           <h2 style={h2}>What ReCapture is.</h2>
           <div style={body}>
-            <p>ReCapture is a form-abandonment recovery tool. It identifies visitors who begin filling out a form on your website but leave without submitting, captures the contact details they entered (name, email, phone), and enables follow-up through the channels you configure — email, SMS, and AI voice callback. Features vary by plan.</p>
+            <p>ReCapture is a form-abandonment recovery tool. It identifies visitors who begin filling out a form on your website but leave without submitting, captures the contact details they entered (name, email, phone), and enables follow-up through the channels you configure: email, SMS, and AI voice callback. Features vary by plan.</p>
           </div>
         </section>
 

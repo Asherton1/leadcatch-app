@@ -24,10 +24,10 @@ function templateForTopic(topic: string, name: string) {
       subject: 'Your ReCapture pricing, as promised',
       body: `Thanks for calling earlier. Here is the breakdown.
 
-<strong>Pro &mdash; $397/month</strong>
+<strong>Pro, $397/month</strong>
 One website. Every form and page included. Captured inquiries scored by intent, campaign attribution, automated recovery, SMS and Slack alerts, and conversion signals sent back to Meta and Google.
 
-<strong>Group &mdash; $897/month</strong>
+<strong>Group, $897/month</strong>
 Two to four locations, with one rolled-up dashboard across every site plus per-location reporting.
 
 <strong>Multi-location</strong>
@@ -159,7 +159,7 @@ export async function POST(req: NextRequest) {
 ${ctaHtml}
 ${notesHtml}
 <tr><td style="padding:28px 0 0 0;border-top:1px solid #1a1a1a;">
-  <p style="margin:0 0 28px 0;font-size:14px;color:#aaa;line-height:1.6;">If you have any questions, just reply to this email — someone will personally check every message.</p>
+  <p style="margin:0 0 28px 0;font-size:14px;color:#aaa;line-height:1.6;">If you have any questions, just reply to this email, someone will personally check every message.</p>
 <p style="margin:0 0 18px 0;font-size:14px;font-weight:700;letter-spacing:-0.01em;color:#ffffff;line-height:1;"><span style="color:#ff6b35;font-weight:800;padding-right:3px;">+</span>Re<span style="color:#ff6b35;">Capture</span></p>
 <p style="margin:0 0 2px 0;font-size:15px;font-weight:700;color:#ffffff;letter-spacing:-0.01em;line-height:1.4;">Marissa</p>
 <p style="margin:0 0 2px 0;font-size:13px;color:#888888;line-height:1.5;">ReCapture Concierge</p>

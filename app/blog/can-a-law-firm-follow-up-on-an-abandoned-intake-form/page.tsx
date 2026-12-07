@@ -6,12 +6,12 @@ import '../blog.css'
 import '../../landing.css'
 
 export const metadata = {
-  title: 'Can a Law Firm Follow Up on an Intake Form Nobody Submitted? — ReCapture Blog',
+  title: 'Can a Law Firm Follow Up on an Intake Form Nobody Submitted? | ReCapture Blog',
   description: 'Texas Disciplinary Rule 7.03 restricts how lawyers may solicit. Before deploying form-abandonment recovery to a Texas firm, we read the rule. Here is what we found, and the problem nobody is talking about.',
   alternates: { canonical: '/blog/can-a-law-firm-follow-up-on-an-abandoned-intake-form' },
   openGraph: {
-    title: 'Can a Law Firm Follow Up on an Intake Form Nobody Submitted? — ReCapture Blog',
-    description: 'Texas Disciplinary Rule 7.03 restricts how lawyers may solicit. Here is what the rule actually says about abandoned intake forms — and the conflict problem nobody is talking about.',
+    title: 'Can a Law Firm Follow Up on an Intake Form Nobody Submitted? | ReCapture Blog',
+    description: 'Texas Disciplinary Rule 7.03 restricts how lawyers may solicit. Here is what the rule actually says about abandoned intake forms, and the conflict problem nobody is talking about.',
     url: 'https://www.userecapture.com/blog/can-a-law-firm-follow-up-on-an-abandoned-intake-form',
     siteName: 'ReCapture',
     type: 'article',
@@ -24,8 +24,8 @@ export const metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Can a Law Firm Follow Up on an Intake Form Nobody Submitted? — ReCapture Blog',
-    description: 'What Texas Rule 7.03 actually says about abandoned intake forms — and the conflict problem nobody is talking about.',
+    title: 'Can a Law Firm Follow Up on an Intake Form Nobody Submitted? | ReCapture Blog',
+    description: 'What Texas Rule 7.03 actually says about abandoned intake forms, and the conflict problem nobody is talking about.',
     images: ['https://www.userecapture.com/api/og?title=Rule+7.03+and+the+Abandoned+Intake+Form&eyebrow=Blog'],
   },
 }
@@ -69,7 +69,7 @@ export default function Post() {
           <span className="blog-post-readtime">8 min read</span>
         </div>
         <h1>Can a Law Firm Follow Up on an Intake Form Nobody Submitted?</h1>
-        <p className="post-subtitle">Someone started your intake form at nine on a Sunday night and left halfway through. You have their name and their email. The marketing answer is obvious. The ethics answer is the one that matters — so before deploying to a Texas firm, we went and read the rule.</p>
+        <p className="post-subtitle">Someone started your intake form at nine on a Sunday night and left halfway through. You have their name and their email. The marketing answer is obvious. The ethics answer is the one that matters, so before deploying to a Texas firm, we went and read the rule.</p>
       </div>
 
       <div style={{ maxWidth: '720px', margin: '0 auto 2.25rem', padding: '0 2rem' }}>
@@ -106,7 +106,7 @@ export default function Post() {
 
         <p>Ask most marketing vendors about compliance and they will start talking about the TCPA. It is the rule people know: prior express consent, quiet hours, do-not-call lists. All of it real, all of it relevant to text messages and automated calls.</p>
 
-        <p>But for a law firm, the TCPA is the second question. The first one sits in the state bar rules, and in Texas that means Part VII of the Texas Disciplinary Rules of Professional Conduct — specifically Rule 7.03, which governs how a lawyer may solicit professional employment.</p>
+        <p>But for a law firm, the TCPA is the second question. The first one sits in the state bar rules, and in Texas that means Part VII of the Texas Disciplinary Rules of Professional Conduct: specifically Rule 7.03, which governs how a lawyer may solicit professional employment.</p>
 
         <p>That distinction matters because the two rules protect against different things and impose different limits. A message can be perfectly compliant with the TCPA and still be a problem under 7.03. Any vendor who has only thought about the federal side has done half the work.</p>
 
@@ -114,7 +114,7 @@ export default function Post() {
 
         <p>This is the threshold question, and the rule addresses it more directly than we expected.</p>
 
-        <p>Comment 2 to Rule 7.03 draws the line this way: a lawyer&apos;s communication is not a solicitation if it is directed to the general public, or if it is made in response to a request for information — including an electronic search for information.</p>
+        <p>Comment 2 to Rule 7.03 draws the line this way: a lawyer&apos;s communication is not a solicitation if it is directed to the general public, or if it is made in response to a request for information, including an electronic search for information.</p>
 
         <p>A person who navigates to a firm&apos;s own website, opens the intake form, and types their name and email address has requested information about that firm&apos;s services. They initiated the contact. They were not approached. A follow-up message completes a conversation that the prospective client started.</p>
 
@@ -126,15 +126,15 @@ export default function Post() {
 
         <p>Here is the part that surprised us, and it is the most practically useful thing in the rule.</p>
 
-        <p>Rule 7.03(b) does not restrict all outreach. It restricts a specific category, defined in 7.03(a)(1) as regulated telephone, social media, or other electronic contact — and that term is defined as communication in a live or electronically interactive manner.</p>
+        <p>Rule 7.03(b) does not restrict all outreach. It restricts a specific category, defined in 7.03(a)(1) as regulated telephone, social media, or other electronic contact, and that term is defined as communication in a live or electronically interactive manner.</p>
 
         <p>Live. Interactive. Those words are doing enormous work.</p>
 
         <p>Comment 4 explains the reasoning and, in doing so, carves out the rest. It observes that communications can be sent by regular mail or e-mail, or by other means that do not involve communication in a live or electronically interactive manner, and that these forms make it possible for the public to be informed with minimal risk of overwhelming a person&apos;s judgment.</p>
 
-        <p>Comment 6 removes any remaining ambiguity. It states that a targeted e-mail offering legal services is a solicitation communication within the meaning of Rule 7.01(b)(2), but is not prohibited by subsection (b) of Rule 7.03 — because an e-mail can easily be ignored, set aside, or reconsidered.</p>
+        <p>Comment 6 removes any remaining ambiguity. It states that a targeted e-mail offering legal services is a solicitation communication within the meaning of Rule 7.01(b)(2), but is not prohibited by subsection (b) of Rule 7.03, because an e-mail can easily be ignored, set aside, or reconsidered.</p>
 
-        <p>Read that again, because it resolves the question this article opened with. <strong>Email is expressly permitted.</strong> Not tolerated, not a gray area — addressed directly in the official commentary and carved out.</p>
+        <p>Read that again, because it resolves the question this article opened with. <strong>Email is expressly permitted.</strong> Not tolerated, not a gray area, addressed directly in the official commentary and carved out.</p>
 
         <p>Which means the answer to &ldquo;can a firm follow up on an abandoned intake form&rdquo; turns almost entirely on how, not whether.</p>
 
@@ -144,11 +144,11 @@ export default function Post() {
 
         <p>For a Texas law firm, we recommend turning it off.</p>
 
-        <p>A live automated phone call to a prospective client is communication in a live, electronically interactive manner. That is not an edge case or a gray area — it is the precise conduct 7.03(b) was written to reach. Whatever argument exists that a recovery message is not a solicitation at all, we would not want a firm relying on it while a robot is calling someone at nine on a Sunday night.</p>
+        <p>A live automated phone call to a prospective client is communication in a live, electronically interactive manner. That is not an edge case or a gray area: it is the precise conduct 7.03(b) was written to reach. Whatever argument exists that a recovery message is not a solicitation at all, we would not want a firm relying on it while a robot is calling someone at nine on a Sunday night.</p>
 
         <p>So for legal deployments, voice is disabled by default. Not on request. By default.</p>
 
-        <p>SMS sits in a genuinely unsettled middle. A text is asynchronous like an email — it can be ignored, set aside, reconsidered. But Comment 10 contemplates text messages as a solicitation channel and imposes labeling requirements on them, which suggests the drafters were thinking about texts differently than emails. We do not enable SMS for a legal deployment without the firm&apos;s own counsel affirmatively approving it.</p>
+        <p>SMS sits in a genuinely unsettled middle. A text is asynchronous like an email: it can be ignored, set aside, reconsidered. But Comment 10 contemplates text messages as a solicitation channel and imposes labeling requirements on them, which suggests the drafters were thinking about texts differently than emails. We do not enable SMS for a legal deployment without the firm&apos;s own counsel affirmatively approving it.</p>
 
         <h2>The Problem Nobody Is Talking About</h2>
 
@@ -158,7 +158,7 @@ export default function Post() {
 
         <p>Sit with that for a second. A divorce has two sides. Both of them are looking for representation, often in the same week, often through the same Google search, often landing on the same three firms in the same city. One of them may already be your client. The other may already be represented by counsel.</p>
 
-        <p>An automated message to that person is not a marketing misstep. It is a conflicts problem, and if they are represented, it is potentially a Rule 4.02 problem — communication with a person represented by another lawyer.</p>
+        <p>An automated message to that person is not a marketing misstep. It is a conflicts problem, and if they are represented, it is potentially a Rule 4.02 problem, communication with a person represented by another lawyer.</p>
 
         <p>The same shape appears elsewhere. In criminal defense, a co-defendant. In business litigation, someone on the other side of a matter the firm is already handling. In estate work, a family member with an adverse interest to an existing client.</p>
 
@@ -174,7 +174,7 @@ export default function Post() {
 
         <p><strong>Email only.</strong> Voice disabled. SMS disabled until counsel approves it.</p>
 
-        <p><strong>No practice-area detail in the message.</strong> The email references only that the person reached out and that the form did not come through. Nothing about the matter type, nothing they typed about their situation. For family law and criminal defense this is a discretion requirement — nothing that would be a problem if someone else saw the phone. It is also a hedge against the message reading as targeted solicitation.</p>
+        <p><strong>No practice-area detail in the message.</strong> The email references only that the person reached out and that the form did not come through. Nothing about the matter type, nothing they typed about their situation. For family law and criminal defense this is a discretion requirement, nothing that would be a problem if someone else saw the phone. It is also a hedge against the message reading as targeted solicitation.</p>
 
         <p><strong>A delay, not an instant send.</strong> Comment 1 to Rule 7.03 identifies the value of a cooling-off period. An immediate message to someone who just reached out at a difficult moment is the wrong instinct even where it is permitted. We set the delay in hours and suppress overnight sends entirely.</p>
 
@@ -190,7 +190,7 @@ export default function Post() {
 
         <p><strong>Ask them which channels they would turn off, and why.</strong></p>
 
-        <p>A vendor who wants to sell you everything will tell you everything is compliant. A vendor who has actually read Part VII will tell you that voice is a problem in Texas, that SMS is unsettled, that email is expressly carved out in Comment 6, and that in family law the bigger risk is not the advertising rules at all — it is who might be on the other end of that form.</p>
+        <p>A vendor who wants to sell you everything will tell you everything is compliant. A vendor who has actually read Part VII will tell you that voice is a problem in Texas, that SMS is unsettled, that email is expressly carved out in Comment 6, and that in family law the bigger risk is not the advertising rules at all: it is who might be on the other end of that form.</p>
 
         <p>We would rather be the second kind, even when it means recommending a smaller deployment than we could sell.</p>
 
@@ -200,7 +200,7 @@ export default function Post() {
 
         <p>No robot calls her at nine on a Sunday. Nothing references her situation. Nothing lands on her phone that would be a problem if someone else picked it up.</p>
 
-        <p>And if the conflict check flags something, nothing goes out at all — but the firm knows she was there, which is more than they knew before.</p>
+        <p>And if the conflict check flags something, nothing goes out at all, but the firm knows she was there, which is more than they knew before.</p>
 
         <p>That is a narrower version of what the technology can do. For a law firm, narrower is the point.</p>
       </div>

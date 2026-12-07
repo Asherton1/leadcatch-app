@@ -6,11 +6,11 @@ import '../../landing.css'
 import Image from 'next/image'
 
 export const metadata = {
-  title: 'Form Abandonment at Scale: The Math Changes at 10, 100, and 500 Locations — ReCapture Blog',
-  description: 'Single-practice form abandonment is annoying. Multi-location form abandonment is structural. Here is the math at 10, 100, and 500 locations — and why scale makes the problem worse, not better.',
+  title: 'Form Abandonment at Scale: The Math Changes at 10, 100, and 500 Locations | ReCapture Blog',
+  description: 'Single-practice form abandonment is annoying. Multi-location form abandonment is structural. Here is the math at 10, 100, and 500 locations, and why scale makes the problem worse, not better.',
   alternates: { canonical: '/blog/form-abandonment-at-scale' },
   openGraph: {
-    title: 'Form Abandonment at Scale: The Math Changes at 10, 100, and 500 Locations — ReCapture Blog',
+    title: 'Form Abandonment at Scale: The Math Changes at 10, 100, and 500 Locations | ReCapture Blog',
     description: 'Single-practice form abandonment is annoying. Multi-location form abandonment is structural. Here is the math at 10, 100, and 500 locations.',
     url: 'https://www.userecapture.com/blog/form-abandonment-at-scale',
     siteName: 'ReCapture',
@@ -24,7 +24,7 @@ export const metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Form Abandonment at Scale: The Math Changes at 10, 100, and 500 Locations — ReCapture Blog',
+    title: 'Form Abandonment at Scale: The Math Changes at 10, 100, and 500 Locations | ReCapture Blog',
     description: 'Single-practice form abandonment is annoying. Multi-location form abandonment is structural. Here is the math.',
     images: ['https://www.userecapture.com/api/og?title=Form+Abandonment+at+Scale&eyebrow=Blog'],
   },
@@ -40,7 +40,7 @@ export default function Post() {
           __html: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'Article',
-            headline: 'Form Abandonment at Scale: The Math Changes at 10, 100, and 500 Locations — ReCapture Blog',
+            headline: 'Form Abandonment at Scale: The Math Changes at 10, 100, and 500 Locations | ReCapture Blog',
             description: 'Single-practice form abandonment is annoying. Multi-location form abandonment is structural. Here is the math at 10, 100, and 500 locations.',
             image: 'https://www.userecapture.com/api/og?title=Form+Abandonment+at+Scale&eyebrow=Blog',
             datePublished: '2026-06-02T00:00:00Z',
@@ -91,15 +91,15 @@ export default function Post() {
 
         <p>Then by 500.</p>
 
-        <p>Most operators of multi-location service businesses have never actually run that math. The dashboards they look at every morning report on the leads that <strong>did</strong> submit — call volume, booked consults, conversion rate. The leads that started a form and bounced before clicking submit don&apos;t appear in any system. There&apos;s no row in the CRM. No event in Google Analytics. No alert in Slack.</p>
+        <p>Most operators of multi-location service businesses have never actually run that math. The dashboards they look at every morning report on the leads that <strong>did</strong> submit: call volume, booked consults, conversion rate. The leads that started a form and bounced before clicking submit don&apos;t appear in any system. There&apos;s no row in the CRM. No event in Google Analytics. No alert in Slack.</p>
 
         <p>They simply don&apos;t exist on paper.</p>
 
-        <p>That doesn&apos;t make them small. At scale, it makes them enormous. And the math gets worse the bigger you get — not better.</p>
+        <p>That doesn&apos;t make them small. At scale, it makes them enormous. And the math gets worse the bigger you get, not better.</p>
 
         <h2>The Base Rate Doesn&apos;t Move With Scale</h2>
 
-        <p>Industry research puts the average abandonment rate on lead-capture forms at <strong>60 to 67 percent</strong>. For high-ticket service businesses — dental, med spa, plastic surgery — the number lands near the top of that range. The higher the stakes of the decision, the more time people spend mid-form, and the more likely they walk away before submitting.</p>
+        <p>Industry research puts the average abandonment rate on lead-capture forms at <strong>60 to 67 percent</strong>. For high-ticket service businesses (dental, med spa, plastic surgery) the number lands near the top of that range. The higher the stakes of the decision, the more time people spend mid-form, and the more likely they walk away before submitting.</p>
 
         <p>This is <strong>high-intent abandonment</strong>. The worst kind to lose, because these people were closer to buying than 95% of the traffic that ever hits your site.</p>
 
@@ -131,7 +131,7 @@ export default function Post() {
 
         <p>At 10 locations, you could tell a regional manager: <em>check the forms on your sites this week, something feels off</em>. At 100 locations, you can&apos;t. The system has to surface the problem to you, because no human can look at 100 dashboards at once. You need a single layer that watches every form on every site, captures abandonment events in real time, scores them by intent, and routes them back into your existing PMS or CRM with location-level attribution intact.</p>
 
-        <p>You also need it to be HIPAA-ready for the medical side, and TCPA and CAN-SPAM compliant for the messaging that follows. At 10 locations you can afford a gray-area workaround. At 100, you can&apos;t — the legal exposure of doing it wrong eats the upside of doing it at all.</p>
+        <p>You also need it to be HIPAA-ready for the medical side, and TCPA and CAN-SPAM compliant for the messaging that follows. At 10 locations you can afford a gray-area workaround. At 100, you can&apos;t: the legal exposure of doing it wrong eats the upside of doing it at all.</p>
 
         <h2>The Math at 500 Locations</h2>
 
@@ -161,7 +161,7 @@ export default function Post() {
 
         <h2>What Multi-Location Operators Should Actually Do</h2>
 
-        <p>If you&apos;re between 5 and 50 locations, the math is already material — probably seven-figure annual recovery potential — and the operational complexity is still low enough that a single install gets you the entire return. This is the sweet spot for action.</p>
+        <p>If you&apos;re between 5 and 50 locations, the math is already material (probably seven-figure annual recovery potential) and the operational complexity is still low enough that a single install gets you the entire return. This is the sweet spot for action.</p>
 
         <p>If you&apos;re between 50 and 200 locations, the question isn&apos;t whether to recover abandoned forms. It&apos;s whether the layer you choose preserves your existing attribution and compliance discipline. Get that wrong and you&apos;ll have to rip it out, painfully.</p>
 

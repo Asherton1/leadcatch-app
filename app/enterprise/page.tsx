@@ -143,7 +143,7 @@ function EnterpriseInquirySection() {
         </p>
 
         <form onSubmit={handleSubmit} className="enterprise-form">
-          {/* Honeypot — hidden, real users never fill */}
+          {/* Honeypot: hidden, real users never fill */}
           <input
             type="text"
             name="website"
@@ -302,7 +302,7 @@ export default function EnterprisePage() {
       </section>
 
       {/* TIER CARDS */}
-      {/* CONCIERGE LINE — Pre-tier authority builder */}
+      {/* CONCIERGE LINE, Pre-tier authority builder */}
       <section className="ent2-concierge reveal">
         <div className="ent2-wrap">
           <p className="ent2-eyebrow">Talk it through directly</p>
@@ -318,7 +318,7 @@ export default function EnterprisePage() {
       </section>
 
 
-      {/* TESTIMONIALS — Trust signals before deep-dive matrix */}
+      {/* TESTIMONIALS, Trust signals before deep-dive matrix */}
       <section className="ent2-voices reveal">
         <div className="ent2-wrap">
           <p className="ent2-eyebrow">From operations teams like yours</p>
@@ -378,7 +378,7 @@ export default function EnterprisePage() {
                             <polyline points="20 6 9 17 4 12"/>
                           </svg>
                         ) : (
-                          <span className="enterprise-matrix-row-dash">—</span>
+                          <span className="enterprise-matrix-row-dash">None</span>
                         )}
                       </div>
                     ))}
@@ -419,7 +419,7 @@ export default function EnterprisePage() {
         </div>
       </section>
 
-      {/* CONTACT CTA — Enterprise Inquiry Form */}
+      {/* CONTACT CTA, Enterprise Inquiry Form */}
       <div id="enterprise-inquiry"></div>
       <EnterpriseInquirySection />
 

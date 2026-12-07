@@ -86,7 +86,7 @@ function formatRelativeTime(dateStr: string) {
 }
 
 function formatAbsoluteTime(dateStr: string | null) {
-  if (!dateStr) return '—'
+  if (!dateStr) return 'None'
   return new Date(dateStr).toLocaleString('en-US', {
     month: 'short', day: 'numeric', year: 'numeric',
     hour: 'numeric', minute: '2-digit', hour12: true,
@@ -94,14 +94,14 @@ function formatAbsoluteTime(dateStr: string | null) {
 }
 
 function formatDuration(seconds: number) {
-  if (!seconds) return '—'
+  if (!seconds) return 'None'
   const m = Math.floor(seconds / 60)
   const s = seconds % 60
   return m > 0 ? `${m}:${String(s).padStart(2, '0')}m` : `0:${String(s).padStart(2, '0')}s`
 }
 
 function deviceLabel(type: string | null) {
-  if (!type) return '— Unknown'
+  if (!type) return ',  Unknown'
   const t = type.toLowerCase()
   if (t.includes('mobile') || t.includes('phone')) return 'Mobile'
   if (t.includes('tablet')) return 'Tablet'
@@ -122,7 +122,7 @@ function filterByDate(leads: Lead[], filter: Filter): Lead[] {
     d.setDate(d.getDate() - d.getDay())
     cutoff = d.getTime()
   } else {
-    // Since the 1st of the current month — matches the month-over-month band
+    // Since the 1st of the current month, matches the month-over-month band
     cutoff = new Date(now.getFullYear(), now.getMonth(), 1).getTime()
   }
 
@@ -203,7 +203,7 @@ function scoreLead(lead: Lead, returnCount = 1): LeadScore {
   score += dataPts
   breakdown.push({ label: 'Form detail richness', points: dataPts, maxPoints: 15 })
 
-  // Repeat intent (up to 25 points) — the strongest signal available, because
+  // Repeat intent (up to 25 points): the strongest signal available, because
   // it means the person came back on purpose after leaving once.
   let returnPts = 0
   if (returnCount >= 4) returnPts = 25
@@ -494,7 +494,7 @@ function LeadModal({
             <div className="modal-mini-value">
               {lead.total_fields > 0
                 ? `${Math.round((lead.fields_completed / lead.total_fields) * 100)}%`
-                : '—'}
+                : 'None'}
               <span className="modal-mini-sub">{lead.fields_completed}/{lead.total_fields} fields</span>
             </div>
           </div>
@@ -523,14 +523,14 @@ function LeadModal({
             <div className="modal-info-grid">
               <div className="modal-info-row">
                 <span className="modal-info-key">Name</span>
-                <span className="modal-info-val">{lead.name ?? '—'}</span>
+                <span className="modal-info-val">{lead.name ?? 'None'}</span>
               </div>
               <div className="modal-info-row">
                 <span className="modal-info-key">Email</span>
                 <span className="modal-info-val">
                   {lead.email
                     ? <a href={`mailto:${lead.email}`} className="modal-link">{lead.email}</a>
-                    : '—'}
+                    : 'None'}
                 </span>
               </div>
               <div className="modal-info-row">
@@ -538,7 +538,7 @@ function LeadModal({
                 <span className="modal-info-val">
                   {lead.phone
                     ? <a href={`tel:${lead.phone}`} className="modal-link">{lead.phone}</a>
-                    : '—'}
+                    : 'None'}
                 </span>
               </div>
               <div className="modal-info-row">
@@ -767,7 +767,7 @@ function LeadModal({
                 </div>
                 <p className="conv-value-hint">
                   Sent to your connected ad platforms as a conversion with this value, so
-                  campaigns learn from the inquiries that actually closed &mdash; not just
+                  campaigns learn from the inquiries that actually closed, not just
                   the ones that came in.
                 </p>
               </div>
@@ -1405,7 +1405,7 @@ export default function Dashboard() {
     return { total_leads, emails_deployed, total_revenue_lost, avg_completion_rate, avg_time_on_form, meta_signals, google_signals, returning_people, returning_attempts, most_attempts, suppressed_count, match_avg, match_scored, missing_phone, missing_email }
   }, [filteredLeads])
 
-  // Return count per identity — used to weight lead scoring.
+  // Return count per identity, used to weight lead scoring.
   const returnCounts = useMemo(() => {
     const m = new Map<string, number>()
     for (const l of leads) {
@@ -2206,7 +2206,7 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {/* ── Stats (5 cards) — 4 are clickable filter shortcuts ─────────────── */}
+      {/* ── Stats (5 cards), 4 are clickable filter shortcuts ─────────────── */}
       <div className="stats-grid">
 
         {/* ── Row 1 · Activity ─────────────────────────────────────────── */}
@@ -2390,7 +2390,7 @@ export default function Dashboard() {
               Meta and Google only learn from visitors who press submit. Everyone captured
               below started a form and left, so the platforms have no record any of them
               existed. Connect your pixel and we will send them through as conversion
-              events &mdash; hashed, deduplicated, and weighted by how much intent each
+              events: hashed, deduplicated, and weighted by how much intent each
               one showed.
             </p>
           </div>
@@ -2414,7 +2414,7 @@ export default function Dashboard() {
             <p className="intent-signals-sub">
               Meta and Google only learn from people who press submit. Everyone who started
               and left is invisible to them. ReCapture sends those people through as
-              conversion events &mdash; each one weighted by how much intent they actually
+              conversion events, each one weighted by how much intent they actually
               showed, so the platforms learn hardest from your strongest prospects.
             </p>
           </div>
@@ -2455,7 +2455,7 @@ export default function Dashboard() {
               </div>
               <p className="match-quality-note">
                 {stats.missing_phone > 0
-                  ? `${stats.missing_phone} of ${stats.match_scored} events went without a phone number. Phone is the second strongest identifier after email — capturing it earlier in the form is the single biggest lift available to your match rate.`
+                  ? `${stats.missing_phone} of ${stats.match_scored} events went without a phone number. Phone is the second strongest identifier after email, capturing it earlier in the form is the single biggest lift available to your match rate.`
                   : stats.missing_email > 0
                     ? `${stats.missing_email} of ${stats.match_scored} events went without an email address. Email is the strongest identifier the platforms resolve against.`
                     : 'Every event carried both an email and a phone number. That is as resolvable as a server-side event gets.'}
@@ -2476,7 +2476,7 @@ export default function Dashboard() {
             <span className="camp-eyebrow">Where Your Inquiries Come From</span>
             <h2 className="camp-title">Including the ones that never submitted</h2>
             <p className="camp-sub">
-              Every inquiry captured, attributed back to the channel that produced it &mdash;
+              Every inquiry captured, attributed back to the channel that produced it , 
               paid search, paid social, organic, referral, or direct. Your ad platforms only
               ever see the people who pressed submit. This is all of them.
             </p>
@@ -2746,7 +2746,7 @@ export default function Dashboard() {
                   </label>
                 )}
                 <div className="lead-info">
-                  <div className="lead-name">{lead.name ?? '—'}</div>
+                  <div className="lead-name">{lead.name ?? 'None'}</div>
                   {lead.email && <div className="lead-email">{lead.email}</div>}
                   {lead.phone && <div className="lead-phone">{lead.phone}</div>}
                   {!lead.email && !lead.phone && <div className="lead-phone">No contact info</div>}
@@ -2829,7 +2829,7 @@ export default function Dashboard() {
                 <div className="live-drawer-empty">No captured inquiries yet.<br/><span className="live-drawer-empty-sub">Device patterns appear once inquiries start coming in.</span></div>
               ) : (
                 <>
-                  <p className="drop-intro">The device someone uses tells you when and how they are reaching out &mdash; and how much of the form they are likely to finish.</p>
+                  <p className="drop-intro">The device someone uses tells you when and how they are reaching out, and how much of the form they are likely to finish.</p>
                   <div className="band-list">
                     {[
                       { label: 'Mobile', count: deviceBreak.mobile, color: '#ff6b35' },

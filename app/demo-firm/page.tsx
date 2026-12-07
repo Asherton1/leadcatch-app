@@ -64,7 +64,7 @@ export default function DemoFirm() {
           </section>
 
           <section className="wfl-form-wrap">
-            <form className="wfl-form" onSubmit={(e) => { e.preventDefault(); alert('Thank you — a member of our team will contact you within one business day.') }}>
+            <form className="wfl-form" onSubmit={(e) => { e.preventDefault(); alert('Thank you: a member of our team will contact you within one business day.') }}>
               <div className="wfl-form-head">
                 <h2>Request a Consultation</h2>
                 <p>We respond to every inquiry within one business day.</p>

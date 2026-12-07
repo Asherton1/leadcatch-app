@@ -91,7 +91,7 @@ export default function PartnersPage() {
         <div className="partners-number-num">20%</div>
         <p className="partners-number-caption">Recurring on every install. Monthly.</p>
         <p className="partners-number-sub">
-          No expiration. No clawback. No cap. As long as your clients pay, you earn &mdash; for the life of the account.
+          No expiration. No clawback. No cap. As long as your clients pay, you earn, for the life of the account.
         </p>
       </section>
 
@@ -143,7 +143,7 @@ export default function PartnersPage() {
           </div>
           <div className="partners-row-divider" />
           <p className="partners-row-desc">
-            20% of monthly recurring revenue, paid out monthly via ACH or Stripe. <strong>You don&rsquo;t handle billing, refunds, or churn &mdash; I do.</strong> Every client who signs through your link pays ReCapture directly, and your commission lands the following cycle.
+            20% of monthly recurring revenue, paid out monthly via ACH or Stripe. <strong>You don&rsquo;t handle billing, refunds, or churn, I do.</strong> Every client who signs through your link pays ReCapture directly, and your commission lands the following cycle.
           </p>
         </div>
 
@@ -182,7 +182,7 @@ export default function PartnersPage() {
       <section className="partners-fit">
         <p className="partners-fit-eyebrow">Who this fits</p>
         <p className="partners-fit-body">
-          You&rsquo;re a <strong>boutique agency owner or operator</strong>, somewhere between solo and 30 employees. Your clients are <strong>high-ticket service businesses</strong> &mdash; med spas, plastic surgery, dental groups, fertility, LASIK, cosmetic dermatology, luxury real estate, multifamily leasing. You run their <strong>Meta and Google ads</strong>, and you care about ROAS because their renewal depends on it. You&rsquo;d rather <strong>add a recurring revenue line</strong> than fight for project fees. And you&rsquo;re willing to tell your clients about a tool that makes their numbers better, even if you didn&rsquo;t build it.
+          You&rsquo;re a <strong>boutique agency owner or operator</strong>, somewhere between solo and 30 employees. Your clients are <strong>high-ticket service businesses</strong>, med spas, plastic surgery, dental groups, fertility, LASIK, cosmetic dermatology, luxury real estate, multifamily leasing. You run their <strong>Meta and Google ads</strong>, and you care about ROAS because their renewal depends on it. You&rsquo;d rather <strong>add a recurring revenue line</strong> than fight for project fees. And you&rsquo;re willing to tell your clients about a tool that makes their numbers better, even if you didn&rsquo;t build it.
         </p>
       </section>
 

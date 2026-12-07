@@ -81,10 +81,10 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Invalid email format' }, { status: 400 })
   }
   if (message.length < 10) {
-    return NextResponse.json({ error: 'Message too short — please add more detail' }, { status: 400 })
+    return NextResponse.json({ error: 'Message too short: please add more detail' }, { status: 400 })
   }
   if (message.length > 5000) {
-    return NextResponse.json({ error: 'Message too long — please keep under 5000 characters' }, { status: 400 })
+    return NextResponse.json({ error: 'Message too long: please keep under 5000 characters' }, { status: 400 })
   }
 
   // Insert into DB - don't fail the entire request if this fails, since
@@ -135,13 +135,13 @@ export async function POST(request: NextRequest) {
   // Auto-reply to submitter via Resend
   const submitterHTML = '<div style="font-family: -apple-system, BlinkMacSystemFont, \'Helvetica Neue\', Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 40px 24px; color: #0a0a0a; line-height: 1.6;">' +
     '<p style="font-size: 16px; margin: 0 0 24px;">Hi ' + name + ',</p>' +
-    '<p style="font-size: 16px; margin: 0 0 24px;">Got your message &mdash; appreciate you reaching out. I&rsquo;ll personally review it and get back to you within 24 hours.</p>' +
+    '<p style="font-size: 16px; margin: 0 0 24px;">Got your message, appreciate you reaching out. I&rsquo;ll personally review it and get back to you within 24 hours.</p>' +
     '<p style="font-size: 16px; margin: 0 0 24px;">If it&rsquo;s urgent, you can also reach us directly:</p>' +
     '<p style="font-size: 16px; margin: 0 0 24px;">' +
       '<strong>Concierge:</strong> (888) 606-0630<br />' +
       '<strong>Email:</strong> hello@userecapture.com' +
     '</p>' +
-    '<p style="font-size: 16px; margin: 24px 0 4px;">&mdash; Asherton Chraibi<br />Founder, ReCapture</p>' +
+    '<p style="font-size: 16px; margin: 24px 0 4px;">Asherton Chraibi<br />Founder, ReCapture</p>' +
     '<p style="font-size: 13px; color: #666; margin: 32px 0 0;">' +
       '<a href="https://www.userecapture.com" style="color: #ff6b35; text-decoration: none;">www.userecapture.com</a>' +
     '</p>' +
@@ -157,7 +157,7 @@ export async function POST(request: NextRequest) {
       body: JSON.stringify({
         from: 'ReCapture <hello@userecapture.com>',
         to: email,
-        subject: 'Got your message — ReCapture',
+        subject: 'Got your message',
         html: submitterHTML,
       }),
     })
@@ -192,7 +192,7 @@ export async function POST(request: NextRequest) {
       body: JSON.stringify({
         from: 'ReCapture <hello@userecapture.com>',
         to: 'hello@userecapture.com',
-        subject: 'New Contact Inquiry — ' + name + (company ? ' (' + company + ')' : ''),
+        subject: 'New Contact Inquiry: ' + name + (company ? ' (' + company + ')' : ''),
         html: notifyHTML,
       }),
     })

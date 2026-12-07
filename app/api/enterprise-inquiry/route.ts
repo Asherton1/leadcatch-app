@@ -36,7 +36,7 @@ export async function POST(req: Request) {
       from: 'ReCapture <hello@userecapture.com>',
       to: 'hello@userecapture.com',
       replyTo: email,
-      subject: 'Enterprise Inquiry — ' + safe.company,
+      subject: 'Enterprise Inquiry: ' + safe.company,
       html:
         '<h2>New Enterprise Inquiry</h2>' +
         '<p><strong>Name:</strong> ' + safe.name + '</p>' +

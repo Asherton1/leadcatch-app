@@ -83,7 +83,7 @@ export default function GetStartedPage() {
         </div>
 
         <div style={s.stepsWrap}>
-          <p style={s.stepsTitle}>Installation — 3 steps, 2 minutes:</p>
+          <p style={s.stepsTitle}>Installation: 3 steps, 2 minutes:</p>
           <ol style={s.steps}>
             <li style={s.step}>
               <span style={s.stepNum}>1</span>
@@ -99,7 +99,7 @@ export default function GetStartedPage() {
             <li style={s.step}>
               <span style={s.stepNum}>3</span>
               <span style={s.stepText}>
-                <strong style={s.stepStrong}>Done</strong> — leads will appear in your dashboard within minutes
+                <strong style={s.stepStrong}>Done</strong>, leads will appear in your dashboard within minutes
               </span>
             </li>
           </ol>

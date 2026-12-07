@@ -172,7 +172,7 @@ export async function POST(req: NextRequest) {
 <p style="margin:0 0 8px;font-size:14px;color:#fff;"><strong>Day 4-7.</strong> Install your tracking script across all locations.</p>
 <p style="margin:0;font-size:14px;color:#fff;"><strong>Day 8.</strong> First leads start flowing into your dashboard.</p>
 </td></tr></table></td></tr>
-<tr><td style="padding:0 0 16px;"><p style="margin:0;font-size:14px;color:#aaa;">Questions before we kick off? Just reply to this email — I read every message personally.</p></td></tr>
+<tr><td style="padding:0 0 16px;"><p style="margin:0;font-size:14px;color:#aaa;">Questions before we kick off? Just reply to this email: I read every message personally.</p></td></tr>
 <tr><td style="padding:28px 0 0 0;border-top:1px solid #1a1a1a;"><p style="margin:0 0 18px 0;font-size:14px;font-weight:700;letter-spacing:-0.01em;color:#ffffff;line-height:1;"><span style="color:#ff6b35;font-weight:800;padding-right:3px;">+</span>Re<span style="color:#ff6b35;">Capture</span></p>
 <p style="margin:0 0 2px 0;font-size:15px;font-weight:700;color:#ffffff;letter-spacing:-0.01em;line-height:1.4;">Asherton Chraibi</p>
 <p style="margin:0 0 2px 0;font-size:13px;color:#888888;line-height:1.5;">Founder, ReCapture</p>
@@ -191,7 +191,7 @@ export async function POST(req: NextRequest) {
           from: 'ReCapture Alerts <hello@userecapture.com>',
           to: 'hello@userecapture.com',
           replyTo: customerEmail,
-          subject: '🎉 NEW ENTERPRISE CUSTOMER: ' + (customerName || customerEmail) + ' — ' + tierInfo.name,
+          subject: '🎉 NEW ENTERPRISE CUSTOMER: ' + (customerName || customerEmail) + ' (' + tierInfo.name + ')',
           html: `<div style="font-family:Inter,sans-serif;max-width:600px;background:#0a0a0a;color:#fff;padding:32px;">
 <h2 style="color:#ff6b35;margin:0 0 24px;">New Enterprise Customer</h2>
 <table style="width:100%;border-collapse:collapse;">

@@ -62,7 +62,7 @@ export default function DemoBuilder() {
           </section>
 
           <section className="wfl-form-wrap">
-            <form className="wfl-form" onSubmit={(e) => { e.preventDefault(); alert('Thank you — a community specialist will reach out within one business day.') }}>
+            <form className="wfl-form" onSubmit={(e) => { e.preventDefault(); alert('Thank you: a community specialist will reach out within one business day.') }}>
               <div className="wfl-form-head">
                 <h2>Request Pricing &amp; Availability</h2>
                 <p>We respond to every inquiry within one business day.</p>
@@ -93,11 +93,11 @@ export default function DemoBuilder() {
                 <label htmlFor="community">Community of Interest</label>
                 <select id="community" name="community" defaultValue="">
                   <option value="" disabled>Select one</option>
-                  <option>Preston Ridge &mdash; Frisco</option>
-                  <option>Sterling Creek &mdash; Prosper</option>
+                  <option>Preston Ridge, Frisco</option>
+                  <option>Sterling Creek, Prosper</option>
                   <option>The Reserve at Celina</option>
-                  <option>Wynhaven &mdash; McKinney</option>
-                  <option>Bell Meadow &mdash; Argyle</option>
+                  <option>Wynhaven, McKinney</option>
+                  <option>Bell Meadow, Argyle</option>
                   <option>Other</option>
                 </select>
               </div>
@@ -117,7 +117,7 @@ export default function DemoBuilder() {
 
               <div className="wfl-field">
                 <label htmlFor="notes">Anything specific you are looking for?</label>
-                <textarea id="notes" name="notes" rows={4} placeholder="Optional — homesite size, floorplan, school district."></textarea>
+                <textarea id="notes" name="notes" rows={4} placeholder="Optional: homesite size, floorplan, school district."></textarea>
               </div>
 
               <div className="wfl-field">

@@ -9,12 +9,12 @@ import '../blog/blog.css'
 import '../landing.css'
 
 export const metadata = {
-  title: 'ReCapture for HubSpot — Push Abandoned Leads Into Your Pipeline',
+  title: 'ReCapture for HubSpot: Push Abandoned Leads Into Your Pipeline',
   description: 'HubSpot captures submitted leads. ReCapture captures the 60-70% who never submit. Push abandoned leads into your HubSpot pipeline in real-time via webhook.',
   keywords: 'HubSpot form abandonment, HubSpot lead recovery, HubSpot integration, HubSpot webhook, HubSpot Zapier, HubSpot pipeline sync',
   alternates: { canonical: '/for-hubspot' },
   openGraph: {
-    title: 'ReCapture for HubSpot — Push Abandoned Leads Into Your Pipeline',
+    title: 'ReCapture for HubSpot: Push Abandoned Leads Into Your Pipeline',
     description: 'HubSpot captures submits. ReCapture captures the 60-70% who never finish. Real-time webhook into your HubSpot pipeline.',
     url: 'https://www.userecapture.com/for-hubspot',
     siteName: 'ReCapture',
@@ -28,7 +28,7 @@ export const metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'ReCapture for HubSpot — Push Abandoned Leads Into Your Pipeline',
+    title: 'ReCapture for HubSpot: Push Abandoned Leads Into Your Pipeline',
     description: 'HubSpot captures submits. ReCapture catches the 60-70% who never finish.',
     images: ['https://www.userecapture.com/api/og?title=ReCapture%20for%20HubSpot&eyebrow=HubSpot'],
   },
@@ -42,8 +42,8 @@ const SAMPLE_LEADS = [
 
 const FAQS: { question: string; answer: string }[] = [
   { question: "How does the HubSpot integration work?", answer: "Native two-way integration. When someone abandons a form on your site, ReCapture creates a new Contact in HubSpot with captured data (name, email, phone, completed fields), sets the lifecycle stage to MQL, and triggers your existing nurture sequence. We also push lead score and abandonment metadata as custom properties." },
-  { question: "Do I need a HubSpot developer to set this up?", answer: "No. The integration uses HubSpot standard OAuth — you authorize ReCapture from inside your HubSpot account in under 2 minutes. We auto-map common fields. Custom field mapping is done via dropdowns in our dashboard, no code required." },
-  { question: "Will HubSpot count abandoned leads as Marketing Contacts?", answer: "Yes — abandoned leads count toward your HubSpot Marketing Contacts billing. ReCapture only pushes leads that exceed a threshold quality score (you control the threshold) to avoid filling HubSpot with low-value data." },
+  { question: "Do I need a HubSpot developer to set this up?", answer: "No. The integration uses HubSpot standard OAuth: you authorize ReCapture from inside your HubSpot account in under 2 minutes. We auto-map common fields. Custom field mapping is done via dropdowns in our dashboard, no code required." },
+  { question: "Will HubSpot count abandoned leads as Marketing Contacts?", answer: "Yes, abandoned leads count toward your HubSpot Marketing Contacts billing. ReCapture only pushes leads that exceed a threshold quality score (you control the threshold) to avoid filling HubSpot with low-value data." },
 ]
 
 export default function ForHubSpot() {
@@ -52,7 +52,7 @@ export default function ForHubSpot() {
       <BlogNav />
       <ScrollReveal />
 
-      {/* HERO — two-column editorial. Text left, dashboard mockup right. */}
+      {/* HERO, two-column editorial. Text left, dashboard mockup right. */}
       <section className="hero-section" style={{ maxWidth: '1240px', margin: '0 auto', padding: '7rem 2rem 4rem' }}>
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1.1fr)', gap: '4rem', alignItems: 'center' }} className="hero-grid">
           <div>
@@ -63,7 +63,7 @@ export default function ForHubSpot() {
               HubSpot only sees the leads who finished. We get the 60-70% who didn't.
             </h1>
             <p className="hero-sub" style={{ fontSize: '1.0625rem', color: '#a1a1aa', lineHeight: 1.7, marginBottom: '2rem' }}>
-              Baymard Institute's research shows Baymard Institute puts form abandonment at 60-70%. HubSpot sees only the ones who hit submit. ReCapture is the layer that captures the rest — and pushes them straight into your HubSpot pipeline in real-time.
+              Baymard Institute's research shows Baymard Institute puts form abandonment at 60-70%. HubSpot sees only the ones who hit submit. ReCapture is the layer that captures the rest, and pushes them straight into your HubSpot pipeline in real-time.
             </p>
             <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
               <Link href="/signup?plan=pro" style={{ display: 'inline-block', background: '#ff6b35', color: '#0a0a0a', fontWeight: 700, padding: '0.875rem 1.75rem', borderRadius: '8px', textDecoration: 'none', fontSize: '0.95rem' }}>
@@ -89,10 +89,10 @@ export default function ForHubSpot() {
       {/* MAIN CONTENT BAND */}
       <div style={{ maxWidth: '720px', margin: '0 auto', padding: '2rem' }}>
 
-        {/* Section 01 — The problem */}
+        {/* Section 01, The problem */}
         <section className="reveal" style={{ marginBottom: '3rem' }}>
           <p style={{ fontSize: '0.7rem', fontWeight: 700, color: '#ff6b35', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: '0.75rem' }}>
-            01 — The problem
+            01 / The problem
           </p>
           <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff', marginBottom: '1.25rem', lineHeight: 1.25, letterSpacing: '-0.02em' }}>
             HubSpot is the close. ReCapture is the catch.
@@ -105,18 +105,18 @@ export default function ForHubSpot() {
               The problem: Baymard Institute's 2024 research shows Baymard Institute puts form abandonment at 60-70%. HubSpot never sees those people. They show up in your analytics as bounce-rate or unattributed traffic. You paid for the click. The lead disappeared into a black hole.
             </p>
             <p>
-              ReCapture is the layer that captures them — before they leave the site. One script tag per client. The lead lands in their dashboard. Recovery via SMS or AI voice callback (beta) fires automatically.
+              ReCapture is the layer that captures them, before they leave the site. One script tag per client. The lead lands in their dashboard. Recovery via SMS or AI voice callback (beta) fires automatically.
             </p>
           </div>
         </section>
 
       </div>
 
-      {/* SECTION 02 — Full-width architectural stat scene */}
+      {/* SECTION 02, Full-width architectural stat scene */}
       <section className="reveal stat-band" style={{ background: '#0d0d0d', borderTop: '1px solid #1a1a1a', borderBottom: '1px solid #1a1a1a', padding: '5rem 2rem', margin: '2rem 0' }}>
         <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
           <p style={{ fontSize: '0.7rem', fontWeight: 700, color: '#ff6b35', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: '0.75rem' }}>
-            02 — The math
+            02 / The math
           </p>
           <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff', marginBottom: '3rem', lineHeight: 1.25, letterSpacing: '-0.02em', maxWidth: '720px' }}>
             Baymard Institute puts form abandonment at 60-70%. HubSpot only sees the rest.
@@ -140,7 +140,7 @@ export default function ForHubSpot() {
             </div>
             <div style={{ color: '#a1a1aa', lineHeight: 1.8, fontSize: '1rem' }}>
               <p>
-                For a high-ticket service business with 5,000 monthly visitors and 50 form starters per day, that's roughly <strong style={{ color: '#fff' }}>1,000-1,500 abandoned form starts per month</strong>. At a 10% recovery rate, a figure worth testing rather than assuming, you would be capturing <strong style={{ color: '#fff' }}>100-150 additional qualified leads monthly</strong> — leads that would never have entered your HubSpot pipeline otherwise.
+                For a high-ticket service business with 5,000 monthly visitors and 50 form starters per day, that's roughly <strong style={{ color: '#fff' }}>1,000-1,500 abandoned form starts per month</strong>. At a 10% recovery rate, a figure worth testing rather than assuming, you would be capturing <strong style={{ color: '#fff' }}>100-150 additional qualified leads monthly</strong>, leads that would never have entered your HubSpot pipeline otherwise.
               </p>
               <p>
                 ReCapture pushes captured leads directly into your HubSpot CRM via webhook. One install on your site, real-time sync, and your existing HubSpot workflows fire as if the lead submitted the form normally. No automation rebuild, no migration, no platform switch.
@@ -156,24 +156,24 @@ export default function ForHubSpot() {
       {/* MAIN CONTENT BAND continues */}
       <div style={{ maxWidth: '720px', margin: '0 auto', padding: '2rem' }}>
 
-        {/* Section 03 — The recovery layer */}
+        {/* Section 03: The recovery layer */}
         <section className="reveal" style={{ marginBottom: '3rem', paddingTop: '2rem' }}>
           <p style={{ fontSize: '0.7rem', fontWeight: 700, color: '#ff6b35', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: '0.75rem' }}>
-            03 — The recovery layer
+            03 / The recovery layer
           </p>
           <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff', marginBottom: '1.25rem', lineHeight: 1.25, letterSpacing: '-0.02em' }}>
             Capture every visitor who started typing. Recover them in under five minutes.
           </h2>
           <div style={{ color: '#a1a1aa', lineHeight: 1.8, fontSize: '1rem', marginBottom: '2.5rem' }}>
             <p>
-              Drop the ReCapture tracker on your site (works with any CMS — WordPress, Webflow, Wix, custom builds). The moment a visitor types into a form, we capture the field. If they leave without submitting, the lead lands in your ReCapture dashboard, fires a webhook into your HubSpot CRM as a new contact, an SMS fires to your sales team, and Marissa — our AI voice concierge — places a callback within five minutes.
+              Drop the ReCapture tracker on your site (works with any CMS: WordPress, Webflow, Wix, custom builds). The moment a visitor types into a form, we capture the field. If they leave without submitting, the lead lands in your ReCapture dashboard, fires a webhook into your HubSpot CRM as a new contact, an SMS fires to your sales team, and Marissa (our AI voice concierge) places a callback within five minutes.
             </p>
             <p>
               Lead webhook-routes into your existing HubSpot CRM and triggers your existing workflows. No re-platforming. No HubSpot replacement. Pure additive layer that captures revenue you were already losing.
             </p>
           </div>
 
-          {/* The Marissa scene — editorial chat transcript */}
+          {/* The Marissa scene, editorial chat transcript */}
           <div style={{ background: '#0f0f0f', border: '1px solid #1a1a1a', borderRadius: '12px', overflow: 'hidden' }}>
             <div style={{ padding: '0.875rem 1.25rem', borderBottom: '1px solid #1a1a1a', display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: '#0a0a0a' }}>
               <div style={{ fontSize: '0.7rem', color: '#666', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 600 }}>
@@ -229,11 +229,11 @@ export default function ForHubSpot() {
 
       </div>
 
-      {/* SECTION 04 — Specifics 2x2 grid, full-width band */}
+      {/* SECTION 04: Specifics 2x2 grid, full-width band */}
       <section className="reveal specs-band" style={{ background: '#0d0d0d', borderTop: '1px solid #1a1a1a', borderBottom: '1px solid #1a1a1a', padding: '5rem 2rem', margin: '2rem 0' }}>
         <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
           <p style={{ fontSize: '0.7rem', fontWeight: 700, color: '#ff6b35', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: '0.75rem' }}>
-            04 — Built for HubSpot teams
+            04 / Built for HubSpot teams
           </p>
           <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff', marginBottom: '3rem', lineHeight: 1.25, letterSpacing: '-0.02em', maxWidth: '720px' }}>
             Real-time, HubSpot-native, no rebuild required.
@@ -291,13 +291,13 @@ export default function ForHubSpot() {
         </div>
       </section>
 
-      {/* MAIN CONTENT BAND continues — Pricing + closing */}
+      {/* MAIN CONTENT BAND continues, Pricing + closing */}
       <div style={{ maxWidth: '720px', margin: '0 auto', padding: '2rem' }}>
 
-        {/* Section 05 — Pricing */}
+        {/* Section 05, Pricing */}
         <section className="reveal" style={{ marginTop: '2rem', marginBottom: '3rem' }}>
           <p style={{ fontSize: '0.7rem', fontWeight: 700, color: '#ff6b35', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: '0.75rem' }}>
-            05 — Pricing
+            05 / Pricing
           </p>
           <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff', marginBottom: '1.25rem', lineHeight: 1.25, letterSpacing: '-0.02em' }}>
             Plans start at $397/mo. 7-day free trial.

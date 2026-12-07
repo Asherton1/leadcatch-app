@@ -21,7 +21,7 @@ const DEFAULT_SUBJECT = 'Still interested in {service} at {business_name}?'
 // Clients can override this via message_template in the DB (also plain text / light HTML).
 const DEFAULT_BODY_CONTENT = `<p>Hi {name},</p>
 
-<p>We noticed you started a request for <strong>{service}</strong> but didn't complete it — no worries, life gets busy.</p>
+<p>We noticed you started a request for <strong>{service}</strong> but didn't complete it: no worries, life gets busy.</p>
 
 <p>If you're still interested or have any questions, we'd be happy to help you get scheduled at your convenience.</p>`
 

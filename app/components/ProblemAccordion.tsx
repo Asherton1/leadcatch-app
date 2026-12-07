@@ -6,7 +6,7 @@ const problems = [
   {
     eyebrow: 'the behavior',
     title: 'They Start. Then Vanish.',
-    text: "A prospect finds your site, opens your form, types their name and email — then their phone buzzes. They switch tabs. They never come back. And you never knew they existed.",
+    text: "A prospect finds your site, opens your form, types their name and email, then their phone buzzes. They switch tabs. They never come back. And you never knew they existed.",
     statValue: 70,
     statPrefix: '',
     statSuffix: '%',
@@ -15,7 +15,7 @@ const problems = [
   {
     eyebrow: 'the pattern',
     title: 'Every Extra Field Costs You',
-    text: "Five fields might seem reasonable — but data shows most visitors abandon after three. Every extra field is a silent conversion killer. And until now, you had no way to see it.",
+    text: "Five fields might seem reasonable, but data shows most visitors abandon after three. Every extra field is a silent conversion killer. And until now, you had no way to see it.",
     statValue: 3,
     statPrefix: '',
     statSuffix: '',

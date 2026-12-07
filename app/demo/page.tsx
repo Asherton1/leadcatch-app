@@ -122,7 +122,7 @@ export default function TestForm() {
           </div>
         </section>
 
-        {/* Main Content — Form + Live Dashboard */}
+        {/* Main Content, Form + Live Dashboard */}
         <div className="demo-split revealed" style={{ maxWidth: '1140px', margin: '0 auto', padding: '3rem 2rem 2rem' }}>
 
           {/* LEFT: Form */}
@@ -130,7 +130,7 @@ export default function TestForm() {
             {!submitted ? (
               <div style={{ background: '#111', border: '1px solid #1e1e1e', borderRadius: 16, padding: '2.5rem' }}>
                 <h2 style={{ fontSize: '1.375rem', fontWeight: 700, color: '#fff', marginBottom: '0.375rem', letterSpacing: '-0.02em' }}>Try It Yourself</h2>
-                <p style={{ fontSize: '0.85rem', color: '#555', marginBottom: '1.75rem' }}>Type anything — real or fake. Watch the dashboard update live.</p>
+                <p style={{ fontSize: '0.85rem', color: '#555', marginBottom: '1.75rem' }}>Type anything, real or fake. Watch the dashboard update live.</p>
 
                 {/* Progress bar */}
                 <div style={{ marginBottom: '1.75rem' }}>
@@ -237,7 +237,7 @@ export default function TestForm() {
                   <div style={{ position: 'absolute', left: '-9999px', opacity: 0, height: 0, overflow: 'hidden' }} aria-hidden="true" tabIndex={-1}>
                     <input type="text" name="website" autoComplete="off" value={fields.website} onChange={e => handleChange('website', e.target.value)} />
                   </div>
-                  <p style={{ fontSize: "0.75rem", color: "#666", textAlign: "center" as const, margin: "0 0 0.5rem 0", lineHeight: 1.5 }}>This is a live form — enter your real info and we will reach out within 24 hours.</p>
+                  <p style={{ fontSize: "0.75rem", color: "#666", textAlign: "center" as const, margin: "0 0 0.5rem 0", lineHeight: 1.5 }}>This is a live form. Enter your real info and we will reach out within 24 hours.</p>
                   <button type="submit" disabled={loading} style={{ padding: '0.875rem', background: '#ff6b35', color: '#fff', border: 'none', borderRadius: 8, fontSize: '0.9375rem', fontWeight: 600, cursor: 'pointer', boxShadow: '0 4px 12px rgba(255,107,53,0.25)', fontFamily: 'inherit', opacity: loading ? 0.6 : 1 }}>
                     {loading ? 'Submitting…' : 'Request a Demo'}
                   </button>
@@ -249,7 +249,7 @@ export default function TestForm() {
                   <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#10b981" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
                 </div>
                 <h2 style={{ fontSize: '1.375rem', fontWeight: 700, color: '#fff', marginBottom: '0.75rem' }}>Demo Request Received</h2>
-                <p style={{ color: '#888', lineHeight: 1.7, marginBottom: '2rem', fontSize: '0.9rem' }}>We&apos;ll be in touch within 24 hours. In the meantime, look at the dashboard to the right — that&apos;s your data, captured before you ever hit submit.</p>
+                <p style={{ color: '#888', lineHeight: 1.7, marginBottom: '2rem', fontSize: '0.9rem' }}>We&apos;ll be in touch within 24 hours. In the meantime, look at the dashboard to the right: that&apos;s your data, captured before you ever hit submit.</p>
                 <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap' }}>
                   <Link href="/" style={{ padding: '0.75rem 1.5rem', background: 'transparent', border: '1px solid #1e1e1e', borderRadius: 8, color: '#bbb', textDecoration: 'none', fontSize: '0.875rem' }}>Back to Home</Link>
                   <Link href="/start-trial" style={{ padding: '0.75rem 1.5rem', background: '#ff6b35', border: 'none', borderRadius: 8, color: '#fff', textDecoration: 'none', fontSize: '0.875rem', fontWeight: 600 }}>Start your 7-day free trial</Link>
@@ -371,25 +371,25 @@ export default function TestForm() {
                       <div style={{ background: '#111', borderRadius: 8, padding: '0.75rem' }}>
                         <div style={{ fontSize: '0.6rem', color: '#555', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600, marginBottom: '0.35rem' }}>Email</div>
                         <div style={{ fontSize: '0.8rem', color: fields.email.trim() ? '#fff' : '#333', fontWeight: 500, wordBreak: 'break-all' }}>
-                          {fields.email.trim() || '—'}
+                          {fields.email.trim() || 'None'}
                         </div>
                       </div>
                       <div style={{ background: '#111', borderRadius: 8, padding: '0.75rem' }}>
                         <div style={{ fontSize: '0.6rem', color: '#555', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600, marginBottom: '0.35rem' }}>Phone</div>
                         <div style={{ fontSize: '0.8rem', color: fields.phone.trim() ? '#fff' : '#333', fontWeight: 500 }}>
-                          {fields.phone.trim() || '—'}
+                          {fields.phone.trim() || 'None'}
                         </div>
                       </div>
                       <div style={{ background: '#111', borderRadius: 8, padding: '0.75rem' }}>
                         <div style={{ fontSize: '0.6rem', color: '#555', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600, marginBottom: '0.35rem' }}>Industry</div>
                         <div style={{ fontSize: '0.8rem', color: fields.service ? '#fff' : '#333', fontWeight: 500 }}>
-                          {fields.service ? INDUSTRY_LABELS[fields.service] : '—'}
+                          {fields.service ? INDUSTRY_LABELS[fields.service] : 'None'}
                         </div>
                       </div>
                       <div style={{ background: '#111', borderRadius: 8, padding: '0.75rem' }}>
                         <div style={{ fontSize: '0.6rem', color: '#555', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600, marginBottom: '0.35rem' }}>Est. Value</div>
                         <div style={{ fontSize: '0.8rem', color: revenueAtRisk > 0 ? '#ff6b35' : '#333', fontWeight: 700 }}>
-                          {revenueAtRisk > 0 ? `$${revenueAtRisk.toLocaleString()}` : '—'}
+                          {revenueAtRisk > 0 ? `$${revenueAtRisk.toLocaleString()}` : 'None'}
                         </div>
                       </div>
                     </div>
@@ -410,7 +410,7 @@ export default function TestForm() {
               {/* Dashboard footer */}
               <div style={{ padding: '1rem 1.5rem', borderTop: '1px solid #1a1a1a', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <span style={{ fontSize: '0.7rem', color: '#333' }}>
-                  {dashActive ? (status === 'abandoned' ? 'This is what your dashboard looks like when a lead abandons your form.' : 'Capturing in real time — they have not abandoned yet.') : ''}
+                  {dashActive ? (status === 'abandoned' ? 'This is what your dashboard looks like when a lead abandons your form.' : 'Capturing in real time: they have not abandoned yet.') : ''}
                 </span>
                 <span style={{ fontSize: '0.65rem', color: '#333' }}>userecapture.com</span>
               </div>

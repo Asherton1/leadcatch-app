@@ -75,7 +75,7 @@ export async function sendEmailAlert(payload: EmailAlertPayload) {
           </table>
         </td></tr>
         <tr><td style="padding:24px 0 0 0;">
-          <p style="margin:0;color:#888;font-size:14px;line-height:1.6;">Follow up while the intent is fresh — leads contacted within 5 minutes are 9x more likely to convert.</p>
+          <p style="margin:0;color:#888;font-size:14px;line-height:1.6;">Follow up while the intent is fresh, leads contacted within 5 minutes are 9x more likely to convert.</p>
         </td></tr>
         <tr><td style="padding:24px 0 0 0;border-top:1px solid #222;margin-top:24px;">
           <p style="margin:24px 0 0 0;color:#555;font-size:11px;letter-spacing:0.05em;">Powered by ReCapture · Form abandonment recovery for high-ticket service businesses</p>

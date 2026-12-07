@@ -208,7 +208,7 @@ export default function BreakpointPanel({ clientId }: { clientId: string | null 
                     <i style={{ width: `${Math.min(100, s.dropRate)}%` }} />
                   </span>
                   <span className="bp-row-stat">
-                    {s.stoppedHere > 0 ? `${s.stoppedHere} stopped` : '—'}
+                    {s.stoppedHere > 0 ? `${s.stoppedHere} stopped` : 'None'}
                   </span>
                   <span className="bp-row-pct">{s.dropRate > 0 ? `${s.dropRate}%` : ''}</span>
                 </div>
