@@ -857,7 +857,11 @@ html { scrollbar-gutter: stable; }
   body input:not([type='checkbox']):not([type='radio']):not([type='range']),
   body textarea,
   body select {
-    font-size: 16px;
+    /* !important because the two rules this was written for carried it
+       too: .demo-form-col and .faq-search both forced 0.92rem, which
+       beat the components' own inline sizes and this floor alike. Both
+       are fixed at source; this keeps the next one from landing. */
+    font-size: 16px !important;
   }
 }
 

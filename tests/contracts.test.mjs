@@ -346,6 +346,22 @@ test('no form field is small enough to make iOS zoom the page', () => {
       assert.ok(!m, `${f}:${i + 1} puts a form field at ${m && m[1]}; under 16px iOS zooms on focus`)
     })
   }
+
+  // The inline sizes above were right and still lost: two stylesheets
+  // forced 0.92rem with !important, which beat them and the global
+  // floor alike. The live page is what proved it, not the source.
+  const sheets = ['app/demo/demo.css', 'app/faq/faq.css']
+  for (const f of sheets) {
+    const css = readFileSync(new URL('../' + f, import.meta.url), 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+    // Selector first, then the block it opens: a rule about answer text
+    // that merely sits near one about inputs is not a form field.
+    for (const [, selector, block] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      if (!/\b(input|textarea|select)\b/.test(selector)) continue
+      const m = block.match(/font-size:\s*(0?\.\d+rem|1[0-5](\.\d+)?px)/)
+      assert.ok(!m, `${f} forces "${selector.trim()}" to ${m && m[1]}; under 16px iOS zooms on focus`)
+    }
+  }
 })
 
 test('the dashboard mockup is readable on a phone', () => {

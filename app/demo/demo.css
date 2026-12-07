@@ -15,7 +15,9 @@
   background: #0f0f0f !important;
   border: 1px solid rgba(255,255,255,0.08) !important;
   border-radius: 0.5rem !important;
-  font-size: 0.92rem !important;
+  /* 16px, not 0.92rem. Under 16px iOS zooms the page on focus and
+     does not zoom back, and this is the form the whole page is for. */
+  font-size: 16px !important;
   transition: border-color .2s ease, box-shadow .2s ease !important;
 }
 .demo-form-col input:focus,
