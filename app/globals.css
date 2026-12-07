@@ -810,14 +810,16 @@ html { scrollbar-gutter: stable; }
      by a more specific rule, so the pad goes outside the box. */
   body .ts-dot,
   body .dir-ghost,
-  body .footer-trust-link,
+  body .footer-trust-item,
+  body .footer-bottom-link,
   body .lc-nav > a:first-child {
     position: relative;
   }
 
   body .ts-dot::after,
   body .dir-ghost::after,
-  body .footer-trust-link::after,
+  body .footer-trust-item::after,
+  body .footer-bottom-link::after,
   body .lc-nav > a:first-child::after {
     content: '';
     position: absolute;
@@ -963,3 +965,35 @@ html { scrollbar-gutter: stable; }
    the email address and the legal links at the bottom of every page.
    ------------------------------------------------------------------ */
 .footer-bottom-link { color: #9a9a9e; }
+
+/* ------------------------------------------------------------------
+   PHONE: the last tap targets under 44px.
+
+   .footer-trust-link, which an earlier pass gave a hit area to, is
+   not a class this site has. The markup says .footer-trust-item.
+   That fix had been doing nothing, and those four links were 18px
+   tall on a phone. Both names are handled above now.
+
+   The three below take real padding rather than an overlay. Stacked
+   links sit 39px apart, so a 44px overlay would reach into the row
+   above and below and steal their taps. Padding moves the boundary
+   instead of overlapping it.
+   ------------------------------------------------------------------ */
+
+@media (max-width: 900px) {
+  body .footer-link { padding: 0.16rem 0; }
+  body .contact-path-value { display: inline-block; padding: 0.3rem 0; }
+
+  /* min-height, not padding. Padding took the text inputs to 46px and
+     still left the select at 42, because a select's content box is
+     shorter than an input's. A floor lands every field on 44 exactly. */
+  body .audit-form-input { min-height: 44px; }
+  body select.audit-form-input { min-height: 44px; }
+}
+
+/* .footer-trust-item is #444 on a near-black footer, a ratio of
+   2.33:1 at 11px. The BAA, SOC 2 and HIPAA links are the ones a
+   buyer's lawyer goes looking for. The body prefix is load-bearing:
+   landing.css sets the same selector at equal specificity and loads
+   after this file. */
+body .footer-trust-item { color: #8f8f97; }

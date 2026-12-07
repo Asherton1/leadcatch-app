@@ -238,9 +238,28 @@ test('nothing on a phone is too small to read or too small to hit', () => {
       `${sel} is back under the 11px floor on phones`)
   }
 
-  for (const sel of ['.ts-dot', '.dir-ghost', '.footer-trust-link', '.ind-link', '.sfl-toggle', '.nav-hamburger']) {
+  // Every selector here must also exist in the markup. The first version
+  // of this test asserted on .footer-trust-link, which this site has
+  // never had: the rule was dead, four footer links stayed 18px tall,
+  // and the test passed the whole time. A hit-area rule that matches
+  // nothing is worse than no rule, because it reads as done.
+  const markup = sources().filter((f) => f.path.endsWith('.tsx')).map((f) => f.text).join('\n')
+
+  for (const sel of ['.ts-dot', '.dir-ghost', '.footer-trust-item', '.footer-bottom-link',
+                     '.footer-link', '.ind-link', '.sfl-toggle', '.nav-hamburger']) {
+    const cls = sel.slice(1)
+    assert.ok(markup.includes(cls), `${sel} has a hit-area rule but no markup uses that class`)
     assert.ok(css.includes(`body ${sel}`), `${sel} lost its 44px hit area on phones`)
   }
+
+  // The contact form fields were 38px: padding, not an overlay, because
+  // an overlay on stacked fields reaches into its neighbour.
+  assert.match(css, /body \.audit-form-input \{ min-height: 44px; \}/,
+    'the contact and audit form fields are back under 44px')
+  // landing.css sets .footer-trust-item at equal specificity and loads
+  // after globals.css, so the body prefix is what makes this win.
+  assert.match(css, /body \.footer-trust-item \{ color:/,
+    'the footer trust links are back to #444 on near-black')
 
   // The three that cannot grow get the pad outside the box instead.
   assert.ok(/body \.ts-dot::after[\s\S]{0,400}height: 44px/.test(css),
