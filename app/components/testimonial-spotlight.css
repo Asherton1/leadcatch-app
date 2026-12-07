@@ -113,16 +113,21 @@
   justify-content: center;
   margin-top: 1.5rem;
 }
+/* #333 on this panel is a 1.5:1 contrast ratio: not a dim control, an
+   invisible one. Only the active pill could be seen, so nothing said
+   there were three testimonials to read. #6a6a6e clears 3:1, the floor
+   for a control someone is expected to find and press. */
 .ts-dot {
   width: 8px;
   height: 8px;
   border-radius: 50%;
   border: none;
-  background: #333;
+  background: #6a6a6e;
   cursor: pointer;
   padding: 0;
   transition: background 0.25s ease, width 0.25s ease;
 }
+.ts-dot:hover { background: #8a8a8f; }
 .ts-dot.active {
   background: #ff6b35;
   width: 22px;

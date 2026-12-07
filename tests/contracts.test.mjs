@@ -267,3 +267,30 @@ test('a phone does not spend one and three quarter screens on gaps', () => {
   assert.ok(parseFloat(s7[1]) <= 3, `section padding is back up to ${s7[1]}rem on phones`)
   assert.ok(parseFloat(s6[1]) <= 2.5, `the tight sections are back up to ${s6[1]}rem on phones`)
 })
+
+test('a control nobody can see is not a control', () => {
+  // The two inactive testimonial dots were #333 on a #0d0d10 panel, a
+  // contrast ratio of 1.5:1. Only the active pill could be seen, so
+  // nothing on the page said there were three testimonials to read.
+  const css = readFileSync(new URL('../app/components/testimonial-spotlight.css', import.meta.url), 'utf8')
+  const m = css.match(/\.ts-dot \{[^}]*background:\s*#([0-9a-f]{3,6})/i)
+  assert.ok(m, 'the inactive dot no longer sets a background')
+
+  let hex = m[1]
+  if (hex.length === 3) hex = [...hex].map(c => c + c).join('')
+  const chan = n => { const c = parseInt(hex.slice(n, n + 2), 16) / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4 }
+  const lum = 0.2126 * chan(0) + 0.7152 * chan(2) + 0.0722 * chan(4)
+  const panel = 0.00518  // #0d0d10
+  const ratio = (lum + 0.05) / (panel + 0.05)
+  assert.ok(ratio >= 3, `the inactive dot is #${hex}, ${ratio.toFixed(2)}:1 against the panel; a control needs 3:1`)
+})
+
+test('the copy on the home page carries no em dashes', () => {
+  // Ash reads them as the clearest tell that a page was written by an
+  // AI, and this site exists not to look like one. Quotes from real
+  // customers are their own words and are left exactly as given.
+  for (const f of ['IndustryDrawers.tsx', 'SignalCards.tsx']) {
+    const src = readFileSync(new URL('../app/components/' + f, import.meta.url), 'utf8')
+    assert.ok(!src.includes('—'), `${f} has an em dash in its copy again`)
+  }
+})

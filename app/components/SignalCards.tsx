@@ -30,14 +30,14 @@ const ROWS = [
     id: 'do',
     kicker: 'ReCapture',
     title: 'What we do',
-    body: 'We send them to Meta and Google as server-side conversion events — hashed, deduplicated against your existing pixel, and weighted by how much intent each one showed. A third-time returner does not look like a bounce.',
+    body: 'We send them to Meta and Google as server-side conversion events: hashed, deduplicated against your existing pixel, and weighted by how much intent each one showed. A third-time returner does not look like a bounce.',
     turn: true,
   },
   {
     id: 'you',
     kicker: 'Your dashboard',
     title: 'What you see',
-    body: 'Every inquiry attributed to the channel that produced it — paid search, paid social, organic, referral, direct — broken out by campaign. Including the ones that never submitted.',
+    body: 'Every inquiry attributed to the channel that produced it, whether paid search, paid social, organic, referral or direct, broken out by campaign. Including the ones that never submitted.',
   },
 ]
 

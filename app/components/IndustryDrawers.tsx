@@ -19,7 +19,7 @@ const INDUSTRIES: Industry[] = [
     headline: 'Most intake forms are never submitted',
     value: 'Typical matter: $20,000. One recovered case covers the year many times over.',
     detail: [
-      'Legal intake forms are long by necessity — matter type, county, a description of the situation. People start them at eleven at night, after something happened, and often stop partway through.',
+      'Legal intake forms are long by necessity: matter type, county, a description of the situation. People start them at eleven at night, after something happened, and often stop partway through.',
       'Recovery holds for conflict-check review, so nothing goes out until your intake team clears it. Messages never reference the matter type or anything the person typed about their circumstances.',
     ],
     icon: <><path d="M12 3v18"/><path d="M5 7h14"/><path d="M6.5 7 4 14h5z"/><path d="M17.5 7 15 14h5z"/><path d="M4 14a2.5 2.5 0 0 0 5 0"/><path d="M15 14a2.5 2.5 0 0 0 5 0"/><path d="M8 21h8"/></>,
@@ -30,7 +30,7 @@ const INDUSTRIES: Industry[] = [
     headline: 'Property inquiries leak before they reach your CRM',
     value: 'Typical commission: $12,000. One recovered buyer pays for the entire year.',
     detail: [
-      'Buyers browse listings across days and devices before they inquire. The ones who start a form and get pulled away are frequently the most serious — they were far enough along to type their details.',
+      'Buyers browse listings across days and devices before they inquire. The ones who start a form and get pulled away are frequently the most serious, because they were far enough along to type their details.',
       'Every recovered inquiry carries the listing they were looking at and the campaign that brought them, so follow-up starts where they left off rather than from scratch.',
     ],
     icon: <><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></>,
@@ -41,7 +41,7 @@ const INDUSTRIES: Industry[] = [
     headline: 'Consultation forms are where hesitation shows up',
     value: 'Typical procedure: $6,500. Recover the patients who got cold feet.',
     detail: [
-      'Elective procedures involve real deliberation. Someone starts a consultation request, hesitates, and closes the tab — then comes back a week later and starts again. Both attempts are invisible to your practice.',
+      'Elective procedures involve real deliberation. Someone starts a consultation request, hesitates, and closes the tab, then comes back a week later and starts again. Both attempts are invisible to your practice.',
       'We surface the repeat visits, so your coordinator knows which enquiries are genuinely considering rather than browsing. Contact fields only, never anything typed into a free-text box.',
     ],
     icon: <><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></>,
@@ -63,7 +63,7 @@ const INDUSTRIES: Industry[] = [
     headline: 'You already paid to acquire the people who did not finish',
     value: 'Typical client value: $2,800. Recover the leads your ads bought.',
     detail: [
-      'Med spa traffic is overwhelmingly paid and overwhelmingly mobile. When someone abandons a consultation form, that click has already cost you — and your ad platforms never learn that person was interested.',
+      'Med spa traffic is overwhelmingly paid and overwhelmingly mobile. When someone abandons a consultation form, that click has already cost you, and your ad platforms never learn that person was interested.',
       'Recovered inquiries go back to Meta and Google as conversion events, so campaigns optimise against real demand rather than the fraction who submitted.',
     ],
     icon: <><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/></>,
