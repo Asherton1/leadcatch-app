@@ -59,7 +59,11 @@
   font-size: 0.62rem;
   font-weight: 700;
   letter-spacing: 0.14em;
-  color: #4a4a4a;
+  /* Dim orange rather than grey. This is the half of the affordance
+     that costs no motion: the numerals read as the same family as the
+     open tab, so the row looks like a set of controls with one
+     selected even before anything moves. */
+  color: rgba(255, 107, 53, 0.45);
   margin-bottom: 0.2rem;
   transition: color 0.2s ease;
 }
@@ -73,6 +77,11 @@
   transition: color 0.2s ease;
 }
 
+/* Hidden by default: on a phone the row is a stack and there is no
+   rule for a light to travel. Desktop turns it on. */
+.fs-sweep { display: none; }
+
+.fs-tab:hover .fs-tab-n { color: rgba(255, 107, 53, 0.8); }
 .fs-tab:hover .fs-tab-name { color: #bdbdbd; }
 .fs-tab.is-on .fs-tab-n { color: #ff6b35; }
 .fs-tab.is-on .fs-tab-name { color: #fff; font-weight: 700; }
@@ -320,7 +329,60 @@
     grid-template-columns: repeat(7, minmax(0, 1fr));
     border-top: 1px solid rgba(255, 255, 255, 0.1);
     margin-top: 2.5rem;
+    position: relative;
   }
+
+  /* THE ROW HAS TO LOOK LIKE SEVEN THINGS YOU CAN OPEN.
+
+     It did not. Seven labels under a hairline, one of them white, no
+     border, no chevron, nothing moving: a caption, not a control.
+
+     A light travels the rule the row already has, left to right, once
+     every five and a half seconds. A bright core on the rule itself
+     and a soft pool spilling down over the labels, about two tabs
+     wide, so it reads as light moving along a rail rather than a
+     spotlight picking out one item. One motion across all seven
+     instead of seven separate hover states.
+
+     Tried narrower and softer first. Narrow read as a smudge, soft
+     enough to be tasteful was soft enough to miss, which is the
+     problem this is here to solve.
+
+     It stops after the first click. The hint has done its job by then
+     and a light that keeps running beside something someone is
+     reading is just a distraction. */
+  .fs-sweep {
+    display: block;
+    position: absolute;
+    top: -1px;
+    left: 0;
+    width: 26%;
+    height: 58px;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(90deg,
+        rgba(255, 107, 53, 0) 0%,
+        rgba(255, 200, 170, 0.9) 50%,
+        rgba(255, 107, 53, 0) 100%) top left / 100% 2px no-repeat,
+      radial-gradient(70% 115% at 50% 0%,
+        rgba(255, 107, 53, 0.12) 0%,
+        rgba(255, 107, 53, 0) 70%);
+    animation: fsSweep 5.5s linear infinite;
+  }
+
+  @keyframes fsSweep {
+    0%        { transform: translateX(-100%); opacity: 0; }
+    5%        { opacity: 1; }
+    64%       { opacity: 1; }
+    72%, 100% { transform: translateX(385%); opacity: 0; }
+  }
+
+  /* The tabs sit above the pool so the labels stay crisp through it. */
+  .fs-tab { position: relative; z-index: 1; }
+
+  /* Clicked once: they know. */
+  .fs-grid.is-touched .fs-sweep { display: none; }
 
   .fs-tab {
     order: var(--o);
@@ -477,3 +539,9 @@
   .fs-panel > .fs-kicker { display: none; }
 }
 
+
+
+@media (prefers-reduced-motion: reduce) {
+  /* The numerals carry the affordance on their own here. */
+  .fs-sweep { display: none; }
+}

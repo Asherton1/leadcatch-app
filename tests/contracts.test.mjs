@@ -393,3 +393,26 @@ test('the audit bar says the whole finding on a phone', () => {
   assert.ok(/\.sa-bar-in \{[^}]*flex-wrap: wrap/.test(phone),
     'the bar can no longer give the finding its own row')
 })
+
+test('the feature tabs look like things you can open', () => {
+  // Seven labels under a hairline, one of them white, no border, no
+  // chevron and nothing moving. Ash's words: "its very much subtle and
+  // wont be seen". Two signals now: the numerals share the accent so
+  // the row reads as a set of controls, and a light travels the rule.
+  const tsx = readFileSync(new URL('../app/components/FeatureShowcase.tsx', import.meta.url), 'utf8')
+  const css = readFileSync(new URL('../app/components/feature-showcase.css', import.meta.url), 'utf8')
+
+  assert.ok(tsx.includes('className="fs-sweep"'), 'the travelling light is gone from the markup')
+  assert.ok(/is-touched/.test(tsx), 'the light no longer retires after the first click')
+  assert.ok(/\.fs-grid\.is-touched \.fs-sweep \{ display: none; \}/.test(css),
+    'nothing stops the light once the visitor has understood it')
+
+  // Grey numerals were half the problem: they read as a caption.
+  assert.ok(/\.fs-tab-n \{[\s\S]*?color: rgba\(255, 107, 53/.test(css),
+    'the inactive numerals are back to grey, so the row reads as a label again')
+
+  // A light that runs for someone who asked for no motion is a fault.
+  const rm = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'))
+  assert.ok(/\.fs-sweep \{ display: none; \}/.test(rm),
+    'the light ignores prefers-reduced-motion')
+})

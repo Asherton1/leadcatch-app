@@ -287,6 +287,12 @@ export default function FeatureShowcase() {
      widget gone. The widget is back, short, and the phone opens on the
      first feature instead of on nothing. */
   const [open, setOpen] = useState<Key>(TABS[0].key)
+
+  /* Seven labels under a rule, one of them white, nothing moving: the
+     row reads as a caption rather than as seven things you can open.
+     A light travels the rule until the first click, and then stops,
+     because by then the visitor knows. See feature-showcase.css. */
+  const [touched, setTouched] = useState(false)
   const stageRef = useRef<HTMLDivElement | null>(null)
 
   /* The panel's own animations are keyed off .is-seen, so a panel that
@@ -301,7 +307,10 @@ export default function FeatureShowcase() {
 
   return (
     <div className="fs">
-      <div className="fs-grid">
+      <div className={'fs-grid' + (touched ? ' is-touched' : '')}>
+        {/* The light that travels the rule. A real element rather than
+            a pseudo so it can be found and asserted on. */}
+        <span className="fs-sweep" aria-hidden="true" />
         {TABS.map(t => (
           <Fragment key={t.key}>
             <button
@@ -310,7 +319,7 @@ export default function FeatureShowcase() {
               style={{ ['--o']: t.n } as CSSProperties}
               aria-expanded={open === t.key}
               aria-controls={`fsp-${t.key}`}
-              onClick={() => setOpen(t.key)}
+              onClick={() => { setOpen(t.key); setTouched(true) }}
             >
               <span className="fs-tab-n">{t.n}</span>
               <span className="fs-tab-name">{t.name}</span>
