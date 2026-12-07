@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState, type CSSProperties } from 'react'
 import SignalShift from './SignalShift'
 import SignalCards from './SignalCards'
 import BreakpointSim from './BreakpointSim'
@@ -275,85 +275,57 @@ function Panel({ k }: { k: Key }) {
 }
 
 export default function FeatureShowcase() {
-  const [active, setActive] = useState<Key>(TABS[0].key)
-  const runRef = useRef<HTMLDivElement | null>(null)
+  /* One open at a time, and never none.
 
+     This was a tab widget, then I deleted it and laid all seven out in
+     sequence, which fixed the phone (it had been rendering seven empty
+     rows) and broke the thing that mattered more: the section went from
+     one screen to ten and a half on a phone, 42 per cent of the whole
+     homepage.
+
+     Those were two different problems and only one of them needed the
+     widget gone. The widget is back, short, and the phone opens on the
+     first feature instead of on nothing. */
+  const [open, setOpen] = useState<Key>(TABS[0].key)
+  const stageRef = useRef<HTMLDivElement | null>(null)
+
+  /* The panel's own animations are keyed off .is-seen, so a panel that
+     mounts from a tap has to be marked immediately rather than waiting
+     for a scroll it will never get. */
   useEffect(() => {
-    const run = runRef.current
-    if (!run) return
-    const panels = Array.from(run.querySelectorAll<HTMLElement>('.fs-stage'))
-
-    /* All seven are in the DOM from first paint now, so a panel's own
-       animations would otherwise run off-screen and be over before
-       anyone scrolled to them. They start when the panel is looked at. */
-    const seen = new IntersectionObserver(
-      entries => {
-        for (const e of entries) {
-          if (!e.isIntersecting) continue
-          e.target.classList.add('is-seen')
-          seen.unobserve(e.target)
-        }
-      },
-      { rootMargin: '0px 0px -12% 0px' }
-    )
-    panels.forEach(p => seen.observe(p))
-
-    /* The index follows the feature you are reading. Measured against a
-       line about a third down the viewport rather than by intersection
-       ratio, because the panels differ in height by more than 2x and a
-       ratio would favour the short ones. */
-    let frame = 0
-    const track = () => {
-      frame = 0
-      const line = window.innerHeight * 0.34
-      let current = panels[0]
-      for (const p of panels) {
-        if (p.getBoundingClientRect().top <= line) current = p
-      }
-      const key = current?.dataset.key as Key | undefined
-      if (key) setActive(prev => (prev === key ? prev : key))
-    }
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(track)
-    }
-
-    track()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onScroll)
-    return () => {
-      seen.disconnect()
-      window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', onScroll)
-      if (frame) cancelAnimationFrame(frame)
-    }
-  }, [])
+    const el = stageRef.current
+    if (!el) return
+    const t = window.setTimeout(() => el.classList.add('is-seen'), 40)
+    return () => window.clearTimeout(t)
+  }, [open])
 
   return (
     <div className="fs">
       <div className="fs-grid">
-        <nav className="fs-index" aria-label="What ReCapture does">
-          {TABS.map(t => (
-            <a
-              key={t.key}
-              href={`#f-${t.key}`}
-              className={'fs-tab' + (active === t.key ? ' is-on' : '')}
-              aria-current={active === t.key ? 'true' : undefined}
+        {TABS.map(t => (
+          <Fragment key={t.key}>
+            <button
+              type="button"
+              className={'fs-tab' + (open === t.key ? ' is-on' : '')}
+              style={{ ['--o']: t.n } as CSSProperties}
+              aria-expanded={open === t.key}
+              aria-controls={`fsp-${t.key}`}
+              onClick={() => setOpen(t.key)}
             >
               <span className="fs-tab-n">{t.n}</span>
               <span className="fs-tab-name">{t.name}</span>
-            </a>
-          ))}
-        </nav>
+              <span className="fs-tab-mark" aria-hidden="true" />
+            </button>
 
-        <div className="fs-run" ref={runRef}>
-          {TABS.map(t => (
-            <section className="fs-stage" id={`f-${t.key}`} data-key={t.key} key={t.key}>
-              <div className="fs-panel">
-                <Panel k={t.key} />
+            {open === t.key && (
+              <div className="fs-stage" id={`fsp-${t.key}`} ref={stageRef}>
+                <div className="fs-panel" key={t.key}>
+                  <Panel k={t.key} />
+                </div>
               </div>
-            </section>
-          ))}
-        </div>
+            )}
+          </Fragment>
+        ))}
       </div>
     </div>
   )

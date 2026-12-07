@@ -28,15 +28,21 @@
   margin: 2.75rem 0 0;
 }
 
-/* ---------- the index ---------- */
-
-.fs-index {
-  display: grid;
-}
-
+/* These went from <button> to <a> and back to <button> across two
+   rebuilds and lost their reset on the way, so every tab was rendering
+   on the browser's default grey and the row read as a segmented
+   control. */
 .fs-tab {
   display: block;
   position: relative;
+  appearance: none;
+  -webkit-appearance: none;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
   padding: 0.85rem 0 0.85rem 1rem;
   border-left: 1px solid rgba(255, 255, 255, 0.1);
   color: inherit;
@@ -70,10 +76,6 @@
 .fs-tab:hover .fs-tab-name { color: #bdbdbd; }
 .fs-tab.is-on .fs-tab-n { color: #ff6b35; }
 .fs-tab.is-on .fs-tab-name { color: #fff; font-weight: 700; }
-
-/* ---------- the run ---------- */
-
-.fs-run { display: grid; }
 
 .fs-stage {
   /* clears the fixed header when the index jumps you here */
@@ -309,36 +311,34 @@
    ================================================================== */
 
 @media (min-width: 861px) {
-  /* The index rides along the top rather than taking a column. As a
-     column it cost 280px of width that the demos needed: the Intent
-     Signals table had 548px and now has 708px, and every panel is
-     shorter because its words column is wider. */
-  .fs-grid { grid-template-columns: 1fr; }
-
-  .fs-index {
-    position: sticky;
-    top: 5.25rem;
-    z-index: 5;
-    grid-auto-flow: column;
-    grid-auto-columns: 1fr;
-    margin-bottom: 2.75rem;
-    background: rgba(11, 11, 13, 0.86);
-    backdrop-filter: blur(10px);
+  /* Seven across the top, one panel under them. The buttons and the
+     stage are interleaved in the DOM so the panel opens under the row
+     you tapped on a phone, so on desktop `order` lifts all seven tabs
+     above it rather than the DOM doing it. Driven off each tab's own
+     number, so an eighth feature needs no count changed anywhere. */
+  .fs-grid {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    margin-top: 2.5rem;
   }
 
   .fs-tab {
+    order: var(--o);
+    padding: 0.85rem 0.75rem 0.95rem 0;
     border-left: 0;
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
-    padding: 0.7rem 0.8rem 0.75rem;
+    border-top: 1px solid transparent;
+    margin-top: -1px;
   }
 
-  .fs-tab:hover { border-left-color: transparent; padding-left: 0.8rem; border-top-color: rgba(255, 255, 255, 0.3); }
-  .fs-tab.is-on { border-left-color: transparent; padding-left: 0.8rem; border-top-color: #ff6b35; }
+  .fs-tab:hover { border-top-color: rgba(255, 255, 255, 0.3); padding-left: 0; }
+  .fs-tab.is-on { border-top-color: #ff6b35; padding-left: 0; }
 
-  .fs-run > .fs-stage + .fs-stage {
-    margin-top: 2rem;
-    padding-top: 2rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.07);
+  .fs-tab-mark { display: none; }
+
+  .fs-stage {
+    order: 8;
+    grid-column: 1 / -1;
+    padding-top: 2.75rem;
   }
 
   /* ---------- the panel ----------
@@ -354,8 +354,8 @@
 
   .fs-panel {
     display: grid;
-    grid-template-columns: 26rem minmax(0, 1fr);
-    column-gap: 3.5rem;
+    grid-template-columns: 21rem minmax(0, 1fr);
+    column-gap: 3rem;
     align-items: start;
   }
 
@@ -400,14 +400,6 @@
   /* The index was a control. As a tracker it earns nothing on a screen
      this narrow, where the panel's own kicker already names the feature
      and you are reading in order anyway. */
-  .fs-index { display: none; }
-
-  .fs-run > .fs-stage + .fs-stage {
-    margin-top: 3.25rem;
-    padding-top: 3.25rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
-  }
-
   .fs-h { font-size: 1.45rem; }
   .fs-p { font-size: 1rem; margin-bottom: 1.75rem; }
   .fs-p-last { margin-top: 1.75rem; }
@@ -448,25 +440,40 @@
 }
 
 
-/* ==================================================================
-   The rhythm
+/* ---------- phone: the panel opens under the row you tapped ---------- */
 
-   Seven panels in a row, each one headline, words, object, words, in
-   the same order on the same side, is what made this feel endless. The
-   height is close to its floor: the eight demos are 2,634px on their
-   own and the copy most of the rest, and every arrangement I measured
-   lands within a few hundred pixels of the same number. What was
-   actually wrong is that it read as the same slab seven times.
+@media (max-width: 860px) {
+  .fs-grid { grid-template-columns: 1fr; }
 
-   So every other feature puts its object on the left and its words on
-   the right. Nothing moves in the DOM, so the reading order and the
-   screen-reader order are unchanged; only which side each lands on.
-   ================================================================== */
-
-@media (min-width: 861px) {
-  .fs-run > .fs-stage:nth-child(even) > .fs-panel {
-    grid-template-columns: minmax(0, 1fr) 26rem;
+  .fs-tab {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    border-left: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 1.05rem 0.15rem;
   }
-  .fs-run > .fs-stage:nth-child(even) > .fs-panel > .fs-said  { grid-column: 2; }
-  .fs-run > .fs-stage:nth-child(even) > .fs-panel > .fs-shown { grid-column: 1; }
+
+  .fs-tab-n { margin-bottom: 0; flex: none; }
+  .fs-tab-name { flex: 1 1 auto; }
+
+  /* a plus that becomes a minus on the open row */
+  .fs-tab-mark { display: block; position: relative; flex: none; width: 11px; height: 11px; }
+  .fs-tab-mark::before,
+  .fs-tab-mark::after {
+    content: '';
+    position: absolute;
+    background: #5f5f5f;
+    transition: transform 0.25s ease, background 0.2s ease;
+  }
+  .fs-tab-mark::before { left: 0; top: 5px; width: 11px; height: 1px; }
+  .fs-tab-mark::after { left: 5px; top: 0; width: 1px; height: 11px; }
+  .fs-tab.is-on .fs-tab-mark::before { background: #ff6b35; }
+  .fs-tab.is-on .fs-tab-mark::after { background: #ff6b35; transform: scaleY(0); }
+
+  .fs-stage { padding: 1.25rem 0 1.75rem; }
+
+  /* the row above already names the feature */
+  .fs-panel > .fs-kicker { display: none; }
 }
+

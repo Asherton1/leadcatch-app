@@ -487,17 +487,6 @@
   }
 
   /* A lit top edge, so a card reads as a surface rather than a panel. */
-  .rseq-card::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 1.75rem;
-    right: 1.75rem;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(255, 107, 53, 0.55), transparent);
-    pointer-events: none;
-  }
-
   /* ---- everything inside scales with the card ---- */
   .rseq-form-head { padding-bottom: 1.1rem; margin-bottom: 1.15rem; }
   .rseq-chip { font-size: 0.6875rem; }
@@ -535,9 +524,9 @@
   /* The flat border goes. A real edge catches more light at the top than
      at the bottom, which is what tells you something is solid. */
   border: 0;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0) 38%),
-    linear-gradient(168deg, #17171a 0%, #0e0e10 100%);
+  /* No top wash either. It sat directly under the rim, so the first few
+     pixels of the card carried an edge and a highlight at once. */
+  background: linear-gradient(168deg, #17171a 0%, #0e0e10 100%);
   box-shadow:
     /* contact: tight and dark, sits it on the surface */
     0 2px 6px rgba(0, 0, 0, 0.6),
@@ -547,20 +536,24 @@
     -18px 26px 70px rgba(255, 107, 53, 0.055);
 }
 
-/* the rim, drawn as a gradient so the top edge is brighter than the foot */
+/* THE LINE ON TOP OF THE CARD.
+
+   This was a 1px rim with a gradient running 168deg from
+   rgba(255,255,255,0.22) at the top down to almost nothing. The intent
+   was an edge catching light from above. On a near-black card at this
+   size that is not an edge, it is a bright line drawn across the top,
+   and it is the line Ash pointed at four times while I went looking
+   for borders between rows.
+
+   An even edge instead. The card still reads as solid because the
+   shadow under it does that work, not a highlight on its lip. */
 .rseq .rseq-card::after {
   content: '';
   position: absolute;
   inset: 0;
   border-radius: inherit;
   padding: 1px;
-  background: linear-gradient(
-    168deg,
-    rgba(255, 255, 255, 0.22) 0%,
-    rgba(255, 255, 255, 0.07) 26%,
-    rgba(255, 255, 255, 0.03) 60%,
-    rgba(255, 107, 53, 0.10) 100%
-  );
+  background: rgba(255, 255, 255, 0.10);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
           mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);

@@ -74,48 +74,47 @@ test('the tracker never stores free text', () => {
     'formData no longer filtered to classified contact fields')
 })
 
-test('no feature can be hidden behind a tap', () => {
-  // This section used to be a tab widget. On a phone it rendered seven
-  // collapsed rows and nothing else, so every demo and every chart in the
-  // part of the product nobody else does was behind seven taps, and a
-  // reader scrolled past seven grey words and learned nothing. On desktop
-  // it showed one of seven.
+test('a phone never opens this section on nothing', () => {
+  // The real bug was never that the features were behind a control. It was
+  // that on a phone the control opened on nothing: seven collapsed rows and
+  // no content, so a reader scrolled past seven grey words and learned
+  // nothing about the product.
   //
-  // All seven are in the DOM and visible now. These assert the two things
-  // that would quietly put them back behind a control.
+  // Laying all seven out instead fixed that and cost ten and a half screens
+  // on a phone, which was worse. One open at a time, and never none.
   const tsx = read('app/components/FeatureShowcase.tsx')
 
   const tabs = [...tsx.matchAll(/\{\s*key:\s*'[a-z]+',\s*n:\s*'\d+'/g)].length
   assert.ok(tabs >= 7, `expected at least seven features, parsed ${tabs}`)
 
-  // the run maps over every feature, with no conditional in the way
+  // the open state is a Key, never Key | null, so something is always open
   assert.match(
     tsx,
-    /<div className="fs-run"[\s\S]*?\{TABS\.map\(t => \([\s\S]*?<section className="fs-stage"/,
-    'the run no longer renders one section per feature'
+    /useState<Key>\(TABS\[0\]\.key\)/,
+    'the open feature must default to the first one and must not be nullable'
   )
   assert.doesNotMatch(
     tsx,
-    /\{open === t\.key && \(/,
-    'a panel is conditional on an open state again, which is the tab widget coming back'
+    /useState<Key \| null>/,
+    'a nullable open state is what let a phone render the section with nothing in it'
+  )
+  // and nothing may close the last open row back to nothing
+  assert.doesNotMatch(
+    tsx,
+    /setOpen\(\s*null\s*\)/,
+    'closing to null puts the phone back to seven empty rows'
   )
   assert.doesNotMatch(
     tsx,
-    /aria-expanded/,
-    'the index is a tracker, not a disclosure control'
+    /return\s+window\.matchMedia\('\(max-width: 860px\)'\)\.matches \? null : prev/,
+    'the phone used to be allowed to close every row'
   )
 
-  // and nothing in the CSS collapses a panel away
-  const css = read('app/components/feature-showcase.css')
-  assert.doesNotMatch(
-    css,
-    /\.fs-stage\s*\{[^}]*display:\s*none/,
-    'a feature panel is being hidden by CSS'
-  )
+  // the panel opens under the row that was tapped, so DOM order matters
   assert.match(
-    css,
-    /@media \(max-width: 860px\)[\s\S]*?\.fs-index\s*\{\s*display:\s*none/,
-    'the index should drop on a phone, where the seven read in order'
+    tsx,
+    /<button[\s\S]{0,400}?aria-expanded=\{open === t\.key\}[\s\S]{0,400}?\{open === t\.key && \(/,
+    'the stage must render straight after its own row'
   )
 })
 
