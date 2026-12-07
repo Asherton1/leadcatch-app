@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import Link from 'next/link'
 
@@ -9,6 +9,35 @@ export default function MobileNav() {
   const [toolsOpen, setToolsOpen] = useState(false)
   const [priceOpen, setPriceOpen] = useState(false)
   const path = usePathname()
+
+  // The panel is fixed to the viewport, so the page behind it has to
+  // stop moving. Without this, scrolling with the menu open dragged the
+  // nav bar off the top of the screen and the close button with it.
+  useEffect(() => {
+    if (!open) return
+    // The scroller on these pages is documentElement, not body, so
+    // locking body alone leaves the page free to move underneath.
+    const root = document.documentElement
+    const prevRoot = root.style.overflow
+    const prevBody = document.body.style.overflow
+    root.style.overflow = 'hidden'
+    document.body.style.overflow = 'hidden'
+
+    // Not position:fixed on body, which is the stronger lock: this page
+    // is full of GSAP pins and taking body out of flow mid-scroll makes
+    // them jump. overflow:hidden stops a thumb without moving anything.
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false) }
+    window.addEventListener('keydown', onKey)
+    return () => {
+      root.style.overflow = prevRoot
+      document.body.style.overflow = prevBody
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [open])
+
+  // A route change closes it. Next keeps the component mounted between
+  // pages, so without this the menu stays open over the new page.
+  useEffect(() => { setOpen(false) }, [path])
 
   const isActive = (href: string) => {
     if (href === '/#pricing') return false
@@ -47,7 +76,9 @@ export default function MobileNav() {
       <button
         className="nav-hamburger"
         onClick={() => setOpen(!open)}
-        aria-label="Menu"
+        aria-label={open ? 'Close menu' : 'Menu'}
+        aria-expanded={open}
+        aria-controls="nav-mobile-menu"
       >
         <span style={{ display: 'block', width: '20px', height: '2px', background: open ? '#ff6b35' : '#888', transition: 'all 0.3s', transform: open ? 'rotate(45deg) translate(4px, 4px)' : 'none' }} />
         <span style={{ display: 'block', width: '20px', height: '2px', background: open ? 'transparent' : '#888', transition: 'all 0.3s' }} />
@@ -55,12 +86,16 @@ export default function MobileNav() {
       </button>
 
       <div
+        id="nav-mobile-menu"
         className="nav-mobile-menu"
         style={{
-          maxHeight: open ? '800px' : '0',
+          // No max-height animation any more: the panel is pinned top
+          // and bottom, and a fixed 800px cap would have clipped the
+          // links on a taller phone.
           opacity: open ? 1 : 0,
-          overflow: 'hidden',
-          transition: 'max-height 0.4s ease, opacity 0.3s ease',
+          visibility: open ? 'visible' : 'hidden',
+          transform: open ? 'none' : 'translateY(-8px)',
+          transition: 'opacity 0.25s ease, transform 0.25s ease, visibility 0.25s',
           pointerEvents: open ? 'auto' : 'none',
         }}
       >
@@ -100,7 +135,10 @@ export default function MobileNav() {
             </div>
           </div>
           <Link href="/blog" className={isActive('/blog') ? 'mobile-link-active' : ''}>Insights</Link>
-          <div style={{ borderTop: '1px solid #1e1e1e', marginTop: '0.25rem' }}>
+          {/* No border-top here: "Insights" above already draws a
+              border-bottom, and the two landed 4px apart as a visible
+              double rule. The Pricing group above has none either. */}
+          <div>
             <button
               onClick={(e) => { e.stopPropagation(); setToolsOpen(!toolsOpen) }}
               style={{

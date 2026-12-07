@@ -294,3 +294,29 @@ test('the copy on the home page carries no em dashes', () => {
     assert.ok(!src.includes('—'), `${f} has an em dash in its copy again`)
   }
 })
+
+test('the mobile menu covers the screen and the page stays put behind it', () => {
+  // Measured at 390x844 with the menu open: the panel ended 89px above
+  // the bottom with the hero showing through, and because it was
+  // positioned against a nav that is not sticky, one flick scrolled the
+  // whole menu off the top of the screen, close button with it.
+  // Comments stripped: the rule carries a note explaining why it is not
+  // position:fixed, and the check below would match that note.
+  const css = readFileSync(new URL('../app/globals.css', import.meta.url), 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+  const tsx = readFileSync(new URL('../app/components/MobileNav.tsx', import.meta.url), 'utf8')
+
+  assert.ok(/\.nav-mobile-menu \{[\s\S]{0,900}?height: calc\(100dvh - var\(--nav-h\)\)/.test(css),
+    'the menu is back to being as tall as its contents, leaving the page showing underneath')
+  assert.ok(/--nav-h:\s*\d+px/.test(css), '--nav-h is gone, so the menu no longer agrees with the bar above it')
+
+  // position:fixed looks right and is wrong: .lc-nav has a backdrop-filter,
+  // which makes it the containing block for fixed descendants.
+  assert.ok(!/\.nav-mobile-menu \{[\s\S]{0,400}?position: fixed/.test(css),
+    'the menu is position:fixed again; the nav\'s backdrop-filter collapses it to 49px')
+
+  assert.ok(tsx.includes('aria-expanded={open}'), 'the menu button no longer reports its state')
+  assert.ok(tsx.includes("root.style.overflow = 'hidden'"),
+    'the page is not locked while the menu is open, so the menu can scroll away again')
+  assert.ok(tsx.includes("e.key === 'Escape'"), 'Escape no longer closes the menu')
+})

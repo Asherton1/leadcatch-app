@@ -274,11 +274,40 @@ footer a:hover {
 
 /* Mobile nav animation overrides */
 @media (max-width: 768px) {
+  /* The height of the bar itself. The open menu starts directly below
+     it, so the two have to agree on one number. */
+  :root { --nav-h: 73px; }
+
+  /* The menu was absolutely positioned against a nav that is not
+     sticky, and the body kept scrolling underneath it. Two faults fell
+     out of that: scrolling with the menu open dragged the whole menu
+     off the top of the screen, taking the close button with it, and
+     because the panel was only as tall as its contents it stopped 89px
+     short of the bottom, with the hero showing through underneath.
+
+     Fixed to the viewport, pinned to the bottom, and scrollable inside
+     itself if the links ever outgrow a small screen. The body is locked
+     while it is open, so the nav bar above it cannot scroll away. */
   .nav-mobile-menu {
     position: absolute !important;
     top: 100% !important;
     left: 0 !important;
     right: 0 !important;
+    /* Given an explicit height rather than left to its contents, which
+       is what left the 89px of hero showing under the trial button.
+       dvh so a phone's collapsing address bar does not clip it; the vh
+       line above is the fallback for browsers without dvh.
+
+       Not position: fixed, which is the obvious answer and does not
+       work: .lc-nav carries a backdrop-filter, and a filtered element
+       becomes the containing block for fixed descendants, so fixed
+       resolves against the 73px bar instead of the viewport and the
+       panel collapses to 49px. Absolute against the same bar, with the
+       body locked so it cannot scroll away, gets there properly. */
+    height: calc(100vh - var(--nav-h)) !important;
+    height: calc(100dvh - var(--nav-h)) !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain !important;
     background: rgba(10, 10, 10, 0.98) !important;
     backdrop-filter: blur(20px) !important;
     -webkit-backdrop-filter: blur(20px) !important;
