@@ -896,3 +896,70 @@ html { scrollbar-gutter: stable; }
   body .dm-period,
   body .dm-email { color: #8a8a8e !important; }
 }
+
+/* ------------------------------------------------------------------
+   PHONE: the paid media page.
+
+   This page is built out of small instrument-panel components, which
+   is right at desktop size: 0.6rem labels read as the chrome of an ad
+   account seen from a little way off. At 390px seventeen of them land
+   between 9.6px and 10.9px, several in greys around 3:1, and the page
+   is the one selling the consulting rather than the software.
+
+   Sizes to the same 11px floor the rest of the site now uses, greys to
+   4.5:1 or better. Phones only; desktop keeps its instrument look.
+
+   Nothing here touches the orange labels. They measure badly in a
+   naive check because they sit on translucent orange panels, but the
+   panel composites over near-black and they clear 6.9:1.
+   ------------------------------------------------------------------ */
+@media (max-width: 860px) {
+  body .ap-panel-head,
+  body .ap-row-num,
+  body .ap-tab-num,
+  body .fit-n,
+  body .mp-platform,
+  body .mp-stat-label,
+  body .mp-state,
+  body .mp-title,
+  body .pf-badge,
+  body .pf-bridge-label,
+  body .sa-bar-acct,
+  body .sa-bar-latest,
+  body .sa-bar-run,
+  body .sa-verdict-label,
+  body .sf-cue {
+    font-size: 0.6875rem;
+  }
+
+  /* 11px with the tracking these labels carry at 0.6rem pushed
+     "Account overview", "Measured correctly" and "Spend this month"
+     onto two and three lines. Tighter tracking buys the width back. */
+  body .ap-panel-head,
+  body .mp-stat-label,
+  body .mp-title,
+  body .mp-state,
+  body .pf-badge,
+  body .sf-cue {
+    letter-spacing: 0.04em;
+  }
+
+  body .ap-panel-head,
+  body .mp-stat-label,
+  body .mp-title,
+  body .sa-bar-acct,
+  body .sa-bar-latest,
+  body .sa-bar-run,
+  body .sa-verdict-label,
+  body .sf-cue {
+    color: #9a9a9e;
+  }
+}
+
+/* ------------------------------------------------------------------
+   SITE-WIDE: the one contrast failure in the footer.
+
+   .footer-bottom-link is #555 at 11.2px, a ratio of 2.66:1, and it is
+   the email address and the legal links at the bottom of every page.
+   ------------------------------------------------------------------ */
+.footer-bottom-link { color: #9a9a9e; }

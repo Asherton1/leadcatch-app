@@ -378,3 +378,18 @@ test('the dashboard mockup is readable on a phone', () => {
     assert.ok(css.includes(`body .${c}`), `globals.css no longer raises ${c} on phones`)
   }
 })
+
+test('the audit bar says the whole finding on a phone', () => {
+  // .sa-bar-latest is the finding the self-audit has just turned up,
+  // and the only moving part of the device. At 390px it had 170px of
+  // room, nowrap and an ellipsis, against text measuring 378px: every
+  // phone visitor read "Platforms optimising again..." and never saw
+  // which fraction, or any of the other five findings.
+  const css = readFileSync(new URL('../app/components/self-audit.css', import.meta.url), 'utf8')
+  const phone = css.slice(css.indexOf('@media (max-width: 860px)'))
+  assert.ok(phone, 'the phone rules for the audit bar are gone')
+  assert.ok(/\.sa-bar-latest \{[^}]*white-space: normal/.test(phone),
+    'the finding is back to one clipped line on phones')
+  assert.ok(/\.sa-bar-in \{[^}]*flex-wrap: wrap/.test(phone),
+    'the bar can no longer give the finding its own row')
+})

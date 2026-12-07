@@ -255,3 +255,35 @@
   .sa-bar-latest,
   .sa-verdict-list li { animation: none; }
 }
+
+/* ------------------------------------------------------------------
+   PHONE: the sticky audit bar said about a third of what it meant.
+
+   .sa-bar-latest is the finding the audit has just turned up, and it
+   is the only moving part of the device. At 390px it had 170px to say
+   it in, with nowrap and an ellipsis, against text measuring 378px.
+   So every visitor on a phone read "Platforms optimising again..." and
+   never saw which fraction, or what any of the other five findings
+   were.
+
+   The finding gets its own row underneath, the account name drops
+   (there is one account and the heading above already names it), and
+   the bar is 70px instead of 38px for two seconds at a time.
+   ------------------------------------------------------------------ */
+@media (max-width: 860px) {
+  .sa-bar-in {
+    flex-wrap: wrap;
+    row-gap: 2px;
+    column-gap: 10px;
+  }
+  .sa-bar-acct { display: none; }
+  .sa-bar-count { margin-left: auto; }
+  .sa-bar-latest {
+    flex: 1 0 100%;
+    order: 3;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    line-height: 1.35;
+  }
+}
