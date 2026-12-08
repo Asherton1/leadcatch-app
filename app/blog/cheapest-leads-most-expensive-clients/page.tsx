@@ -1,6 +1,8 @@
 import Link from 'next/link'
 import Footer from '../../components/Footer'
 import BlogNav from '../../components/BlogNav'
+import PostRail from '../../components/PostRail'
+import PostByline from '../../components/PostByline'
 import '../blog.css'
 import '../../landing.css'
 import Image from 'next/image'
@@ -34,6 +36,7 @@ export default function Post() {
   return (
     <div className="blog-post-page">
       <BlogNav />
+      <PostRail />
 
       <script
         type="application/ld+json"
@@ -127,6 +130,7 @@ export default function Post() {
 
       </div>
 
+      <PostByline />
       <Footer />
     </div>
   )

@@ -1,6 +1,8 @@
 import Link from 'next/link'
 import Footer from '../../components/Footer'
 import BlogNav from '../../components/BlogNav'
+import PostRail from '../../components/PostRail'
+import PostByline from '../../components/PostByline'
 import '../blog.css'
 import '../../landing.css'
 import Image from 'next/image'
@@ -35,6 +37,7 @@ export default function Post() {
   return (
     <div className="blog-post">
       <BlogNav />
+      <PostRail />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -227,6 +230,7 @@ export default function Post() {
           <Link href="/demo">Try the Live Demo →</Link>
         </div>
       </div>
+      <PostByline />
       <Footer />
     </div>
   )

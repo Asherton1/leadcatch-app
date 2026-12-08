@@ -896,3 +896,180 @@
   .blog-post-cta { padding: 1.75rem 1.35rem; }
   .blog-post-cta-btn { width: 100%; justify-content: center; }
 }
+
+/* ════════════════════════════════════════════════════════════════════
+   POST READING EXPERIENCE
+   Appended block, scoped to .blog-post-page so no other page can be
+   reached by it.
+   ════════════════════════════════════════════════════════════════════ */
+
+/* The standfirst was max-width 600px while the body below it is 656px,
+   so every post opened on a 56px ragged step. Match the column. */
+.blog-post-page .blog-post-header .post-subtitle {
+  max-width: none;
+  font-size: 1.1875rem;
+  line-height: 1.75;
+  color: #9a9a9a;
+}
+
+/* Headings. Every h2 was #ff6b35; eight orange headings in one article
+   spends the accent on nothing. Headings go white and carry a short
+   orange rule, so the orange marks where a section starts instead of
+   shouting the text. scroll-margin-top clears the 89px fixed nav. */
+.blog-post-page .blog-post-body h2 {
+  color: #fff;
+  font-size: 1.875rem;
+  letter-spacing: -0.02em;
+  margin-top: 4rem;
+  margin-bottom: 1.25rem;
+  scroll-margin-top: 110px;
+  position: relative;
+  padding-top: 1.25rem;
+}
+.blog-post-page .blog-post-body h2::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 28px;
+  height: 2px;
+  background: #ff6b35;
+  border-radius: 1px;
+}
+.blog-post-page .blog-post-body h2:first-child { margin-top: 0; }
+
+/* The opening paragraph carries the reader in, so it gets a size of its
+   own rather than starting at body weight. */
+.blog-post-page .blog-post-body > p:first-of-type {
+  font-size: 1.1875rem;
+  line-height: 1.85;
+  color: #c9c9c9;
+}
+
+/* Section rail. Lives in the empty left margin: the body column is
+   centred at 720px so its left edge is calc(50% - 360px), and the rail
+   is 200px wide ending 20px short of it. Below 1240px there is no
+   margin to put it in and it is not rendered. */
+.post-rail { display: none; }
+
+@media (min-width: 1240px) {
+  .post-rail {
+    display: block;
+    position: fixed;
+    top: 150px;
+    left: calc(50% - 580px);
+    width: 200px;
+    max-height: calc(100vh - 220px);
+    overflow-y: auto;
+    z-index: 5;
+    scrollbar-width: none;
+  }
+  .post-rail::-webkit-scrollbar { display: none; }
+
+  .post-rail-head {
+    font-size: 0.75rem;
+    color: #787878;
+    margin: 0 0 0.9rem 0;
+    padding-left: 0.875rem;
+    font-weight: 500;
+  }
+  .post-rail ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-left: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .post-rail li { margin: 0; }
+  .post-rail a {
+    display: block;
+    position: relative;
+    padding: 0.4rem 0 0.4rem 0.875rem;
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    color: #8a8a8e;
+    text-decoration: none;
+    transition: color 0.18s ease;
+  }
+  .post-rail a::before {
+    content: '';
+    position: absolute;
+    left: -1px;
+    top: 0.4rem;
+    bottom: 0.4rem;
+    width: 2px;
+    background: transparent;
+    transition: background 0.18s ease;
+  }
+  .post-rail a:hover { color: #d4d4d4; }
+  .post-rail a.is-current { color: #fff; }
+  .post-rail a.is-current::before { background: #ff6b35; }
+  .post-rail a:focus-visible {
+    outline: 2px solid #ff6b35;
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .post-rail a, .post-rail a::before { transition: none; }
+}
+
+/* Byline. .blog-post-author had styles in this file but was never
+   rendered on any post, so every article ended on a CTA with nobody's
+   name on it. */
+.blog-post-page .post-byline {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 2.5rem 2rem 0;
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+.blog-post-page .post-byline-mark {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  border-radius: 50%;
+  background: rgba(255, 107, 53, 0.1);
+  border: 1px solid rgba(255, 107, 53, 0.3);
+  display: grid;
+  place-items: center;
+  color: #ff6b35;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+.blog-post-page .post-byline-name {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: #e8e8e8;
+  margin: 0;
+}
+.blog-post-page .post-byline-role {
+  font-size: 0.8125rem;
+  color: #8a8a8e;
+  margin: 0.125rem 0 0 0;
+}
+
+@media (max-width: 768px) {
+  .blog-post-page .blog-post-header .post-subtitle { font-size: 1.0625rem; }
+  .blog-post-page .blog-post-body h2 { font-size: 1.5rem; margin-top: 3rem; }
+  .blog-post-page .blog-post-body > p:first-of-type { font-size: 1.0625rem; }
+  .blog-post-page .post-byline { padding: 2rem 1.5rem 0; }
+}
+
+/* The rail has nothing to point at once the article has ended, so it is
+   taken out rather than left hanging beside the CTA and the footer. */
+@media (min-width: 1240px) {
+  .post-rail {
+    opacity: 1;
+    transition: opacity 0.2s ease;
+  }
+  .post-rail.is-gone {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .post-rail { transition: none; }
+}
