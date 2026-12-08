@@ -130,14 +130,14 @@ export default function ForLegal() {
               <div style={{ fontSize: 'clamp(4rem, 10vw, 7rem)', fontWeight: 800, color: '#ff6b35', letterSpacing: '-0.04em', lineHeight: 0.9, marginBottom: '1rem' }}>
                 60-70%
               </div>
-              <div style={{ fontSize: '0.85rem', color: '#666', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 600 }}>
+              <div style={{ fontSize: '0.85rem', color: '#91919a', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 600 }}>
                 Of form starts never submit (Baymard, 2024)
               </div>
               <div style={{ height: '1px', background: '#1a1a1a', margin: '2rem 0' }} />
               <div style={{ fontSize: 'clamp(2.5rem, 5vw, 3.5rem)', fontWeight: 800, color: '#fff', letterSpacing: '-0.03em', lineHeight: 0.9, marginBottom: '0.75rem' }}>
                 $20K
               </div>
-              <div style={{ fontSize: '0.85rem', color: '#666', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 600 }}>
+              <div style={{ fontSize: '0.85rem', color: '#91919a', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 600 }}>
                 Blended value per retained matter
               </div>
             </div>
@@ -178,7 +178,7 @@ export default function ForLegal() {
 
           <div style={{ background: '#0f0f0f', border: '1px solid #1a1a1a', borderRadius: '12px', overflow: 'hidden' }}>
             <div style={{ padding: '0.875rem 1.25rem', borderBottom: '1px solid #1a1a1a', display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: '#0a0a0a' }}>
-              <div style={{ fontSize: '0.7rem', color: '#666', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 600 }}>
+              <div style={{ fontSize: '0.7rem', color: '#91919a', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 600 }}>
                 Recovery scene · Sunday, 9:47 PM
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
@@ -189,13 +189,13 @@ export default function ForLegal() {
 
             <div style={{ padding: '1.5rem' }}>
               <div style={{ display: 'grid', gridTemplateColumns: '68px 1fr', gap: '0.75rem', marginBottom: '1.25rem' }}>
-                <div style={{ fontSize: '0.7rem', color: '#666', fontFamily: 'Menlo, Monaco, monospace', paddingTop: '0.15rem' }}>9:47 PM</div>
+                <div style={{ fontSize: '0.7rem', color: '#91919a', fontFamily: 'Menlo, Monaco, monospace', paddingTop: '0.15rem' }}>9:47 PM</div>
                 <div style={{ color: '#a1a1aa', fontSize: '0.95rem', lineHeight: 1.7 }}>
                   A prospective client opens the firm&apos;s intake form on her phone. Types her name. Types her email. Starts the third field and stops.
                 </div>
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: '68px 1fr', gap: '0.75rem', marginBottom: '1.25rem' }}>
-                <div style={{ fontSize: '0.7rem', color: '#666', fontFamily: 'Menlo, Monaco, monospace', paddingTop: '0.15rem' }}>9:48 PM</div>
+                <div style={{ fontSize: '0.7rem', color: '#91919a', fontFamily: 'Menlo, Monaco, monospace', paddingTop: '0.15rem' }}>9:48 PM</div>
                 <div style={{ color: '#a1a1aa', fontSize: '0.95rem', lineHeight: 1.7 }}>
                   She closes the tab. ReCapture captures the partial inquiry and pushes it into Lawmatics as a new lead. Quiet hours are active, nothing fires tonight.
                 </div>
@@ -210,7 +210,7 @@ export default function ForLegal() {
                 </div>
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: '68px 1fr', gap: '0.75rem', marginBottom: '1.25rem' }}>
-                <div style={{ fontSize: '0.7rem', color: '#666', fontFamily: 'Menlo, Monaco, monospace', paddingTop: '0.15rem' }}>8:26 AM</div>
+                <div style={{ fontSize: '0.7rem', color: '#91919a', fontFamily: 'Menlo, Monaco, monospace', paddingTop: '0.15rem' }}>8:26 AM</div>
                 <div style={{ color: '#a1a1aa', fontSize: '0.95rem', lineHeight: 1.7 }}>
                   She replies. Intake calls at 8:40. Paid consultation booked for Thursday. The lead status updates in Lawmatics automatically.
                 </div>
@@ -224,7 +224,7 @@ export default function ForLegal() {
             </div>
           </div>
 
-          <p style={{ color: '#666', fontSize: '0.85rem', lineHeight: 1.6, marginTop: '1rem', fontStyle: 'italic', textAlign: 'center' }}>
+          <p style={{ color: '#91919a', fontSize: '0.85rem', lineHeight: 1.6, marginTop: '1rem', fontStyle: 'italic', textAlign: 'center' }}>
             No form migration. No change to your intake process. Drop the script tag, connect your CRM, and the recovery layer activates on every form on the site.
           </p>
         </section>
@@ -268,7 +268,7 @@ export default function ForLegal() {
           <p>
             When a recovered inquiry eventually signs, ReCapture pushes the actual matter value back to Meta and Google as a conversion. The platforms then learn which inquiries turn into fee revenue rather than which ones turn into phone calls. That is a distinction no pixel can make on its own, because the signing happens offline, weeks after the click.
           </p>
-          <p style={{ fontSize: '0.85rem', color: '#666', fontStyle: 'italic', marginTop: '1.25rem' }}>
+          <p style={{ fontSize: '0.85rem', color: '#91919a', fontStyle: 'italic', marginTop: '1.25rem' }}>
             What your campaigns do with better data is your marketing team&rsquo;s call. Getting it there is ours.
           </p>
         </div>
@@ -355,7 +355,7 @@ export default function ForLegal() {
             <p>
               <strong style={{ color: '#e4e4e7' }}>Enterprise</strong> from $1,997/mo for firms with five or more offices, priced by office count. Dedicated account manager and per-office lead segmentation. Two to four offices is Group at $897/mo.
             </p>
-            <p style={{ fontSize: '0.9rem', color: '#666' }}>
+            <p style={{ fontSize: '0.9rem', color: '#91919a' }}>
               Card required at signup, not charged until day 8. Cancel anytime during the trial.
             </p>
           </div>

@@ -65,7 +65,7 @@
 }
 .enterprise-roi-fineprint {
   font-size: 0.8125rem;
-  color: #555;
+  color: #85858d;
   margin-top: 1rem;
   font-style: italic;
 }
@@ -495,7 +495,7 @@
 }
 .enterprise-form-input::placeholder,
 .enterprise-form-textarea::placeholder {
-  color: #555;
+  color: #85858d;
 }
 .enterprise-form-select {
   appearance: none;

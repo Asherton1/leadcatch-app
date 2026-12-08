@@ -13,7 +13,7 @@
   padding: 0.85rem 1.5rem;
   border-bottom: 1px solid rgba(255,255,255,0.055);
   font-size: 0.6rem; letter-spacing: 0.18em; text-transform: uppercase;
-  font-weight: 700; color: #6b6b6b;
+  font-weight: 700; color: #9c9ca4;
 }
 .le-pip {
   width: 6px; height: 6px; border-radius: 50%; background: #ff6b35;
@@ -57,7 +57,7 @@
 .le-scale {
   display: flex; justify-content: space-between;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.62rem; color: #5f5f5f; margin-top: 0.5rem;
+  font-size: 0.62rem; color: #91919a; margin-top: 0.5rem;
 }
 .le-result {
   margin: 1.5rem 0 0;
@@ -77,7 +77,7 @@
   font-size: 0.78rem; color: #a1a1aa; margin-top: 0.4rem;
 }
 .le-note {
-  font-size: 0.76rem; line-height: 1.7; color: #6b6b6b;
+  font-size: 0.76rem; line-height: 1.7; color: #9c9ca4;
   margin: 1.1rem 0 0;
 }
 @media (max-width: 620px) {

@@ -95,7 +95,7 @@
   transition: border-color .2s ease, background .2s ease;
 }
 
-.lcd-input::placeholder { color: #4a4a52; }
+.lcd-input::placeholder { color: #85858d; }
 
 .lcd-input:focus {
   border-color: rgba(255,107,53,0.55);
@@ -188,7 +188,7 @@
 .lcd-timer {
   font-family: var(--font-geist-mono), ui-monospace, monospace;
   font-size: 0.6875rem;
-  color: #5e5e66;
+  color: #91919a;
   letter-spacing: 0.08em;
 }
 
@@ -208,7 +208,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.lcd-metric b.pending { color: #4a4a52; font-weight: 400; }
+.lcd-metric b.pending { color: #85858d; font-weight: 400; }
 
 /* Intent score */
 
@@ -260,7 +260,7 @@
 
 .lcd-score-note {
   font-size: 0.75rem;
-  color: #6f6f78;
+  color: #9c9ca4;
   margin: 0.65rem 0 0;
   line-height: 1.5;
 }
@@ -344,7 +344,7 @@
   margin-top: 1.5rem;
   font-size: 0.75rem;
   line-height: 1.65;
-  color: #6f6f78;
+  color: #9c9ca4;
   display: flex;
   gap: 0.55rem;
   align-items: flex-start;

@@ -24,7 +24,7 @@ function CopyBtn({ text }: { text: string }) {
 function DetailRow({ label, value, copy, mono }: { label: string; value: string; copy?: boolean; mono?: boolean }) {
   return (
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.5rem 0', borderBottom: '1px solid #1a1a1a' }}>
-      <span style={{ fontSize: '0.65rem', fontWeight: 600, color: '#555', textTransform: 'uppercase', letterSpacing: '0.08em' }}>{label}</span>
+      <span style={{ fontSize: '0.65rem', fontWeight: 600, color: '#85858d', textTransform: 'uppercase', letterSpacing: '0.08em' }}>{label}</span>
       <span style={{ fontSize: mono ? '0.7rem' : '0.8rem', color: '#fff', fontFamily: mono ? 'monospace' : 'inherit', display: 'flex', alignItems: 'center', wordBreak: 'break-all', textAlign: 'right', maxWidth: '60%' }}>{value || 'None'}{copy && value && <CopyBtn text={value} />}</span>
     </div>
   )
@@ -84,20 +84,20 @@ export default function AdminPage() {
       <AdminNav />
       {/* Utility actions: external tools + sign out, no redundant logo or ADMIN badge */}
       <div className="admin-utility" style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', padding: '0.625rem 1.5rem', borderBottom: '1px solid #1a1a1a', background: '#0a0a0a', gap: '0.5rem', flexWrap: 'wrap' }}>
-        <a href="https://resend.com" target="_blank" style={{ fontSize: '0.7rem', color: '#555', textDecoration: 'none', padding: '0.3rem 0.6rem', border: '1px solid #1e1e1e', borderRadius: 6 }}>Resend</a>
-        <a href="https://dashboard.stripe.com" target="_blank" style={{ fontSize: '0.7rem', color: '#555', textDecoration: 'none', padding: '0.3rem 0.6rem', border: '1px solid #1e1e1e', borderRadius: 6 }}>Stripe</a>
-        <button style={{ background: 'transparent', border: '1px solid #1e1e1e', borderRadius: 6, color: '#666', fontSize: '0.7rem', padding: '0.3rem 0.6rem', cursor: 'pointer', fontFamily: 'inherit' }} onClick={() => supabase.auth.signOut().then(() => router.push('/'))}>Sign Out</button>
+        <a href="https://resend.com" target="_blank" style={{ fontSize: '0.7rem', color: '#85858d', textDecoration: 'none', padding: '0.3rem 0.6rem', border: '1px solid #1e1e1e', borderRadius: 6 }}>Resend</a>
+        <a href="https://dashboard.stripe.com" target="_blank" style={{ fontSize: '0.7rem', color: '#85858d', textDecoration: 'none', padding: '0.3rem 0.6rem', border: '1px solid #1e1e1e', borderRadius: 6 }}>Stripe</a>
+        <button style={{ background: 'transparent', border: '1px solid #1e1e1e', borderRadius: 6, color: '#91919a', fontSize: '0.7rem', padding: '0.3rem 0.6rem', cursor: 'pointer', fontFamily: 'inherit' }} onClick={() => supabase.auth.signOut().then(() => router.push('/'))}>Sign Out</button>
       </div>
 
       <div style={{ maxWidth: '1000px', margin: '0 auto', padding: '2rem 1.5rem' }}>
         {/* Stats */}
         <div className="admin-stats" style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: '0.75rem', marginBottom: '2rem' }}>
-          <div style={sty.stat}><div style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff' }}>{demos.length}</div><div style={{ fontSize: '0.65rem', color: '#555', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600 }}>Demo Requests</div></div>
-          <div style={sty.stat}><div style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff' }}>{clients.length}</div><div style={{ fontSize: '0.65rem', color: '#555', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600 }}>Signups</div></div>
-          <div style={sty.stat}><div style={{ fontSize: '1.75rem', fontWeight: 700, color: '#ff6b35' }}>{activeClients.length}</div><div style={{ fontSize: '0.65rem', color: '#555', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600 }}>Active</div></div>
-          <div style={sty.stat}><div style={{ fontSize: '1.75rem', fontWeight: 700, color: '#22c55e' }}>${mrr}<span style={{ fontSize: '0.7rem', color: '#555' }}>/mo</span></div><div style={{ fontSize: '0.65rem', color: '#555', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600 }}>MRR</div></div>
-          <div style={sty.stat}><div style={{ fontSize: '1.75rem', fontWeight: 700, color: trialsExpiring.length > 0 ? '#f59e0b' : '#333' }}>{trialsExpiring.length}</div><div style={{ fontSize: '0.65rem', color: '#555', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600 }}>Trials Exp.</div></div>
-          <div style={sty.stat}><div style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff' }}>{convRate}%</div><div style={{ fontSize: '0.65rem', color: '#555', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600 }}>Conversion</div></div>
+          <div style={sty.stat}><div style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff' }}>{demos.length}</div><div style={{ fontSize: '0.65rem', color: '#85858d', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600 }}>Demo Requests</div></div>
+          <div style={sty.stat}><div style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff' }}>{clients.length}</div><div style={{ fontSize: '0.65rem', color: '#85858d', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600 }}>Signups</div></div>
+          <div style={sty.stat}><div style={{ fontSize: '1.75rem', fontWeight: 700, color: '#ff6b35' }}>{activeClients.length}</div><div style={{ fontSize: '0.65rem', color: '#85858d', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600 }}>Active</div></div>
+          <div style={sty.stat}><div style={{ fontSize: '1.75rem', fontWeight: 700, color: '#22c55e' }}>${mrr}<span style={{ fontSize: '0.7rem', color: '#85858d' }}>/mo</span></div><div style={{ fontSize: '0.65rem', color: '#85858d', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600 }}>MRR</div></div>
+          <div style={sty.stat}><div style={{ fontSize: '1.75rem', fontWeight: 700, color: trialsExpiring.length > 0 ? '#f59e0b' : '#333' }}>{trialsExpiring.length}</div><div style={{ fontSize: '0.65rem', color: '#85858d', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600 }}>Trials Exp.</div></div>
+          <div style={sty.stat}><div style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff' }}>{convRate}%</div><div style={{ fontSize: '0.65rem', color: '#85858d', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600 }}>Conversion</div></div>
         </div>
 
         {/* Tabs + Search */}
@@ -111,18 +111,18 @@ export default function AdminPage() {
         </div>
 
         {/* List */}
-        {loading ? <p style={{ color: '#444', textAlign: 'center', padding: '3rem 0' }}>Loading...</p> : (
+        {loading ? <p style={{ color: '#85858d', textAlign: 'center', padding: '3rem 0' }}>Loading...</p> : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
 
-            {tab === 'demos' && (fDemos.length === 0 ? <p style={{ color: '#444', textAlign: 'center', padding: '3rem 0' }}>No demo requests found.</p> : fDemos.map(d => (
+            {tab === 'demos' && (fDemos.length === 0 ? <p style={{ color: '#85858d', textAlign: 'center', padding: '3rem 0' }}>No demo requests found.</p> : fDemos.map(d => (
               <div key={d.id}>
                 <div onClick={() => toggle(d.id)} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: expandedId === d.id ? '#1a1a1a' : '#111', border: expandedId === d.id ? '1px solid #ff6b35' : '1px solid #1e1e1e', borderRadius: expandedId === d.id ? '10px 10px 0 0' : 10, padding: '1rem 1.25rem', cursor: 'pointer', transition: 'all 0.15s' }}>
                   <div style={{ flex: 1 }}>
                     <div style={{ fontSize: '0.85rem', fontWeight: 600, color: '#fff' }}>{d.name || 'None'}</div>
-                    <div style={{ fontSize: '0.7rem', color: '#555' }}>{d.email} · {d.service || 'None'}</div>
+                    <div style={{ fontSize: '0.7rem', color: '#85858d' }}>{d.email} · {d.service || 'None'}</div>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                    <span style={{ fontSize: '0.65rem', color: '#444' }}>{timeAgo(d.created_at)}</span>
+                    <span style={{ fontSize: '0.65rem', color: '#85858d' }}>{timeAgo(d.created_at)}</span>
                     <span style={{ color: '#ff6b35', fontSize: '1rem', transition: 'transform 0.2s', transform: expandedId === d.id ? 'rotate(45deg)' : 'none', display: 'inline-block' }}>+</span>
                   </div>
                 </div>
@@ -145,7 +145,7 @@ export default function AdminPage() {
               </div>
             )))}
 
-            {tab === 'signups' && (fClients.length === 0 ? <p style={{ color: '#444', textAlign: 'center', padding: '3rem 0' }}>No signups found.</p> : fClients.map(c => {
+            {tab === 'signups' && (fClients.length === 0 ? <p style={{ color: '#85858d', textAlign: 'center', padding: '3rem 0' }}>No signups found.</p> : fClients.map(c => {
               const trialDays = daysUntil(c.trial_ends_at)
               const expiring = trialDays !== null && trialDays >= 0 && trialDays <= 3
               const clientName = [c.first_name, c.last_name].filter(Boolean).join(' ') || c.name || c.email || 'None'
@@ -158,10 +158,10 @@ export default function AdminPage() {
                         <span style={{ fontSize: '0.55rem', fontWeight: 700, padding: '2px 6px', borderRadius: 999, background: c.active ? 'rgba(34,197,94,0.15)' : 'rgba(255,255,255,0.08)', color: c.active ? '#22c55e' : '#666' }}>{c.active ? 'Active' : 'Inactive'}</span>
                         {expiring && <span style={{ fontSize: '0.55rem', fontWeight: 700, padding: '2px 6px', borderRadius: 999, background: 'rgba(245,158,11,0.15)', color: '#f59e0b' }}>Trial {trialDays}d</span>}
                       </div>
-                      <div style={{ fontSize: '0.7rem', color: '#555' }}>{c.company_name || 'No company'}</div>
+                      <div style={{ fontSize: '0.7rem', color: '#85858d' }}>{c.company_name || 'No company'}</div>
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                      <span style={{ fontSize: '0.65rem', color: '#444' }}>{timeAgo(c.created_at)}</span>
+                      <span style={{ fontSize: '0.65rem', color: '#85858d' }}>{timeAgo(c.created_at)}</span>
                       <span style={{ color: '#ff6b35', fontSize: '1rem', transition: 'transform 0.2s', transform: expandedId === c.id ? 'rotate(45deg)' : 'none', display: 'inline-block' }}>+</span>
                     </div>
                   </div>
@@ -187,7 +187,7 @@ export default function AdminPage() {
               )
             }))}
 
-            {tab === 'activity' && (fActivity.length === 0 ? <p style={{ color: '#444', textAlign: 'center', padding: '3rem 0' }}>No activity found.</p> : fActivity.map((a, i) => {
+            {tab === 'activity' && (fActivity.length === 0 ? <p style={{ color: '#85858d', textAlign: 'center', padding: '3rem 0' }}>No activity found.</p> : fActivity.map((a, i) => {
               const id = a.type === 'demo' ? `d-${(a.data as DemoRequest).id}` : `c-${(a.data as Client).id}`
               if (a.type === 'demo') {
                 const d = a.data as DemoRequest
@@ -197,9 +197,9 @@ export default function AdminPage() {
                       <span style={{ fontSize: '0.55rem', fontWeight: 700, padding: '3px 6px', borderRadius: 4, background: 'rgba(255,107,53,0.1)', color: '#ff6b35', textTransform: 'uppercase', letterSpacing: '0.06em', flexShrink: 0 }}>Demo</span>
                       <div style={{ flex: 1 }}>
                         <div style={{ fontSize: '0.85rem', fontWeight: 600, color: '#fff' }}>{d.name || 'None'}</div>
-                        <div style={{ fontSize: '0.65rem', color: '#555' }}>{d.email}</div>
+                        <div style={{ fontSize: '0.65rem', color: '#85858d' }}>{d.email}</div>
                       </div>
-                      <span style={{ fontSize: '0.65rem', color: '#444' }}>{timeAgo(d.created_at)}</span>
+                      <span style={{ fontSize: '0.65rem', color: '#85858d' }}>{timeAgo(d.created_at)}</span>
                       <span style={{ color: '#ff6b35', fontSize: '1rem', transition: 'transform 0.2s', transform: expandedId === id ? 'rotate(45deg)' : 'none', display: 'inline-block' }}>+</span>
                     </div>
                     {expandedId === id && (
@@ -229,9 +229,9 @@ export default function AdminPage() {
                     <span style={{ fontSize: '0.55rem', fontWeight: 700, padding: '3px 6px', borderRadius: 4, background: 'rgba(34,197,94,0.1)', color: '#22c55e', textTransform: 'uppercase', letterSpacing: '0.06em', flexShrink: 0 }}>Signup</span>
                     <div style={{ flex: 1 }}>
                       <div style={{ fontSize: '0.85rem', fontWeight: 600, color: '#fff', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>{cn} <span style={{ fontSize: '0.5rem', fontWeight: 700, padding: '2px 5px', borderRadius: 999, background: c.active ? 'rgba(34,197,94,0.15)' : 'rgba(255,255,255,0.08)', color: c.active ? '#22c55e' : '#666' }}>{c.active ? 'Active' : 'Inactive'}</span></div>
-                      <div style={{ fontSize: '0.65rem', color: '#555' }}>{c.email}</div>
+                      <div style={{ fontSize: '0.65rem', color: '#85858d' }}>{c.email}</div>
                     </div>
-                    <span style={{ fontSize: '0.65rem', color: '#444' }}>{timeAgo(c.created_at)}</span>
+                    <span style={{ fontSize: '0.65rem', color: '#85858d' }}>{timeAgo(c.created_at)}</span>
                     <span style={{ color: '#ff6b35', fontSize: '1rem', transition: 'transform 0.2s', transform: expandedId === id ? 'rotate(45deg)' : 'none', display: 'inline-block' }}>+</span>
                   </div>
                   {expandedId === id && (

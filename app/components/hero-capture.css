@@ -40,7 +40,7 @@
   box-shadow: 0 0 8px currentColor;
   animation: hcBlink 2s ease-in-out infinite;
 }
-.hc-status.left { color: #6b7280; }
+.hc-status.left { color: #9c9ca4; }
 .hc-status.left::before { animation: none; box-shadow: none; }
 
 @keyframes hcBlink {
@@ -50,7 +50,7 @@
 
 .hc-time {
   font-size: 0.625rem;
-  color: #55555a;
+  color: #85858d;
   font-family: 'JetBrains Mono', monospace;
   letter-spacing: 0.04em;
 }
@@ -84,7 +84,7 @@
   display: block;
   font-size: 0.5625rem;
   font-weight: 700;
-  color: #5a5a5f;
+  color: #91919a;
   text-transform: uppercase;
   letter-spacing: 0.13em;
   margin-bottom: 0.4rem;
@@ -132,7 +132,7 @@
   border-radius: 8px;
   font-size: 0.8125rem;
   font-weight: 600;
-  color: #55555a;
+  color: #85858d;
 }
 
 .hc-scan {
@@ -199,7 +199,7 @@
 .hc-r span {
   font-size: 0.5625rem;
   font-weight: 700;
-  color: #5a5a5f;
+  color: #91919a;
   text-transform: uppercase;
   letter-spacing: 0.13em;
   flex-shrink: 0;
@@ -308,7 +308,7 @@
 
 .hc-ch-body { flex: 1; display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
 .hc-ch-body b { font-size: 0.8125rem; font-weight: 700; color: #fff; letter-spacing: -0.005em; }
-.hc-ch-body span { font-size: 0.6875rem; color: #6b6b70; line-height: 1.4; }
+.hc-ch-body span { font-size: 0.6875rem; color: #9c9ca4; line-height: 1.4; }
 
 .hc-ch-tick {
   font-size: 0.8125rem;
@@ -329,7 +329,7 @@
 .hc-deploy-foot {
   margin-top: 1.1rem;
   font-size: 0.6875rem;
-  color: #55555a;
+  color: #85858d;
   text-align: center;
   font-style: italic;
   opacity: 0;
@@ -354,7 +354,7 @@
   border-radius: 5px;
   flex-shrink: 0;
   background: rgba(255,255,255,0.05);
-  color: #55555a;
+  color: #85858d;
   border: 1px solid rgba(255,255,255,0.08);
   opacity: 0;
 }
@@ -426,7 +426,7 @@
 .hc-ch-icon {
   background: rgba(255,255,255,0.04);
   border-color: rgba(255,255,255,0.08);
-  color: #55555a;
+  color: #85858d;
 }
 
 @keyframes hcIconOn {
@@ -497,7 +497,7 @@
 
 .hc-mail-time {
   font-size: 0.5625rem;
-  color: #55555a;
+  color: #85858d;
   font-family: 'JetBrains Mono', monospace;
 }
 

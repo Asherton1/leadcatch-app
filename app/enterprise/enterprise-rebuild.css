@@ -32,7 +32,7 @@
   margin: 0 0 1.25rem;
 }
 
-.ent2 .ent2-muted { color: #51515a; }
+.ent2 .ent2-muted { color: #85858d; }
 
 .ent2 .ent2-h2 {
   font-size: clamp(2rem, 4.2vw, 3.25rem);
@@ -127,7 +127,7 @@
   margin: 3rem 0 0;
   font-size: 0.875rem;
   line-height: 1.75;
-  color: #6f6f78;
+  color: #9c9ca4;
   max-width: 76ch;
 }
 
@@ -185,7 +185,7 @@
   font-size: 0.875rem;
 }
 .ent2 .ent2-quote strong { color: #fff; font-weight: 700; }
-.ent2 .ent2-quote span { color: #6f6f78; }
+.ent2 .ent2-quote span { color: #9c9ca4; }
 
 /* ---------------- the two sections keeping their own markup ------- */
 

@@ -129,14 +129,14 @@ export default function ForMedSpas() {
               <div style={{ fontSize: 'clamp(4rem, 10vw, 7rem)', fontWeight: 800, color: '#ff6b35', letterSpacing: '-0.04em', lineHeight: 0.9, marginBottom: '1rem' }}>
                 67%
               </div>
-              <div style={{ fontSize: '0.85rem', color: '#666', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 600 }}>
+              <div style={{ fontSize: '0.85rem', color: '#91919a', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 600 }}>
                 Industry-average form abandonment rate
               </div>
               <div style={{ height: '1px', background: '#1a1a1a', margin: '2rem 0' }} />
               <div style={{ fontSize: 'clamp(2.5rem, 5vw, 3.5rem)', fontWeight: 800, color: '#fff', letterSpacing: '-0.03em', lineHeight: 0.9, marginBottom: '0.75rem' }}>
                 $60K+
               </div>
-              <div style={{ fontSize: '0.85rem', color: '#666', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 600 }}>
+              <div style={{ fontSize: '0.85rem', color: '#91919a', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 600 }}>
                 Monthly unrealized revenue
               </div>
             </div>
@@ -175,7 +175,7 @@ export default function ForMedSpas() {
           {/* The Marissa scene, editorial chat transcript */}
           <div style={{ background: '#0f0f0f', border: '1px solid #1a1a1a', borderRadius: '12px', overflow: 'hidden' }}>
             <div style={{ padding: '0.875rem 1.25rem', borderBottom: '1px solid #1a1a1a', display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: '#0a0a0a' }}>
-              <div style={{ fontSize: '0.7rem', color: '#666', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 600 }}>
+              <div style={{ fontSize: '0.7rem', color: '#91919a', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 600 }}>
                 Recovery scene · 3 min 12 sec
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
@@ -186,13 +186,13 @@ export default function ForMedSpas() {
 
             <div style={{ padding: '1.5rem' }}>
               <div style={{ display: 'grid', gridTemplateColumns: '60px 1fr', gap: '0.75rem', marginBottom: '1.25rem' }}>
-                <div style={{ fontSize: '0.7rem', color: '#666', fontFamily: 'Menlo, Monaco, monospace', paddingTop: '0.15rem' }}>2:47 PM</div>
+                <div style={{ fontSize: '0.7rem', color: '#91919a', fontFamily: 'Menlo, Monaco, monospace', paddingTop: '0.15rem' }}>2:47 PM</div>
                 <div style={{ color: '#a1a1aa', fontSize: '0.95rem', lineHeight: 1.7 }}>
                   Sarah lands on Bella Med Spa\'s Botox consultation page. Types &ldquo;Sarah&rdquo; into the name field. Types her email. Then her phone rings.
                 </div>
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: '60px 1fr', gap: '0.75rem', marginBottom: '1.25rem' }}>
-                <div style={{ fontSize: '0.7rem', color: '#666', fontFamily: 'Menlo, Monaco, monospace', paddingTop: '0.15rem' }}>2:47 PM</div>
+                <div style={{ fontSize: '0.7rem', color: '#91919a', fontFamily: 'Menlo, Monaco, monospace', paddingTop: '0.15rem' }}>2:47 PM</div>
                 <div style={{ color: '#a1a1aa', fontSize: '0.95rem', lineHeight: 1.7 }}>
                   Sarah closes the tab without submitting. ReCapture captures the lead instantly. Front desk SMS fires. Marissa is queued.
                 </div>
@@ -207,7 +207,7 @@ export default function ForMedSpas() {
                 </div>
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: '60px 1fr', gap: '0.75rem', marginBottom: '1.25rem' }}>
-                <div style={{ fontSize: '0.7rem', color: '#666', fontFamily: 'Menlo, Monaco, monospace', paddingTop: '0.15rem' }}>2:50 PM</div>
+                <div style={{ fontSize: '0.7rem', color: '#91919a', fontFamily: 'Menlo, Monaco, monospace', paddingTop: '0.15rem' }}>2:50 PM</div>
                 <div style={{ color: '#a1a1aa', fontSize: '0.95rem', lineHeight: 1.7 }}>
                   Sarah confirms Tuesday at 4:00 PM. Marissa logs the appointment, sends a confirmation text, and updates the dashboard.
                 </div>
@@ -221,7 +221,7 @@ export default function ForMedSpas() {
             </div>
           </div>
 
-          <p style={{ color: '#666', fontSize: '0.85rem', lineHeight: 1.6, marginTop: '1rem', fontStyle: 'italic', textAlign: 'center' }}>
+          <p style={{ color: '#91919a', fontSize: '0.85rem', lineHeight: 1.6, marginTop: '1rem', fontStyle: 'italic', textAlign: 'center' }}>
             No form migration. No platform replacement. Drop the script tag, configure your services and call hours, and the recovery layer activates on top of every contact form on your site.
           </p>
         </section>

@@ -24,7 +24,7 @@
   letter-spacing: 0.16em;
   text-transform: uppercase;
   font-weight: 700;
-  color: #5f5f5f;
+  color: #91919a;
 }
 
 .bs-field {
@@ -39,7 +39,7 @@
 
 .bs-label {
   font-size: 0.85rem;
-  color: #7a7a7a;
+  color: #9c9ca4;
   transition: color .3s ease;
 }
 .bs-field.is-filled .bs-label,
@@ -91,7 +91,7 @@
   border: 1px solid rgba(255,255,255,0.07);
   font-size: 0.82rem;
   font-weight: 600;
-  color: #5f5f5f;
+  color: #91919a;
 }
 
 .bs-verdict {

@@ -203,7 +203,7 @@ export function PipelineBands() {
   const bands = [
     { label: 'Hot', color: '#ef4444', value: '$52,000', pct: 55, count: '9 inquiries' },
     { label: 'Warm', color: '#f59e0b', value: '$28,000', pct: 30, count: '14 inquiries' },
-    { label: 'Cool', color: '#6b7280', value: '$14,000', pct: 15, count: '24 inquiries' },
+    { label: 'Cool', color: '#9c9ca4', value: '$14,000', pct: 15, count: '24 inquiries' },
   ]
   return (
     <div className="tv-frame" ref={ref}>

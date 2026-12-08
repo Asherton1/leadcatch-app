@@ -66,7 +66,7 @@
   margin: 0 0 1.25rem;
 }
 .faq-hero-headline-primary { color: #fff; }
-.faq-hero-headline-muted { color: #555; }
+.faq-hero-headline-muted { color: #85858d; }
 .faq-hero-sub {
   font-size: 1.0625rem;
   color: #888;
@@ -106,7 +106,7 @@
   cursor: pointer;
   text-align: left;
   padding: 0.6rem 0.85rem;
-  color: #777;
+  color: #9c9ca4;
   font-family: inherit;
   font-size: 0.9rem;
   font-weight: 500;
@@ -125,7 +125,7 @@
 .faq-rail-count {
   font-size: 0.72rem;
   font-weight: 600;
-  color: #555;
+  color: #85858d;
   flex-shrink: 0;
   font-variant-numeric: tabular-nums;
 }
@@ -398,7 +398,7 @@
 .faq-search-icon {
   position: absolute;
   left: 1rem;
-  color: #666;
+  color: #91919a;
   display: inline-flex;
   pointer-events: none;
 }
@@ -415,7 +415,7 @@
   outline: none;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
-.faq-search input::placeholder { color: #666; }
+.faq-search input::placeholder { color: #91919a; }
 .faq-search input:focus {
   border-color: rgba(255,107,53,0.5);
   box-shadow: 0 0 0 3px rgba(255,107,53,0.12);
@@ -436,7 +436,7 @@
 .faq-search-hint {
   position: absolute;
   right: 0.9rem;
-  color: #555;
+  color: #85858d;
   font-size: 0.8rem;
   font-weight: 600;
   border: 1px solid #2a2a2a;
@@ -671,7 +671,7 @@
   border: 1px solid rgba(255,255,255,0.1) !important;
   border-radius: 4px !important;
   padding: 0.1rem 0.38rem !important;
-  color: #5f5f5f !important;
+  color: #91919a !important;
 }
 
 /* Category headings get the rule mark used sitewide */
@@ -724,7 +724,7 @@
 /* Category rail: sticky, quiet, orange only where you are */
 .faq-nav a, .faq-side a, .faq-cats button {
   font-size: 0.82rem !important;
-  color: #6b6b6b !important;
+  color: #9c9ca4 !important;
   border-left: 2px solid transparent;
   padding-left: 0.85rem !important;
   transition: color .22s ease, border-color .22s ease;

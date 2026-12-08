@@ -70,7 +70,7 @@ export default function BAAPage() {
             { label: 'PHI Sales', value: 'Never', color: '#ff6b35', span: false },
           ].map((item, i) => (
             <div key={i} style={{ padding: '1.25rem 1.5rem', borderRight: '1px solid #1e1e1e', borderBottom: '1px solid #1e1e1e', gridColumn: item.span ? '1 / -1' : 'auto', textAlign: item.span ? 'center' as const : 'left' as const }}>
-              <div style={{ fontSize: '0.6rem', color: '#555', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 700, marginBottom: '0.4rem' }}>{item.label}</div>
+              <div style={{ fontSize: '0.6rem', color: '#85858d', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 700, marginBottom: '0.4rem' }}>{item.label}</div>
               <div style={{ fontSize: '0.875rem', color: item.color, fontWeight: 500, lineHeight: 1.4 }}>{item.value}</div>
             </div>
           ))}

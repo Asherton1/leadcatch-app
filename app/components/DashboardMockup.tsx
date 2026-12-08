@@ -137,7 +137,7 @@ export default function DashboardMockup({ abandoned, revenueAtRisk, recovered, r
             <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#333' }} />
             <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#333' }} />
           </div>
-          <span style={{ fontSize: '0.7rem', color: '#555', marginLeft: '0.5rem', fontWeight: 500 }}>ReCapture Dashboard</span>
+          <span style={{ fontSize: '0.7rem', color: '#85858d', marginLeft: '0.5rem', fontWeight: 500 }}>ReCapture Dashboard</span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
           <div style={{ width: 7, height: 7, borderRadius: '50%', background: '#ff6b35', boxShadow: '0 0 8px rgba(255,107,53,0.6)', animation: 'status-pulse-live 1.6s ease-in-out infinite' }} />
@@ -148,19 +148,19 @@ export default function DashboardMockup({ abandoned, revenueAtRisk, recovered, r
       {/* Stats, animated counters */}
       <div className="dashboard-stats-row" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', background: '#0d0d0d' }}>
         <div className="dashboard-stats-cell" style={{ padding: '1.25rem 1rem', borderRight: '1px solid #141414', borderBottom: '1px solid #1a1a1a' }}>
-          <div className="dm-stat-label" style={{ fontSize: '0.55rem', color: '#555', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600, marginBottom: '0.4rem' }}>Abandoned</div>
+          <div className="dm-stat-label" style={{ fontSize: '0.55rem', color: '#85858d', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600, marginBottom: '0.4rem' }}>Abandoned</div>
           <div className="dashboard-stat-value" style={{ fontSize: '1.5rem', fontWeight: 800, color: '#fff', fontVariantNumeric: 'tabular-nums' }}>{animAbandoned}</div>
         </div>
         <div className="dashboard-stats-cell" style={{ padding: '1.25rem 1rem', borderRight: '1px solid #141414', borderBottom: '1px solid #1a1a1a' }}>
-          <div className="dm-stat-label" style={{ fontSize: '0.55rem', color: '#555', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600, marginBottom: '0.4rem' }}>Revenue at Risk</div>
+          <div className="dm-stat-label" style={{ fontSize: '0.55rem', color: '#85858d', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600, marginBottom: '0.4rem' }}>Revenue at Risk</div>
           <div className="dashboard-stat-value" style={{ fontSize: '1.5rem', fontWeight: 800, color: '#ff6b35', fontVariantNumeric: 'tabular-nums' }}>{fmt(animRevenueAtRisk)}</div>
         </div>
         <div className="dashboard-stats-cell" style={{ padding: '1.25rem 1rem', borderRight: '1px solid #141414', borderBottom: '1px solid #1a1a1a' }}>
-          <div className="dm-stat-label" style={{ fontSize: '0.55rem', color: '#555', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600, marginBottom: '0.4rem' }}>Recovered</div>
+          <div className="dm-stat-label" style={{ fontSize: '0.55rem', color: '#85858d', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600, marginBottom: '0.4rem' }}>Recovered</div>
           <div className="dashboard-stat-value" style={{ fontSize: '1.5rem', fontWeight: 800, color: '#10b981', fontVariantNumeric: 'tabular-nums' }}>{animRecovered}</div>
         </div>
         <div className="dashboard-stats-cell" style={{ padding: '1.25rem 1rem', borderBottom: '1px solid #1a1a1a' }}>
-          <div className="dm-stat-label" style={{ fontSize: '0.55rem', color: '#555', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600, marginBottom: '0.4rem' }}>Revenue Saved</div>
+          <div className="dm-stat-label" style={{ fontSize: '0.55rem', color: '#85858d', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600, marginBottom: '0.4rem' }}>Revenue Saved</div>
           <div className="dashboard-stat-value" style={{ fontSize: '1.5rem', fontWeight: 800, color: '#10b981', fontVariantNumeric: 'tabular-nums' }}>{fmt(animRecoveredRevenue)}</div>
         </div>
       </div>
@@ -168,16 +168,16 @@ export default function DashboardMockup({ abandoned, revenueAtRisk, recovered, r
       {/* Lead rows */}
       <div style={{ background: '#0d0d0d' }}>
         <div style={{ padding: '0.75rem 1.25rem', borderBottom: '1px solid #141414', display: 'flex', justifyContent: 'space-between' }}>
-          <span className="dm-section" style={{ fontSize: '0.6rem', color: '#555', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600 }}>Recent Abandoned Leads</span>
+          <span className="dm-section" style={{ fontSize: '0.6rem', color: '#85858d', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600 }}>Recent Abandoned Leads</span>
           <span className="dm-period" style={{ fontSize: '0.55rem', color: '#333' }}>This month</span>
         </div>
 
         {/* Column headers, hidden on mobile */}
         <div className="dashboard-lead-headers" style={{ display: 'grid', gridTemplateColumns: '2fr 2fr 1.5fr 1fr', padding: '0.5rem 1.25rem', borderBottom: '1px solid #111' }}>
-          <span style={{ fontSize: '0.55rem', color: '#444', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 600 }}>Contact</span>
-          <span style={{ fontSize: '0.55rem', color: '#444', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 600 }}>Service</span>
-          <span style={{ fontSize: '0.55rem', color: '#444', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 600 }}>Value</span>
-          <span style={{ fontSize: '0.55rem', color: '#444', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 600, textAlign: 'right' }}>Status</span>
+          <span style={{ fontSize: '0.55rem', color: '#85858d', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 600 }}>Contact</span>
+          <span style={{ fontSize: '0.55rem', color: '#85858d', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 600 }}>Service</span>
+          <span style={{ fontSize: '0.55rem', color: '#85858d', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 600 }}>Value</span>
+          <span style={{ fontSize: '0.55rem', color: '#85858d', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 600, textAlign: 'right' }}>Status</span>
         </div>
 
         {leads.map((lead, i) => (
@@ -197,7 +197,7 @@ export default function DashboardMockup({ abandoned, revenueAtRisk, recovered, r
               <div style={{ width: 28, height: 28, borderRadius: '50%', background: 'linear-gradient(135deg, #ff6b35, #e85d2c)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.6rem', fontWeight: 700, color: '#fff', flexShrink: 0 }}>{lead.initials}</div>
               <div>
                 <div style={{ fontSize: '0.75rem', fontWeight: 600, color: '#fff' }}>{lead.name}</div>
-                <div className="dm-email" style={{ fontSize: '0.6rem', color: '#444' }}>{lead.email}</div>
+                <div className="dm-email" style={{ fontSize: '0.6rem', color: '#85858d' }}>{lead.email}</div>
               </div>
             </div>
             <div className="lead-service" style={{ fontSize: '0.75rem', color: '#888' }}>{lead.service}</div>

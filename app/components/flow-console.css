@@ -35,7 +35,7 @@
   text-transform: uppercase;
   color: #ff6b35;
 }
-.fc-head-r { color: #5e5e66; }
+.fc-head-r { color: #91919a; }
 
 .fc-head-l::before,
 .fc-head-r::before {
@@ -76,7 +76,7 @@
   font-family: var(--font-geist-mono), ui-monospace, monospace;
   font-size: 0.6875rem;
   letter-spacing: 0.12em;
-  color: #5e5e66;
+  color: #91919a;
   margin-bottom: 1rem;
   transition: color .45s ease;
 }
@@ -153,7 +153,7 @@
   margin-top: 1rem;
   font-size: 0.875rem;
   line-height: 1.6;
-  color: #6f6f78;
+  color: #9c9ca4;
 }
 
 /* ---------- the filled card ---------- */
@@ -213,7 +213,7 @@
   border-bottom: 1px solid rgba(255, 255, 255, 0.05);
 }
 .fc-row:last-child { border-bottom: 0; }
-.fc-row span:first-child { color: #6f6f78; }
+.fc-row span:first-child { color: #9c9ca4; }
 .fc-row span:last-child { color: #fff; text-align: right; }
 
 /* score */
@@ -255,7 +255,7 @@
   justify-content: space-between;
   align-items: center;
   font-size: 0.875rem;
-  color: #6f6f78;
+  color: #9c9ca4;
   padding: 0.5rem 0;
 }
 .fc-chan.on { color: #fff; }
@@ -403,7 +403,7 @@
     font-family: var(--font-geist-mono), ui-monospace, monospace;
     font-size: 0.6875rem;
     letter-spacing: 0.04em;
-    color: #5e5e66;
+    color: #91919a;
     transition: color .45s ease;
     white-space: nowrap;
   }

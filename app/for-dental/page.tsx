@@ -127,14 +127,14 @@ export default function ForDental() {
               <div style={{ fontSize: 'clamp(4rem, 10vw, 7rem)', fontWeight: 800, color: '#ff6b35', letterSpacing: '-0.04em', lineHeight: 0.9, marginBottom: '1rem' }}>
                 32%
               </div>
-              <div style={{ fontSize: '0.85rem', color: '#666', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 600 }}>
+              <div style={{ fontSize: '0.85rem', color: '#91919a', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 600 }}>
                 Of dental calls unanswered (Arini, 2025)
               </div>
               <div style={{ height: '1px', background: '#1a1a1a', margin: '2rem 0' }} />
               <div style={{ fontSize: 'clamp(2.5rem, 5vw, 3.5rem)', fontWeight: 800, color: '#fff', letterSpacing: '-0.03em', lineHeight: 0.9, marginBottom: '0.75rem' }}>
                 44%
               </div>
-              <div style={{ fontSize: '0.85rem', color: '#666', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 600 }}>
+              <div style={{ fontSize: '0.85rem', color: '#91919a', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 600 }}>
                 Avg appointment confirmation rate
               </div>
             </div>
@@ -145,7 +145,7 @@ export default function ForDental() {
               <p>
                 Realistic recovery rates for tracked partial submissions sit between <strong style={{ color: '#fff' }}>8% and 22%</strong> depending on follow-up speed. For a practice generating 100 form starts per month, that's <strong style={{ color: '#fff' }}>8 to 22 additional patients monthly</strong>, patients who already showed buying intent and would otherwise be invisible.
               </p>
-              <p style={{ fontSize: '0.75rem', color: '#555', marginTop: '1.5rem', fontStyle: 'italic' }}>
+              <p style={{ fontSize: '0.75rem', color: '#85858d', marginTop: '1.5rem', fontStyle: 'italic' }}>
                 Sources: Henry Schein One 2024 Industry Report; Arini AI Receptionist 2025 dental call analytics.
               </p>
             </div>
@@ -176,7 +176,7 @@ export default function ForDental() {
           {/* The Marissa scene, editorial chat transcript */}
           <div style={{ background: '#0f0f0f', border: '1px solid #1a1a1a', borderRadius: '12px', overflow: 'hidden' }}>
             <div style={{ padding: '0.875rem 1.25rem', borderBottom: '1px solid #1a1a1a', display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: '#0a0a0a' }}>
-              <div style={{ fontSize: '0.7rem', color: '#666', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 600 }}>
+              <div style={{ fontSize: '0.7rem', color: '#91919a', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 600 }}>
                 Recovery scene · 3 min 18 sec
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
@@ -187,13 +187,13 @@ export default function ForDental() {
 
             <div style={{ padding: '1.5rem' }}>
               <div style={{ display: 'grid', gridTemplateColumns: '60px 1fr', gap: '0.75rem', marginBottom: '1.25rem' }}>
-                <div style={{ fontSize: '0.7rem', color: '#666', fontFamily: 'Menlo, Monaco, monospace', paddingTop: '0.15rem' }}>3:14 PM</div>
+                <div style={{ fontSize: '0.7rem', color: '#91919a', fontFamily: 'Menlo, Monaco, monospace', paddingTop: '0.15rem' }}>3:14 PM</div>
                 <div style={{ color: '#a1a1aa', fontSize: '0.95rem', lineHeight: 1.7 }}>
                   Daniel lands on Bright Smiles Dental's cosmetic consultation page. Types &ldquo;Daniel&rdquo; into the name field. Types his phone number. Closes the tab to grab a meeting.
                 </div>
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: '60px 1fr', gap: '0.75rem', marginBottom: '1.25rem' }}>
-                <div style={{ fontSize: '0.7rem', color: '#666', fontFamily: 'Menlo, Monaco, monospace', paddingTop: '0.15rem' }}>3:14 PM</div>
+                <div style={{ fontSize: '0.7rem', color: '#91919a', fontFamily: 'Menlo, Monaco, monospace', paddingTop: '0.15rem' }}>3:14 PM</div>
                 <div style={{ color: '#a1a1aa', fontSize: '0.95rem', lineHeight: 1.7 }}>
                   Front desk SMS fires automatically. Marissa is queued for callback in five minutes.
                 </div>
@@ -208,7 +208,7 @@ export default function ForDental() {
                 </div>
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: '60px 1fr', gap: '0.75rem', marginBottom: '1.25rem' }}>
-                <div style={{ fontSize: '0.7rem', color: '#666', fontFamily: 'Menlo, Monaco, monospace', paddingTop: '0.15rem' }}>3:21 PM</div>
+                <div style={{ fontSize: '0.7rem', color: '#91919a', fontFamily: 'Menlo, Monaco, monospace', paddingTop: '0.15rem' }}>3:21 PM</div>
                 <div style={{ color: '#a1a1aa', fontSize: '0.95rem', lineHeight: 1.7 }}>
                   Daniel confirms a Thursday morning appointment. Marissa logs the booking and sends confirmation text.
                 </div>
@@ -222,7 +222,7 @@ export default function ForDental() {
             </div>
           </div>
 
-          <p style={{ color: '#666', fontSize: '0.85rem', lineHeight: 1.6, marginTop: '1rem', fontStyle: 'italic', textAlign: 'center' }}>
+          <p style={{ color: '#91919a', fontSize: '0.85rem', lineHeight: 1.6, marginTop: '1rem', fontStyle: 'italic', textAlign: 'center' }}>
             No form migration. No platform replacement. Drop the script tag, configure your services and call hours, and the recovery layer activates on top of every contact form on your site.
           </p>
         </section>

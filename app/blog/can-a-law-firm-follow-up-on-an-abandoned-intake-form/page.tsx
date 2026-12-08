@@ -77,7 +77,7 @@ export default function Post() {
           <h3 style={{ fontFamily: "'Inter', -apple-system, sans-serif", fontSize: '1.25rem', fontWeight: 400, color: '#fff', margin: '0 0 0.6rem 0', lineHeight: 1.35 }}>
             This is not legal advice.
           </h3>
-          <p style={{ fontSize: '0.9375rem', color: '#666', lineHeight: 1.7, margin: 0 }}>
+          <p style={{ fontSize: '0.9375rem', color: '#91919a', lineHeight: 1.7, margin: 0 }}>
             We build software. We are not a law firm, and nothing here is a substitute for your own counsel. What follows is the diligence we did before proposing a deployment to a Texas practice, written down so a firm can check our reasoning rather than take our word for it.
           </p>
         </div>

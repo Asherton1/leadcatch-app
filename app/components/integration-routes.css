@@ -42,13 +42,13 @@
   0%,100% { box-shadow: 0 0 0 0 rgba(255,107,53,0.55); }
   50%     { box-shadow: 0 0 0 6px rgba(255,107,53,0); }
 }
-.ir-card-time { margin-left: auto; color: #5f5f5f; letter-spacing: 0.06em; }
+.ir-card-time { margin-left: auto; color: #91919a; letter-spacing: 0.06em; }
 .ir-card-name { font-size: 1.15rem; font-weight: 700; color: #fff; letter-spacing: -0.02em; margin-bottom: 0.35rem; }
-.ir-card-meta { font-size: 0.76rem; color: #7a7a7a; line-height: 1.55; }
+.ir-card-meta { font-size: 0.76rem; color: #9c9ca4; line-height: 1.55; }
 
 .ir-arrival-note {
   font-size: 0.85rem;
-  color: #7a7a7a;
+  color: #9c9ca4;
   text-align: center;
   margin: 1.1rem 0 0;
   max-width: 46ch;
@@ -115,7 +115,7 @@
   letter-spacing: 0.19em;
   text-transform: uppercase;
   font-weight: 700;
-  color: #6b6b6b;
+  color: #9c9ca4;
   transition: color .25s ease;
 }
 .ir-active .ir-dest-label, .ir-dest:hover .ir-dest-label { color: #ff6b35; }
@@ -127,7 +127,7 @@
   line-height: 1.32;
   flex: 1;
 }
-.ir-dest-count { font-size: 0.68rem; color: #5f5f5f; font-weight: 600; }
+.ir-dest-count { font-size: 0.68rem; color: #91919a; font-weight: 600; }
 .ir-dest-count b { color: #a1a1aa; font-weight: 800; }
 .ir-active .ir-dest-count b { color: #ff6b35; }
 
@@ -167,7 +167,7 @@
 .ir-item-coming { opacity: 0.5; }
 .ir-item-top { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; margin-bottom: 0.35rem; }
 .ir-item-name { font-size: 0.85rem; font-weight: 700; color: #fff; }
-.ir-item-desc { font-size: 0.75rem; line-height: 1.6; color: #7a7a7a; margin: 0; }
+.ir-item-desc { font-size: 0.75rem; line-height: 1.6; color: #9c9ca4; margin: 0; }
 
 .ir-badge {
   font-size: 0.54rem; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase;
@@ -176,7 +176,7 @@
 .ir-badge-live    { color: #ff6b35; background: rgba(255, 107, 53,0.1);  border-color: rgba(255, 107, 53,0.22); }
 .ir-badge-webhook { color: #ff6b35; background: rgba(255,107,53,0.1); border-color: rgba(255,107,53,0.22); }
 .ir-badge-beta    { color: #f59e0b; background: rgba(245,158,11,0.1); border-color: rgba(245,158,11,0.25); }
-.ir-badge-coming  { color: #555;    border-color: #2e2e2e; }
+.ir-badge-coming  { color: #85858d;    border-color: #2e2e2e; }
 
 /* ══ 5. Extras ═════════════════════════════════════════════════ */
 .ir-extras {
@@ -188,12 +188,12 @@
 }
 .ir-extras-head {
   font-size: 0.62rem; letter-spacing: 0.19em; text-transform: uppercase;
-  font-weight: 700; color: #6b6b6b; margin-bottom: 1.1rem;
+  font-weight: 700; color: #9c9ca4; margin-bottom: 1.1rem;
 }
 .ir-extras-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1.25rem; }
 .ir-extra { display: flex; flex-direction: column; gap: 0.28rem; }
 .ir-extra-name { font-size: 0.86rem; font-weight: 700; color: #fff; }
-.ir-extra-desc { font-size: 0.76rem; line-height: 1.6; color: #7a7a7a; }
+.ir-extra-desc { font-size: 0.76rem; line-height: 1.6; color: #9c9ca4; }
 
 @media (max-width: 860px) {
   .ir { padding: 0 1.25rem; }

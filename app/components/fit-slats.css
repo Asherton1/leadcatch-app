@@ -42,7 +42,7 @@
   font-size: 0.625rem;
   font-weight: 700;
   letter-spacing: 0.14em;
-  color: #3f3f46;
+  color: #85858d;
   transition: color .25s ease;
 }
 .fit-row.is-open .fit-n,
@@ -103,7 +103,7 @@
   margin: 0;
   font-size: 0.9375rem;
   line-height: 1.65;
-  color: #74747c;
+  color: #9c9ca4;
 }
 
 @media (max-width: 760px) {

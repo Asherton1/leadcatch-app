@@ -35,7 +35,7 @@
   margin: 0 0 1.25rem;
 }
 
-.pm2 .pm2-muted { color: #51515a; }
+.pm2 .pm2-muted { color: #85858d; }
 
 /* ---------------- hero ---------------- */
 
@@ -104,7 +104,7 @@
   margin: 0;
   font-size: 0.875rem;
   line-height: 1.55;
-  color: #74747c;
+  color: #9c9ca4;
   max-width: 20ch;
 }
 
@@ -187,7 +187,7 @@
   margin: 1.5rem 0 0;
   font-size: 0.9375rem;
   line-height: 1.65;
-  color: #6f6f78;
+  color: #9c9ca4;
   max-width: 54ch;
 }
 
@@ -211,7 +211,7 @@
 /* The things he does not do are set the same way but struck through,
    which says it faster than a paragraph does. */
 .pm2 .pm2-set-no span {
-  color: #5e5e66;
+  color: #91919a;
   text-decoration: line-through;
   text-decoration-color: rgba(255, 107, 53, 0.45);
   text-decoration-thickness: 1px;
@@ -251,7 +251,7 @@
 .pm2 .pm2-cta-sub {
   font-size: 1.0625rem;
   line-height: 1.7;
-  color: #74747c;
+  color: #9c9ca4;
   margin: 0 0 2.5rem;
   max-width: 48ch;
 }

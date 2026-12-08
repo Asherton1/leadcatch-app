@@ -31,14 +31,14 @@
   letter-spacing: -0.018em;
   line-height: 1.35;
 }
-.cf-panel-dead .cf-panel-main { color: #5f5f5f; }
+.cf-panel-dead .cf-panel-main { color: #91919a; }
 .cf-panel-lit .cf-panel-main { color: #ff6b35; }
 .cf-panel-sub {
   font-size: 0.82rem;
   line-height: 1.7;
   color: #8b8b8b;
 }
-.cf-panel-dead .cf-panel-sub { color: #4f4f4f; }
+.cf-panel-dead .cf-panel-sub { color: #85858d; }
 
 /* Week block sits inside the same flow */
 .cf-week {
@@ -100,7 +100,7 @@
 .cf-week-note {
   font-size: 0.8rem;
   line-height: 1.7;
-  color: #6b6b6b;
+  color: #9c9ca4;
   margin: 1.5rem 0 0;
   max-width: 56ch;
 }
@@ -325,7 +325,7 @@
   letter-spacing: 0.16em;
   text-transform: uppercase;
   font-weight: 700;
-  color: #6b6b6b;
+  color: #9c9ca4;
 }
 .cf-sms-bubble {
   margin: 1.1rem;
@@ -346,7 +346,7 @@
 .cf-sms-bubble em {
   display: block;
   font-style: normal;
-  color: #6b6b6b;
+  color: #9c9ca4;
   font-size: 0.76rem;
   margin-top: 0.5rem;
 }
@@ -363,7 +363,7 @@
   padding: 0.35rem 0;
   font-size: 0.78rem;
 }
-.cf-mail-row span:first-child { color: #5f5f5f; }
+.cf-mail-row span:first-child { color: #91919a; }
 .cf-mail-row span:last-child { color: #c4c4c8; text-align: right; }
 .cf-mail-body {
   margin: 0;

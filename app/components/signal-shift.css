@@ -22,7 +22,7 @@
   letter-spacing: 0.14em;
   text-transform: uppercase;
   font-weight: 700;
-  color: #5f5f5f;
+  color: #91919a;
 }
 
 .ss-tag {
@@ -33,7 +33,7 @@
   padding: 0.2rem 0.5rem;
   border-radius: 3px;
   border: 1px solid rgba(255,255,255,0.12);
-  color: #6b6b6b;
+  color: #9c9ca4;
   white-space: nowrap;
   transition: color .5s ease, border-color .5s ease, background .5s ease;
 }
@@ -58,7 +58,7 @@
   letter-spacing: 0.14em;
   text-transform: uppercase;
   font-weight: 700;
-  color: #5f5f5f;
+  color: #91919a;
   white-space: nowrap;
 }
 .ss-row-head { padding-top: 0.7rem; padding-bottom: 0.7rem; }
@@ -70,7 +70,7 @@
   font-feature-settings: 'tnum' 1;
   font-size: 1.15rem;
   font-weight: 800;
-  color: #6b6b6b;
+  color: #9c9ca4;
   letter-spacing: -0.03em;
   transition: color .6s ease, transform .6s cubic-bezier(0.34,1.4,0.64,1);
 }
@@ -106,7 +106,7 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
   font-weight: 700;
-  color: #6b6b6b;
+  color: #9c9ca4;
 }
 
 .ss-foot {
@@ -121,7 +121,7 @@
   right: 1.1rem;
   font-size: 0.8rem;
   line-height: 1.65;
-  color: #7a7a7a;
+  color: #9c9ca4;
   transition: opacity .5s ease, transform .5s ease;
 }
 .ss-foot-note.is-hidden { opacity: 0; transform: translateY(-6px); }
@@ -131,7 +131,7 @@
 .ss-caption {
   font-size: 0.86rem;
   line-height: 1.8;
-  color: #7a7a7a;
+  color: #9c9ca4;
   max-width: 62ch;
   margin: 1.4rem auto 0;
   text-align: center;

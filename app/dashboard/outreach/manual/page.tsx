@@ -601,7 +601,7 @@ Available merge tags: {firstName}, {company}, {vertical}, {city}`}
 
           {viewMode === 'calendar' ? (
             loading ? (
-              <div style={{ color: '#666', padding: '2rem 0' }}>Loading queue...</div>
+              <div style={{ color: '#91919a', padding: '2rem 0' }}>Loading queue...</div>
             ) : (
               <div className="outreach-calendar">
                 <div className="outreach-calendar-nav">
@@ -725,9 +725,9 @@ Available merge tags: {firstName}, {company}, {vertical}, {city}`}
               </div>
 
               {loading ? (
-                <div style={{ color: '#666', padding: '2rem 0' }}>Loading queue...</div>
+                <div style={{ color: '#91919a', padding: '2rem 0' }}>Loading queue...</div>
               ) : filtered.length === 0 ? (
-                <div style={{ color: '#666', padding: '2rem 0' }}>No prospects in this view yet.</div>
+                <div style={{ color: '#91919a', padding: '2rem 0' }}>No prospects in this view yet.</div>
               ) : (
                 <div style={{ overflowX: 'auto' }}>
                   <table className="outreach-table">
@@ -746,7 +746,7 @@ Available merge tags: {firstName}, {company}, {vertical}, {city}`}
                         <tr key={item.id}>
                           <td>
                             <div style={{ color: '#fff', fontWeight: 600 }}>{item.prospect_name}</div>
-                            <div style={{ color: '#666', fontSize: '0.75rem' }}>{item.prospect_email}</div>
+                            <div style={{ color: '#91919a', fontSize: '0.75rem' }}>{item.prospect_email}</div>
                           </td>
                           <td>{item.prospect_company || 'None'}</td>
                           <td style={{ color: '#888', fontSize: '0.75rem' }}>{item.vertical}</td>

@@ -63,7 +63,10 @@
      that costs no motion: the numerals read as the same family as the
      open tab, so the row looks like a set of controls with one
      selected even before anything moves. */
-  color: rgba(255, 107, 53, 0.45);
+  /* 0.45 composited to 2.21:1 at 9.9px, which is not readable. 0.85
+     clears 5.25:1, and the open tab is still obvious from the orange
+     left border, the indent, and the white bold name. */
+  color: rgba(255, 107, 53, 0.85);
   margin-bottom: 0.2rem;
   transition: color 0.2s ease;
 }
@@ -73,7 +76,7 @@
   font-size: 0.9375rem;
   font-weight: 600;
   line-height: 1.35;
-  color: #7c7c7c;
+  color: #9c9ca4;
   transition: color 0.2s ease;
 }
 
@@ -81,7 +84,7 @@
    rule for a light to travel. Desktop turns it on. */
 .fs-sweep { display: none; }
 
-.fs-tab:hover .fs-tab-n { color: rgba(255, 107, 53, 0.8); }
+.fs-tab:hover .fs-tab-n { color: #ff6b35; }
 .fs-tab:hover .fs-tab-name { color: #bdbdbd; }
 .fs-tab.is-on .fs-tab-n { color: #ff6b35; }
 .fs-tab.is-on .fs-tab-name { color: #fff; font-weight: 700; }
@@ -113,7 +116,7 @@
   margin: 0 0 1rem;
 }
 
-.fs-h-muted { color: #6b6b6b; }
+.fs-h-muted { color: #9c9ca4; }
 
 .fs-p {
   font-size: 1.0625rem;
@@ -129,7 +132,7 @@
   margin: 1.9rem 0 0;
   font-size: 0.875rem;
   line-height: 1.5;
-  color: #6f6f78;
+  color: #9c9ca4;
 }
 
 /* ---------- live visitors is a two-up ---------- */
@@ -306,7 +309,7 @@
 .fs-check-why {
   font-size: 0.8125rem;
   line-height: 1.45;
-  color: #6f6f78;
+  color: #9c9ca4;
 }
 
 @media (max-width: 760px) {

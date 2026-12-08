@@ -96,7 +96,7 @@ export default function Post() {
         <div className="blog-visual-card" style={{ background: 'linear-gradient(135deg, #111 0%, #1a1a1a 100%)', border: '1px solid #1e1e1e', borderRadius: '12px', padding: '2.5rem', margin: '2.5rem 0', textAlign: 'center' }}>
           <p style={{ fontSize: '4rem', fontWeight: 800, color: '#ff6b35', margin: '0 0 0.5rem 0', lineHeight: 1 }}>60–80%</p>
           <p style={{ fontSize: '1rem', color: '#888', margin: 0 }}>of people who start a form never finish it</p>
-          <p style={{ fontSize: '0.85rem', color: '#555', margin: '0.75rem 0 0 0' }}>Source: Formisimo, Zuko Analytics, Baymard Institute</p>
+          <p style={{ fontSize: '0.85rem', color: '#85858d', margin: '0.75rem 0 0 0' }}>Source: Formisimo, Zuko Analytics, Baymard Institute</p>
         </div>
 
         <h2>The gap nobody is measuring</h2>
@@ -129,15 +129,15 @@ export default function Post() {
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '1.5rem', textAlign: 'center' }}>
             <div>
               <p style={{ fontSize: '2.5rem', fontWeight: 800, color: '#fff', margin: '0 0 0.25rem 0' }}>300</p>
-              <p style={{ fontSize: '0.85rem', color: '#666', margin: 0 }}>viewed your form</p>
+              <p style={{ fontSize: '0.85rem', color: '#91919a', margin: 0 }}>viewed your form</p>
             </div>
             <div>
               <p style={{ fontSize: '2.5rem', fontWeight: 800, color: '#888', margin: '0 0 0.25rem 0' }}>100+</p>
-              <p style={{ fontSize: '0.85rem', color: '#666', margin: 0 }}>started typing</p>
+              <p style={{ fontSize: '0.85rem', color: '#91919a', margin: 0 }}>started typing</p>
             </div>
             <div>
               <p style={{ fontSize: '2.5rem', fontWeight: 800, color: '#ff6b35', margin: '0 0 0.25rem 0' }}>40</p>
-              <p style={{ fontSize: '0.85rem', color: '#666', margin: 0 }}>actually submitted</p>
+              <p style={{ fontSize: '0.85rem', color: '#91919a', margin: 0 }}>actually submitted</p>
             </div>
           </div>
           <div style={{ borderTop: '1px solid #1e1e1e', marginTop: '1.5rem', paddingTop: '1rem' }}>
@@ -207,7 +207,7 @@ export default function Post() {
           <div style={{ width: 48, height: 48, borderRadius: '50%', background: '#1e1e1e', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.875rem', fontWeight: 700, color: '#ff6b35', flexShrink: 0 }}>AC</div>
           <div>
             <p style={{ margin: 0, fontWeight: 600, color: '#fff', fontSize: '0.9rem' }}>ReCapture Team</p>
-            <p style={{ margin: 0, color: '#666', fontSize: '0.8rem' }}>userecapture.com</p>
+            <p style={{ margin: 0, color: '#91919a', fontSize: '0.8rem' }}>userecapture.com</p>
           </div>
         </div>
 

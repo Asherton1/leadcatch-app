@@ -26,7 +26,7 @@
 .about-highlight { color: #ff6b35; }
 .about-hero-sub {
   font-size: 1.0625rem;
-  color: #777;
+  color: #9c9ca4;
   line-height: 1.8;
 }
 
@@ -93,7 +93,7 @@
   align-items: center;
   gap: 0.5rem;
   font-size: 0.875rem;
-  color: #555;
+  color: #85858d;
   margin-top: 1.25rem;
   font-weight: 500;
 }
@@ -135,7 +135,7 @@
 }
 .about-value p {
   font-size: 0.875rem;
-  color: #666;
+  color: #91919a;
   line-height: 1.7;
 }
 
@@ -154,7 +154,7 @@
 }
 .about-cta p {
   font-size: 1rem;
-  color: #666;
+  color: #91919a;
   margin-bottom: 2rem;
 }
 .about-cta-btn {
@@ -228,7 +228,7 @@
   text-align: center;
 }
 .about-hero-v2-headline-primary { color: #ffffff; }
-.about-hero-v2-headline-muted { color: #555555; }
+.about-hero-v2-headline-muted { color: #85858d; }
 .about-hero-v2-sub {
   font-family: 'Inter', sans-serif;
   font-size: 1.0625rem;

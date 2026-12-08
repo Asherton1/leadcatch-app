@@ -127,7 +127,7 @@ export default function Post() {
         <div style={{ position: 'relative', width: '100%', borderRadius: '12px', overflow: 'hidden', margin: '2rem 0 0.75rem', border: '1px solid rgba(255,255,255,0.07)' }}>
           <Image src="/blog-console-screenshot.webp" alt="The ReCapture agency console showing every client in one view" width={1600} height={900} style={{ width: '100%', height: 'auto', display: 'block' }} />
         </div>
-        <p style={{ fontSize: '0.82rem', color: '#666', marginTop: 0 }}>
+        <p style={{ fontSize: '0.82rem', color: '#91919a', marginTop: 0 }}>
           The console, with the alert expanded. Each waiting inquiry is tagged with the client it belongs to.
         </p>
 

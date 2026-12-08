@@ -60,7 +60,7 @@
 .audits-stat-label {
   font-size: 0.6875rem;
   font-weight: 600;
-  color: #636363;
+  color: #91919a;
   letter-spacing: 0.15em;
   text-transform: uppercase;
   margin: 0 0 0.875rem;
@@ -102,7 +102,7 @@
   border-radius: 0.75rem;
   padding: 2.5rem;
   text-align: center;
-  color: #636363;
+  color: #91919a;
   font-size: 0.9375rem;
 }
 
@@ -140,7 +140,7 @@
   padding: 0.875rem 1.25rem;
   font-size: 0.6875rem;
   font-weight: 600;
-  color: #636363;
+  color: #91919a;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
@@ -166,7 +166,7 @@
 
 .audits-td-strong { color: #ffffff; font-weight: 500; }
 .audits-td-mono { font-family: 'JetBrains Mono', monospace; font-size: 0.8125rem; color: #b0b0b0; }
-.audits-td-muted { color: #636363; font-size: 0.8125rem; }
+.audits-td-muted { color: #91919a; font-size: 0.8125rem; }
 .audits-td-right { text-align: right; }
 
 .audits-status-dot {
@@ -203,7 +203,7 @@
 .audits-timeline-time {
   flex-shrink: 0;
   width: 90px;
-  color: #636363;
+  color: #91919a;
   font-size: 0.75rem;
   padding-top: 0.1rem;
 }
@@ -219,7 +219,7 @@
 .audits-timeline-event { font-weight: 500; }
 
 .audits-timeline-sep {
-  color: #636363;
+  color: #91919a;
   margin: 0 0.5rem;
 }
 
@@ -231,7 +231,7 @@
   display: flex;
   gap: 1.5rem;
   flex-wrap: wrap;
-  color: #636363;
+  color: #91919a;
   font-size: 0.8125rem;
 }
 

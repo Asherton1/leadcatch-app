@@ -22,7 +22,7 @@
   font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase;
   font-weight: 700; color: #ff6b35; margin-bottom: 0.7rem;
 }
-.pf-badge-two { color: #5f5f5f; transition: color .6s ease; }
+.pf-badge-two { color: #91919a; transition: color .6s ease; }
 .pf-handoff .pf-badge-two { color: #ff6b35; }
 
 .pf-phase h3 {
@@ -62,12 +62,12 @@
 
 .pf-step-text { display: flex; flex-direction: column; gap: 0.15rem; }
 .pf-step-text b {
-  font-size: 0.83rem; font-weight: 700; color: #6b6b6b; letter-spacing: -0.01em;
+  font-size: 0.83rem; font-weight: 700; color: #9c9ca4; letter-spacing: -0.01em;
   transition: color .35s ease;
 }
 .pf-done .pf-step-text b { color: #fff; }
 .pf-step-text i {
-  font-style: normal; font-size: 0.79rem; line-height: 1.55; color: #6b6b6b;
+  font-style: normal; font-size: 0.79rem; line-height: 1.55; color: #9c9ca4;
   transition: color .35s ease;
 }
 .pf-done .pf-step-text i { color: #a1a1aa; }
@@ -106,7 +106,7 @@
 
 .pf-bridge-label {
   font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase;
-  font-weight: 600; color: #5f5f5f;
+  font-weight: 600; color: #91919a;
   padding-left: 1.5rem;
   opacity: 0; transition: opacity .6s ease .5s;
 }
@@ -133,7 +133,7 @@
   font-size: 0.95rem; font-weight: 800; color: #fff;
 }
 .pf-capture-dim .pf-capture-label,
-.pf-capture-dim .pf-capture-val { color: #6b6b6b; }
+.pf-capture-dim .pf-capture-val { color: #9c9ca4; }
 .pf-capture-hot .pf-capture-label { color: #ff6b35; }
 .pf-capture-hot .pf-capture-val { color: #ff6b35; }
 
@@ -149,7 +149,7 @@
 
 .pf-capture-note {
   font-size: 0.79rem !important; line-height: 1.7 !important;
-  color: #6b6b6b !important; margin: 0 !important;
+  color: #9c9ca4 !important; margin: 0 !important;
   opacity: 0; transition: opacity .6s ease 1.6s;
 }
 .pf-handoff .pf-capture-note { opacity: 1; }

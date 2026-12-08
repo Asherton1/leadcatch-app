@@ -16,7 +16,7 @@
   font-weight: 700;
   color: #ff6b35;
 }
-.sp-headcol-r { color: #5f5f5f; }
+.sp-headcol-r { color: #91919a; }
 
 /* Rows */
 .sp-step {
@@ -85,7 +85,7 @@
 .sp-empty-label {
   font-size: 0.86rem;
   line-height: 1.6;
-  color: #5f5f5f;
+  color: #91919a;
 }
 
 /* ── The lit state ─────────────────────────────────────────────── */
@@ -108,7 +108,7 @@
   letter-spacing: 0.16em;
   text-transform: uppercase;
   font-weight: 700;
-  color: #6b6b6b;
+  color: #9c9ca4;
   padding-bottom: 0.8rem;
   margin-bottom: 0.85rem;
   border-bottom: 1px solid rgba(255,255,255,0.06);
@@ -126,7 +126,7 @@
 
 .sp-rows { display: flex; flex-direction: column; gap: 0.52rem; }
 .sp-row { display: flex; justify-content: space-between; gap: 1rem; font-size: 0.82rem; }
-.sp-row span:first-child { color: #6b6b6b; }
+.sp-row span:first-child { color: #9c9ca4; }
 .sp-row span:last-child { color: #e4e4e7; font-weight: 500; text-align: right; }
 
 .sp-score { display: flex; align-items: baseline; gap: 0.6rem; margin-bottom: 1rem; }
@@ -138,7 +138,7 @@
   padding: 0.2rem 0.5rem; border-radius: 999px;
 }
 .sp-bars { display: flex; flex-direction: column; gap: 0.6rem; }
-.sp-bar { position: relative; font-size: 0.72rem; color: #6b6b6b; }
+.sp-bar { position: relative; font-size: 0.72rem; color: #9c9ca4; }
 .sp-bar span { display: block; margin-bottom: 0.3rem; }
 .sp-bar i {
   display: block; height: 3px; border-radius: 2px;
@@ -148,7 +148,7 @@
 .sp-chans { display: flex; flex-direction: column; gap: 0.5rem; }
 .sp-chan {
   display: flex; align-items: center; justify-content: space-between;
-  font-size: 0.82rem; color: #6b6b6b;
+  font-size: 0.82rem; color: #9c9ca4;
 }
 .sp-chan.on { color: #e4e4e7; }
 .sp-toggle {
@@ -166,7 +166,7 @@
 
 .sp-win { display: flex; flex-direction: column; gap: 0.4rem; }
 .sp-win-num { font-size: 2rem; font-weight: 800; color: #ff6b35; letter-spacing: -0.04em; line-height: 1; }
-.sp-win-label { font-size: 0.78rem; color: #6b6b6b; }
+.sp-win-label { font-size: 0.78rem; color: #9c9ca4; }
 
 .sp-foot {
   margin: 2rem 0 0;
@@ -443,7 +443,7 @@
   letter-spacing: 0.14em;
   text-transform: uppercase;
   font-weight: 700;
-  color: #4a4a4a;
+  color: #85858d;
 }
 .sp-mock-body {
   min-height: 74px;
@@ -456,7 +456,7 @@
 }
 .sp-mock-empty {
   font-size: 0.8rem;
-  color: #4a4a4a;
+  color: #85858d;
   letter-spacing: 0.02em;
 }
 .sp-mock-fade { animation: sp-fadeout 4s ease-in-out infinite; }
@@ -476,7 +476,7 @@
   border-bottom: 1px dashed rgba(255,255,255,0.07);
 }
 .sp-field { display: flex; align-items: baseline; gap: 0.6rem; font-size: 0.78rem; }
-.sp-field b { color: #4a4a4a; font-weight: 600; min-width: 42px; }
+.sp-field b { color: #85858d; font-weight: 600; min-width: 42px; }
 .sp-field i { color: #8b8b8b; font-style: normal; }
 .sp-typing { position: relative; }
 .sp-caret {
@@ -520,7 +520,7 @@
   letter-spacing: 0.15em;
   text-transform: uppercase;
   font-weight: 700;
-  color: #4a4a4a;
+  color: #85858d;
 }
 .ep-count {
   margin-left: auto;
@@ -560,7 +560,7 @@
   font-size: 0.62rem;
   letter-spacing: 0.09em;
   text-transform: uppercase;
-  color: #4a4a4a;
+  color: #85858d;
   font-weight: 600;
 }
 .ep-vs { width: 1px; height: 30px; background: rgba(255,255,255,0.08); }
@@ -568,7 +568,7 @@
 /* 02 — the form typing */
 .ep-form { display: flex; flex-direction: column; gap: 0.5rem; }
 .ep-field { display: flex; align-items: baseline; gap: 0.65rem; font-size: 0.8rem; }
-.ep-field b { color: #4a4a4a; font-weight: 600; min-width: 40px; }
+.ep-field b { color: #85858d; font-weight: 600; min-width: 40px; }
 .ep-field i { color: #a1a1aa; font-style: normal; min-height: 1.15em; }
 .ep-caret {
   display: inline-block;
@@ -582,7 +582,7 @@
 
 .ep-none {
   font-size: 0.76rem;
-  color: #4a4a4a;
+  color: #85858d;
   padding-top: 0.7rem;
   border-top: 1px dashed rgba(255,255,255,0.07);
 }
@@ -598,7 +598,7 @@
   transform: translateY(-6px);
 }
 .ep-gone .ep-none { transition: color .9s ease; }
-.ep-wiped .ep-none { color: #6b6b6b; }
+.ep-wiped .ep-none { color: #9c9ca4; }
 
 @media (max-width: 860px) {
   .ep-body { min-height: 84px; padding: 1rem; }

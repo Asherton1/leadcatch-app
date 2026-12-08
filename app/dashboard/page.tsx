@@ -133,7 +133,7 @@ const STATUS_OPTIONS: { value: LeadStatus; label: string; color: string }[] = [
   { value: 'open',      label: 'Open',      color: '#4a9eff' },
   { value: 'contacted', label: 'Contacted', color: '#f59e0b' },
   { value: 'converted', label: 'Converted', color: '#10b981' },
-  { value: 'lost',      label: 'Lost',      color: '#6b7280' },
+  { value: 'lost',      label: 'Lost',      color: '#9c9ca4' },
 ]
 
 function statusColor(status: string): string {
@@ -243,7 +243,7 @@ function scoreLead(lead: Lead, returnCount = 1): LeadScore {
 
   if (current >= 70) return { ...base, label: 'Hot', color: '#ef4444', bg: 'rgba(239,68,68,0.12)' }
   if (current >= 40) return { ...base, label: 'Warm', color: '#f59e0b', bg: 'rgba(245,158,11,0.12)' }
-  return { ...base, label: 'Cold', color: '#6b7280', bg: 'rgba(107,114,128,0.12)' }
+  return { ...base, label: 'Cold', color: '#9c9ca4', bg: 'rgba(107,114,128,0.12)' }
 }
 
 
@@ -284,7 +284,7 @@ function freshnessOf(iso: string): Freshness {
   if (mins < 5)  return { key: 'live',    label: 'Call now',      color: '#ef4444' }
   if (mins < 30) return { key: 'warm',    label: 'Still warm',    color: '#f59e0b' }
   if (mins < 120) return { key: 'cooling', label: 'Cooling',      color: '#a3a3a3' }
-  return { key: 'cold', label: 'Cold', color: '#6b7280' }
+  return { key: 'cold', label: 'Cold', color: '#9c9ca4' }
 }
 
 function hostOf(u: string | null): string {
@@ -1808,7 +1808,7 @@ export default function Dashboard() {
     const bands = [
       { key: 'hot',  label: 'Hot',  color: '#ef4444', min: 70, max: 101 },
       { key: 'warm', label: 'Warm', color: '#f59e0b', min: 50, max: 70 },
-      { key: 'cold', label: 'Cold', color: '#6b7280', min: 0,  max: 50 },
+      { key: 'cold', label: 'Cold', color: '#9c9ca4', min: 0,  max: 50 },
     ]
     const total = rows.reduce((sum, l) => sum + (l.estimated_value ?? 0), 0)
 
@@ -2834,7 +2834,7 @@ export default function Dashboard() {
                     {[
                       { label: 'Mobile', count: deviceBreak.mobile, color: '#ff6b35' },
                       { label: 'Desktop', count: deviceBreak.desktop, color: '#6366f1' },
-                      { label: 'Tablet', count: deviceBreak.tablet, color: '#6b7280' },
+                      { label: 'Tablet', count: deviceBreak.tablet, color: '#9c9ca4' },
                     ].filter(d => d.count > 0).map(d => {
                       const pct = Math.round((d.count / deviceBreak.total) * 100)
                       return (

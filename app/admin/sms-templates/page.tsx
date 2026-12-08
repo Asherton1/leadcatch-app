@@ -146,7 +146,7 @@ export default function SmsTemplatesAdminPage() {
           <InstantTemplateEditor />
           <div style={{ borderTop: '1px solid #1a1a1a', margin: '3.5rem 0 2rem', paddingTop: '2rem' }}>
             <div style={{ fontSize: '0.7rem', fontWeight: 700, color: '#888', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '0.5rem' }}>Marissa \u00b7 Voice Assistant Replies</div>
-            <div style={{ fontSize: '0.85rem', color: '#666', marginBottom: '1.5rem' }}>Outbound SMS sent during or after AI voice callbacks</div>
+            <div style={{ fontSize: '0.85rem', color: '#91919a', marginBottom: '1.5rem' }}>Outbound SMS sent during or after AI voice callbacks</div>
           </div>
           <div className="smst-tags-card">
             <div className="smst-tags-label">Available merge tags</div>

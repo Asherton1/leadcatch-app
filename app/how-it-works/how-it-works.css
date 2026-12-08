@@ -240,7 +240,7 @@
 }
 
 .hiw-abandon-text {
-  color: #666;
+  color: #91919a;
   font-size: 0.875rem;
 }
 
@@ -278,7 +278,7 @@
 
 .hiw-trigger p {
   font-size: 0.8125rem !important;
-  color: #666 !important;
+  color: #91919a !important;
   margin: 0;
 }
 
@@ -314,7 +314,7 @@
 
 .hiw-score p {
   font-size: 0.8125rem !important;
-  color: #666 !important;
+  color: #91919a !important;
   margin: 0;
 }
 
@@ -355,7 +355,7 @@
 
 .hiw-parallel-card p {
   font-size: 0.8125rem !important;
-  color: #666 !important;
+  color: #91919a !important;
   line-height: 1.6 !important;
 }
 
@@ -461,7 +461,7 @@
 
 .hiw-code-filename {
   margin-left: 8px;
-  color: #555;
+  color: #85858d;
   font-size: 0.75rem;
 }
 
@@ -476,7 +476,7 @@
 }
 
 .hiw-setup-compat {
-  color: #555;
+  color: #85858d;
   font-size: 0.8125rem;
   margin-top: 1.25rem;
 }
@@ -868,7 +868,7 @@
 .hiw-channel-control {
   font-family: 'Inter', sans-serif;
   font-size: 0.8125rem;
-  color: #666;
+  color: #91919a;
   font-weight: 500;
   margin: 0;
   letter-spacing: 0.005em;
@@ -1293,7 +1293,7 @@
   border-radius: 50%;
   background: #131313 !important;
   border: 1px solid rgba(255,255,255,0.1);
-  color: #5f5f5f !important;
+  color: #91919a !important;
   font-size: 0.82rem !important;
   font-weight: 800 !important;
   letter-spacing: 0.02em;

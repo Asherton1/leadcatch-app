@@ -163,7 +163,7 @@ function Card({ data, index }: { data: Takedown; index: number }) {
             border-radius: 50%;
             border: 1px solid #333;
             flex-shrink: 0;
-            color: #666;
+            color: #91919a;
             transition: transform 0.3s ease, border-color 0.3s ease, color 0.3s ease;
           }
           .td-icon-open {

@@ -24,7 +24,7 @@
   margin: 0 0 1.25rem;
 }
 
-.ab .ab-muted { color: #51515a; }
+.ab .ab-muted { color: #85858d; }
 
 /* One shared measure for every section, with room on the left for the
    thread to live in its own margin. */
@@ -96,7 +96,7 @@
 .ab .ab-founder-meta {
   font-size: 0.8125rem;
   line-height: 1.5;
-  color: #74747c;
+  color: #9c9ca4;
   margin: 0.2rem 0 0;
 }
 
@@ -189,7 +189,7 @@
   display: block;
   font-family: var(--font-geist-mono), ui-monospace, monospace;
   font-size: 0.6875rem;
-  color: #5e5e66;
+  color: #91919a;
   letter-spacing: 0.1em;
   margin-bottom: 1rem;
 }
@@ -226,7 +226,7 @@
 .ab .ab-cta-sub {
   font-size: 1.0625rem;
   line-height: 1.7;
-  color: #74747c;
+  color: #9c9ca4;
   margin: 0 0 2.5rem;
   max-width: 46ch;
 }

@@ -61,17 +61,17 @@ function SmsMockup() {
     <div style={{ background: '#0d0d0d', borderRadius: 10, padding: '1.5rem 1.25rem' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: '0.75rem' }}>
         <div style={{ width: 6, height: 6, borderRadius: '50%', background: '#ff6b35' }} />
-        <span style={{ fontSize: '0.7rem', color: '#666' }}>Text Message</span>
+        <span style={{ fontSize: '0.7rem', color: '#91919a' }}>Text Message</span>
         <span style={{ fontSize: '0.6875rem', color: '#8f8f93', marginLeft: 'auto' }}>Just now</span>
       </div>
       <div style={{ background: '#151515', borderRadius: 8, padding: '1.25rem' }}>
         <div style={{ fontSize: '0.7rem', color: '#ff6b35', fontWeight: 600, marginBottom: '0.75rem', letterSpacing: '0.05em' }}>ReCapture Lead Alert</div>
         <div style={{ display: 'flex', flexDirection: 'column' as const, gap: '0.35rem' }}>
-          <div style={{ fontSize: '0.75rem', color: '#bbb' }}><span style={{ color: '#555' }}>Name: </span>Sarah Martinez</div>
-          <div style={{ fontSize: '0.75rem', color: '#bbb' }}><span style={{ color: '#555' }}>Email: </span>sarah@gmail.com</div>
-          <div style={{ fontSize: '0.75rem', color: '#bbb' }}><span style={{ color: '#555' }}>Phone: </span>(214) 555-9876</div>
-          <div style={{ fontSize: '0.75rem', color: '#bbb' }}><span style={{ color: '#555' }}>Service: </span>Botox + Filler</div>
-          <div style={{ fontSize: '0.75rem', color: '#bbb' }}><span style={{ color: '#555' }}>Fields: </span>4/5</div>
+          <div style={{ fontSize: '0.75rem', color: '#bbb' }}><span style={{ color: '#85858d' }}>Name: </span>Sarah Martinez</div>
+          <div style={{ fontSize: '0.75rem', color: '#bbb' }}><span style={{ color: '#85858d' }}>Email: </span>sarah@gmail.com</div>
+          <div style={{ fontSize: '0.75rem', color: '#bbb' }}><span style={{ color: '#85858d' }}>Phone: </span>(214) 555-9876</div>
+          <div style={{ fontSize: '0.75rem', color: '#bbb' }}><span style={{ color: '#85858d' }}>Service: </span>Botox + Filler</div>
+          <div style={{ fontSize: '0.75rem', color: '#bbb' }}><span style={{ color: '#85858d' }}>Fields: </span>4/5</div>
         </div>
         <div style={{ marginTop: '0.75rem', paddingTop: '0.75rem', borderTop: '1px solid #1e1e1e', fontSize: '0.7rem', color: '#ff6b35', fontWeight: 600 }}>Form abandoned. Follow up now</div>
       </div>
@@ -84,7 +84,7 @@ function LeadScoringMockup() {
   const leads = [
     { name: 'Sarah Martinez', email: 'sarah@gmail.com', score: 82, label: 'Hot', color: '#ef4444', service: 'Botox + Filler', fields: '4/5', time: '0:38s' },
     { name: 'James Cooper', email: 'jcooper@yahoo.com', score: 55, label: 'Warm', color: '#f59e0b', service: 'Consultation', fields: '3/5', time: '0:22s' },
-    { name: 'Unknown', email: 'No contact info', score: 15, label: 'Cold', color: '#6b7280', service: 'None', fields: '1/5', time: '0:04s' },
+    { name: 'Unknown', email: 'No contact info', score: 15, label: 'Cold', color: '#9c9ca4', service: 'None', fields: '1/5', time: '0:04s' },
   ]
 
   return (

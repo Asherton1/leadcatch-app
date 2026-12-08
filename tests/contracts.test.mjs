@@ -491,3 +491,36 @@ test('no em dash in anything a visitor or a lead reads', () => {
   walk('app'); walk('lib')
   assert.deepEqual(offenders, [], `em dash in user-facing copy:\n  ${offenders.join('\n  ')}`)
 })
+
+// The site used to set small text in a family of dark greys on
+// near-black: #444 at 2.03:1, #555 at 2.66, #6b6b6b at 3.72. A live
+// audit of the home page alone found 29 failures. They are all one
+// problem, so the floor is enforced on the value, not per selector.
+//
+// #787878 is exactly 4.5:1 on #0a0a0a, so any neutral grey whose
+// channels average between 64 and 124 is text nobody can read. Below
+// 64 is dark text on a light surface, which is a different question.
+test('no small text sits in the unreadable grey band', () => {
+  const BAND = (hex) => {
+    let h = hex.replace('#', '')
+    if (h.length === 3) h = [...h].map((c) => c + c).join('')
+    if (h.length !== 6) return false
+    const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16))
+    if (Math.abs(r - g) > 24 || Math.abs(g - b) > 24) return false
+    const avg = (r + g + b) / 3
+    return avg >= 64 && avg <= 124
+  }
+  // --d-faint is display-only: it dresses headings at 44px and over,
+  // where 3:1 is the bar, and .dir-note was moved off it.
+  const EXEMPT = ['--d-faint']
+  const offenders = []
+
+  for (const { path, text } of sources(['.css', '.tsx'])) {
+    text.split('\n').forEach((line, i) => {
+      if (EXEMPT.some((e) => line.includes(e))) return
+      const m = line.match(/(?<![-\w])color:\s*'?(#[0-9a-fA-F]{3,6})/)
+      if (m && BAND(m[1])) offenders.push(`${path}:${i + 1}  ${m[1]}`)
+    })
+  }
+  assert.deepEqual(offenders, [], `text in the unreadable grey band:\n  ${offenders.join('\n  ')}`)
+})

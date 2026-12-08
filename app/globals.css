@@ -589,7 +589,7 @@ html { scrollbar-gutter: stable; }
   font-size: 0.63rem !important;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: #6b6b6b !important;
+  color: #9c9ca4 !important;
   font-weight: 700;
   margin: 0 0 0.4rem !important;
   padding: 0 !important;
@@ -633,7 +633,7 @@ html { scrollbar-gutter: stable; }
   font-weight: 800;
   letter-spacing: -0.04em;
   line-height: 1.08;
-  color: #4a4a4a;
+  color: #85858d;
   margin: 0 0 2.5rem;
 }
 .mf-lead-accent { color: #fff; }

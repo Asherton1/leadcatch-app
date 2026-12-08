@@ -40,7 +40,7 @@
   margin: 0 0 1.25rem;
 }
 
-.hiw2 .hiw2-muted { color: #51515a; }
+.hiw2 .hiw2-muted { color: #85858d; }
 
 /* ---------------- hero ---------------- */
 
@@ -128,7 +128,7 @@
   font-family: var(--font-geist-mono), ui-monospace, monospace;
   font-size: 0.6875rem;
   letter-spacing: 0.08em;
-  color: #5e5e66;
+  color: #91919a;
 }
 
 .hiw2 .hiw2-code code {
@@ -146,7 +146,7 @@
   margin: 1.5rem 0 0;
   font-size: 0.9375rem;
   line-height: 1.7;
-  color: #6f6f78;
+  color: #9c9ca4;
   max-width: 52ch;
 }
 
@@ -167,7 +167,7 @@
 .hiw2 .hiw2-cta-sub {
   font-size: 1.0625rem;
   line-height: 1.7;
-  color: #74747c;
+  color: #9c9ca4;
   margin: 0 0 2.5rem;
   max-width: 46ch;
 }

@@ -14,8 +14,8 @@
 
   --d-text:      #ffffff;
   --d-body:      #a0a0a0;   /* live --text-secondary */
-  --d-muted:     #555555;   /* live --text-tertiary */
-  --d-faint:     #55555e;
+  --d-muted:     #85858d;   /* live --text-tertiary, lifted to 5.33:1 */
+  --d-faint:     #61616a;   /* 3.23:1, display sizes only */
 
   --d-orange:    #ff6b35;
 
@@ -439,7 +439,9 @@
   margin: 0 auto;
   padding: var(--d-s4) var(--d-gutter) var(--d-s6);
   font-size: 0.8125rem;
-  color: var(--d-faint);
+  /* 13px, so it needs 4.5:1. --d-faint is a display
+     colour and only clears 3:1. */
+  color: var(--d-muted);
 }
 
 /* ---------- Responsive ---------- */

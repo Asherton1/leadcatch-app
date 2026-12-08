@@ -32,7 +32,7 @@ const SCENES: V[][] = [
 function band(score: number) {
   if (score >= 70) return { label: 'Hot', color: '#ef4444' }
   if (score >= 45) return { label: 'Warm', color: '#f59e0b' }
-  return { label: 'Cool', color: '#6b7280' }
+  return { label: 'Cool', color: '#9c9ca4' }
 }
 
 export default function LiveVisitorsDemo() {

@@ -235,7 +235,7 @@
 .rseq-time {
   font-family: var(--font-geist-mono), monospace;
   font-size: 0.625rem;
-  color: #5e5e66;
+  color: #91919a;
   letter-spacing: 0.08em;
 }
 
@@ -258,7 +258,7 @@
   font-size: 0.625rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #6f6f76;
+  color: #9c9ca4;
 }
 
 .rseq-field-value {
@@ -269,7 +269,7 @@
 
 /* the field they never got to */
 .rseq-field.is-empty { border-bottom-color: rgba(255, 255, 255, 0.05); }
-.rseq-field.is-empty .rseq-field-label { color: #4e4e55; }
+.rseq-field.is-empty .rseq-field-label { color: #85858d; }
 
 .rseq-field-value.empty {
   position: relative;
@@ -297,7 +297,7 @@
   text-align: center;
   font-size: 0.8125rem;
   font-weight: 600;
-  color: #55555c;
+  color: #85858d;
   background: rgba(255, 255, 255, 0.015);
 }
 
@@ -637,7 +637,7 @@
   font-size: 0.625rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #6f6f76;
+  color: #9c9ca4;
   flex: none;
 }
 
@@ -661,14 +661,14 @@
   font-size: 0.625rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #6f6f76;
+  color: #9c9ca4;
 }
 
 .rseq-scorenote {
   margin: 0;
   font-size: 0.75rem;
   line-height: 1.5;
-  color: #6f6f76;
+  color: #9c9ca4;
 }
 
 /* 04 and 05: a log. What happened, and that it did. */

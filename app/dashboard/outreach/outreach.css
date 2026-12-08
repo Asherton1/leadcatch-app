@@ -50,7 +50,7 @@
 
 .outreach-stat-label {
   font-size: 0.7rem;
-  color: #666;
+  color: #91919a;
   text-transform: uppercase;
   letter-spacing: 0.1em;
   font-weight: 600;
@@ -146,7 +146,7 @@
 
 .outreach-helper {
   font-size: 0.75rem;
-  color: #666;
+  color: #91919a;
   margin-top: 0.5rem;
   line-height: 1.5;
 }
@@ -175,7 +175,7 @@
 
 .outreach-btn-primary:disabled {
   background: #333;
-  color: #666;
+  color: #91919a;
   cursor: not-allowed;
 }
 
@@ -226,7 +226,7 @@
   text-align: left;
   padding: 0.875rem 1rem;
   font-size: 0.7rem;
-  color: #666;
+  color: #91919a;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   font-weight: 600;
@@ -477,7 +477,7 @@
 
 .outreach-calendar-weekday {
   font-size: 0.65rem;
-  color: #666;
+  color: #91919a;
   text-transform: uppercase;
   letter-spacing: 0.1em;
   font-weight: 700;
@@ -586,7 +586,7 @@
 }
 
 .outreach-calendar-vertical-chip.more {
-  color: #555;
+  color: #85858d;
   font-style: italic;
 }
 
@@ -799,7 +799,7 @@
 
 .outreach-drawer-item-email {
   font-size: 0.75rem;
-  color: #666;
+  color: #91919a;
   word-break: break-all;
 }
 
@@ -894,7 +894,7 @@
 .outreach-runway-label {
   font-size: 0.7rem;
   font-weight: 700;
-  color: #666;
+  color: #91919a;
   text-transform: uppercase;
   letter-spacing: 0.15em;
   margin: 0 0 0.625rem;
@@ -980,7 +980,7 @@
 .outreach-sequence-label {
   font-size: 0.65rem;
   font-weight: 700;
-  color: #666;
+  color: #91919a;
   text-transform: uppercase;
   letter-spacing: 0.15em;
   margin: 0 0 0.5rem;

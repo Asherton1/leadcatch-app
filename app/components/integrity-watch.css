@@ -46,7 +46,7 @@
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #6f6f78;
+  color: #9c9ca4;
 }
 
 /* the two states sit on top of each other so the pill never resizes */
@@ -179,7 +179,7 @@
 }
 
 .iw-foot-calm {
-  color: #6f6f78;
+  color: #9c9ca4;
   animation: iwCalm 9s linear infinite;
 }
 

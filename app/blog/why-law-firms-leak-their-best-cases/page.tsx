@@ -83,7 +83,7 @@ export default function Post() {
           <h3 style={{ fontFamily: "'Inter', -apple-system, sans-serif", fontSize: '1.25rem', fontWeight: 400, color: '#fff', margin: '0 0 0.6rem 0', lineHeight: 1.35 }}>
             What is your firm&apos;s number?
           </h3>
-          <p style={{ fontSize: '0.9375rem', color: '#666', lineHeight: 1.7, margin: '0 0 1.5rem 0' }}>
+          <p style={{ fontSize: '0.9375rem', color: '#91919a', lineHeight: 1.7, margin: '0 0 1.5rem 0' }}>
             Model the recovery opportunity against your own intake volume, consult rates, and case values.
           </p>
           <Link href="/family-law-roi" style={{ display: 'inline-block', background: '#ff6b35', color: '#000', fontWeight: 700, padding: '0.8rem 1.6rem', borderRadius: '8px', textDecoration: 'none', fontSize: '0.9375rem' }}>

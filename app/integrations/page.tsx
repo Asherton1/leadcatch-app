@@ -128,7 +128,7 @@ function CategorySection({ group }: { group: typeof integrations[0] }) {
         style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: '0.75rem', borderBottom: '1px solid #1e1e1e', cursor: 'pointer', marginBottom: '0' }}
         onClick={() => setExpanded(!expanded)}
       >
-        <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.6rem' }}><h2 style={{ fontSize: '1.1rem', fontWeight: 700, color: '#ff6b35', letterSpacing: '-0.01em', margin: 0 }}>{group.category}</h2><span style={{ fontSize: '0.7rem', color: '#666', fontWeight: 600, whiteSpace: 'nowrap' }}>{group.items.filter(i => i.status === 'live').length} live · {group.items.length} total</span></div>
+        <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.6rem' }}><h2 style={{ fontSize: '1.1rem', fontWeight: 700, color: '#ff6b35', letterSpacing: '-0.01em', margin: 0 }}>{group.category}</h2><span style={{ fontSize: '0.7rem', color: '#91919a', fontWeight: 600, whiteSpace: 'nowrap' }}>{group.items.filter(i => i.status === 'live').length} live · {group.items.length} total</span></div>
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ff6b35" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ transform: expanded ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.3s ease', flexShrink: 0 }}><polyline points="6 9 12 15 18 9"/></svg>
       </div>
       <div style={{ margin: '0.75rem 0 1.25rem' }}>
@@ -164,7 +164,7 @@ function CategorySection({ group }: { group: typeof integrations[0] }) {
                 border: item.status === 'live' ? '1px solid rgba(255, 107, 53,0.2)' : item.status === 'webhook' ? '1px solid rgba(255,107,53,0.2)' : item.status === 'beta' ? '1px solid rgba(245,158,11,0.25)' : '1px solid #333',
               }}>{item.status === 'live' ? 'Live' : item.status === 'webhook' ? 'Via Webhook' : item.status === 'beta' ? 'Beta' : 'Coming Soon'}</span>
             </div>
-            <p style={{ fontSize: '0.8125rem', color: '#666', lineHeight: 1.6, margin: 0 }}>{item.desc}</p>
+            <p style={{ fontSize: '0.8125rem', color: '#91919a', lineHeight: 1.6, margin: 0 }}>{item.desc}</p>
           </div>
         ))}
       </div>

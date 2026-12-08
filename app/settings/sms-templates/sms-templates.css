@@ -9,7 +9,7 @@
 .sms-tpl-loading {
   padding: 4rem 2rem;
   text-align: center;
-  color: #666;
+  color: #91919a;
   font-size: 0.95rem;
 }
 
@@ -114,7 +114,7 @@
 
 .sms-tpl-merge-label {
   font-size: 0.7rem;
-  color: #666;
+  color: #91919a;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   font-weight: 600;
@@ -171,7 +171,7 @@
 
 .sms-tpl-card-desc {
   font-size: 0.82rem;
-  color: #777;
+  color: #9c9ca4;
   margin-top: 0.25rem;
   line-height: 1.5;
 }
@@ -198,7 +198,7 @@
 }
 .sms-tpl-badge-default {
   background: rgba(255,255,255,0.04);
-  color: #666;
+  color: #91919a;
   border: 1px solid rgba(255,255,255,0.08);
 }
 

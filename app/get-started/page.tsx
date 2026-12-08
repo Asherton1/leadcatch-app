@@ -137,13 +137,13 @@ const s: Record<string, React.CSSProperties> = {
   checkmark: { fontSize: '0.875rem' },
   heading: { fontSize: '1.75rem', fontWeight: 800, color: '#fff', letterSpacing: '-0.03em', lineHeight: 1.2, marginBottom: '0.75rem' },
   headingAccent: { color: '#ff6b35' },
-  subheading: { fontSize: '0.9375rem', color: '#555', lineHeight: 1.65, marginBottom: '2rem' },
+  subheading: { fontSize: '0.9375rem', color: '#85858d', lineHeight: 1.65, marginBottom: '2rem' },
   codeWrap: { background: '#0d0d0d', border: '1px solid #2a2a2a', borderRadius: '10px', overflow: 'hidden', marginBottom: '2rem' },
   codeHeader: {
     display: 'flex', justifyContent: 'space-between', alignItems: 'center',
     padding: '0.625rem 1rem', borderBottom: '1px solid #1e1e1e', background: '#111',
   },
-  codeLabel: { fontSize: '0.6875rem', fontWeight: 600, color: '#444', textTransform: 'uppercase', letterSpacing: '0.12em' },
+  codeLabel: { fontSize: '0.6875rem', fontWeight: 600, color: '#85858d', textTransform: 'uppercase', letterSpacing: '0.12em' },
   copyBtn: {
     display: 'inline-flex', alignItems: 'center', gap: '0.375rem',
     background: 'transparent', border: '1px solid #2a2a2a', borderRadius: '5px',
@@ -155,7 +155,7 @@ const s: Record<string, React.CSSProperties> = {
   codeBlock: { margin: 0, padding: '1.25rem', overflowX: 'auto' },
   code: { fontFamily: "'JetBrains Mono', 'Fira Code', monospace", fontSize: '0.8125rem', color: '#e2e2e2', lineHeight: 1.6, whiteSpace: 'pre' },
   stepsWrap: { background: '#0f0f0f', border: '1px solid #1e1e1e', borderRadius: '10px', padding: '1.5rem', marginBottom: '2rem' },
-  stepsTitle: { fontSize: '0.75rem', fontWeight: 600, color: '#555', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '1.125rem' },
+  stepsTitle: { fontSize: '0.75rem', fontWeight: 600, color: '#85858d', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '1.125rem' },
   steps: { listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '1rem', padding: 0, margin: 0 },
   step: { display: 'flex', alignItems: 'flex-start', gap: '0.875rem' },
   stepNum: {

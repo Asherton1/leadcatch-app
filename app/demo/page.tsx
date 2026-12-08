@@ -130,11 +130,11 @@ export default function TestForm() {
             {!submitted ? (
               <div style={{ background: '#111', border: '1px solid #1e1e1e', borderRadius: 16, padding: '2.5rem' }}>
                 <h2 style={{ fontSize: '1.375rem', fontWeight: 700, color: '#fff', marginBottom: '0.375rem', letterSpacing: '-0.02em' }}>Try It Yourself</h2>
-                <p style={{ fontSize: '0.85rem', color: '#555', marginBottom: '1.75rem' }}>Type anything, real or fake. Watch the dashboard update live.</p>
+                <p style={{ fontSize: '0.85rem', color: '#85858d', marginBottom: '1.75rem' }}>Type anything, real or fake. Watch the dashboard update live.</p>
 
                 {/* Progress bar */}
                 <div style={{ marginBottom: '1.75rem' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem', fontSize: '0.7rem', color: '#555', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem', fontSize: '0.7rem', color: '#85858d', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600 }}>
                     <span>Fields captured</span>
                     <span style={{ color: '#ff6b35', fontWeight: 700 }}>{completed} / {TOTAL_FIELDS}</span>
                   </div>
@@ -209,7 +209,7 @@ export default function TestForm() {
                                 <span style={{ fontSize: '0.9375rem', fontWeight: 600, color: '#fff' }}>{tier.label}</span>
                                 <span style={{ fontSize: '0.8125rem', fontWeight: 600, color: '#ff6b35' }}>{tier.price}</span>
                               </div>
-                              <div style={{ fontSize: '0.75rem', color: '#666' }}>{tier.desc}</div>
+                              <div style={{ fontSize: '0.75rem', color: '#91919a' }}>{tier.desc}</div>
                             </div>
                             <div style={{
                               width: 18, height: 18, borderRadius: '50%',
@@ -230,7 +230,7 @@ export default function TestForm() {
                     </div>
                   </div>
                   <div>
-                    <label style={{ fontSize: '0.75rem', fontWeight: 600, color: '#888', textTransform: 'uppercase', letterSpacing: '0.05em', display: 'block', marginBottom: '0.375rem' }}>Message <span style={{ fontWeight: 400, color: '#444', textTransform: 'none' }}>(optional)</span></label>
+                    <label style={{ fontSize: '0.75rem', fontWeight: 600, color: '#888', textTransform: 'uppercase', letterSpacing: '0.05em', display: 'block', marginBottom: '0.375rem' }}>Message <span style={{ fontWeight: 400, color: '#85858d', textTransform: 'none' }}>(optional)</span></label>
                     <textarea name="message" rows={3} placeholder="Tell us about your business…" value={fields.message} onChange={e => handleChange('message', e.target.value)} style={{ width: '100%', padding: '0.75rem 1rem', background: '#0a0a0a', border: '1px solid #1e1e1e', borderRadius: 8, fontSize: '1rem', color: '#fff', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box', resize: 'vertical' as const, lineHeight: 1.5 }} />
                   </div>
                   {/* Honeypot */}
@@ -279,30 +279,30 @@ export default function TestForm() {
                     {dashActive ? 'Live Tracking' : 'Waiting for Input'}
                   </span>
                 </div>
-                <span style={{ fontSize: '0.7rem', color: '#444', fontWeight: 500 }}>ReCapture Dashboard</span>
+                <span style={{ fontSize: '0.7rem', color: '#85858d', fontWeight: 500 }}>ReCapture Dashboard</span>
               </div>
 
               {/* Stats row */}
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', borderBottom: '1px solid #1a1a1a' }}>
                 <div style={{ padding: '1.25rem 1.5rem', borderRight: '1px solid #1a1a1a' }}>
-                  <div style={{ fontSize: '0.65rem', color: '#555', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600, marginBottom: '0.5rem' }}>{status === 'abandoned' ? 'Abandoned Leads' : 'Active Sessions'}</div>
+                  <div style={{ fontSize: '0.65rem', color: '#85858d', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600, marginBottom: '0.5rem' }}>{status === 'abandoned' ? 'Abandoned Leads' : 'Active Sessions'}</div>
                   <div style={{ fontSize: '1.75rem', fontWeight: 800, color: dashActive ? '#fff' : '#333', transition: 'color 0.4s ease' }}>{dashActive ? '1' : '0'}</div>
                 </div>
                 <div style={{ padding: '1.25rem 1.5rem', borderRight: '1px solid #1a1a1a' }}>
-                  <div style={{ fontSize: '0.65rem', color: '#555', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600, marginBottom: '0.5rem' }}>Revenue at Risk</div>
+                  <div style={{ fontSize: '0.65rem', color: '#85858d', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600, marginBottom: '0.5rem' }}>Revenue at Risk</div>
                   <div style={{ fontSize: '1.75rem', fontWeight: 800, color: dashActive && revenueAtRisk > 0 ? '#ff6b35' : '#333', transition: 'color 0.4s ease' }}>
                     {dashActive && revenueAtRisk > 0 ? `$${revenueAtRisk.toLocaleString()}` : '$0'}
                   </div>
                 </div>
                 <div style={{ padding: '1.25rem 1.5rem' }}>
-                  <div style={{ fontSize: '0.65rem', color: '#555', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600, marginBottom: '0.5rem' }}>Fields Captured</div>
-                  <div style={{ fontSize: '1.75rem', fontWeight: 800, color: dashActive ? '#fff' : '#333', transition: 'color 0.4s ease' }}>{dashActive ? fieldsCapture : 0}<span style={{ fontSize: '0.875rem', color: '#555', fontWeight: 500 }}> / 6</span></div>
+                  <div style={{ fontSize: '0.65rem', color: '#85858d', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600, marginBottom: '0.5rem' }}>Fields Captured</div>
+                  <div style={{ fontSize: '1.75rem', fontWeight: 800, color: dashActive ? '#fff' : '#333', transition: 'color 0.4s ease' }}>{dashActive ? fieldsCapture : 0}<span style={{ fontSize: '0.875rem', color: '#85858d', fontWeight: 500 }}> / 6</span></div>
                 </div>
               </div>
 
               {/* Lead row */}
               <div style={{ padding: '1.25rem 1.5rem' }}>
-                <div style={{ fontSize: '0.65rem', color: '#555', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600, marginBottom: '1rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <div style={{ fontSize: '0.65rem', color: '#85858d', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600, marginBottom: '1rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <span>Captured Leads</span>
                   {dashActive && (
                     <span style={{ background: 'rgba(255,107,53,0.12)', color: '#ff6b35', padding: '0.2rem 0.6rem', borderRadius: 4, fontSize: '0.6rem', fontWeight: 700 }}>{status === 'abandoned' ? '1 NEW' : '1 ACTIVE'}</span>
@@ -314,7 +314,7 @@ export default function TestForm() {
                     <div style={{ width: 48, height: 48, borderRadius: '50%', background: '#1a1a1a', margin: '0 auto 1rem', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#333" strokeWidth="1.5"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M13.8 12H3" /></svg>
                     </div>
-                    <p style={{ color: '#444', fontSize: '0.8rem', margin: 0, lineHeight: 1.5 }}>Start typing in the form to see<br />your data appear here in real time</p>
+                    <p style={{ color: '#85858d', fontSize: '0.8rem', margin: 0, lineHeight: 1.5 }}>Start typing in the form to see<br />your data appear here in real time</p>
                   </div>
                 ) : (
                   <div style={{
@@ -338,7 +338,7 @@ export default function TestForm() {
                         <div style={{ fontSize: '0.9rem', fontWeight: 600, color: '#fff' }}>
                           {fields.name.trim() || 'Unknown Visitor'}
                         </div>
-                        <div style={{ fontSize: '0.75rem', color: '#555' }}>
+                        <div style={{ fontSize: '0.75rem', color: '#85858d' }}>
                           Captured at {captureTime}
                         </div>
                       </div>
@@ -369,25 +369,25 @@ export default function TestForm() {
                     {/* Lead data grid */}
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
                       <div style={{ background: '#111', borderRadius: 8, padding: '0.75rem' }}>
-                        <div style={{ fontSize: '0.6rem', color: '#555', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600, marginBottom: '0.35rem' }}>Email</div>
+                        <div style={{ fontSize: '0.6rem', color: '#85858d', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600, marginBottom: '0.35rem' }}>Email</div>
                         <div style={{ fontSize: '0.8rem', color: fields.email.trim() ? '#fff' : '#333', fontWeight: 500, wordBreak: 'break-all' }}>
                           {fields.email.trim() || 'None'}
                         </div>
                       </div>
                       <div style={{ background: '#111', borderRadius: 8, padding: '0.75rem' }}>
-                        <div style={{ fontSize: '0.6rem', color: '#555', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600, marginBottom: '0.35rem' }}>Phone</div>
+                        <div style={{ fontSize: '0.6rem', color: '#85858d', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600, marginBottom: '0.35rem' }}>Phone</div>
                         <div style={{ fontSize: '0.8rem', color: fields.phone.trim() ? '#fff' : '#333', fontWeight: 500 }}>
                           {fields.phone.trim() || 'None'}
                         </div>
                       </div>
                       <div style={{ background: '#111', borderRadius: 8, padding: '0.75rem' }}>
-                        <div style={{ fontSize: '0.6rem', color: '#555', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600, marginBottom: '0.35rem' }}>Industry</div>
+                        <div style={{ fontSize: '0.6rem', color: '#85858d', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600, marginBottom: '0.35rem' }}>Industry</div>
                         <div style={{ fontSize: '0.8rem', color: fields.service ? '#fff' : '#333', fontWeight: 500 }}>
                           {fields.service ? INDUSTRY_LABELS[fields.service] : 'None'}
                         </div>
                       </div>
                       <div style={{ background: '#111', borderRadius: 8, padding: '0.75rem' }}>
-                        <div style={{ fontSize: '0.6rem', color: '#555', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600, marginBottom: '0.35rem' }}>Est. Value</div>
+                        <div style={{ fontSize: '0.6rem', color: '#85858d', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600, marginBottom: '0.35rem' }}>Est. Value</div>
                         <div style={{ fontSize: '0.8rem', color: revenueAtRisk > 0 ? '#ff6b35' : '#333', fontWeight: 700 }}>
                           {revenueAtRisk > 0 ? `$${revenueAtRisk.toLocaleString()}` : 'None'}
                         </div>
@@ -397,7 +397,7 @@ export default function TestForm() {
                     {/* Message if present */}
                     {fields.message.trim() && (
                       <div style={{ marginTop: '0.75rem', background: '#111', borderRadius: 8, padding: '0.75rem' }}>
-                        <div style={{ fontSize: '0.6rem', color: '#555', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600, marginBottom: '0.35rem' }}>Message</div>
+                        <div style={{ fontSize: '0.6rem', color: '#85858d', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600, marginBottom: '0.35rem' }}>Message</div>
                         <div style={{ fontSize: '0.8rem', color: '#aaa', fontWeight: 400, lineHeight: 1.5 }}>
                           {fields.message}
                         </div>

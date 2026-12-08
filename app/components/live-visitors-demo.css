@@ -60,7 +60,7 @@
   display: flex; align-items: center; justify-content: space-between; gap: 1rem;
 }
 
-.lvd-meta { font-size: 0.75rem; color: #666; }
+.lvd-meta { font-size: 0.75rem; color: #91919a; }
 
 .lvd-note {
   font-size: 0.7rem; color: #888;
