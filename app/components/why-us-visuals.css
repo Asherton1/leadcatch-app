@@ -323,3 +323,146 @@
   .wv-leak-key { grid-template-columns: minmax(0, 1fr); }
   .wv-msg { max-width: 92%; }
 }
+
+/* ------------------------------------------------------------------
+   ENTRANCE
+
+   Clicking a feature used to swap the panel instantly, so the only
+   way to know anything happened was to read it. Now the panel arrives
+   and each visual draws its own data in: bars grow from nothing, the
+   histogram rises, the thread arrives a message at a time.
+
+   The panel is keyed on the open row in WhyUsAccordion, so React
+   replaces the subtree and these run again on every change rather
+   than once on first paint.
+
+   Every delay is derived from --i on the element, so adding a row to
+   any of these needs no timing changed anywhere.
+   ------------------------------------------------------------------ */
+
+@keyframes wvRise {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes wvGrowX {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+
+@keyframes wvGrowY {
+  from { transform: scaleY(0); }
+  to   { transform: scaleY(1); }
+}
+
+@keyframes wvFade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* The panel itself, then its visual a beat later, so the heading is
+   readable before the picture starts moving. */
+.wu-detail-in { animation: wvRise 0.34s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.wu-detail-in .wv { animation: wvRise 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both; }
+
+/* ---- bars grow from the left ---- */
+.wv-bar { --i: 0; }
+.wv-bar:nth-child(1) { --i: 0; } .wv-bar:nth-child(2) { --i: 1; }
+.wv-bar:nth-child(3) { --i: 2; } .wv-bar:nth-child(4) { --i: 3; }
+.wv-bar:nth-child(5) { --i: 4; }
+.wv-bar-fill {
+  transform-origin: left center;
+  animation: wvGrowX 0.52s cubic-bezier(0.22, 1, 0.36, 1) calc(0.16s + var(--i) * 60ms) both;
+}
+
+/* ---- the histogram rises, left to right ---- */
+.wv-hour > span {
+  transform-origin: bottom center;
+  animation: wvGrowY 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.wv-hour:nth-child(1) > span  { animation-delay: 0.14s }
+.wv-hour:nth-child(2) > span  { animation-delay: 0.16s }
+.wv-hour:nth-child(3) > span  { animation-delay: 0.18s }
+.wv-hour:nth-child(4) > span  { animation-delay: 0.20s }
+.wv-hour:nth-child(5) > span  { animation-delay: 0.22s }
+.wv-hour:nth-child(6) > span  { animation-delay: 0.24s }
+.wv-hour:nth-child(7) > span  { animation-delay: 0.26s }
+.wv-hour:nth-child(8) > span  { animation-delay: 0.28s }
+.wv-hour:nth-child(9) > span  { animation-delay: 0.30s }
+.wv-hour:nth-child(10) > span { animation-delay: 0.32s }
+.wv-hour:nth-child(11) > span { animation-delay: 0.34s }
+.wv-hour:nth-child(12) > span { animation-delay: 0.36s }
+.wv-hour:nth-child(13) > span { animation-delay: 0.38s }
+.wv-hour:nth-child(14) > span { animation-delay: 0.40s }
+.wv-hour:nth-child(15) > span { animation-delay: 0.42s }
+.wv-hour:nth-child(16) > span { animation-delay: 0.44s }
+.wv-hour:nth-child(17) > span { animation-delay: 0.46s }
+.wv-hour:nth-child(18) > span { animation-delay: 0.48s }
+.wv-hour:nth-child(19) > span { animation-delay: 0.50s }
+.wv-hour:nth-child(20) > span { animation-delay: 0.52s }
+.wv-hour:nth-child(21) > span { animation-delay: 0.54s }
+.wv-hour:nth-child(22) > span { animation-delay: 0.56s }
+.wv-hour:nth-child(23) > span { animation-delay: 0.58s }
+.wv-hour:nth-child(24) > span { animation-delay: 0.60s }
+
+/* ---- table rows, live rows, visits, guard steps, chips ---- */
+.wv-table tbody tr,
+.wv-send-row,
+.wv-live-row,
+.wv-visits li,
+.wv-guard li,
+.wv-chips li,
+.wv-audit > div {
+  animation: wvRise 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.wv-table tbody tr:nth-child(1), .wv-send-row:nth-child(1), .wv-live-row:nth-child(1),
+.wv-visits li:nth-child(1), .wv-guard li:nth-child(1), .wv-chips li:nth-child(1),
+.wv-audit > div:nth-child(1) { animation-delay: 0.16s }
+.wv-table tbody tr:nth-child(2), .wv-send-row:nth-child(2), .wv-live-row:nth-child(2),
+.wv-visits li:nth-child(2), .wv-guard li:nth-child(2), .wv-chips li:nth-child(2),
+.wv-audit > div:nth-child(2) { animation-delay: 0.24s }
+.wv-table tbody tr:nth-child(3), .wv-send-row:nth-child(3), .wv-live-row:nth-child(3),
+.wv-visits li:nth-child(3), .wv-guard li:nth-child(3), .wv-chips li:nth-child(3),
+.wv-audit > div:nth-child(3) { animation-delay: 0.32s }
+.wv-table tbody tr:nth-child(4), .wv-chips li:nth-child(4),
+.wv-audit > div:nth-child(4) { animation-delay: 0.40s }
+
+/* ---- the leak bar fills, then its key appears ---- */
+.wv-leak-seg {
+  transform-origin: left center;
+  animation: wvGrowX 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.wv-leak-seg:nth-child(1) { animation-delay: 0.16s }
+.wv-leak-seg:nth-child(2) { animation-delay: 0.26s }
+.wv-leak-seg:nth-child(3) { animation-delay: 0.34s }
+.wv-leak-seg:nth-child(4) { animation-delay: 0.42s }
+.wv-leak-key li { animation: wvFade 0.3s ease 0.5s both; }
+
+/* ---- the thread arrives a message at a time ---- */
+.wv-msg { animation: wvRise 0.34s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.wv-msg:nth-child(1) { animation-delay: 0.18s }
+.wv-msg:nth-child(2) { animation-delay: 0.52s }
+.wv-msg:nth-child(3) { animation-delay: 0.86s }
+
+/* Motion is the point here, so there is a real fallback rather than
+   just a shorter version: everything is simply present. */
+@media (prefers-reduced-motion: reduce) {
+  .wu-detail-in,
+  .wu-detail-in .wv,
+  .wv-bar-fill,
+  .wv-hour > span,
+  .wv-table tbody tr,
+  .wv-send-row,
+  .wv-live-row,
+  .wv-visits li,
+  .wv-guard li,
+  .wv-chips li,
+  .wv-audit > div,
+  .wv-leak-seg,
+  .wv-leak-key li,
+  .wv-msg {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

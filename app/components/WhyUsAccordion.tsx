@@ -321,7 +321,10 @@ export default function WhyUsAccordion() {
 
       {current && (
         <aside className="wu-detail" aria-live="polite">
-          <div className="wu-detail-in">
+          {/* Keyed on the open row so React replaces the subtree rather
+              than patching it. That is what lets the CSS entrance run
+              again on every change instead of only on first paint. */}
+          <div className="wu-detail-in" key={open}>
             <h3 className="wu-detail-title">{current.title}</h3>
             {current.badge && <span className="wu-detail-badge">{current.badge}</span>}
             <p className="wu-detail-desc">{current.description}</p>
