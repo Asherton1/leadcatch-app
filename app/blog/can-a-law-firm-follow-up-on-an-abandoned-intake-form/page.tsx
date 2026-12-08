@@ -66,6 +66,8 @@ export default function Post() {
       />
 
       <div className="blog-post-header">
+        <Link href="/blog" className="blog-post-back">← Back to Insights</Link>
+        <div className="blog-post-tag">Compliance &amp; Legal</div>
         <div className="blog-post-meta">
           <span className="blog-post-date">August 9, 2026</span>
           <span className="blog-post-dot">&middot;</span>

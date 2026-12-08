@@ -8,13 +8,16 @@ export default function BlogCardEffects() {
     // skip on touch / no-hover devices
     if (window.matchMedia('(hover: none)').matches) return
 
-    const cards = Array.from(document.querySelectorAll<HTMLElement>('.blog-more a'))
+    // One card, not eighteen. A tilt on every item in a list is
+    // scattered movement rather than a designed moment, and it was
+    // the main thing making this page feel templated.
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('.blog-lead'))
     const cleanups: Array<() => void> = []
 
     cards.forEach((card) => {
       // find the "Read article" CTA for the magnetic pull
       const cta = Array.from(card.querySelectorAll<HTMLElement>('span')).find(
-        (el) => (el.textContent || '').trim().startsWith('Read article')
+        (el) => el.classList.contains('blog-lead-cta')
       )
       if (cta) {
         cta.style.display = 'inline-block'

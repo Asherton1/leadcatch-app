@@ -1119,3 +1119,262 @@
   .blog-post-page .post-byline::before { left: 1.5rem; right: 1.5rem; }
 }
 
+
+/* ════════════════════════════════════════════════════════════════════
+   BLOG INDEX
+   The index was nineteen identical photo cards, which gave every
+   article the same weight and ran the page to roughly 4,200px. One
+   lead story with size, then a filter, then a list.
+   ════════════════════════════════════════════════════════════════════ */
+
+.blog-lead-wrap {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 2rem;
+}
+
+.blog-lead {
+  display: grid;
+  grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
+  align-items: stretch;
+  min-height: 340px;
+  background: #0d0d0d;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  overflow: hidden;
+  text-decoration: none;
+  transition: border-color 0.22s ease;
+  will-change: transform;
+}
+.blog-lead:hover { border-color: rgba(255, 107, 53, 0.45); }
+.blog-lead:focus-visible {
+  outline: 2px solid #ff6b35;
+  outline-offset: 3px;
+}
+
+.blog-lead-text {
+  padding: 2.75rem 2.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.blog-lead-kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin-bottom: 1.1rem;
+}
+.blog-lead-cat {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #ff6b35;
+}
+.blog-lead-when { font-size: 0.8125rem; color: #8a8a8e; }
+
+.blog-lead-title {
+  margin: 0 0 1rem;
+  font-size: 2rem;
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+  font-weight: 800;
+  color: #fff;
+}
+.blog-lead-excerpt {
+  margin: 0 0 1.5rem;
+  font-size: 1rem;
+  line-height: 1.7;
+  color: #b4b4ba;
+}
+.blog-lead-cta {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #ff6b35;
+}
+/* The arrow is drawn rather than typed, so it stays out of the link's
+   accessible name and matches the buttons elsewhere on the site. */
+.blog-lead-cta::after {
+  content: '\2192';
+  margin-left: 0.4rem;
+  display: inline-block;
+  transition: transform 0.18s ease;
+}
+.blog-lead:hover .blog-lead-cta::after { transform: translateX(3px); }
+
+.blog-lead-visual { position: relative; min-height: 260px; }
+
+/* ── filter ── */
+.blog-archive {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 4rem 2rem 5rem;
+}
+.blog-archive-top { margin-bottom: 1.75rem; }
+.blog-archive-head {
+  margin: 0 0 1.25rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: #e8e8e8;
+  letter-spacing: -0.01em;
+}
+.blog-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.blog-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.85rem;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: #c4c4ca;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+}
+.blog-chip:hover { color: #fff; border-color: rgba(255, 255, 255, 0.28); }
+.blog-chip.is-on {
+  color: #ff6b35;
+  border-color: rgba(255, 107, 53, 0.5);
+  background: rgba(255, 107, 53, 0.08);
+}
+.blog-chip:focus-visible { outline: 2px solid #ff6b35; outline-offset: 2px; }
+.blog-chip-n {
+  font-size: 0.6875rem;
+  color: #8a8a8e;
+  font-variant-numeric: tabular-nums;
+}
+.blog-chip.is-on .blog-chip-n { color: #ff8a5c; }
+
+/* ── list ── */
+.blog-list { list-style: none; margin: 0; padding: 0; }
+.blog-list li { margin: 0; }
+
+.blog-row {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+  padding: 1.5rem 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  text-decoration: none;
+}
+.blog-list li:last-child .blog-row { border-bottom: 1px solid rgba(255, 255, 255, 0.07); }
+
+.blog-row-thumb {
+  position: relative;
+  display: block;
+  width: 132px;
+  height: 88px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #141414;
+}
+/* A photograph at thumbnail size is decoration, so it is dimmed until
+   the row is the one being considered. */
+.blog-row-thumb img {
+  opacity: 0.72;
+  transition: opacity 0.22s ease;
+}
+.blog-row:hover .blog-row-thumb img { opacity: 1; }
+
+.blog-row-body { display: block; min-width: 0; }
+.blog-row-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.7rem;
+  margin-bottom: 0.45rem;
+}
+.blog-row-cat {
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #ff6b35;
+}
+.blog-row-when { font-size: 0.75rem; color: #8a8a8e; }
+.blog-row-when.is-short { display: none; }
+
+.blog-row-title {
+  display: block;
+  font-size: 1.0625rem;
+  font-weight: 650;
+  line-height: 1.4;
+  color: #fff;
+  margin-bottom: 0.4rem;
+  transition: color 0.18s ease;
+}
+.blog-row:hover .blog-row-title { color: #ff8a5c; }
+.blog-row:focus-visible { outline: 2px solid #ff6b35; outline-offset: 4px; border-radius: 6px; }
+
+.blog-row-excerpt {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: #9a9aa2;
+}
+
+.blog-empty {
+  padding: 2rem 0;
+  color: #8a8a8e;
+  font-size: 0.9375rem;
+}
+
+@media (max-width: 900px) {
+  .blog-lead { grid-template-columns: 1fr; }
+  /* On a phone the picture leads and the text follows, rather than the
+     text being squeezed beside a strip of photo. */
+  .blog-lead-visual { order: -1; min-height: 200px; height: 200px; }
+  .blog-lead-text { padding: 1.75rem 1.5rem 2rem; }
+  .blog-lead-title { font-size: 1.5rem; }
+  .blog-lead-wrap { padding: 0 1.25rem; }
+  .blog-archive { padding: 3rem 1.25rem 4rem; }
+  /* The phone list is deliberately not the desktop list scaled down.
+     With an excerpt each row ran about 270px, so eighteen of them was
+     most of the page again. Dropping the excerpt and squaring the
+     thumbnail gets a row to roughly 120px: the title and the subject
+     are what anyone scans on a phone, and the excerpt is one tap away.
+     The thumbnail is square so it stays level with a short title
+     instead of leaving a hole beside a tall one. */
+  .blog-row {
+    grid-template-columns: 72px minmax(0, 1fr);
+    gap: 0.9rem;
+    padding: 1.05rem 0;
+    align-items: center;
+  }
+  .blog-row-thumb { width: 72px; height: 72px; }
+  .blog-row-excerpt { display: none; }
+  .blog-row-title { font-size: 0.9875rem; margin-bottom: 0; }
+  /* One line, always. Letting these wrap independently made some rows
+     stack the category above the date and others not. */
+  .blog-row-meta {
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+    margin-bottom: 0.3rem;
+    overflow: hidden;
+  }
+  .blog-row-cat { white-space: nowrap; }
+  .blog-row-when { white-space: nowrap; }
+  .blog-row-when.is-long { display: none; }
+  .blog-row-when.is-short { display: inline; }
+
+  .blog-archive-head { font-size: 1.0625rem; }
+  .blog-chip { padding: 0.4rem 0.75rem; font-size: 0.78125rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blog-lead, .blog-chip, .blog-row-title, .blog-row-thumb img,
+  .blog-lead-cta::after { transition: none; }
+}
