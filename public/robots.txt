@@ -4,5 +4,7 @@ Disallow: /admin
 Disallow: /dashboard
 Disallow: /api/
 Disallow: /enterprise-welcome
+Disallow: /demo-firm
+Disallow: /demo-builder
 
 Sitemap: https://www.userecapture.com/sitemap.xml
