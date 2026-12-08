@@ -49,7 +49,7 @@ export const POSTS: Post[] = [
     published: '2026-12-08',
     read: '8 min read',
     image: '/blog-four-fields.webp',
-    alt: 'A consultation form with the phone field rejecting a valid number, and the dropdown and date picker still empty',
+    alt: 'A hand holding a phone in near darkness, thumb paused over the screen',
   },
   {
     slug: 'one-field-doing-most-of-the-damage',
