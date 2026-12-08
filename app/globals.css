@@ -997,3 +997,40 @@ html { scrollbar-gutter: stable; }
    landing.css sets the same selector at equal specificity and loads
    after this file. */
 body .footer-trust-item { color: #8f8f97; }
+
+/* ------------------------------------------------------------------
+   PHONE: the nav stays on screen.
+
+   landing.css set .lc-nav to position:relative under 900px, inside a
+   block whose job was to lift the bar above the fixed grid backdrops.
+   The z-index does that work; the position value was not needed, and
+   the cost was that the logo and the hamburger scrolled away. On a
+   14-screen page that means scrolling all the way back up to navigate.
+
+   Sticky rather than fixed: the bar keeps its place in the flow, so no
+   page needs a compensating offset and nothing shifts. html and body
+   are overflow-x: clip, not hidden, which is the difference between
+   sticky working and sticky silently doing nothing.
+
+   Past the first screen it drops to about 50px, so the bar costs less
+   of a phone screen once you are reading. It returns to full height
+   whenever the menu is open, because the panel is sized
+   calc(100dvh - var(--nav-h)) and would otherwise stop short.
+   ------------------------------------------------------------------ */
+
+@media (max-width: 900px) {
+  body .lc-nav {
+    position: sticky;
+    top: 0;
+    transition: padding 0.22s ease;
+  }
+
+  body .lc-nav.is-scrolled {
+    padding-top: 0.85rem;
+    padding-bottom: 0.85rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body .lc-nav { transition: none; }
+}

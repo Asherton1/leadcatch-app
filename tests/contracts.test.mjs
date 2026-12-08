@@ -88,33 +88,33 @@ test('a phone never opens this section on nothing', () => {
   const tabs = [...tsx.matchAll(/\{\s*key:\s*'[a-z]+',\s*n:\s*'\d+'/g)].length
   assert.ok(tabs >= 7, `expected at least seven features, parsed ${tabs}`)
 
-  // the open state is a Key, never Key | null, so something is always open
+  // What has to hold is the ARRIVAL state, not that the section can never
+  // be closed. The bug was landing on seven collapsed rows having read
+  // nothing. A reader who taps an open row to shut it chose that, and the
+  // mark on a phone is a plus that becomes a minus, so it has always
+  // looked closable. Ash asked for it to actually close, and this test
+  // was written before that and said it never could.
+  //
+  // So: the first feature is open on arrival, and only a tap can close it.
   assert.match(
     tsx,
-    /useState<Key>\(TABS\[0\]\.key\)/,
-    'the open feature must default to the first one and must not be nullable'
+    /useState<Key \| null>\(TABS\[0\]\.key\)/,
+    'the open feature must still default to the first one'
   )
-  assert.doesNotMatch(
+  // closing is reachable only from the click handler, never on mount or
+  // from an effect, which is what would bring the empty-rows bug back
+  const closes = [...tsx.matchAll(/setOpen\([\s\S]{0,160}?\bnull\b/g)]
+  assert.equal(closes.length, 1, 'exactly one place may close this section')
+  assert.match(
     tsx,
-    /useState<Key \| null>/,
-    'a nullable open state is what let a phone render the section with nothing in it'
-  )
-  // and nothing may close the last open row back to nothing
-  assert.doesNotMatch(
-    tsx,
-    /setOpen\(\s*null\s*\)/,
-    'closing to null puts the phone back to seven empty rows'
-  )
-  assert.doesNotMatch(
-    tsx,
-    /return\s+window\.matchMedia\('\(max-width: 860px\)'\)\.matches \? null : prev/,
-    'the phone used to be allowed to close every row'
+    /onClick=\{\(\) => \{[\s\S]{0,420}?max-width: 860px[\s\S]{0,120}?prev === t\.key \? null : t\.key/,
+    'closing must be phone-only and live in the click handler'
   )
 
   // the panel opens under the row that was tapped, so DOM order matters
   assert.match(
     tsx,
-    /<button[\s\S]{0,400}?aria-expanded=\{open === t\.key\}[\s\S]{0,400}?\{open === t\.key && \(/,
+    /<button[\s\S]{0,400}?aria-expanded=\{open === t\.key\}[\s\S]{0,900}?\{open === t\.key && \(/,
     'the stage must render straight after its own row'
   )
 })

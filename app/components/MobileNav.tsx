@@ -35,6 +35,32 @@ export default function MobileNav() {
     }
   }, [open])
 
+  // On phones the nav was position:relative, so it scrolled off the top
+  // and reaching the menu again meant scrolling the whole page back up.
+  // The CSS makes it sticky; this marks it once you are past the first
+  // screen so it can sit at 50px for the rest of the page instead of 73.
+  //
+  // Never compact while the menu is open: the panel's height is
+  // calc(100dvh - var(--nav-h)), and a shorter bar would leave it short
+  // of the bottom of the screen.
+  useEffect(() => {
+    const nav = document.querySelector('.lc-nav')
+    if (!nav) return
+    let frame = 0
+    const apply = () => {
+      frame = 0
+      nav.classList.toggle('is-scrolled', window.scrollY > 64 && !open)
+    }
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(apply) }
+    apply()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      if (frame) cancelAnimationFrame(frame)
+      nav.classList.remove('is-scrolled')
+    }
+  }, [open, path])
+
   // A route change closes it. Next keeps the component mounted between
   // pages, so without this the menu stays open over the new page.
   useEffect(() => { setOpen(false) }, [path])

@@ -286,7 +286,7 @@ export default function FeatureShowcase() {
      Those were two different problems and only one of them needed the
      widget gone. The widget is back, short, and the phone opens on the
      first feature instead of on nothing. */
-  const [open, setOpen] = useState<Key>(TABS[0].key)
+  const [open, setOpen] = useState<Key | null>(TABS[0].key)
 
   /* Seven labels under a rule, one of them white, nothing moving: the
      row reads as a caption rather than as seven things you can open.
@@ -319,7 +319,14 @@ export default function FeatureShowcase() {
               style={{ ['--o']: t.n } as CSSProperties}
               aria-expanded={open === t.key}
               aria-controls={`fsp-${t.key}`}
-              onClick={() => { setOpen(t.key); setTouched(true) }}
+              onClick={() => {
+                setTouched(true)
+                // Phone: a stacked accordion whose mark is a plus that
+                // becomes a minus, so a second tap closes it. Desktop:
+                // a tab strip whose panel would be left empty.
+                const phone = window.matchMedia('(max-width: 860px)').matches
+                setOpen((prev) => (phone && prev === t.key ? null : t.key))
+              }}
             >
               <span className="fs-tab-n">{t.n}</span>
               <span className="fs-tab-name">{t.name}</span>

@@ -298,8 +298,17 @@ export default function WhyUsAccordion() {
      fills a panel beside it, so nothing below the row you pressed
      ever moves. On a phone there is no room for a panel, so it stays
      an accordion and the detail drops under its own row. */
-  const [open, setOpen] = useState(0)
-  const current = features[open]
+  const [open, setOpen] = useState<number | null>(0)
+  const current = open === null ? null : features[open]
+
+  // A phone shows this as an accordion, so tapping the open row has to
+  // shut it. A desktop shows the list beside a detail panel, and
+  // closing the last row would leave that half of the screen empty, so
+  // there one row stays open.
+  const onRow = (i: number) => {
+    const phone = window.matchMedia('(max-width: 980px)').matches
+    setOpen((prev) => (phone && prev === i ? null : i))
+  }
 
   return (
     <div className="wu-index">
@@ -309,19 +318,21 @@ export default function WhyUsAccordion() {
             key={i}
             item={item}
             open={open === i}
-            onOpen={() => setOpen(i)}
+            onOpen={() => onRow(i)}
           />
         ))}
       </div>
 
-      <aside className="wu-detail" aria-live="polite">
-        <div className="wu-detail-in">
-          <h3 className="wu-detail-title">{current.title}</h3>
-          {current.badge && <span className="wu-detail-badge">{current.badge}</span>}
-          <p className="wu-detail-desc">{current.description}</p>
-          {current.visual}
-        </div>
-      </aside>
+      {current && (
+        <aside className="wu-detail" aria-live="polite">
+          <div className="wu-detail-in">
+            <h3 className="wu-detail-title">{current.title}</h3>
+            {current.badge && <span className="wu-detail-badge">{current.badge}</span>}
+            <p className="wu-detail-desc">{current.description}</p>
+            {current.visual}
+          </div>
+        </aside>
+      )}
     </div>
   )
 }

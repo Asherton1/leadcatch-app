@@ -110,7 +110,7 @@ function Panel({ d }: { d: Dest }) {
 export default function IntegrationRoutes() {
   const ref = useRef<HTMLDivElement | null>(null)
   const [on, setOn] = useState(false)
-  const [open, setOpen] = useState<string>('team')
+  const [open, setOpen] = useState<string | null>('team')
 
   useEffect(() => {
     const el = ref.current
@@ -160,7 +160,7 @@ export default function IntegrationRoutes() {
             <button
               className={'ir-dest' + (open === d.id ? ' ir-active' : '')}
               style={{ ['--i' as string]: i }}
-              onClick={() => setOpen(d.id)}
+              onClick={() => setOpen(open === d.id ? null : d.id)}
               type="button"
             >
               <span className="ir-dest-label">{d.label}</span>
