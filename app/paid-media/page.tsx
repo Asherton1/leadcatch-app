@@ -218,35 +218,46 @@ export default function PaidMediaPage() {
         </div>
       </Section>
 
-      <Section label="The limits">
-        <h2 className="pm2-h2">What I do not do.</h2>
-        <div className="pm2-set pm2-set-no">
-          {NOT.map(v => <span key={v}>{v}</span>)}
-        </div>
-        <div className="pm2-prose" style={{ marginTop: '2.25rem' }}>
-          <p>
+      {/* Out of the margin-label template on purpose. Eight sections in
+          a row shaped the same way is what made this page read as flat,
+          and these two are the ones that gain most from the full width:
+          a list of five things, and the plainest sentence on the page. */}
+      <section className="pm2-band">
+        <div className="pm2-wrap">
+          <p className="pm2-band-label">The limits</p>
+          <h2 className="pm2-band-h">What I do not do.</h2>
+          <ul className="pm2-nots">
+            {NOT.map(v => (
+              <li key={v}>
+                <span className="pm2-nots-x" aria-hidden="true" />
+                {v}
+              </li>
+            ))}
+          </ul>
+          <p className="pm2-band-note">
             All useful, none of it what I am good at. Paid media is a full discipline
             on its own and the people who claim all of it are usually doing one thing
             properly. If you need the rest, I would rather point you at someone than
             pretend.
           </p>
         </div>
-      </Section>
+      </section>
 
-      <Section label="The constraint">
-        <blockquote className="pm2-pull">
-          There are stretches where I have no capacity at all. If the timing is
-          wrong, I will tell you.
-        </blockquote>
-        <div className="pm2-prose" style={{ marginTop: '2.25rem' }}>
-          <p>
+      <section className="pm2-band pm2-band-say">
+        <div className="pm2-wrap">
+          <p className="pm2-band-label">The constraint</p>
+          <blockquote className="pm2-say">
+            There are stretches where I have no capacity at all. If the timing is
+            wrong, I will tell you.
+          </blockquote>
+          <p className="pm2-band-note">
             I keep the client list small because the work does not scale the way an
             agency needs it to. Running an account properly takes real attention, and
             attention is the thing that runs out first. Which means I would rather say
             no than take the retainer and stretch myself across one more account.
           </p>
         </div>
-      </Section>
+      </section>
 
       <Section label="The software">
         <h2 className="pm2-h2">Where ReCapture comes in.</h2>
