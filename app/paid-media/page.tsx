@@ -131,11 +131,26 @@ export default function PaidMediaPage() {
 
       <Section label="The work">
         <h2 className="pm2-h2">What I actually do.</h2>
+
+        {/* The sentence said "most accounts need two run properly" and
+            then listed five platforms in a row, which argues the
+            opposite. Set as two groups at two sizes, the shape of the
+            list makes the point before the sentence does. */}
+        <div className="pm2-stack">
+          <div className="pm2-stack-main">
+            <p className="pm2-stack-label">Run properly</p>
+            <p className="pm2-stack-names">Google Ads<span>Meta</span></p>
+          </div>
+          <div className="pm2-stack-rest">
+            <p className="pm2-stack-label">Where they fit</p>
+            <p className="pm2-stack-minor">TikTok, Microsoft, X</p>
+          </div>
+        </div>
+
         <div className="pm2-prose">
           <p>
-            Campaign management across Google Ads and Meta primarily, with TikTok,
-            Microsoft and X where they fit. Most accounts do not need five platforms.
-            Most accounts need two run properly.
+            Most accounts do not need five platforms. Most accounts need two run
+            properly.
           </p>
           <p>
             Before anything gets restructured, the measurement gets fixed. Conversion
