@@ -40,6 +40,18 @@ export type Group = (typeof GROUPS)[number]
 /* Newest first. */
 export const POSTS: Post[] = [
   {
+    slug: 'four-fields-that-break-forms',
+    title: 'The Four Fields That Quietly Break Forms',
+    excerpt: 'Most contact forms are not badly designed. They have one field on them that behaves differently than the person building it expects, usually on a phone, and it costs more than anything else on the page.',
+    category: 'Product',
+    group: 'Recovery',
+    date: 'December 8, 2026',
+    published: '2026-12-08',
+    read: '8 min read',
+    image: '/blog-four-fields.webp',
+    alt: 'Four bars of falling length, the third one marked',
+  },
+  {
     slug: 'one-field-doing-most-of-the-damage',
     title: 'There Is One Field on Your Form Doing Most of the Damage',
     excerpt: 'Analytics stops at the pageview. Your CRM starts at the submission. The part in between, where people give up and leave, is invisible to every tool you own. We built something that looks at it.',
