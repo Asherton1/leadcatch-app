@@ -571,3 +571,17 @@ test('no small text sits in the unreadable grey band', () => {
   }
   assert.deepEqual(offenders, [], `text in the unreadable grey band:\n  ${offenders.join('\n  ')}`)
 })
+
+// Measured live at 1024: the nav items need 1111px against 1024, so
+// four of them broke onto two lines and the row went ragged. The
+// hamburger does not take over until 900, which left every width from
+// 901 to about 1240 showing a broken nav and nobody had measured it.
+test('the desktop nav fits at laptop widths', () => {
+  const css = readFileSync(new URL('../app/globals.css', import.meta.url), 'utf8')
+  for (const q of ['max-width: 1240px', 'max-width: 1040px', 'max-width: 960px']) {
+    assert.ok(css.includes(`@media (${q}) and (min-width: 901px)`),
+      `the ${q} step that keeps the nav on one line is gone`)
+  }
+  assert.match(css, /body \.nav-desktop \.nav-link \{ white-space: nowrap; \}/,
+    'without nowrap a nav link can break onto two lines again')
+})

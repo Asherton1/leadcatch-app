@@ -194,6 +194,7 @@ export default function PaidMediaPage() {
 
       <Section label="The cadence">
         <h2 className="pm2-h2">What a month looks like.</h2>
+        <div className="pm2-cadence">
         <div className="pm2-prose">
           <p>
             Most of the work is small and continuous. Accounts get looked at{' '}
@@ -215,6 +216,27 @@ export default function PaidMediaPage() {
             And when you email, you get me. Not a ticket, not an account coordinator,
             and not a Monday morning status call that exists to fill an hour.
           </p>
+        </div>
+
+        {/* The paragraph describes a month and the right third of this
+            section was empty, so the month is drawn instead of only
+            described. Continuous work on top, the fixed points under
+            it, which is the actual shape of the arrangement. */}
+        <figure className="pm2-month">
+          <figcaption className="pm2-month-cap">A month</figcaption>
+          <div className="pm2-month-run">
+            <span className="pm2-month-run-label">Account worked, several times a week</span>
+          </div>
+          <ol className="pm2-month-marks">
+            <li><b>Wk 1</b><span>Search terms, bids</span></li>
+            <li><b>Wk 2</b><span>Creative fatigue</span></li>
+            <li><b>Wk 3</b><span>Budget reallocation</span></li>
+            <li className="is-report"><b>Wk 4</b><span>Written report</span></li>
+          </ol>
+          <p className="pm2-month-note">
+            Anything meaningful in between reaches you then, not four weeks later.
+          </p>
+        </figure>
         </div>
       </Section>
 
