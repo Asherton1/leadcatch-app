@@ -2,6 +2,10 @@
 
 import { useState } from 'react'
 import './why-us-accordion.css'
+import {
+  BreakpointVisual, TimingVisual, AttributionVisual,
+  IntentSignalsVisual, ReturningVisual, AuditVisual,
+} from './why-us-visuals'
 
 interface FeatureItem {
   icon: React.ReactNode
@@ -191,7 +195,7 @@ const features: FeatureItem[] = [
     ),
     title: 'Breakpoint: Field-Level Drop-Off',
     description: 'Everyone fills in a name. Fewer give a phone number. Almost nobody reaches an open text box asking them to describe their situation. ReCapture shows you the exact field where people quit, and how many you lose at each step. Breakpoint splits it by mobile and desktop, which is usually where the answer is: a phone input that rejects a space costs you nothing on a laptop and a third of your inquiries on a phone. The steepest fall is the field costing you the most, and until you can see it, changing your form is guesswork. Podium, GoHighLevel, and CartStack tell you a form was abandoned. None of them tell you where.',
-    visual: null,
+    visual: <BreakpointVisual />,
   },
   {
     icon: (
@@ -199,7 +203,7 @@ const features: FeatureItem[] = [
     ),
     title: 'Inquiry Timing',
     description: 'A twenty-four hour breakdown of when inquiries actually arrive, split between business hours and after hours, with your busiest windows ranked. For most high-consideration businesses the answer is nights and weekends, from a phone, right after something happened. If your peak sits at nine in the evening, that is not a marketing insight, it is a staffing decision, and this is the chart that starts the conversation.',
-    visual: null,
+    visual: <TimingVisual />,
   },
   {
     icon: (
@@ -257,7 +261,7 @@ const features: FeatureItem[] = [
     ),
     title: 'Channel & Campaign Attribution',
     description: 'Every report you get today counts submissions, which quietly penalises the channels producing your most considered prospects. We attribute every captured inquiry back to the channel that produced it: paid search, paid social, organic, referral, direct, broken out by campaign name across Google and Meta, submitted or not. Untagged traffic is handled rather than dropped: Local Services Ads and anything missing UTM parameters get attributed by platform, which matters when somebody else manages your tagging.',
-    visual: null,
+    visual: <AttributionVisual />,
   },
   {
     icon: (
@@ -265,7 +269,7 @@ const features: FeatureItem[] = [
     ),
     title: 'Intent Signals to Meta & Google',
     description: 'Meta and Google only ever learn from people who press submit, so your campaigns optimise against a fraction of real demand. Every recovered inquiry goes back as a server-side conversion event: hashed, deduplicated against your existing pixel, and weighted by how much intent the person actually showed, so a third-time returner does not look like a first-time bounce. When one of those inquiries eventually closes, the real value goes back too. No other tool in this comparison feeds the ad platforms anything at all.',
-    visual: null,
+    visual: <IntentSignalsVisual />,
   },
   {
     icon: (
@@ -273,7 +277,7 @@ const features: FeatureItem[] = [
     ),
     title: 'Returning Visitor Detection',
     description: 'Somebody who starts your form three times across two weeks is telling you something a first-time visitor is not. Because none of those attempts ended in a submission, no CRM has any record of the pattern. We surface the repeat visits, show which device and when, weight them into the lead score, and put the people who are circling at the top of the queue.',
-    visual: null,
+    visual: <ReturningVisual />,
   },
   {
     icon: (
@@ -283,7 +287,7 @@ const features: FeatureItem[] = [
     ),
     title: 'Free Form Audit Report',
     description: 'Before you become a client, we scan your site and send back what we can actually measure: how your form is built, how many fields it asks for, whether abandonment tracking exists, what analytics can and cannot see inside it, and how it compares to benchmarks for your industry. We do not estimate your revenue or guess at your traffic, because those are numbers only you have. Free, no commitment, and no competitor offers it.',
-    visual: null,
+    visual: <AuditVisual />,
   },
 ]
 

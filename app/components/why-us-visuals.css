@@ -1,0 +1,185 @@
+/* One vocabulary for every Why Us feature visual, so sixteen panels
+   look like one product rather than sixteen one-off mockups.
+
+   Every colour here clears the contrast floor: the greys sit above
+   #787878 and nothing uses white below 0.45 alpha. */
+
+.wv {
+  margin: 1.5rem 0 0;
+  background: #0d0d0d;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 12px;
+  padding: 1.1rem 1.15rem 1.15rem;
+}
+
+.wv-label {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #9c9ca4;
+  margin-bottom: 1rem;
+}
+
+.wv-foot {
+  margin: 1rem 0 0;
+  font-size: 0.75rem;
+  line-height: 1.55;
+  color: #85858d;
+}
+
+/* ---- bars: label, track and value on one line ---- */
+.wv-bars { display: flex; flex-direction: column; gap: 0.55rem; }
+
+.wv-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 9.5rem) minmax(0, 1fr) 2.5rem;
+  align-items: center;
+  gap: 0.75rem;
+}
+/* "Describe your situation" is a real field name and the longest one
+   here. Truncating it to "Describe your sit..." loses the point of
+   the row, so the column is wider and the name wraps instead. */
+.wv-bar-name {
+  font-size: 0.75rem;
+  line-height: 1.3;
+  color: #c4c4ca;
+}
+.wv-bar-track { height: 8px; background: #1a1a1a; border-radius: 3px; overflow: hidden; }
+.wv-bar-fill { display: block; height: 100%; background: #4a4a52; border-radius: 3px; }
+.wv-bar-fill.is-keep { background: #3fa96b; }
+.wv-bar-fill.is-drop { background: #ff6b35; }
+.wv-bar-val {
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: #9c9ca4;
+}
+
+/* ---- 24 hour histogram ---- */
+.wv-hours {
+  display: grid;
+  grid-template-columns: repeat(24, 1fr);
+  align-items: end;
+  gap: 2px;
+  height: 84px;
+}
+.wv-hour { display: flex; align-items: flex-end; height: 100%; }
+.wv-hour > span {
+  display: block;
+  width: 100%;
+  min-height: 2px;
+  background: #4a4a52;
+  border-radius: 2px 2px 0 0;
+}
+.wv-hour.is-peak > span { background: #ff6b35; }
+
+.wv-hours-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.5rem;
+  font-size: 0.6875rem;
+  color: #85858d;
+}
+
+/* ---- table ---- */
+.wv-table { width: 100%; border-collapse: collapse; }
+.wv-table th {
+  text-align: left;
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #85858d;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.wv-table th:not(:first-child),
+.wv-table td:not(:first-child) { text-align: right; width: 5rem; }
+.wv-table td {
+  font-size: 0.8125rem;
+  color: #c4c4ca;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  font-variant-numeric: tabular-nums;
+}
+.wv-table tr:last-child td { border-bottom: 0; }
+.wv-em { color: #ff6b35; font-weight: 700; }
+
+/* ---- what goes back to the platforms ---- */
+.wv-send { display: flex; flex-direction: column; gap: 0.4rem; }
+.wv-send-row {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr) max-content;
+  align-items: center;
+  gap: 0.75rem;
+  background: #151515;
+  border-left: 2px solid #3fa96b;
+  border-radius: 0 7px 7px 0;
+  padding: 0.6rem 0.75rem;
+}
+.wv-send-row.is-neg { border-left-color: #ff6b35; }
+.wv-send-to { font-size: 0.75rem; font-weight: 700; color: #fff; }
+.wv-send-ev { font-size: 0.75rem; color: #9c9ca4; }
+.wv-send-w {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #3fa96b;
+  font-variant-numeric: tabular-nums;
+}
+.wv-send-row.is-neg .wv-send-w { color: #ff6b35; }
+
+/* ---- repeat visits ---- */
+.wv-visits { list-style: none; margin: 0; padding: 0; display: flex; gap: 0.4rem; }
+.wv-visits li {
+  flex: 1 1 0;
+  min-width: 0;
+  background: #151515;
+  border-top: 2px solid #3a3a42;
+  border-radius: 0 0 7px 7px;
+  padding: 0.65rem 0.7rem 0.75rem;
+}
+.wv-visits li.is-now { border-top-color: #ff6b35; background: #191513; }
+.wv-visits b {
+  display: block;
+  font-size: 0.75rem;
+  color: #e4e4e7;
+  margin-bottom: 0.2rem;
+}
+.wv-visits li.is-now b { color: #ff6b35; }
+.wv-visits span { display: block; font-size: 0.6875rem; line-height: 1.35; color: #9c9ca4; }
+
+/* ---- audit scorecard ---- */
+.wv-audit { margin: 0; padding: 0; }
+.wv-audit > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+.wv-audit > div:first-child { border-top: 0; padding-top: 0; }
+.wv-audit dt { font-size: 0.8125rem; color: #c4c4ca; }
+.wv-audit dd {
+  margin: 0;
+  flex: none;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: #e4e4e7;
+  font-variant-numeric: tabular-nums;
+}
+.wv-audit .wv-no { color: #ff6b35; }
+
+/* Phone: the bar label column and the visit row both need to give. */
+@media (max-width: 760px) {
+  .wv { padding: 0.9rem; }
+  .wv-bar { grid-template-columns: minmax(0, 6rem) minmax(0, 1fr) 2.2rem; gap: 0.5rem; }
+  .wv-bar-name { font-size: 0.6875rem; }
+  .wv-send-row { grid-template-columns: minmax(0, 1fr) max-content; row-gap: 0.2rem; }
+  .wv-send-ev { grid-column: 1 / -1; }
+  .wv-visits { flex-direction: column; }
+  .wv-visits li { border-top-width: 0; border-left: 2px solid #3a3a42; border-radius: 0 7px 7px 0; }
+  .wv-visits li.is-now { border-left-color: #ff6b35; }
+}

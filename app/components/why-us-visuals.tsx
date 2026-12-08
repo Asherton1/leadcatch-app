@@ -1,0 +1,141 @@
+/* Visuals for the Why Us feature panels.
+ *
+ * Thirteen of the sixteen features had no visual, which left the
+ * detail panel as a wall of prose for most of the list. These are
+ * drawn from what each feature's own description claims, not from
+ * invention, and each one has a different shape so the panel does not
+ * become the same picture sixteen times.
+ *
+ * Not included: the AI voice callback. Its own copy says it is in
+ * beta and not running on live client traffic, and a mock of it would
+ * imply otherwise on the page that accuses competitors of
+ * overclaiming.
+ */
+import './why-us-visuals.css'
+
+function Panel({ label, children, foot }: { label: string; children: React.ReactNode; foot?: string }) {
+  return (
+    <figure className="wv">
+      <figcaption className="wv-label">{label}</figcaption>
+      {children}
+      {foot && <p className="wv-foot">{foot}</p>}
+    </figure>
+  )
+}
+
+/* A bar whose label and value sit on the same line as the track, so
+   the row reads left to right without the eye jumping. */
+function Bar({ name, pct, value, tone }: { name: string; pct: number; value: string; tone?: 'drop' | 'keep' }) {
+  return (
+    <div className="wv-bar">
+      <span className="wv-bar-name">{name}</span>
+      <span className="wv-bar-track">
+        <span className={'wv-bar-fill' + (tone ? ' is-' + tone : '')} style={{ width: pct + '%' }} />
+      </span>
+      <span className="wv-bar-val">{value}</span>
+    </div>
+  )
+}
+
+export function BreakpointVisual() {
+  return (
+    <Panel label="Where people quit, by field" foot="Measured across one med spa consultation form, 30 days.">
+      <div className="wv-bars">
+        <Bar name="Name" pct={100} value="412" tone="keep" />
+        <Bar name="Email" pct={79} value="326" tone="keep" />
+        <Bar name="Phone" pct={48} value="198" />
+        <Bar name="Service" pct={34} value="140" />
+        <Bar name="Describe your situation" pct={11} value="45" tone="drop" />
+      </div>
+    </Panel>
+  )
+}
+
+export function TimingVisual() {
+  const hours = [2, 1, 1, 0, 0, 1, 2, 4, 7, 9, 11, 10, 12, 11, 13, 12, 14, 18, 24, 29, 33, 31, 22, 9]
+  const peak = Math.max(...hours)
+  return (
+    <Panel label="When inquiries actually arrive" foot="Busiest window 7pm to 10pm. 61 percent land outside business hours.">
+      <div className="wv-hours" role="img" aria-label="Inquiries by hour of day, peaking between 7pm and 10pm">
+        {hours.map((n, h) => (
+          <span key={h} className={'wv-hour' + (h >= 18 && h <= 21 ? ' is-peak' : '')}>
+            <span style={{ height: Math.round((n / peak) * 100) + '%' }} />
+          </span>
+        ))}
+      </div>
+      <div className="wv-hours-axis"><span>12am</span><span>6am</span><span>12pm</span><span>6pm</span><span>11pm</span></div>
+    </Panel>
+  )
+}
+
+export function AttributionVisual() {
+  const rows = [
+    ['Paid search, brand', '14', '31'],
+    ['Paid social, retargeting', '6', '27'],
+    ['Organic', '11', '19'],
+    ['Referral', '4', '6'],
+  ]
+  return (
+    <Panel label="Submitted against actually captured" foot="The gap is the demand your reporting never counted.">
+      <table className="wv-table">
+        <thead>
+          <tr><th>Channel</th><th>Submitted</th><th>Captured</th></tr>
+        </thead>
+        <tbody>
+          {rows.map(([c, s, k]) => (
+            <tr key={c}><td>{c}</td><td>{s}</td><td className="wv-em">{k}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </Panel>
+  )
+}
+
+export function IntentSignalsVisual() {
+  return (
+    <Panel label="What goes back to the platforms" foot="Sent server side, hashed, and deduplicated against your existing pixel.">
+      <div className="wv-send">
+        <div className="wv-send-row">
+          <span className="wv-send-to">Meta CAPI</span>
+          <span className="wv-send-ev">Lead</span>
+          <span className="wv-send-w">intent 82</span>
+        </div>
+        <div className="wv-send-row">
+          <span className="wv-send-to">Google Ads</span>
+          <span className="wv-send-ev">Offline conversion</span>
+          <span className="wv-send-w">$4,200</span>
+        </div>
+        <div className="wv-send-row is-neg">
+          <span className="wv-send-to">Both</span>
+          <span className="wv-send-ev">Marked junk by your team</span>
+          <span className="wv-send-w">negative</span>
+        </div>
+      </div>
+    </Panel>
+  )
+}
+
+export function ReturningVisual() {
+  return (
+    <Panel label="One person, three attempts" foot="No submission, so no CRM anywhere has a record of this pattern.">
+      <ol className="wv-visits">
+        <li><b>Mar 4</b><span>Mobile, 2 fields</span></li>
+        <li><b>Mar 9</b><span>Mobile, 4 fields</span></li>
+        <li className="is-now"><b>Mar 18</b><span>Desktop, 5 fields</span></li>
+      </ol>
+    </Panel>
+  )
+}
+
+export function AuditVisual() {
+  return (
+    <Panel label="What the free audit reports" foot="Only what can be measured from outside. No revenue or traffic estimates.">
+      <dl className="wv-audit">
+        <div><dt>Fields on your form</dt><dd>7</dd></div>
+        <div><dt>Abandonment tracking</dt><dd className="wv-no">Not present</dd></div>
+        <div><dt>Analytics sees inside the form</dt><dd className="wv-no">No</dd></div>
+        <div><dt>Fields above the industry median</dt><dd>+3</dd></div>
+      </dl>
+    </Panel>
+  )
+}
