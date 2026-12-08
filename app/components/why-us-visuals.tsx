@@ -139,3 +139,94 @@ export function AuditVisual() {
     </Panel>
   )
 }
+
+export function LiveVisitorVisual() {
+  const rows = [
+    ['/consultation', 'Google, brand', 'iPhone', 82, true],
+    ['/pricing', 'Meta, retarget', 'iPhone', 54, false],
+    ['/', 'Direct', 'Desktop', 19, false],
+  ] as const
+  return (
+    <Panel label="On your site right now" foot="The score climbs as they engage. It is not a guess about who they are.">
+      <div className="wv-live">
+        {rows.map(([page, src, dev, score, rising]) => (
+          <div className="wv-live-row" key={page}>
+            <span className="wv-live-page">{page}</span>
+            <span className="wv-live-meta">{src} &middot; {dev}</span>
+            <span className={'wv-live-score' + (rising ? ' is-rising' : '')}>
+              {score}{rising && <i aria-hidden="true" />}
+            </span>
+          </div>
+        ))}
+      </div>
+    </Panel>
+  )
+}
+
+export function LeakMapVisual() {
+  const exits = [
+    ['Form abandoned', 41, 'a'],
+    ['Called, nobody answered', 28, 'b'],
+    ['Booking page, saw the wait', 19, 'c'],
+    ['Chat opened, never answered', 12, 'd'],
+  ] as const
+  return (
+    <Panel label="How a month of inquiries escaped" foot="The form is one exit. On a phone it is rarely the biggest one.">
+      <div className="wv-leak-bar" role="img" aria-label="Share of lost inquiries by escape route">
+        {exits.map(([name, pct, k]) => (
+          <span key={k} className={'wv-leak-seg is-' + k} style={{ width: pct + '%' }} />
+        ))}
+      </div>
+      <ul className="wv-leak-key">
+        {exits.map(([name, pct, k]) => (
+          <li key={k}><span className={'wv-leak-dot is-' + k} aria-hidden="true" />{name}<b>{pct}%</b></li>
+        ))}
+      </ul>
+    </Panel>
+  )
+}
+
+export function FinishAnywhereVisual() {
+  return (
+    <Panel label="They finish it in the thread" foot="No link back, no starting again, no retyping what they already typed.">
+      <div className="wv-thread">
+        <div className="wv-msg is-out">
+          You got as far as your phone number. Reply with the service
+          you are after and we will take it from there.
+        </div>
+        <div className="wv-msg is-in">Lower face and neck, if you have evenings</div>
+        <div className="wv-msg is-out">Booked. Thursday 6:30pm, confirmation on its way.</div>
+      </div>
+    </Panel>
+  )
+}
+
+export function ResponseGuardVisual() {
+  return (
+    <Panel label="If nobody picks it up" foot="The escalation is the point. An alert nobody actions is not a feature.">
+      <ol className="wv-guard">
+        <li><b>0:00</b><span>Alert to the front desk</span></li>
+        <li><b>2:00</b><span>Still untouched, second alert</span></li>
+        <li className="is-esc"><b>5:00</b><span>Escalated to the owner</span></li>
+      </ol>
+    </Panel>
+  )
+}
+
+export function ExclusionVisual() {
+  const junk = [
+    ['Bot submissions', 61],
+    ['Bounced under 4 seconds', 44],
+    ['Marked junk by your team', 23],
+    ['Outside your service area', 17],
+  ] as const
+  return (
+    <Panel label="What gets sent back as a negative" foot="Every other tool in the comparison sends only its wins.">
+      <ul className="wv-chips">
+        {junk.map(([name, n]) => (
+          <li key={name}>{name}<b>{n}</b></li>
+        ))}
+      </ul>
+    </Panel>
+  )
+}

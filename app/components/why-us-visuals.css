@@ -183,3 +183,143 @@
   .wv-visits li { border-top-width: 0; border-left: 2px solid #3a3a42; border-radius: 0 7px 7px 0; }
   .wv-visits li.is-now { border-left-color: #ff6b35; }
 }
+
+/* ---- who is on the site now ---- */
+.wv-live { display: flex; flex-direction: column; gap: 0.4rem; }
+.wv-live-row {
+  display: grid;
+  grid-template-columns: minmax(0, 8rem) minmax(0, 1fr) max-content;
+  align-items: center;
+  gap: 0.75rem;
+  background: #151515;
+  border-radius: 7px;
+  padding: 0.6rem 0.75rem;
+}
+.wv-live-page {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #e4e4e7;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wv-live-meta { font-size: 0.6875rem; color: #9c9ca4; }
+.wv-live-score {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.8125rem;
+  font-weight: 800;
+  color: #9c9ca4;
+  font-variant-numeric: tabular-nums;
+}
+.wv-live-score.is-rising { color: #ff6b35; }
+/* A small rising wedge, so "climbing" is shown rather than asserted. */
+.wv-live-score i {
+  width: 0; height: 0;
+  border-left: 3.5px solid transparent;
+  border-right: 3.5px solid transparent;
+  border-bottom: 5px solid #ff6b35;
+}
+
+/* ---- the leak map: one bar, four exits ---- */
+.wv-leak-bar {
+  display: flex;
+  height: 12px;
+  border-radius: 3px;
+  overflow: hidden;
+  gap: 2px;
+}
+.wv-leak-seg { display: block; height: 100%; }
+.wv-leak-seg.is-a, .wv-leak-dot.is-a { background: #ff6b35; }
+.wv-leak-seg.is-b, .wv-leak-dot.is-b { background: #c0552c; }
+.wv-leak-seg.is-c, .wv-leak-dot.is-c { background: #7d6a60; }
+.wv-leak-seg.is-d, .wv-leak-dot.is-d { background: #4a4a52; }
+
+.wv-leak-key {
+  list-style: none;
+  margin: 0.9rem 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem 1.25rem;
+}
+.wv-leak-key li {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.75rem;
+  color: #c4c4ca;
+  min-width: 0;
+}
+.wv-leak-key b { margin-left: auto; color: #e4e4e7; font-variant-numeric: tabular-nums; }
+.wv-leak-dot { width: 8px; height: 8px; border-radius: 2px; flex: none; }
+
+/* ---- the text thread ---- */
+.wv-thread { display: flex; flex-direction: column; gap: 0.45rem; }
+.wv-msg {
+  max-width: 85%;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  padding: 0.6rem 0.75rem;
+  border-radius: 12px;
+}
+.wv-msg.is-out {
+  align-self: flex-start;
+  background: #1c1c1c;
+  color: #c4c4ca;
+  border-bottom-left-radius: 4px;
+}
+.wv-msg.is-in {
+  align-self: flex-end;
+  background: rgba(255, 107, 53, 0.16);
+  border: 1px solid rgba(255, 107, 53, 0.3);
+  color: #ffc4a8;
+  border-bottom-right-radius: 4px;
+}
+
+/* ---- the escalation ---- */
+.wv-guard { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0; }
+.wv-guard li {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  gap: 0.85rem;
+  align-items: baseline;
+  padding: 0.65rem 0 0.65rem 0.9rem;
+  border-left: 2px solid #3a3a42;
+  position: relative;
+}
+.wv-guard li:first-child { padding-top: 0; }
+.wv-guard li:last-child { padding-bottom: 0; }
+.wv-guard li.is-esc { border-left-color: #ff6b35; }
+.wv-guard b {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #85858d;
+  font-variant-numeric: tabular-nums;
+}
+.wv-guard li.is-esc b { color: #ff6b35; }
+.wv-guard span { font-size: 0.8125rem; color: #c4c4ca; }
+
+/* ---- the junk taxonomy ---- */
+.wv-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.wv-chips li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  color: #c4c4ca;
+  background: #151515;
+  border: 1px solid rgba(255, 107, 53, 0.22);
+  border-radius: 999px;
+  padding: 0.4rem 0.75rem;
+}
+.wv-chips b { color: #ff6b35; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 760px) {
+  .wv-live-row { grid-template-columns: minmax(0, 1fr) max-content; row-gap: 0.15rem; }
+  .wv-live-meta { grid-column: 1 / -1; }
+  .wv-leak-key { grid-template-columns: minmax(0, 1fr); }
+  .wv-msg { max-width: 92%; }
+}

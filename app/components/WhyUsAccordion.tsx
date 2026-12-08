@@ -5,6 +5,8 @@ import './why-us-accordion.css'
 import {
   BreakpointVisual, TimingVisual, AttributionVisual,
   IntentSignalsVisual, ReturningVisual, AuditVisual,
+  LiveVisitorVisual, LeakMapVisual, FinishAnywhereVisual,
+  ResponseGuardVisual, ExclusionVisual,
 } from './why-us-visuals'
 
 interface FeatureItem {
@@ -155,7 +157,7 @@ const features: FeatureItem[] = [
     ),
     title: 'Live Visitor Tracking',
     description: 'Recovery is the second half. The first is seeing who is on your site right now: what page they are on, where they came from, what device, and an intent score that climbs as they engage. When someone opens your form, you watch it happen. When they leave without submitting, you already know who they were. No other tool in this comparison shows you the visitor before they become a lead.',
-    visual: null,
+    visual: <LiveVisitorVisual />,
   },
   {
     icon: (
@@ -163,7 +165,7 @@ const features: FeatureItem[] = [
     ),
     title: 'Leak Map: Every Way an Inquiry Escapes',
     description: 'A form is one way somebody gives up on you. On a phone it is rarely the most common one. They tap your number at nine at night and nobody answers. They open your booking page, see a three week wait, and close it. Every one of those people wanted to talk to you, and nothing you own records a single one. Leak Map captures the lot: phone taps, email and text taps, booking pages opened and abandoned, alongside the form starts. There is no name attached to a phone tap, so these are not leads to chase. What they tell you is how many people tried to reach you and failed, and which route is costing you most. If most of your call taps land outside business hours, that is a staffing conversation rather than a marketing one.',
-    visual: null,
+    visual: <LeakMapVisual />,
   },
   {
     icon: (
@@ -171,7 +173,7 @@ const features: FeatureItem[] = [
     ),
     title: 'Finish Anywhere: They Complete It By Text',
     description: 'Every recovery tool on the market sends a link and asks the person to start again. Almost nobody does, because going back and retyping what you already typed is worse than never starting. Finish Anywhere removes the going back. Somebody abandons your form after giving a phone number, and we text them the actual question they stalled on, worded the way your form worded it. They reply in plain English from wherever they are, and the answer lands on the lead alongside everything they already entered. No link to click, no second visit, no retyping. It only runs for clients who have added a consent line to their form, because this sends a text to somebody who never pressed submit, and that is not a corner we are willing to cut.',
-    visual: null,
+    visual: <FinishAnywhereVisual />,
   },
   {
     icon: (
@@ -179,7 +181,7 @@ const features: FeatureItem[] = [
     ),
     title: 'Response Guard: Nobody Lets a Hot Lead Go Cold',
     description: 'Catching the inquiry is half of it. The other half is somebody actually picking up the phone, and that is where most of these die. The alert arrives, the front desk is busy, it scrolls up the channel, and a lead worth thousands sits untouched for three days. Response Guard puts a clock on every high-intent inquiry and escalates when nobody acts: five minutes, fifteen, thirty, each one louder than the last, with the value of the lead attached. The money is the part that works, because three uncontacted leads is ignorable and nineteen thousand dollars waiting is not. The clock only runs during your own opening hours, so nothing is overdue at midnight, and it stops the moment somebody marks the lead contacted.',
-    visual: null,
+    visual: <ResponseGuardVisual />,
   },
   {
     icon: (
@@ -187,7 +189,7 @@ const features: FeatureItem[] = [
     ),
     title: 'Exclusion Signals: Tell the Platforms What Not to Want',
     description: 'Every tool in this category only ever sends positive signal. You feed Meta and Google your conversions, they go and find more people like that, and nothing ever tells them what a bad lead looks like. So they keep finding those too, and you keep paying for them. ReCapture sends the other half. Bots and instant bounces are flagged automatically, and anything else your team marks as junk goes back to the platforms as a disqualified signal. Meta gets a zero-value event so value-based optimisation learns the pattern is worthless. Google gets a retraction, which removes the conversion outright so Smart Bidding stops counting it as a win. Nobody else can do this, because nobody else sees the session before it reaches a CRM.',
-    visual: null,
+    visual: <ExclusionVisual />,
   },
   {
     icon: (
