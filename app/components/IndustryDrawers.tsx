@@ -88,7 +88,6 @@ export default function IndustryDrawers() {
   const [open, setOpen] = useState<string | null>(null)
   const [active, setActive] = useState<string>(INDUSTRIES[0].slug)
 
-  const railRef = useRef<HTMLDivElement | null>(null)
   const gridRef = useRef<HTMLDivElement | null>(null)
 
   // Panels stagger up as the section arrives. One-shot: it must not
@@ -115,62 +114,23 @@ export default function IndustryDrawers() {
   // rail back. It is a snap carousel now. The thumb owns it, every card
   // lands flush against the left edge, and the next one peeks in by 38px
   // so nobody has to guess that there are six.
-  const [idx, setIdx] = useState(0)
 
+  // A phone shows the same accordion a desktop does now, so the rail is
+  // no longer a scroller. The index it tracked, the numeral rail that
+  // read from it, and the close-on-swipe rule that fed off it all went
+  // with the carousel. Left in, that rule closed any industry whose
+  // position did not match a scroll offset that no longer changes.
+
+  // A phone opens the panel it taps, so one is always showing. Hover
+  // does the same job on a desktop.
   useEffect(() => {
-    const rail = railRef.current
-    if (!rail) return
     if (!window.matchMedia('(max-width: 900px)').matches) return
-
-    let raf = 0
-    const read = () => {
-      raf = 0
-      const cards = rail.querySelectorAll<HTMLElement>('.ind-card')
-      if (!cards.length) return
-      // Nearest card to the rail's left edge, which is where snap puts it.
-      const left = rail.scrollLeft
-      let best = 0
-      let bestD = Infinity
-      cards.forEach((c, i) => {
-        const d = Math.abs(c.offsetLeft - rail.offsetLeft - left)
-        if (d < bestD) { bestD = d; best = i }
-      })
-      setIdx(best)
-    }
-    const onScroll = () => { if (!raf) raf = requestAnimationFrame(read) }
-
-    read()
-    rail.addEventListener('scroll', onScroll, { passive: true })
-    addEventListener('resize', onScroll)
-    return () => {
-      if (raf) cancelAnimationFrame(raf)
-      rail.removeEventListener('scroll', onScroll)
-      removeEventListener('resize', onScroll)
-    }
-  }, [])
-
-  // Swiping to another card closes whatever was open. The rail is as
-  // tall as its tallest card, so an open drawer on card 1 leaves 400px
-  // of dead space under card 2 for anyone who swipes past it. Closing
-  // on the way out means the rail is only ever as tall as the card you
-  // are actually looking at.
-  useEffect(() => {
-    if (!open) return
-    if (!window.matchMedia('(max-width: 900px)').matches) return
-    if (INDUSTRIES[idx]?.slug !== open) setOpen(null)
-  }, [idx, open])
-
-  const goTo = (i: number) => {
-    const rail = railRef.current
-    if (!rail) return
-    const card = rail.querySelectorAll<HTMLElement>('.ind-card')[i]
-    if (!card) return
-    rail.scrollTo({ left: card.offsetLeft - rail.offsetLeft, behavior: 'smooth' })
-  }
+    if (!open) setOpen(INDUSTRIES[0].slug)
+  }, [open])
 
   return (
     <div className="ind-railwrap">
-    <div className="ind-rail" ref={railRef}>
+    <div className="ind-rail">
     <div className="ind-grid" ref={gridRef}>
       {INDUSTRIES.map((ind, i) => {
         const isOpen = open === ind.slug
@@ -220,25 +180,9 @@ export default function IndustryDrawers() {
     </div>
     </div>
 
-    {/* The same numeral rail the recovery sequence uses, so the two
-        sections speak with one voice. It is a control, not only a
-        readout: tapping a numeral brings that industry over. */}
-    <div className="ind-marks" role="tablist" aria-label="Industries">
-      {INDUSTRIES.map((ind, i) => (
-        <button
-          key={ind.slug}
-          type="button"
-          role="tab"
-          aria-selected={i === idx}
-          aria-label={ind.label}
-          className={'ind-mark' + (i === idx ? ' is-on' : '')}
-          onClick={() => goTo(i)}
-        >
-          {String(i + 1).padStart(2, '0')}
-          <i />
-        </button>
-      ))}
-    </div>
+    {/* The numeral rail went with the carousel. It existed to show which
+        of six cards you had swiped to; the strips now show that
+        themselves, standing beside the open one. */}
     </div>
   )
 }

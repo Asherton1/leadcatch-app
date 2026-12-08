@@ -197,22 +197,41 @@ test('the pinned composition fits on a phone screen', () => {
     'the phone .rseq-field rule lost its body prefix and is being overridden by .rseq .rseq-field again')
 })
 
-test('the industries rail is a carousel a thumb can drive', () => {
-  // The rail used to be driven sideways by the page's vertical scroll.
-  // A card was whole only by accident, every stop left one clipped at
-  // each edge, and a swipe had to fight a loop that pulled it back.
+test('the industries section is one accordion, not two components', () => {
+  // History, because this has been three things. It was a rail driven
+  // sideways by the page's vertical scroll, which clipped every card and
+  // fought the thumb. That became a snap carousel with an 01-06 index.
+  // Ash then asked for the desktop treatment on a phone too: one open
+  // panel with the other five standing beside it as vertical strips.
+  //
+  // So the carousel is gone, and with it three things that only made
+  // sense while it existed. Left in, the close-on-swipe rule shut any
+  // industry whose position did not match a scroll offset that no
+  // longer changes, which meant five of the six could not be opened.
   const src = readFileSync(new URL('../app/components/IndustryDrawers.tsx', import.meta.url), 'utf8')
   const css = readFileSync(new URL('../app/components/industry-drawers.css', import.meta.url), 'utf8')
 
   assert.ok(!/rail\.scrollLeft\s*=\s*next/.test(src),
     'the scroll-driven rail loop is back; it fights the thumb and clips every card')
-  assert.ok(/scroll-snap-type:\s*x mandatory/.test(css),
-    'the rail lost its snap, so cards stop half off the edge again')
-  assert.ok(/scroll-snap-align:\s*start/.test(css), '.ind-card no longer snaps to the gutter')
+  assert.ok(!/scroll-snap-type/.test(css), 'the carousel snap is back alongside the accordion')
+  assert.ok(!/INDUSTRIES\[idx\]/.test(src),
+    'the close-on-swipe rule is back; it stops five of the six opening at all')
+  assert.ok(!/className="ind-marks"/.test(src),
+    'the 01-06 index belonged to the carousel and now points at nothing')
 
-  // Six industries and no way to know it was the other half of the problem.
-  assert.ok(/className="ind-marks"/.test(src), 'the 01-06 index under the rail is gone')
-  assert.ok(/role="tab"/.test(src), 'the index numerals are no longer real controls')
+  // Both breakpoints run the same accordion: strips that stand on their
+  // side, and one card that grows to fill what is left.
+  for (const q of ['@media (min-width: 901px)', '@media (max-width: 900px)']) {
+    const block = css.slice(css.indexOf(q))
+    assert.ok(block.includes('writing-mode: vertical-rl'),
+      `${q} lost the vertical strips`)
+  }
+  assert.match(css, /@media \(max-width: 900px\)[\s\S]*?\.ind-card\.ind-active\s*\{[\s\S]{0,80}?flex: 1 1 auto/,
+    'on a phone the open card no longer grows to take the remaining width')
+
+  // and one is always open on a phone, or the section is six grey strips
+  assert.match(src, /if \(!open\) setOpen\(INDUSTRIES\[0\]\.slug\)/,
+    'a phone can land on this section with every panel shut')
 })
 
 test('no phone panel makes you scroll past the argument to reach the proof', () => {
