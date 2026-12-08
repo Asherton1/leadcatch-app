@@ -573,7 +573,7 @@ function LeadModal({
                       <div style={{ flex: 1, height: 4, background: "#1e1e1e", borderRadius: 2, overflow: "hidden" }}>
                         <div style={{ width: item.maxPoints > 0 ? (item.points / item.maxPoints * 100) + "%" : "0%", height: "100%", background: s.color, borderRadius: 2 }} />
                       </div>
-                      <span style={{ fontSize: "0.7rem", color: "#666", width: "40px", textAlign: "right", flexShrink: 0 }}>{item.points}/{item.maxPoints}</span>
+                      <span style={{ fontSize: "0.7rem", color: "#91919a", width: "40px", textAlign: "right", flexShrink: 0 }}>{item.points}/{item.maxPoints}</span>
                     </div>
                   ))}
                 </div>
@@ -1974,7 +1974,7 @@ export default function Dashboard() {
   if (authed === null) {
     return (
       <div style={{ minHeight: '100vh', background: '#0a0a0a', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'Inter, sans-serif' }}>
-        <div style={{ color: '#333', fontSize: '0.875rem', letterSpacing: '0.05em' }}>Authenticating…</div>
+        <div style={{ color: '#85858d', fontSize: '0.875rem', letterSpacing: '0.05em' }}>Authenticating…</div>
       </div>
     )
   }

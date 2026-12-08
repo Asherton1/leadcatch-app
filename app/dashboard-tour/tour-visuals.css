@@ -253,7 +253,7 @@
 .tv-sig-accent { color: #ff6b35; }
 .tv-sig-side-note { font-size: 0.76rem; color: #9c9ca4; line-height: 1.5; }
 .tv-sig-plus {
-  font-size: 1.3rem; color: #3d3d3d; font-weight: 300;
+  font-size: 1.3rem; color: var(--sep); font-weight: 300;
   padding-top: 1.9rem; flex-shrink: 0;
 }
 .tv-sig-rows { display: flex; flex-direction: column; gap: 0.65rem; }

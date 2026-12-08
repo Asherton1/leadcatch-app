@@ -161,7 +161,7 @@
   font-size: 0.62rem; font-weight: 600;
   transition: background .4s ease, color .4s ease;
 }
-.lk-day.is-full { background: rgba(255,255,255,0.03); color: #3a3a3a; text-decoration: line-through; }
+.lk-day.is-full { background: rgba(255,255,255,0.03); color: #85858d; text-decoration: line-through; }
 .lk-day.is-free { background: rgba(255,107,53,0.14); color: #ff6b35; border: 1px solid rgba(255,107,53,0.3); }
 
 .lk-book-note {

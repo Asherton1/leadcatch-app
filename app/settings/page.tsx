@@ -291,7 +291,7 @@ export default function SettingsPage() {
   if (authed === null || loading) {
     return (
       <div style={{ minHeight: "100vh", background: "#080808", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "Inter, sans-serif" }}>
-        <div style={{ color: "#333", fontSize: "0.875rem" }}>Loading settings...</div>
+        <div style={{ color: "#85858d", fontSize: "0.875rem" }}>Loading settings...</div>
       </div>
     )
   }
@@ -299,7 +299,7 @@ export default function SettingsPage() {
   if (!settings) {
     return (
       <div style={{ minHeight: "100vh", background: "#080808", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "Inter, sans-serif" }}>
-        <div style={{ color: "#666", fontSize: "0.875rem" }}>No account found. <a href="/dashboard" style={{ color: "#ff6b35" }}>Go to Dashboard</a></div>
+        <div style={{ color: "#91919a", fontSize: "0.875rem" }}>No account found. <a href="/dashboard" style={{ color: "#ff6b35" }}>Go to Dashboard</a></div>
       </div>
     )
   }
@@ -429,7 +429,7 @@ export default function SettingsPage() {
             <label className="settings-label">Allowed domains</label>
             <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem", marginBottom: "0.75rem", minHeight: "2.5rem", padding: "0.75rem", background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.08)", borderRadius: "6px" }}>
               {(settings.allowed_domains ?? []).length === 0 && (
-                <span style={{ color: "#666", fontSize: "0.85rem", fontStyle: "italic" }}>
+                <span style={{ color: "#91919a", fontSize: "0.85rem", fontStyle: "italic" }}>
                   No domains authorized. Add at least one below to enable tracking.
                 </span>
               )}
@@ -695,7 +695,7 @@ export default function SettingsPage() {
               <div className="settings-field settings-indent">
                 <label className="settings-label">Phone Number</label>
                 <input type="tel" className="settings-input" value={settings.sms_phone ?? ""} onChange={e => update("sms_phone", e.target.value)} placeholder="(214) 555-1234" />
-                <p style={{ fontSize: "0.75rem", color: "#6b6b70", lineHeight: 1.55, marginTop: "0.45rem" }}>
+                <p style={{ fontSize: "0.75rem", color: "#9c9ca4", lineHeight: 1.55, marginTop: "0.45rem" }}>
                   Lead alerts and uncontacted-lead escalations are sent to this number. Message and data rates may apply. Reply STOP at any time to stop receiving them.
                 </p>
               </div>
@@ -850,12 +850,12 @@ export default function SettingsPage() {
                   <span className="settings-hint">Generate in Events Manager → Settings → Conversions API → Generate Access Token</span>
                 </div>
                 <div className="settings-field">
-                  <label className="settings-label">Test Event Code <span style={{ color: "#666", fontWeight: 400 }}>(optional)</span></label>
+                  <label className="settings-label">Test Event Code <span style={{ color: "#91919a", fontWeight: 400 }}>(optional)</span></label>
                   <input type="text" className="settings-input" value={settings.meta_test_event_code ?? ""} onChange={e => update("meta_test_event_code", e.target.value)} placeholder="TEST12345" />
                   <span className="settings-hint">Use only while testing, leave blank in production</span>
                 </div>
                 <div className="settings-field">
-                  <label className="settings-label">Ad Account ID <span style={{ color: "#666", fontWeight: 400 }}>(optional)</span></label>
+                  <label className="settings-label">Ad Account ID <span style={{ color: "#91919a", fontWeight: 400 }}>(optional)</span></label>
                   <input type="text" className="settings-input" value={settings.meta_ad_account_id ?? ""} onChange={e => update("meta_ad_account_id", e.target.value)} placeholder="act_1234567890" />
                   <span className="settings-hint">Enables suppression: when a recovered lead converts, we add them to an exclusion audience so you stop paying to advertise to someone who already bought. Requires a token with ads_management access.</span>
                 </div>

@@ -528,7 +528,7 @@
   letter-spacing: 0.1em;
   text-transform: uppercase;
   font-weight: 700;
-  color: #3d3d3d;
+  color: #85858d;
 }
 .ep-body {
   min-height: 96px;
@@ -555,7 +555,7 @@
   0%   { opacity: 0; transform: translateY(-6px); }
   100% { opacity: 1; transform: none; }
 }
-.ep-zero { color: #3d3d3d; }
+.ep-zero { color: #85858d; }
 .ep-meter-label {
   font-size: 0.62rem;
   letter-spacing: 0.09em;

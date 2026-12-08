@@ -47,7 +47,7 @@ export default function PrivacyPage() {
         <p style={{ fontSize: "1rem", color: "#a1a1aa", lineHeight: 1.75 }}>
           A plain-language account of what is captured, what is never captured, and the controls that enforce it. Everything here reflects how the software actually behaves, not a statement of intent.
         </p>
-        <p style={{ fontSize: "0.85rem", color: "#666", marginTop: "1.5rem", fontStyle: "italic" }}>
+        <p style={{ fontSize: "0.85rem", color: "#91919a", marginTop: "1.5rem", fontStyle: "italic" }}>
           Last updated: {new Date().toLocaleDateString("en-US", { month: "long", year: "numeric" })}. Material changes will be reflected here.
         </p>
       </section>

@@ -508,7 +508,7 @@ test('no small text sits in the unreadable grey band', () => {
     const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16))
     if (Math.abs(r - g) > 24 || Math.abs(g - b) > 24) return false
     const avg = (r + g + b) / 3
-    return avg >= 64 && avg <= 124
+    return avg >= 30 && avg <= 124
   }
   // --d-faint is display-only: it dresses headings at 44px and over,
   // where 3:1 is the bar, and .dir-note was moved off it.
@@ -517,12 +517,18 @@ test('no small text sits in the unreadable grey band', () => {
   // white on #ff6b35 at 2.84:1 across 22 rules. Ash was shown the two
   // fixes and chose to keep it. It is a known, accepted exception, not
   // an oversight, and it is not to be raised again.
-  const EXEMPT = ['--d-faint']
+  // --sep is the one deliberately dim value: a "/" or "+" between items
+  // is punctuation, and at content brightness the row reads as one
+  // blob. It sits at 3.23:1 and is never used for words.
+  const EXEMPT = ['--d-faint', '--sep']
   const offenders = []
 
   for (const { path, text } of sources(['.css', '.tsx'])) {
     text.split('\n').forEach((line, i) => {
       if (EXEMPT.some((e) => line.includes(e))) return
+      // Sample email HTML shown in a placeholder renders on white in a
+      // mail client, so dark text is correct there.
+      if (line.includes('placeholder')) return
       const m = line.match(/(?<![-\w])color:\s*'?(#[0-9a-fA-F]{3,6})/)
       if (m && BAND(m[1])) offenders.push(`${path}:${i + 1}  ${m[1]}`)
     })

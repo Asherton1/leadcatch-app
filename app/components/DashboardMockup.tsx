@@ -169,7 +169,7 @@ export default function DashboardMockup({ abandoned, revenueAtRisk, recovered, r
       <div style={{ background: '#0d0d0d' }}>
         <div style={{ padding: '0.75rem 1.25rem', borderBottom: '1px solid #141414', display: 'flex', justifyContent: 'space-between' }}>
           <span className="dm-section" style={{ fontSize: '0.6rem', color: '#85858d', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600 }}>Recent Abandoned Leads</span>
-          <span className="dm-period" style={{ fontSize: '0.55rem', color: '#333' }}>This month</span>
+          <span className="dm-period" style={{ fontSize: '0.55rem', color: '#85858d' }}>This month</span>
         </div>
 
         {/* Column headers, hidden on mobile */}

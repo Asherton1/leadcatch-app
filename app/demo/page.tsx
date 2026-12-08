@@ -237,7 +237,7 @@ export default function TestForm() {
                   <div style={{ position: 'absolute', left: '-9999px', opacity: 0, height: 0, overflow: 'hidden' }} aria-hidden="true" tabIndex={-1}>
                     <input type="text" name="website" autoComplete="off" value={fields.website} onChange={e => handleChange('website', e.target.value)} />
                   </div>
-                  <p style={{ fontSize: "0.75rem", color: "#666", textAlign: "center" as const, margin: "0 0 0.5rem 0", lineHeight: 1.5 }}>This is a live form. Enter your real info and we will reach out within 24 hours.</p>
+                  <p style={{ fontSize: "0.75rem", color: "#91919a", textAlign: "center" as const, margin: "0 0 0.5rem 0", lineHeight: 1.5 }}>This is a live form. Enter your real info and we will reach out within 24 hours.</p>
                   <button type="submit" disabled={loading} style={{ padding: '0.875rem', background: '#ff6b35', color: '#fff', border: 'none', borderRadius: 8, fontSize: '0.9375rem', fontWeight: 600, cursor: 'pointer', boxShadow: '0 4px 12px rgba(255,107,53,0.25)', fontFamily: 'inherit', opacity: loading ? 0.6 : 1 }}>
                     {loading ? 'Submitting…' : 'Request a Demo'}
                   </button>
@@ -409,10 +409,10 @@ export default function TestForm() {
 
               {/* Dashboard footer */}
               <div style={{ padding: '1rem 1.5rem', borderTop: '1px solid #1a1a1a', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ fontSize: '0.7rem', color: '#333' }}>
+                <span style={{ fontSize: '0.7rem', color: '#85858d' }}>
                   {dashActive ? (status === 'abandoned' ? 'This is what your dashboard looks like when a lead abandons your form.' : 'Capturing in real time: they have not abandoned yet.') : ''}
                 </span>
-                <span style={{ fontSize: '0.65rem', color: '#333' }}>userecapture.com</span>
+                <span style={{ fontSize: '0.65rem', color: '#85858d' }}>userecapture.com</span>
               </div>
             </div>
 

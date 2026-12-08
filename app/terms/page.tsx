@@ -48,7 +48,7 @@ export default function TermsPage() {
         <p style={{ fontSize: "1rem", color: "#a1a1aa", lineHeight: 1.75 }}>
           These terms govern your access to and use of ReCapture. By creating an account, installing the tracking script, or otherwise using the service, you agree to them.
         </p>
-        <p style={{ fontSize: "0.85rem", color: "#666", marginTop: "1.5rem", fontStyle: "italic" }}>
+        <p style={{ fontSize: "0.85rem", color: "#91919a", marginTop: "1.5rem", fontStyle: "italic" }}>
           Last updated: {new Date().toLocaleDateString("en-US", { month: "long", year: "numeric" })}. Material changes will be reflected here.
         </p>
       </section>

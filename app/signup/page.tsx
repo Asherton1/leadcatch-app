@@ -192,7 +192,7 @@ const s: Record<string, React.CSSProperties> = {
   row: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' },
   field: { display: 'flex', flexDirection: 'column', gap: '0.375rem' },
   divider: { height: '1px', background: '#1e1e1e', margin: '0.25rem 0' },
-  sectionLabel: { fontSize: '0.6875rem', fontWeight: 700, color: '#333', textTransform: 'uppercase', letterSpacing: '0.12em', marginBottom: '-0.25rem' },
+  sectionLabel: { fontSize: '0.6875rem', fontWeight: 700, color: '#85858d', textTransform: 'uppercase', letterSpacing: '0.12em', marginBottom: '-0.25rem' },
   label: { fontSize: '0.75rem', fontWeight: 600, color: '#9c9ca4', textTransform: 'uppercase', letterSpacing: '0.08em' },
   req: { color: '#ff6b35', fontWeight: 700 },
   optional: { color: '#85858d', fontWeight: 400, textTransform: 'none', letterSpacing: 0, fontSize: '0.7rem' },

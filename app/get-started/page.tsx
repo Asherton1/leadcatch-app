@@ -176,5 +176,5 @@ const s: Record<string, React.CSSProperties> = {
     textDecoration: 'none', boxShadow: '0 4px 16px rgba(255,107,53,0.25)',
     letterSpacing: '-0.01em', marginBottom: '1rem',
   },
-  skipNote: { fontSize: '0.8125rem', color: '#333', textAlign: 'center', lineHeight: 1.5 },
+  skipNote: { fontSize: '0.8125rem', color: '#85858d', textAlign: 'center', lineHeight: 1.5 },
 }

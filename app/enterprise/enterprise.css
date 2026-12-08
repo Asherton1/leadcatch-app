@@ -325,7 +325,10 @@
   padding: 0.875rem 0.5rem;
 }
 .enterprise-matrix-row-dash {
-  color: #333;
+  /* This cell used to hold a dash as a "no value" marker and now
+     reads None, so it is a word a buyer has to be able to read.
+     #333 was 1.54:1. */
+  color: #85858d;
   font-size: 1.125rem;
 }
 

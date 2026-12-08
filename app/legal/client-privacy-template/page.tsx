@@ -123,7 +123,7 @@ export default function ClientPrivacyTemplate() {
         <p style={{ fontSize: "0.9rem", color: "#a1a1aa", lineHeight: 1.7, marginBottom: "1.5rem" }}>
           This template is provided as a starting point. We recommend reviewing the final language with your own legal counsel before publishing. ReCapture does not provide legal advice.
         </p>
-        <p style={{ fontSize: "0.85rem", color: "#666", fontStyle: "italic" }}>
+        <p style={{ fontSize: "0.85rem", color: "#91919a", fontStyle: "italic" }}>
           Last updated: May 2026
         </p>
       </div>

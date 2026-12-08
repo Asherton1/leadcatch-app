@@ -49,7 +49,7 @@ export default function TrustPage() {
         <p style={{ fontSize: "1rem", color: "#a1a1aa", lineHeight: 1.75 }}>
           ReCapture sits between your forms and your visitors. That means we take compliance seriously, not as marketing but as a working operational discipline. This page tells you exactly what we capture, when, why, and what your responsibilities are as the customer deploying our software.
         </p>
-        <p style={{ fontSize: "0.85rem", color: "#666", marginTop: "1.5rem", fontStyle: "italic" }}>
+        <p style={{ fontSize: "0.85rem", color: "#91919a", marginTop: "1.5rem", fontStyle: "italic" }}>
           Last updated: May 2026. Material changes will be communicated in advance to active customers.
         </p>
       </section>
@@ -205,9 +205,9 @@ export default function TrustPage() {
             <table style={{ width: "100%", marginTop: "1rem", borderCollapse: "collapse", fontSize: "0.875rem" }}>
               <thead>
                 <tr style={{ borderBottom: "1px solid #2a2a2a" }}>
-                  <th style={{ textAlign: "left", padding: "0.75rem 0", color: "#71717a", fontWeight: 600, fontSize: "0.75rem", letterSpacing: "0.05em", textTransform: "uppercase" }}>Vendor</th>
-                  <th style={{ textAlign: "left", padding: "0.75rem 0", color: "#71717a", fontWeight: 600, fontSize: "0.75rem", letterSpacing: "0.05em", textTransform: "uppercase" }}>Purpose</th>
-                  <th style={{ textAlign: "left", padding: "0.75rem 0", color: "#71717a", fontWeight: 600, fontSize: "0.75rem", letterSpacing: "0.05em", textTransform: "uppercase" }}>Region</th>
+                  <th style={{ textAlign: "left", padding: "0.75rem 0", color: "#9c9ca4", fontWeight: 600, fontSize: "0.75rem", letterSpacing: "0.05em", textTransform: "uppercase" }}>Vendor</th>
+                  <th style={{ textAlign: "left", padding: "0.75rem 0", color: "#9c9ca4", fontWeight: 600, fontSize: "0.75rem", letterSpacing: "0.05em", textTransform: "uppercase" }}>Purpose</th>
+                  <th style={{ textAlign: "left", padding: "0.75rem 0", color: "#9c9ca4", fontWeight: 600, fontSize: "0.75rem", letterSpacing: "0.05em", textTransform: "uppercase" }}>Region</th>
                 </tr>
               </thead>
               <tbody>
@@ -243,7 +243,7 @@ export default function TrustPage() {
                 </tr>
               </tbody>
             </table>
-            <p style={{ marginTop: "1.5rem", fontSize: "0.875rem", color: "#71717a" }}>
+            <p style={{ marginTop: "1.5rem", fontSize: "0.875rem", color: "#9c9ca4" }}>
               Material changes to our subprocessor list are communicated to active customers in advance via email.
             </p>
           </div>
@@ -288,7 +288,7 @@ export default function TrustPage() {
             <p>
               For BAA execution, enterprise legal review, or vendor security questionnaires: <a href="mailto:legal@userecapture.com" style={{ color: "#ff6b35", fontWeight: 600 }}>legal@userecapture.com</a>
             </p>
-            <p style={{ marginTop: "1.5rem", padding: "1.25rem", background: "#0f0f0f", border: "1px solid #1a1a1a", borderRadius: "8px", fontSize: "0.875rem", color: "#71717a" }}>
+            <p style={{ marginTop: "1.5rem", padding: "1.25rem", background: "#0f0f0f", border: "1px solid #1a1a1a", borderRadius: "8px", fontSize: "0.875rem", color: "#9c9ca4" }}>
               ReCapture is operated by Asherton Chraibi. Postal address available on request for legal correspondence; please email legal@userecapture.com to arrange.
             </p>
           </div>
