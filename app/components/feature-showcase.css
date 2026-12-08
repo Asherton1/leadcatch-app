@@ -374,11 +374,19 @@
     animation: fsSweep 5.5s linear infinite;
   }
 
+  /* The light stays inside the rule. It used to start at -100% and end
+     at 385%, so it entered from off-screen left and carried on past the
+     right end of the line. The rule is the border-top of .fs-grid and
+     the sweep is 26% of that width, so the furthest it can travel with
+     its right edge landing exactly on the end of the line is
+     (100 - 26) / 26 = 284.6% of its own width.
+
+     It holds at the right while dark, then reappears at the left edge,
+     so the restart is never seen. */
   @keyframes fsSweep {
-    0%        { transform: translateX(-100%); opacity: 0; }
-    5%        { opacity: 1; }
-    64%       { opacity: 1; }
-    72%, 100% { transform: translateX(385%); opacity: 0; }
+    0%        { transform: translateX(0);       opacity: 1; }
+    66%       { transform: translateX(284.6%);  opacity: 1; }
+    72%, 100% { transform: translateX(284.6%);  opacity: 0; }
   }
 
   /* The tabs sit above the pool so the labels stay crisp through it. */

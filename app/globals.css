@@ -1037,3 +1037,28 @@ body .footer-trust-item { color: #8f8f97; }
 @media (prefers-reduced-motion: reduce) {
   body .lc-nav { transition: none; }
 }
+
+/* ------------------------------------------------------------------
+   DESKTOP NAV: the items were each centred, and still looked crooked.
+
+   Measured at 1440: every item's BOX sat on the same centre line, but
+   the text inside them did not. Plain links put their text centre at
+   43.0, the two dropdowns at 44.0, the phone number at 45.0.
+
+   .nav-link carries padding-bottom: 4px, which is the gap the hover
+   underline lives in. With nothing on top, centring the box puts the
+   text 2px above the line. The dropdowns were a second px out because
+   their wrapper is a block holding an inline-flex span, so the span
+   sat on the baseline with descender space under it.
+
+   Symmetric padding fixes the first, and making the wrapper a flex box
+   fixes the second. The underline is drawn from the bottom edge, so it
+   does not move.
+   ------------------------------------------------------------------ */
+
+.nav-desktop .nav-link { padding-top: 4px; }
+
+.nav-desktop .nav-dropdown-wrapper {
+  display: inline-flex;
+  align-items: center;
+}
