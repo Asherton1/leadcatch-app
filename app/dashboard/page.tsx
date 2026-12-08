@@ -303,7 +303,7 @@ function formatTimeShort(iso: string): string {
 function siteDuration(j: JourneyData): string {
   const first = j.events[0]?.created_at || j.visitor?.created_at
   const last = j.visitor?.last_ping_at || j.events[j.events.length - 1]?.created_at
-  if (!first || !last) return '\u2014'
+  if (!first || !last) return '–'
   const secs = Math.max(0, Math.round((+new Date(last) - +new Date(first)) / 1000))
   if (secs < 60) return secs + 's'
   const m = Math.floor(secs / 60)
@@ -1512,7 +1512,7 @@ export default function Dashboard() {
       // Untagged paid traffic still gets a row rather than vanishing
       const label = c.campaign
         ? c.campaign
-        : (c.channel.startsWith('Paid') ? c.platform + ' \u2014 untagged' : null)
+        : (c.channel.startsWith('Paid') ? c.platform + ' (untagged)' : null)
       if (!label) continue
       const key = c.platform + '||' + label
       const g = camp.get(key) ?? { name: label, platform: c.platform, channel: c.channel, leads: [] }
@@ -2233,7 +2233,7 @@ export default function Dashboard() {
             <div className="stat-label">Leads Captured</div>
             <div className="stat-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff6b35" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
           </div>
-          <div className="stat-value">{isLoading ? '\u2014' : stats.total_leads}</div>
+          <div className="stat-value">{isLoading ? '…' : stats.total_leads}</div>
         </button>
 
         <button
@@ -2246,7 +2246,7 @@ export default function Dashboard() {
             <div className="stat-label">Completion Rate</div>
             <div className="stat-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff6b35" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
           </div>
-          <div className="stat-value">{isLoading ? '\u2014' : `${stats.avg_completion_rate}%`}</div>
+          <div className="stat-value">{isLoading ? '…' : `${stats.avg_completion_rate}%`}</div>
         </button>
 
         <div className="stat-card">
@@ -2254,7 +2254,7 @@ export default function Dashboard() {
             <div className="stat-label">Avg. Time on Form</div>
             <div className="stat-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff6b35" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
           </div>
-          <div className="stat-value">{isLoading ? '\u2014' : formatDuration(stats.avg_time_on_form)}</div>
+          <div className="stat-value">{isLoading ? '…' : formatDuration(stats.avg_time_on_form)}</div>
         </div>
 
         <button
@@ -2267,7 +2267,7 @@ export default function Dashboard() {
             <div className="stat-label">Peak Inquiry Hour</div>
             <div className="stat-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff6b35" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
           </div>
-          <div className="stat-value">{isLoading ? '\u2014' : (behavior.peakHour ?? '\u2014')}</div>
+          <div className="stat-value">{isLoading ? '…' : (behavior.peakHour ?? '…')}</div>
           {behavior.peakCount > 0 && (
             <div className="stat-sub">{behavior.peakCount} {behavior.peakCount === 1 ? 'lead' : 'leads'}</div>
           )}
@@ -2284,7 +2284,7 @@ export default function Dashboard() {
             <div className="stat-label">Pipeline at Risk</div>
             <div className="stat-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff6b35" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
           </div>
-          <div className="stat-value">{isLoading ? '\u2014' : formatCurrency(stats.total_revenue_lost)}</div>
+          <div className="stat-value">{isLoading ? '…' : formatCurrency(stats.total_revenue_lost)}</div>
         </button>
 
         <button
@@ -2298,7 +2298,7 @@ export default function Dashboard() {
             <div className="stat-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#22c55e" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5"/></svg></div>
           </div>
           <div className="stat-value" style={{ color: periodRecovered.value > 0 ? '#22c55e' : undefined }}>
-            {isLoading ? '\u2014' : formatCurrency(periodRecovered.value)}
+            {isLoading ? '…' : formatCurrency(periodRecovered.value)}
           </div>
         </button>
 
@@ -2312,7 +2312,7 @@ export default function Dashboard() {
             <div className="stat-label">Recovery Rate</div>
             <div className="stat-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff6b35" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
           </div>
-          <div className="stat-value">{isLoading ? '\u2014' : monthCompare.conversionRate + '%'}</div>
+          <div className="stat-value">{isLoading ? '…' : monthCompare.conversionRate + '%'}</div>
         </button>
 
         <div className="stat-card">
@@ -2320,7 +2320,7 @@ export default function Dashboard() {
             <div className="stat-label">After Hours</div>
             <div className="stat-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff6b35" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></div>
           </div>
-          <div className="stat-value">{isLoading ? '\u2014' : behavior.afterHoursPct + '%'}</div>
+          <div className="stat-value">{isLoading ? '…' : behavior.afterHoursPct + '%'}</div>
           <div className="stat-sub">before 8am or after 6pm</div>
         </div>
 
@@ -2334,7 +2334,7 @@ export default function Dashboard() {
             <div className="stat-label">On Mobile</div>
             <div className="stat-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff6b35" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12" y2="18"/></svg></div>
           </div>
-          <div className="stat-value">{isLoading ? '\u2014' : behavior.mobilePct + '%'}</div>
+          <div className="stat-value">{isLoading ? '…' : behavior.mobilePct + '%'}</div>
           <div className="stat-sub">of captured inquiries</div>
         </button>
 
@@ -2500,7 +2500,7 @@ export default function Dashboard() {
                 </span>
                 <span className="camp-num">{c.avgScore}</span>
                 <span className="camp-num">{formatCurrency(c.pipeline)}</span>
-                <span className="camp-num camp-rec">{c.recovered > 0 ? formatCurrency(c.recovered) : '\u2014'}</span>
+                <span className="camp-num camp-rec">{c.recovered > 0 ? formatCurrency(c.recovered) : '–'}</span>
               </div>
             ))}
           </div>
@@ -2525,7 +2525,7 @@ export default function Dashboard() {
                     <span className="camp-num">{c.count}</span>
                     <span className="camp-num">{c.avgScore}</span>
                     <span className="camp-num">{formatCurrency(c.pipeline)}</span>
-                    <span className="camp-num camp-rec">{c.recovered > 0 ? formatCurrency(c.recovered) : '\u2014'}</span>
+                    <span className="camp-num camp-rec">{c.recovered > 0 ? formatCurrency(c.recovered) : '–'}</span>
                   </div>
                 ))}
               </div>
@@ -3073,7 +3073,7 @@ export default function Dashboard() {
                       <div className="ret-row-head">
                         <div>
                           <div className="ret-row-name">{r.name}</div>
-                          <div className="ret-row-contact">{r.email ?? r.phone ?? '\u2014'}</div>
+                          <div className="ret-row-contact">{r.email ?? r.phone ?? '–'}</div>
                         </div>
                         <div className="ret-row-attempts">
                           <span className="ret-row-attempts-n">{r.attempts}&times;</span>
@@ -3121,7 +3121,7 @@ export default function Dashboard() {
                                   </span>
                                 </td>
                                 <td className={'ret-td-delta' + (delta > 0 ? ' is-up' : delta < 0 ? ' is-down' : '')}>
-                                  {delta > 0 ? `+${delta}` : delta < 0 ? `${delta}` : '\u2014'}
+                                  {delta > 0 ? `+${delta}` : delta < 0 ? `${delta}` : '–'}
                                 </td>
                               </tr>
                             )
@@ -3180,7 +3180,7 @@ export default function Dashboard() {
                     </div>
                     <div className="hours-summary-divider" />
                     <div className="hours-summary-item">
-                      <div className="hours-summary-value">{behavior.peakHour ?? '\u2014'}</div>
+                      <div className="hours-summary-value">{behavior.peakHour ?? '–'}</div>
                       <div className="hours-summary-label">Busiest hour</div>
                     </div>
                     <div className="hours-summary-divider" />

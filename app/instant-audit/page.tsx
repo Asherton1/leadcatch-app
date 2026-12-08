@@ -261,7 +261,7 @@ export default function InstantAuditPage() {
               </div>
               <div className="ia-fact">
                 <p className="ia-fact-label">Form Fields</p>
-                <p className="ia-fact-value">{result.totalFields || '\u2014'}</p>
+                <p className="ia-fact-value">{result.totalFields || '–'}</p>
               </div>
               <div className="ia-fact">
                 <p className="ia-fact-label">Est. Abandonment</p>

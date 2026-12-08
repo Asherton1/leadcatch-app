@@ -15,22 +15,22 @@ const features = [
   },
   {
     title: 'The Invisible Pipeline',
-    text: "These leads don\u2019t exist in your CRM. They don\u2019t show up in Google Analytics. They never hit submit. But they were there \u2014 ready to book. We make them visible.",
+    text: "These leads don\u2019t exist in your CRM. They don\u2019t show up in Google Analytics. They never hit submit. But they were there, ready to book. We make them visible.",
     icon: '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" /><circle cx="12" cy="12" r="3" />'
   },
   {
     title: 'Automated Recovery',
-    text: "ReCapture emails abandoned leads on your behalf automatically \u2014 with your branding, your name, and timing you control. They come back without you lifting a finger.",
+    text: "ReCapture emails abandoned leads on your behalf automatically, with your branding, your name, and timing you control. They come back without you lifting a finger.",
     icon: '<path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" /><polyline points="22,6 12,13 2,6" />'
   },
   {
     title: 'Lead Pipeline',
-    text: "Track every lead from capture to close \u2014 Open, Contacted, Converted, or Lost. Know your exact recovery rate and see which follow-ups work.",
+    text: "Track every lead from capture to close: Open, Contacted, Converted, or Lost. Know your exact recovery rate and see which follow-ups work.",
     icon: '<polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />'
   },
   {
     title: 'Revenue-at-Risk Calculator',
-    text: "Every abandoned lead shows its dollar value based on your average service price. Watch the revenue you\u2019re losing add up \u2014 then recover it.",
+    text: "Every abandoned lead shows its dollar value based on your average service price. Watch the revenue you\u2019re losing add up, then recover it.",
     icon: '<line x1="12" y1="1" x2="12" y2="23" /><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />'
   },
   {
@@ -45,7 +45,7 @@ const features = [
   },
   {
     title: 'Universal Tracking',
-    text: 'One script tag works on any website \u2014 WordPress, Wix, Webflow, Squarespace, custom HTML. Install in 60 seconds.',
+    text: 'One script tag works on any website: WordPress, Wix, Webflow, Squarespace, custom HTML. Install in 60 seconds.',
     icon: '<rect x="2" y="3" width="20" height="14" rx="2" ry="2" /><line x1="8" y1="21" x2="16" y2="21" /><line x1="12" y1="17" x2="12" y2="21" />'
   },
   {

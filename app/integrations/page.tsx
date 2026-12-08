@@ -51,7 +51,7 @@ const categoryDescriptions: Record<string, string> = {
   'CRM & Sales': 'Recovered leads flow directly into your existing sales pipeline. No copy-pasting, no CSV imports, no manual data entry. Your team works from the tools they already know: the lead just appears, ready to follow up.',
   'Scheduling & Booking': 'Drop your booking link into ReCapture once. Every recovery email becomes a direct path to a booked appointment: no back-and-forth, no scheduling tag.',
   'Ad Platforms': 'Google and Meta only ever learn from the people who press submit, so campaigns optimize against a fraction of the real demand. ReCapture sends the ones who did not finish back as server-side conversion events: hashed, deduplicated against your existing pixel, and weighted by how much intent each person actually showed.',
-  'Practice Management': 'Your PMS is where patients and clients actually live. Boulevard and AppFolio connect today via webhook, which pushes recovered leads straight into your system in real time. The rest are on the roadmap \u2014 and if you need one of them, tell us and it moves up.',
+  'Practice Management': 'Your PMS is where patients and clients actually live. Boulevard and AppFolio connect today via webhook, which pushes recovered leads straight into your system in real time. The rest are on the roadmap, and if you need one of them, tell us and it moves up.',
   'Automation': 'Connect ReCapture to any tool in your stack. Webhooks fire in real time, APIs give you full control, and platforms like Zapier let you build any workflow without writing code.',
 }
 

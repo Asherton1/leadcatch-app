@@ -503,7 +503,13 @@ test('no em dash in anything a visitor or a lead reads', () => {
       readFileSync(p, 'utf8').split('\n').forEach((line, i) => {
         const t = line.trim()
         if (t.includes('console.') || t.startsWith('//') || t.startsWith('*') || t.startsWith('/*')) return
-        if (line.includes('\u2014') || line.includes('&mdash;')) offenders.push(`${p}:${i + 1}`)
+        // Three notations, found one at a time the hard way: the
+        // literal character, the HTML entity, and the escaped form in
+        // a string, which is how four em dashes survived inside the
+        // outreach emails that go out in Ash's name.
+        if (line.includes('\u2014') || line.includes('&mdash;') || line.includes('\\u2014')) {
+          offenders.push(`${p}:${i + 1}`)
+        }
       })
     }
   }

@@ -69,7 +69,7 @@ export default function PricingSection() {
       priceLeader: 'from',
       priceDisplay: '897',
       period: '/ mo',
-      desc: 'More than one location? Pricing scales with your footprint \u2014 $897 for two to four locations, up through franchise systems and groups. Every plan includes one rolled-up dashboard across every site.',
+      desc: 'More than one location? Pricing scales with your footprint: $897 for two to four locations, up through franchise systems and groups. Every plan includes one rolled-up dashboard across every site.',
       hipaa: true,
       features: GROUP_FEATURES,
       cta: { label: 'Start your 7-day free trial', href: '/signup?plan=group', isModal: false },

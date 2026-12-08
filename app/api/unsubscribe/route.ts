@@ -23,7 +23,7 @@ function htmlPage(title: string, message: string, success: boolean): string {
     '<html lang="en"><head>',
     '<meta charset="utf-8" />',
     '<meta name="viewport" content="width=device-width, initial-scale=1.0" />',
-    '<title>' + title + ' \u2014 ReCapture</title>',
+    '<title>' + title + ' | ReCapture</title>',
     '<style>',
     'body { margin:0; padding:0; background:#0a0a0a; font-family:-apple-system,BlinkMacSystemFont,Inter,Arial,sans-serif; color:#e4e4e7; min-height:100vh; display:flex; align-items:center; justify-content:center; }',
     '.card { max-width:480px; margin:2rem; padding:2.5rem; background:#111; border:1px solid #1f1f1f; border-radius:12px; text-align:center; }',

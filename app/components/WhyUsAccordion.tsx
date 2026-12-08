@@ -256,7 +256,7 @@ const features: FeatureItem[] = [
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ff6b35" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
     ),
     title: 'Channel & Campaign Attribution',
-    description: 'Every report you get today counts submissions, which quietly penalises the channels producing your most considered prospects. We attribute every captured inquiry back to the channel that produced it \u2014 paid search, paid social, organic, referral, direct \u2014 broken out by campaign name across Google and Meta, submitted or not. Untagged traffic is handled rather than dropped: Local Services Ads and anything missing UTM parameters get attributed by platform, which matters when somebody else manages your tagging.',
+    description: 'Every report you get today counts submissions, which quietly penalises the channels producing your most considered prospects. We attribute every captured inquiry back to the channel that produced it: paid search, paid social, organic, referral, direct, broken out by campaign name across Google and Meta, submitted or not. Untagged traffic is handled rather than dropped: Local Services Ads and anything missing UTM parameters get attributed by platform, which matters when somebody else manages your tagging.',
     visual: null,
   },
   {
@@ -264,7 +264,7 @@ const features: FeatureItem[] = [
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ff6b35" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg>
     ),
     title: 'Intent Signals to Meta & Google',
-    description: 'Meta and Google only ever learn from people who press submit, so your campaigns optimise against a fraction of real demand. Every recovered inquiry goes back as a server-side conversion event \u2014 hashed, deduplicated against your existing pixel, and weighted by how much intent the person actually showed, so a third-time returner does not look like a first-time bounce. When one of those inquiries eventually closes, the real value goes back too. No other tool in this comparison feeds the ad platforms anything at all.',
+    description: 'Meta and Google only ever learn from people who press submit, so your campaigns optimise against a fraction of real demand. Every recovered inquiry goes back as a server-side conversion event: hashed, deduplicated against your existing pixel, and weighted by how much intent the person actually showed, so a third-time returner does not look like a first-time bounce. When one of those inquiries eventually closes, the real value goes back too. No other tool in this comparison feeds the ad platforms anything at all.',
     visual: null,
   },
   {

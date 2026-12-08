@@ -48,7 +48,7 @@ const EVENT_LABELS: Record<string, string> = {
 }
 
 function relativeTime(iso: string | null): string {
-  if (!iso) return '\u2014'
+  if (!iso) return '–'
   const diff = Date.now() - new Date(iso).getTime()
   const m = Math.floor(diff / 60000)
   if (m < 1) return 'just now'
@@ -61,9 +61,9 @@ function relativeTime(iso: string | null): string {
 }
 
 function fmtCurrency(v: unknown): string {
-  if (v == null || v === '') return '\u2014'
+  if (v == null || v === '') return '–'
   const n = typeof v === 'string' ? parseInt(v) : (v as number)
-  if (isNaN(n)) return '\u2014'
+  if (isNaN(n)) return '–'
   return '$' + n.toLocaleString()
 }
 
@@ -170,9 +170,9 @@ export default function AuditsPage() {
               <tbody>
                 {prospects.map(p => (
                   <tr key={p.id}>
-                    <td className="audits-td-strong">{p.company || p.domain || '\u2014'}</td>
+                    <td className="audits-td-strong">{p.company || p.domain || '–'}</td>
                     <td className="audits-td-mono">{p.email}</td>
-                    <td>{p.vertical || '\u2014'}</td>
+                    <td>{p.vertical || '–'}</td>
                     <td>
                       <span className="audits-status-dot" style={{ background: STATUS_COLORS[p.status] || '#6b7280' }} />
                       <span className="audits-status-label">{STATUS_LABELS[p.status] || p.status}</span>
@@ -206,14 +206,14 @@ export default function AuditsPage() {
                     </div>
                     {e.event_type === 'audit_submitted' && (
                       <div className="audits-timeline-meta">
-                        <span>Industry: <strong className="audits-orange">{String(md.industry || '\u2014')}</strong></span>
-                        <span>Grade: <strong>{String(md.grade || '\u2014')}</strong></span>
+                        <span>Industry: <strong className="audits-orange">{String(md.industry || '–')}</strong></span>
+                        <span>Grade: <strong>{String(md.grade || '–')}</strong></span>
                         <span>Monthly at risk: <strong className="audits-red">{fmtCurrency(md.monthly_revenue)}</strong></span>
                       </div>
                     )}
                     {e.event_type === 'cold_email_sent' && (
                       <div className="audits-timeline-meta">
-                        <span>Subject: <strong>{String(md.subject || '\u2014')}</strong></span>
+                        <span>Subject: <strong>{String(md.subject || '–')}</strong></span>
                       </div>
                     )}
                   </div>

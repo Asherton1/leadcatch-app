@@ -140,7 +140,7 @@ export default function InterceptPanel({ clientId }: { clientId: string | null }
               <td className="ip-w">{label[t] ?? t}</td>
               <td className="ip-r">{s}</td>
               <td className="ip-r">{e}</td>
-              <td className="ip-r ip-o">{s ? pct(e, s) + '%' : '\u2014'}</td>
+              <td className="ip-r ip-o">{s ? pct(e, s) + '%' : '–'}</td>
             </tr>
           ))}
         </tbody>
