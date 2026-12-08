@@ -714,7 +714,7 @@ export default function SettingsPage() {
                 href="/settings/sms-templates"
                 style={{
                   fontSize: "0.85rem",
-                  color: isPro ? "#ff6b35" : "#666",
+                  color: isPro ? "#ff6b35" : "#85858d",
                   textDecoration: "none",
                   fontWeight: 500,
                   padding: "0.5rem 0.85rem",
@@ -1196,7 +1196,7 @@ export default function SettingsPage() {
                 disabled={!voiceDisclaimerChecked}
                 style={{
                   background: voiceDisclaimerChecked ? "#ff6b35" : "#3a2a25",
-                  color: voiceDisclaimerChecked ? "#0a0a0a" : "#666",
+                  color: voiceDisclaimerChecked ? "#0a0a0a" : "#85858d",
                   border: "none",
                   padding: "0.625rem 1.25rem",
                   borderRadius: "6px",

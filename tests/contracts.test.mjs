@@ -529,8 +529,25 @@ test('no small text sits in the unreadable grey band', () => {
       // Sample email HTML shown in a placeholder renders on white in a
       // mail client, so dark text is correct there.
       if (line.includes('placeholder')) return
-      const m = line.match(/(?<![-\w])color:\s*'?(#[0-9a-fA-F]{3,6})/)
-      if (m && BAND(m[1])) offenders.push(`${path}:${i + 1}  ${m[1]}`)
+      // A colour picked by a ternary never sits right after `color:`,
+      // which is how #333 survived on the live demo's own dashboard. So
+      // read the whole colour VALUE, not just the token after the colon,
+      // and stop at the next property so a border or a background on the
+      // same line is not dragged in with it.
+      // color only. stroke and fill paint graphics, and a graphic's bar
+      // is 3:1, not 4.5, so this band would report icons that are fine.
+      // color-mix endpoints are not a final colour either.
+      if (line.includes('color-mix')) return
+      for (const m of line.matchAll(/(?<![-\w])color\s*[:=]/g)) {
+        const rest = line.slice(m.index + m[0].length)
+        const end = rest.search(/[;}]|,\s*[a-zA-Z-]+\s*:|\b(?:background|border|box-shadow|outline|fill|stroke)\s*[:=]/)
+        // a var() fallback is the value used when the token is missing,
+        // so it has to clear the floor too
+        const value = end === -1 ? rest : rest.slice(0, end)
+        for (const h of value.matchAll(/#[0-9a-fA-F]{3,6}\b/g)) {
+          if (BAND(h[0])) offenders.push(`${path}:${i + 1}  ${h[0]}`)
+        }
+      }
     })
   }
   assert.deepEqual(offenders, [], `text in the unreadable grey band:\n  ${offenders.join('\n  ')}`)

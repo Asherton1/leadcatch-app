@@ -258,7 +258,7 @@ export default function ClientSmsTemplatesPage() {
                     </div>
                     <div className="sms-tpl-card-desc">{info.description}</div>
                   </div>
-                  <div className="sms-tpl-charcount" style={{ color: charCount > 160 ? '#ff6b35' : '#666' }}>
+                  <div className="sms-tpl-charcount" style={{ color: charCount > 160 ? '#ff6b35' : '#85858d' }}>
                     {charCount} / 160
                   </div>
                 </div>

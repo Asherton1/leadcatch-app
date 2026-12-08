@@ -112,7 +112,7 @@ export default function CalculatorPage() {
             <div className="calc-field">
               <label className="calc-label">Your Industry</label>
               <div className="calc-select-wrap">
-                <select className="calc-input calc-select" value={industry} onChange={e => handleIndustryChange(e.target.value)} style={{ color: industry ? '#fff' : '#666' }}>
+                <select className="calc-input calc-select" value={industry} onChange={e => handleIndustryChange(e.target.value)} style={{ color: industry ? '#fff' : '#85858d' }}>
                   <option value="">Select industry...</option>
                   {INDUSTRIES.map(ind => (<option key={ind.value} value={ind.value}>{ind.label}</option>))}
                 </select>

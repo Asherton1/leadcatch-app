@@ -18,7 +18,7 @@ function daysUntil(d: string | null) { if (!d) return null; return Math.ceil((ne
 
 function CopyBtn({ text }: { text: string }) {
   const [copied, setCopied] = useState(false)
-  return <button onClick={e => { e.stopPropagation(); navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 2000) }} style={{ background: 'none', border: '1px solid #2a2a2a', borderRadius: 4, color: copied ? '#10b981' : '#555', fontSize: '0.6rem', padding: '2px 6px', cursor: 'pointer', fontFamily: 'inherit', marginLeft: '0.5rem' }}>{copied ? 'Copied' : 'Copy'}</button>
+  return <button onClick={e => { e.stopPropagation(); navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 2000) }} style={{ background: 'none', border: '1px solid #2a2a2a', borderRadius: 4, color: copied ? '#10b981' : '#85858d', fontSize: '0.6rem', padding: '2px 6px', cursor: 'pointer', fontFamily: 'inherit', marginLeft: '0.5rem' }}>{copied ? 'Copied' : 'Copy'}</button>
 }
 
 function DetailRow({ label, value, copy, mono }: { label: string; value: string; copy?: boolean; mono?: boolean }) {
@@ -96,7 +96,7 @@ export default function AdminPage() {
           <div style={sty.stat}><div style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff' }}>{clients.length}</div><div style={{ fontSize: '0.65rem', color: '#85858d', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600 }}>Signups</div></div>
           <div style={sty.stat}><div style={{ fontSize: '1.75rem', fontWeight: 700, color: '#ff6b35' }}>{activeClients.length}</div><div style={{ fontSize: '0.65rem', color: '#85858d', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600 }}>Active</div></div>
           <div style={sty.stat}><div style={{ fontSize: '1.75rem', fontWeight: 700, color: '#22c55e' }}>${mrr}<span style={{ fontSize: '0.7rem', color: '#85858d' }}>/mo</span></div><div style={{ fontSize: '0.65rem', color: '#85858d', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600 }}>MRR</div></div>
-          <div style={sty.stat}><div style={{ fontSize: '1.75rem', fontWeight: 700, color: trialsExpiring.length > 0 ? '#f59e0b' : '#333' }}>{trialsExpiring.length}</div><div style={{ fontSize: '0.65rem', color: '#85858d', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600 }}>Trials Exp.</div></div>
+          <div style={sty.stat}><div style={{ fontSize: '1.75rem', fontWeight: 700, color: trialsExpiring.length > 0 ? '#f59e0b' : '#85858d' }}>{trialsExpiring.length}</div><div style={{ fontSize: '0.65rem', color: '#85858d', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600 }}>Trials Exp.</div></div>
           <div style={sty.stat}><div style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff' }}>{convRate}%</div><div style={{ fontSize: '0.65rem', color: '#85858d', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600 }}>Conversion</div></div>
         </div>
 
@@ -104,7 +104,7 @@ export default function AdminPage() {
         <div className="admin-controls" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem', gap: '1rem', flexWrap: 'wrap' }}>
           <div style={{ display: 'flex', gap: '0.4rem' }}>
             {([['demos', `Demos (${demos.length})`], ['signups', `Signups (${clients.length})`], ['activity', 'Activity']] as [Tab, string][]).map(([t, l]) => (
-              <button key={t} style={{ padding: '0.45rem 0.9rem', background: tab === t ? '#1a1a1a' : 'transparent', border: tab === t ? '1px solid #333' : '1px solid #1e1e1e', borderRadius: 8, color: tab === t ? '#fff' : '#555', fontSize: '0.75rem', cursor: 'pointer', fontFamily: 'inherit', fontWeight: 600 }} onClick={() => { setTab(t); setExpandedId(null) }}>{l}</button>
+              <button key={t} style={{ padding: '0.45rem 0.9rem', background: tab === t ? '#1a1a1a' : 'transparent', border: tab === t ? '1px solid #333' : '1px solid #1e1e1e', borderRadius: 8, color: tab === t ? '#fff' : '#85858d', fontSize: '0.75rem', cursor: 'pointer', fontFamily: 'inherit', fontWeight: 600 }} onClick={() => { setTab(t); setExpandedId(null) }}>{l}</button>
             ))}
           </div>
           <input type="text" placeholder="Search..." value={search} onChange={e => setSearch(e.target.value)} style={{ padding: '0.45rem 0.9rem', background: '#111', border: '1px solid #1e1e1e', borderRadius: 8, fontSize: '0.75rem', color: '#fff', outline: 'none', fontFamily: 'inherit', width: '220px', boxSizing: 'border-box' }} />
@@ -155,7 +155,7 @@ export default function AdminPage() {
                     <div style={{ flex: 1 }}>
                       <div style={{ fontSize: '0.85rem', fontWeight: 600, color: '#fff', display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
                         {clientName}
-                        <span style={{ fontSize: '0.55rem', fontWeight: 700, padding: '2px 6px', borderRadius: 999, background: c.active ? 'rgba(34,197,94,0.15)' : 'rgba(255,255,255,0.08)', color: c.active ? '#22c55e' : '#666' }}>{c.active ? 'Active' : 'Inactive'}</span>
+                        <span style={{ fontSize: '0.55rem', fontWeight: 700, padding: '2px 6px', borderRadius: 999, background: c.active ? 'rgba(34,197,94,0.15)' : 'rgba(255,255,255,0.08)', color: c.active ? '#22c55e' : '#85858d' }}>{c.active ? 'Active' : 'Inactive'}</span>
                         {expiring && <span style={{ fontSize: '0.55rem', fontWeight: 700, padding: '2px 6px', borderRadius: 999, background: 'rgba(245,158,11,0.15)', color: '#f59e0b' }}>Trial {trialDays}d</span>}
                       </div>
                       <div style={{ fontSize: '0.7rem', color: '#85858d' }}>{c.company_name || 'No company'}</div>
@@ -228,7 +228,7 @@ export default function AdminPage() {
                   <div onClick={() => toggle(id)} style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', background: expandedId === id ? '#1a1a1a' : '#111', border: expandedId === id ? '1px solid #ff6b35' : '1px solid #1e1e1e', borderRadius: expandedId === id ? '10px 10px 0 0' : 10, padding: '1rem 1.25rem', cursor: 'pointer' }}>
                     <span style={{ fontSize: '0.55rem', fontWeight: 700, padding: '3px 6px', borderRadius: 4, background: 'rgba(34,197,94,0.1)', color: '#22c55e', textTransform: 'uppercase', letterSpacing: '0.06em', flexShrink: 0 }}>Signup</span>
                     <div style={{ flex: 1 }}>
-                      <div style={{ fontSize: '0.85rem', fontWeight: 600, color: '#fff', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>{cn} <span style={{ fontSize: '0.5rem', fontWeight: 700, padding: '2px 5px', borderRadius: 999, background: c.active ? 'rgba(34,197,94,0.15)' : 'rgba(255,255,255,0.08)', color: c.active ? '#22c55e' : '#666' }}>{c.active ? 'Active' : 'Inactive'}</span></div>
+                      <div style={{ fontSize: '0.85rem', fontWeight: 600, color: '#fff', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>{cn} <span style={{ fontSize: '0.5rem', fontWeight: 700, padding: '2px 5px', borderRadius: 999, background: c.active ? 'rgba(34,197,94,0.15)' : 'rgba(255,255,255,0.08)', color: c.active ? '#22c55e' : '#85858d' }}>{c.active ? 'Active' : 'Inactive'}</span></div>
                       <div style={{ fontSize: '0.65rem', color: '#85858d' }}>{c.email}</div>
                     </div>
                     <span style={{ fontSize: '0.65rem', color: '#85858d' }}>{timeAgo(c.created_at)}</span>

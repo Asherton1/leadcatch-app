@@ -160,7 +160,7 @@ function CategorySection({ group }: { group: typeof integrations[0] }) {
                 borderRadius: '4px',
                 whiteSpace: 'nowrap' as const,
                 background: item.status === 'live' ? 'rgba(255, 107, 53,0.1)' : item.status === 'webhook' ? 'rgba(255,107,53,0.1)' : item.status === 'beta' ? 'rgba(245,158,11,0.1)' : 'transparent',
-                color: item.status === 'live' ? '#ff6b35' : item.status === 'webhook' ? '#ff6b35' : item.status === 'beta' ? '#f59e0b' : '#555',
+                color: item.status === 'live' ? '#ff6b35' : item.status === 'webhook' ? '#ff6b35' : item.status === 'beta' ? '#f59e0b' : '#85858d',
                 border: item.status === 'live' ? '1px solid rgba(255, 107, 53,0.2)' : item.status === 'webhook' ? '1px solid rgba(255,107,53,0.2)' : item.status === 'beta' ? '1px solid rgba(245,158,11,0.25)' : '1px solid #333',
               }}>{item.status === 'live' ? 'Live' : item.status === 'webhook' ? 'Via Webhook' : item.status === 'beta' ? 'Beta' : 'Coming Soon'}</span>
             </div>

@@ -181,7 +181,7 @@
 
 .flr-funnel-lbl {
   font-size: 0.625rem;
-  color: var(--text-tertiary, #555);
+  color: var(--text-tertiary, #85858d);
   text-transform: uppercase;
   letter-spacing: 0.09em;
   font-weight: 600;
@@ -216,7 +216,7 @@
   display: block;
   font-size: 0.6875rem;
   font-weight: 600;
-  color: var(--text-tertiary, #555);
+  color: var(--text-tertiary, #85858d);
   text-transform: uppercase;
   letter-spacing: 0.09em;
   margin-top: 0.5rem;
@@ -264,7 +264,7 @@
 .flr-leak-lbl {
   display: block;
   font-size: 0.6875rem;
-  color: var(--text-tertiary, #555);
+  color: var(--text-tertiary, #85858d);
   font-weight: 600;
   letter-spacing: 0.04em;
   margin-top: 0.4375rem;
@@ -369,7 +369,7 @@
 .flr-note {
   margin-top: 2.5rem;
   font-size: 0.75rem;
-  color: var(--text-tertiary, #555);
+  color: var(--text-tertiary, #85858d);
   line-height: 1.6;
   max-width: 720px;
 }
@@ -396,7 +396,7 @@
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.09em;
-  color: var(--text-tertiary, #555);
+  color: var(--text-tertiary, #85858d);
 }
 
 .flr-fstep-num {
