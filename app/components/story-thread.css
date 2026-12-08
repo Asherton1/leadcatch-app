@@ -68,11 +68,11 @@
 .thr-mk-label {
   position: absolute;
   left: 0.85rem;
-  font-size: 0.5625rem;
+  font-size: 0.6875rem;
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.3);
+  color: rgba(255, 255, 255, 0.6);
   transition: color .3s ease;
 }
 

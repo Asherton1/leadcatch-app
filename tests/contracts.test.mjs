@@ -548,6 +548,20 @@ test('no small text sits in the unreadable grey band', () => {
       // Sample email HTML shown in a placeholder renders on white in a
       // mail client, so dark text is correct there.
       if (line.includes('placeholder')) return
+
+      // White at low alpha is the same failure wearing a different
+      // notation, and the hex check cannot see it. Over #0a0a0a it
+      // composites to 245a + 10, so 4.5:1 needs a of 0.449 or more.
+      // A label on /about was 9px at 0.3, which is 2.59:1.
+      //
+      // Exempt: the giant ghost numerals used as watermarks behind
+      // three sections. They run from 5rem to 9rem at 0.03 and are
+      // texture, not words.
+      const WATERMARK = /how-it-works\.css|steps-flow\.css|leak-rows\.css/
+      for (const m of line.matchAll(/(?<![-\w])color:\s*rgba\(\s*255,\s*255,\s*255,\s*(0?\.\d+)\s*\)/g)) {
+        if (WATERMARK.test(path)) break
+        if (parseFloat(m[1]) < 0.45) offenders.push(`${path}:${i + 1}  white @ ${m[1]}`)
+      }
       // A colour picked by a ternary never sits right after `color:`,
       // which is how #333 survived on the live demo's own dashboard. So
       // read the whole colour VALUE, not just the token after the colon,

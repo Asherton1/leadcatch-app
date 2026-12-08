@@ -650,8 +650,8 @@
 }
 
 .hc-notif-when {
-  font-size: 0.5625rem;
-  color: rgba(255,255,255,0.35);
+  font-size: 0.6875rem;
+  color: rgba(255,255,255,0.6);
 }
 
 .hc-notif-title {
@@ -697,7 +697,7 @@
 .hc-notif-top { margin-bottom: 0.15rem; }
 
 .hc-notif-app {
-  font-size: 0.5rem !important;
+  font-size: 0.6875rem !important;
   letter-spacing: 0.09em !important;
   color: rgba(255,255,255,0.5) !important;
   font-weight: 600 !important;
@@ -705,7 +705,7 @@
 
 .hc-notif-when {
   font-size: 0.5rem !important;
-  color: rgba(255,255,255,0.4) !important;
+  color: rgba(255,255,255,0.6) !important;
 }
 
 .hc-notif-title {
