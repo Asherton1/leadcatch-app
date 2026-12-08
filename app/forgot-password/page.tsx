@@ -101,7 +101,7 @@ export default function ForgotPasswordPage() {
 }
 
 const s: Record<string, React.CSSProperties> = {
-  page: { minHeight: '100vh', background: '#0a0a0a', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-start', padding: '2.5rem 1rem 0', fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", WebkitFontSmoothing: 'antialiased' },
+  page: { minHeight: '100vh', background: '#0a0a0a', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-start', padding: '2.5rem 1rem 0', fontFamily: "var(--font-geist-sans), -apple-system, BlinkMacSystemFont, sans-serif", WebkitFontSmoothing: 'antialiased' },
   logoWrap: { marginBottom: '1.75rem' },
   cardWrap: { width: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center', flex: 1, padding: '2rem 0' },
   logoText: { fontSize: '1.5rem', fontWeight: 700, letterSpacing: '-0.03em' },

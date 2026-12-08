@@ -80,7 +80,7 @@ export default function AdminPage() {
   const sty = { stat: { background: '#111', border: '1px solid #1e1e1e', borderRadius: 12, padding: '1.25rem' } }
 
   return (
-    <div style={{ minHeight: '100vh', background: '#0a0a0a', fontFamily: "'Inter', sans-serif" }}>
+    <div style={{ minHeight: '100vh', background: '#0a0a0a', fontFamily: "var(--font-geist-sans), -apple-system, BlinkMacSystemFont, sans-serif" }}>
       <AdminNav />
       {/* Utility actions: external tools + sign out, no redundant logo or ADMIN badge */}
       <div className="admin-utility" style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', padding: '0.625rem 1.5rem', borderBottom: '1px solid #1a1a1a', background: '#0a0a0a', gap: '0.5rem', flexWrap: 'wrap' }}>

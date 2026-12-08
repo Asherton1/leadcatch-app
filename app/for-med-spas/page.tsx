@@ -50,7 +50,7 @@ const FAQS: { question: string; answer: string }[] = [
 
 export default function ForMedSpas() {
   return (
-    <div style={{ minHeight: '100vh', background: '#0a0a0a', fontFamily: "'Inter', -apple-system, sans-serif", color: '#e4e4e7' }}>
+    <div style={{ minHeight: '100vh', background: '#0a0a0a', fontFamily: "var(--font-geist-sans), -apple-system, BlinkMacSystemFont, sans-serif", color: '#e4e4e7' }}>
       <BlogNav />
       <ScrollReveal />
 

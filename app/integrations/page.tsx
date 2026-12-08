@@ -177,7 +177,7 @@ import IntegrationRoutes from '../components/IntegrationRoutes'
 
 export default function IntegrationsPage() {
   return (
-    <div style={{ background: '#0a0a0a', color: '#fff', minHeight: '100vh', fontFamily: "'Inter', sans-serif" }}>
+    <div style={{ background: '#0a0a0a', color: '#fff', minHeight: '100vh', fontFamily: "var(--font-geist-sans), -apple-system, BlinkMacSystemFont, sans-serif" }}>
       <BlogNav />
       <ScrollReveal />
 

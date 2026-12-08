@@ -109,7 +109,7 @@ export default function TestForm() {
 
   return (
     <>
-      <div className="demo-page-wrap" style={{ minHeight: '100vh', background: '#0a0a0a', fontFamily: "'Inter', -apple-system, sans-serif", overflowX: 'hidden' }}>
+      <div className="demo-page-wrap" style={{ minHeight: '100vh', background: '#0a0a0a', fontFamily: "var(--font-geist-sans), -apple-system, BlinkMacSystemFont, sans-serif", overflowX: 'hidden' }}>
         <BlogNav />
       <ScrollReveal />
 

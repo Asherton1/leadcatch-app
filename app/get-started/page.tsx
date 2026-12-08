@@ -117,7 +117,7 @@ const s: Record<string, React.CSSProperties> = {
     minHeight: '100vh', background: '#0a0a0a', display: 'flex',
     flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
     padding: '3rem 1rem',
-    fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+    fontFamily: "var(--font-geist-sans), -apple-system, BlinkMacSystemFont, sans-serif",
     WebkitFontSmoothing: 'antialiased',
   },
   loadingDot: { width: '8px', height: '8px', background: '#ff6b35', borderRadius: '50%', opacity: 0.4 },

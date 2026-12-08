@@ -15,7 +15,7 @@ const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY 
 
 const CARD_OPTIONS = {
   style: {
-    base: { fontSize: '16px', color: '#ffffff', fontFamily: "'Inter', system-ui, sans-serif", fontSmoothing: 'antialiased', '::placeholder': { color: '#85858d' } },
+    base: { fontSize: '16px', color: '#ffffff', fontFamily: "var(--font-geist-sans), -apple-system, BlinkMacSystemFont, sans-serif", fontSmoothing: 'antialiased', '::placeholder': { color: '#85858d' } },
     invalid: { color: '#ff6b35' },
   },
   hidePostalCode: true,
@@ -181,7 +181,7 @@ function SignupForm() {
 }
 
 const s: Record<string, React.CSSProperties> = {
-  page: { minHeight: '100vh', background: '#0a0a0a', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '3rem 1rem', fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", WebkitFontSmoothing: 'antialiased' },
+  page: { minHeight: '100vh', background: '#0a0a0a', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '3rem 1rem', fontFamily: "var(--font-geist-sans), -apple-system, BlinkMacSystemFont, sans-serif", WebkitFontSmoothing: 'antialiased' },
   logoWrap: { marginBottom: '2rem' },
   card: { position: 'relative', background: '#141414', border: '1px solid #1e1e1e', borderRadius: '16px', padding: '2.5rem', width: '100%', maxWidth: '500px' },
   closeBtn: { position: 'absolute', top: '1.25rem', right: '1.25rem', background: 'transparent', border: '1px solid #2a2a2a', borderRadius: '6px', color: '#91919a', fontSize: '1rem', width: '32px', height: '32px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'inherit' },

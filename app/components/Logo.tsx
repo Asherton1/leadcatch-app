@@ -19,7 +19,7 @@ export default function Logo({ size = 'md', className = '' }: LogoProps) {
         display: 'inline-flex',
         alignItems: 'center',
         gap: s.gap,
-        fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, sans-serif',
+        fontFamily: "var(--font-geist-sans), -apple-system, BlinkMacSystemFont, sans-serif",
         fontWeight: 700,
         lineHeight: 1,
         whiteSpace: 'nowrap',

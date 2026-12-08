@@ -2,7 +2,7 @@
   background: #0a0a0a;
   color: #fff;
   min-height: 100vh;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 
@@ -29,7 +29,7 @@
 }
 
 .hiw-hero-title {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: clamp(1.875rem, 4.2vw, 3rem);
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -41,7 +41,7 @@
 }
 
 .hiw-hero-sub {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 1.0625rem;
   font-weight: 400;
   color: #888;
@@ -65,7 +65,7 @@
 }
 
 .hiw-step-number {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 2.5rem;
   font-weight: 800;
   color: rgba(255, 255, 255, 0.06);
@@ -128,7 +128,7 @@
 }
 
 .hiw-step-content h2 {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 1.35rem;
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -231,7 +231,7 @@
 }
 
 .hiw-abandon-number {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 1.5rem;
   font-weight: 800;
   color: #ef4444;
@@ -417,7 +417,7 @@
 }
 
 .hiw-setup-title {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: clamp(1.5rem, 4vw, 2.25rem);
   font-weight: 800;
   letter-spacing: -0.03em;
@@ -490,7 +490,7 @@
 }
 
 .hiw-cta h2 {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: clamp(1.5rem, 4vw, 2.25rem);
   font-weight: 800;
   letter-spacing: -0.03em;
@@ -810,7 +810,7 @@
 }
 
 .hiw-channel-name {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 0.875rem;
   font-weight: 700;
   letter-spacing: 0.2em;
@@ -819,7 +819,7 @@
 }
 
 .hiw-channel-tier {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 0.7rem;
   font-weight: 600;
   letter-spacing: 0.05em;
@@ -857,7 +857,7 @@
 }
 
 .hiw-channel-desc {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 0.9375rem;
   color: #aaa;
   line-height: 1.65;
@@ -866,7 +866,7 @@
 }
 
 .hiw-channel-control {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 0.8125rem;
   color: #91919a;
   font-weight: 500;

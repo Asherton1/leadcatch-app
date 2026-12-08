@@ -16,9 +16,11 @@
    still loads cannot reach any of it.
    ================================================================== */
 
-/* .hiw-page sets font-family: 'Inter', which is not loaded anywhere in
-   this app, so the whole page was rendering in the system fallback
-   while the rest of the site is Geist. */
+/* .hiw-page used to set font-family: 'Inter', which this app never
+   loads, so the page rendered in whatever UI font the visitor's
+   operating system supplies while the rest of the site was Geist. That
+   has since been swept across the whole public site; this declaration
+   is kept because the 35KB of legacy how-it-works.css still loads. */
 .hiw2 {
   font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, sans-serif;
   background: #0a0a0a;

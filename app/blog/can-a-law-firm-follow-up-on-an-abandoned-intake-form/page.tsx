@@ -79,7 +79,7 @@ export default function Post() {
 
       <div style={{ maxWidth: '720px', margin: '0 auto 2.25rem', padding: '0 2rem' }}>
         <div style={{ background: '#0d0d0d', border: '1px solid #1a1a1a', borderLeft: '3px solid #ff6b35', borderRadius: '0 14px 14px 0', padding: '1.75rem 2rem' }}>
-          <h3 style={{ fontFamily: "'Inter', -apple-system, sans-serif", fontSize: '1.25rem', fontWeight: 400, color: '#fff', margin: '0 0 0.6rem 0', lineHeight: 1.35 }}>
+          <h3 style={{ fontFamily: "var(--font-geist-sans), -apple-system, BlinkMacSystemFont, sans-serif", fontSize: '1.25rem', fontWeight: 400, color: '#fff', margin: '0 0 0.6rem 0', lineHeight: 1.35 }}>
             This is not legal advice.
           </h3>
           <p style={{ fontSize: '0.9375rem', color: '#91919a', lineHeight: 1.7, margin: 0 }}>

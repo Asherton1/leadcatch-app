@@ -1,7 +1,7 @@
 .about-page {
   min-height: 100vh;
   background: #0a0a0a;
-  font-family: 'Inter', -apple-system, sans-serif;
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, sans-serif;
   -webkit-font-smoothing: antialiased;
   color: #fff;
 }
@@ -208,7 +208,7 @@
   text-align: center;
 }
 .about-hero-v2-eyebrow {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 0.6875rem;
   font-weight: 500;
   color: #ff6b35;
@@ -218,7 +218,7 @@
   opacity: 0.75;
 }
 .about-hero-v2-headline {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: clamp(1.875rem, 4.2vw, 3rem);
   font-weight: 700;
   line-height: 1.15;
@@ -230,7 +230,7 @@
 .about-hero-v2-headline-primary { color: #ffffff; }
 .about-hero-v2-headline-muted { color: #85858d; }
 .about-hero-v2-sub {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 1.0625rem;
   font-weight: 400;
   line-height: 1.7;
@@ -250,7 +250,7 @@
   margin: 0 auto;
 }
 .about-founder-v2-eyebrow {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 0.6875rem;
   font-weight: 500;
   color: #ff6b35;
@@ -280,7 +280,7 @@
   text-align: left;
 }
 .about-founder-v2-name {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: clamp(1.75rem, 3vw, 2.25rem);
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -291,7 +291,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 0.8125rem;
   font-weight: 500;
   letter-spacing: 0.05em;
@@ -308,7 +308,7 @@
   box-shadow: 0 0 6px rgba(255, 107, 53, 0.5);
 }
 .about-founder-v2-bio {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 1rem;
   font-weight: 400;
   line-height: 1.7;
@@ -366,7 +366,7 @@
   padding: 2.5rem 0;
 }
 .about-story-v2-eyebrow {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 0.6875rem;
   font-weight: 500;
   color: #ff6b35;
@@ -377,7 +377,7 @@
   text-align: center;
 }
 .about-story-v2-headline {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: clamp(1.5rem, 3vw, 2.125rem);
   font-weight: 700;
   line-height: 1.25;
@@ -392,7 +392,7 @@
   margin: 0 auto;
 }
 .about-story-v2-body p {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 1.0625rem;
   font-weight: 400;
   line-height: 1.75;
@@ -449,7 +449,7 @@
   text-align: center;
 }
 .about-clients-eyebrow {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 0.6875rem;
   font-weight: 500;
   color: #ff6b35;
@@ -459,7 +459,7 @@
   opacity: 0.75;
 }
 .about-clients-headline {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: clamp(1.5rem, 3vw, 2rem);
   font-weight: 700;
   line-height: 1.2;
@@ -483,7 +483,7 @@
   border-bottom: 1px solid rgba(255, 107, 53, 0.18);
 }
 .about-clients-name {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 1rem;
   font-weight: 600;
   letter-spacing: 0.02em;
@@ -491,14 +491,14 @@
   text-transform: uppercase;
 }
 .about-clients-desc {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 0.875rem;
   font-weight: 400;
   color: #888;
   text-align: right;
 }
 .about-clients-closer {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 1rem;
   font-weight: 300;
   line-height: 1.75;
@@ -527,7 +527,7 @@
   text-align: center;
 }
 .about-values-v2-eyebrow {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 0.6875rem;
   font-weight: 500;
   color: #ff6b35;
@@ -537,7 +537,7 @@
   opacity: 0.75;
 }
 .about-values-v2-headline {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: clamp(1.5rem, 3vw, 2.25rem);
   font-weight: 700;
   line-height: 1.2;
@@ -563,7 +563,7 @@
   align-items: baseline;
 }
 .about-values-v2-title {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 1rem;
   font-weight: 700;
   color: #ff6b35;
@@ -573,7 +573,7 @@
   margin: 0;
 }
 .about-values-v2-desc {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 0.9375rem;
   font-weight: 400;
   color: #999;
@@ -593,7 +593,7 @@
   text-align: center;
 }
 .about-final-cta-headline {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: clamp(1.75rem, 3.5vw, 2.5rem);
   font-weight: 700;
   line-height: 1.2;
@@ -603,7 +603,7 @@
   max-width: 720px;
 }
 .about-final-cta-sub {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 1rem;
   font-weight: 400;
   line-height: 1.6;
@@ -612,7 +612,7 @@
   max-width: 480px;
 }
 .about-final-cta-link {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 1rem;
   font-weight: 500;
   letter-spacing: 0.02em;
@@ -816,7 +816,7 @@
   top: 1.6rem;
   left: 0;
   transform: none;
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: clamp(2.4rem, 4vw, 3.4rem);
   font-weight: 800;
   line-height: 1;

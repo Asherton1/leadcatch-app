@@ -2,7 +2,7 @@
   min-height: 100vh;
   background: #0a0a0a;
   color: #e4e4e7;
-  font-family: Inter, system-ui, sans-serif;
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, sans-serif;
   padding-bottom: 5rem;
 }
 .ag-loading, .ag-none {
