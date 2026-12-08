@@ -230,3 +230,94 @@ export function ExclusionVisual() {
     </Panel>
   )
 }
+
+/* The three below replace inline-styled mockups that predated this
+   file. They were the only visuals whose internals did not animate,
+   because they did not share this vocabulary, and they read as a
+   different product sitting inside the same panel. Content is
+   unchanged: the same lead, the same email, the same scores. */
+
+export function SmsAlertVisual() {
+  const fields: [string, string][] = [
+    ['Name', 'Sarah Martinez'],
+    ['Email', 'sarah@gmail.com'],
+    ['Phone', '(214) 555-9876'],
+    ['Service', 'Botox + Filler'],
+    ['Fields', '4 of 5'],
+  ]
+  return (
+    <Panel label="What lands on your phone" foot="Inside 60 seconds of them leaving. Not an email you read later.">
+      <div className="wv-alert">
+        <div className="wv-alert-head">
+          <span className="wv-alert-from">ReCapture lead alert</span>
+          <span className="wv-alert-when">now</span>
+        </div>
+        <dl className="wv-alert-body">
+          {fields.map(([k, v]) => (
+            <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
+          ))}
+        </dl>
+        <p className="wv-alert-foot">Form abandoned. Follow up now.</p>
+      </div>
+    </Panel>
+  )
+}
+
+export function LeadScoreVisual() {
+  const leads: [string, number, string][] = [
+    ['Sarah Martinez', 82, 'Botox + Filler, 4 of 5 fields'],
+    ['James Cooper', 55, 'Consultation, 3 of 5 fields'],
+    ['Unknown', 15, 'No contact details, 1 of 5 fields'],
+  ]
+  return (
+    <Panel label="Not every abandoned lead is worth the same call" foot="The score is how far they got and what they asked for, not a guess about them.">
+      <div className="wv-scores">
+        {leads.map(([name, score, meta], i) => (
+          <div className={'wv-score' + (i === 0 ? ' is-top' : '')} key={name}>
+            <div className="wv-score-top">
+              <span className="wv-score-name">{name}</span>
+              <span className="wv-score-num">{score}</span>
+            </div>
+            <span className="wv-score-track">
+              <span className="wv-score-fill" style={{ width: score + '%' }} />
+            </span>
+            <span className="wv-score-meta">{meta}</span>
+          </div>
+        ))}
+      </div>
+    </Panel>
+  )
+}
+
+export function RecoveryEmailVisual() {
+  return (
+    <Panel label="Sent on your behalf, in your name" foot="Branded to your business, not ours. Your logo, your booking link, your reply address.">
+      <div className="wv-mail">
+        <div className="wv-mail-row"><span>From</span><b>Luxe MedSpa</b></div>
+        <div className="wv-mail-row"><span>To</span><b>sarah@gmail.com</b></div>
+        <div className="wv-mail-row"><span>Subject</span><b>Still interested? Pick up where you left off</b></div>
+        <div className="wv-mail-body">
+          <p>Hi Sarah,</p>
+          <p className="wv-mail-cta">Complete your booking</p>
+          <p className="wv-mail-sig">Luxe MedSpa, Dallas, TX<br />Questions? Call us on (214) 555-1200</p>
+        </div>
+      </div>
+    </Panel>
+  )
+}
+
+/* The voice callback is the one feature that is not running on live
+   client traffic, and its own copy says so. Drawing a working call
+   would contradict that, so the visual shows the state it is actually
+   in: the step that is built, and the step that is held. */
+export function VoiceBetaVisual() {
+  return (
+    <Panel label="Where this one actually is" foot="Shown because the copy says beta. It is not running on live client traffic yet.">
+      <ol className="wv-beta">
+        <li className="is-done"><b>Built</b><span>Abandonment detected, number captured</span></li>
+        <li className="is-done"><b>Built</b><span>Call placed, identifies itself as an AI</span></li>
+        <li className="is-hold"><b>Held</b><span>Running on live client traffic</span></li>
+      </ol>
+    </Panel>
+  )
+}

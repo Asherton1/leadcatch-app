@@ -466,3 +466,130 @@
     transform: none !important;
   }
 }
+
+/* ---- the phone alert ---- */
+.wv-alert { background: #151515; border-radius: 10px; overflow: hidden; }
+.wv-alert-head {
+  display: flex; align-items: baseline; gap: 0.6rem;
+  padding: 0.65rem 0.85rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+.wv-alert-from { font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #ff6b35; }
+.wv-alert-when { margin-left: auto; font-size: 0.6875rem; color: #85858d; }
+.wv-alert-body { margin: 0; padding: 0.5rem 0.85rem; }
+.wv-alert-body > div { display: flex; gap: 0.6rem; padding: 0.28rem 0; }
+.wv-alert-body dt { font-size: 0.75rem; color: #85858d; min-width: 4.2rem; }
+.wv-alert-body dd { margin: 0; font-size: 0.75rem; color: #e4e4e7; }
+.wv-alert-foot {
+  margin: 0; padding: 0.6rem 0.85rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 0.75rem; font-weight: 700; color: #ff6b35;
+}
+
+/* ---- lead scores ---- */
+.wv-scores { display: flex; flex-direction: column; gap: 0.7rem; }
+.wv-score { background: #151515; border-radius: 8px; padding: 0.7rem 0.8rem; }
+.wv-score.is-top { background: #191513; }
+.wv-score-top { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.45rem; }
+.wv-score-name { font-size: 0.8125rem; font-weight: 600; color: #fff; }
+.wv-score-num { font-size: 0.875rem; font-weight: 800; color: #9c9ca4; font-variant-numeric: tabular-nums; }
+.wv-score.is-top .wv-score-num { color: #ff6b35; }
+.wv-score-track { display: block; height: 6px; background: #1f1f1f; border-radius: 3px; overflow: hidden; }
+.wv-score-fill { display: block; height: 100%; background: #4a4a52; border-radius: 3px; }
+.wv-score.is-top .wv-score-fill { background: #ff6b35; }
+.wv-score-meta { display: block; margin-top: 0.4rem; font-size: 0.6875rem; color: #9c9ca4; }
+
+/* ---- the recovery email ---- */
+.wv-mail { background: #151515; border-radius: 10px; overflow: hidden; }
+.wv-mail-row {
+  display: flex; gap: 0.7rem; padding: 0.45rem 0.85rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  font-size: 0.75rem;
+}
+.wv-mail-row span { color: #85858d; min-width: 3.2rem; }
+.wv-mail-row b { color: #e4e4e7; font-weight: 600; min-width: 0; }
+.wv-mail-body { padding: 0.85rem; }
+.wv-mail-body p { margin: 0 0 0.6rem; font-size: 0.75rem; line-height: 1.6; color: #c4c4ca; }
+.wv-mail-cta {
+  display: inline-block;
+  background: #ff6b35; color: #141414 !important;
+  font-weight: 700; border-radius: 6px;
+  padding: 0.45rem 0.8rem; margin-bottom: 0.7rem !important;
+}
+.wv-mail-sig { color: #9c9ca4 !important; margin-bottom: 0 !important; }
+
+/* ---- the beta ladder ---- */
+.wv-beta { list-style: none; margin: 0; padding: 0; }
+.wv-beta li {
+  display: grid; grid-template-columns: 3.4rem minmax(0, 1fr);
+  gap: 0.85rem; align-items: baseline;
+  padding: 0.6rem 0 0.6rem 0.9rem;
+  border-left: 2px solid #3fa96b;
+}
+.wv-beta li.is-hold { border-left-color: #85858d; border-left-style: dashed; }
+.wv-beta b { font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #3fa96b; }
+.wv-beta li.is-hold b { color: #9c9ca4; }
+.wv-beta span { font-size: 0.8125rem; color: #c4c4ca; }
+.wv-beta li.is-hold span { color: #9c9ca4; }
+
+/* ------------------------------------------------------------------
+   A WIPE, NOT A FADE
+
+   Four of these animated and still read as static: a table row, a
+   send row, a visit card and an audit line all just faded up, which
+   next to a bar growing looks like nothing moved. A left-to-right
+   reveal is the same duration and actually reads as drawing.
+   ------------------------------------------------------------------ */
+
+@keyframes wvWipe {
+  from { opacity: 0; clip-path: inset(0 100% 0 0); transform: translateY(4px); }
+  to   { opacity: 1; clip-path: inset(0 0 0 0);    transform: none; }
+}
+
+.wv-table tbody tr,
+.wv-send-row,
+.wv-live-row,
+.wv-visits li,
+.wv-guard li,
+.wv-audit > div,
+.wv-beta li,
+.wv-alert-body > div,
+.wv-mail-row {
+  animation-name: wvWipe;
+  animation-duration: 0.44s;
+}
+
+/* The score bars fill the way the drop-off bars do. */
+.wv-score-fill {
+  transform-origin: left center;
+  animation: wvGrowX 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.wv-score:nth-child(1) .wv-score-fill { animation-delay: 0.18s }
+.wv-score:nth-child(2) .wv-score-fill { animation-delay: 0.3s }
+.wv-score:nth-child(3) .wv-score-fill { animation-delay: 0.42s }
+
+.wv-alert-body > div:nth-child(1) { animation-delay: 0.18s }
+.wv-alert-body > div:nth-child(2) { animation-delay: 0.26s }
+.wv-alert-body > div:nth-child(3) { animation-delay: 0.34s }
+.wv-alert-body > div:nth-child(4) { animation-delay: 0.42s }
+.wv-alert-body > div:nth-child(5) { animation-delay: 0.5s }
+.wv-alert-foot { animation: wvRise 0.36s cubic-bezier(0.22,1,0.36,1) 0.6s both; }
+
+.wv-mail-row:nth-child(1) { animation-delay: 0.16s }
+.wv-mail-row:nth-child(2) { animation-delay: 0.26s }
+.wv-mail-row:nth-child(3) { animation-delay: 0.36s }
+.wv-mail-body { animation: wvRise 0.4s cubic-bezier(0.22,1,0.36,1) 0.48s both; }
+
+.wv-beta li:nth-child(1) { animation-delay: 0.16s }
+.wv-beta li:nth-child(2) { animation-delay: 0.28s }
+.wv-beta li:nth-child(3) { animation-delay: 0.42s }
+
+@media (prefers-reduced-motion: reduce) {
+  .wv-score-fill, .wv-alert-foot, .wv-mail-body, .wv-beta li,
+  .wv-alert-body > div, .wv-mail-row {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+  }
+}

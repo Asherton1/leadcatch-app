@@ -7,6 +7,7 @@ import {
   IntentSignalsVisual, ReturningVisual, AuditVisual,
   LiveVisitorVisual, LeakMapVisual, FinishAnywhereVisual,
   ResponseGuardVisual, ExclusionVisual,
+  SmsAlertVisual, LeadScoreVisual, RecoveryEmailVisual, VoiceBetaVisual,
 } from './why-us-visuals'
 
 interface FeatureItem {
@@ -61,92 +62,6 @@ function IndexRow({
 }
 
 /* ── Mock Visuals ─────────────────────────────────────────────────────────── */
-
-function SmsMockup() {
-  return (
-    <div style={{ background: '#0d0d0d', borderRadius: 10, padding: '1.5rem 1.25rem' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: '0.75rem' }}>
-        <div style={{ width: 6, height: 6, borderRadius: '50%', background: '#ff6b35' }} />
-        <span style={{ fontSize: '0.7rem', color: '#91919a' }}>Text Message</span>
-        <span style={{ fontSize: '0.6875rem', color: '#8f8f93', marginLeft: 'auto' }}>Just now</span>
-      </div>
-      <div style={{ background: '#151515', borderRadius: 8, padding: '1.25rem' }}>
-        <div style={{ fontSize: '0.7rem', color: '#ff6b35', fontWeight: 600, marginBottom: '0.75rem', letterSpacing: '0.05em' }}>ReCapture Lead Alert</div>
-        <div style={{ display: 'flex', flexDirection: 'column' as const, gap: '0.35rem' }}>
-          <div style={{ fontSize: '0.75rem', color: '#bbb' }}><span style={{ color: '#85858d' }}>Name: </span>Sarah Martinez</div>
-          <div style={{ fontSize: '0.75rem', color: '#bbb' }}><span style={{ color: '#85858d' }}>Email: </span>sarah@gmail.com</div>
-          <div style={{ fontSize: '0.75rem', color: '#bbb' }}><span style={{ color: '#85858d' }}>Phone: </span>(214) 555-9876</div>
-          <div style={{ fontSize: '0.75rem', color: '#bbb' }}><span style={{ color: '#85858d' }}>Service: </span>Botox + Filler</div>
-          <div style={{ fontSize: '0.75rem', color: '#bbb' }}><span style={{ color: '#85858d' }}>Fields: </span>4/5</div>
-        </div>
-        <div style={{ marginTop: '0.75rem', paddingTop: '0.75rem', borderTop: '1px solid #1e1e1e', fontSize: '0.7rem', color: '#ff6b35', fontWeight: 600 }}>Form abandoned. Follow up now</div>
-      </div>
-      <div style={{ textAlign: 'center', marginTop: '0.75rem', fontSize: '0.6875rem', color: '#8f8f93' }}>Delivered within 60 seconds of form abandonment. Voice callback is in beta.</div>
-    </div>
-  )
-}
-
-function LeadScoringMockup() {
-  const leads = [
-    { name: 'Sarah Martinez', email: 'sarah@gmail.com', score: 82, label: 'Hot', color: '#ef4444', service: 'Botox + Filler', fields: '4/5', time: '0:38s' },
-    { name: 'James Cooper', email: 'jcooper@yahoo.com', score: 55, label: 'Warm', color: '#f59e0b', service: 'Consultation', fields: '3/5', time: '0:22s' },
-    { name: 'Unknown', email: 'No contact info', score: 15, label: 'Cold', color: '#9c9ca4', service: 'None', fields: '1/5', time: '0:04s' },
-  ]
-
-  return (
-    <div style={{ background: '#0d0d0d', borderRadius: 10, padding: '1rem' }}>
-      <div style={{ display: 'flex', flexDirection: 'column' as const, gap: '0.5rem' }}>
-        {leads.map((lead, i) => (
-          <div key={i} style={{ background: '#151515', borderRadius: 8, padding: '1rem 1.25rem' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem', flexWrap: 'wrap' as const, gap: '0.25rem' }}>
-              <div style={{ fontSize: '0.8rem', fontWeight: 600, color: '#fff' }}>{lead.name}</div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-                <span style={{ width: 5, height: 5, borderRadius: '50%', background: lead.color, display: 'inline-block' }} />
-                <span style={{ fontSize: '0.7rem', fontWeight: 700, color: lead.color }}>{lead.label} ({lead.score})</span>
-              </div>
-            </div>
-            <div style={{ fontSize: '0.6875rem', color: '#9a9a9e', marginBottom: '0.4rem' }}>{lead.email}</div>
-            <div style={{ display: 'flex', gap: '1rem', fontSize: '0.6875rem', color: '#8f8f93' }}>
-              <span>{lead.service}</span>
-              <span>{lead.fields}</span>
-              <span>{lead.time}</span>
-            </div>
-          </div>
-        ))}
-      </div>
-      <div style={{ textAlign: 'center', marginTop: '0.75rem', fontSize: '0.6875rem', color: '#8f8f93' }}>Every lead scored automatically, so your team knows who to call first</div>
-    </div>
-  )
-}
-
-function AutoRecoveryMockup() {
-  return (
-    <div style={{ background: '#0d0d0d', borderRadius: 10, padding: '1.25rem' }}>
-      <div style={{ background: '#151515', borderRadius: 8, overflow: 'hidden' }}>
-        <div style={{ padding: '1rem 1.25rem', borderBottom: '1px solid #1e1e1e' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem' }}>
-            <span style={{ fontSize: '0.7rem', fontWeight: 600, color: '#ccc' }}>From: Luxe MedSpa</span>
-            <span style={{ fontSize: '0.6875rem', color: '#8f8f93' }}>1 hour ago</span>
-          </div>
-          <div style={{ fontSize: '0.6875rem', color: '#9a9a9e' }}>To: sarah@gmail.com</div>
-          <div style={{ fontSize: '0.75rem', color: '#bbb', fontWeight: 600, marginTop: '0.4rem' }}>Still interested? Pick up where you left off</div>
-        </div>
-        <div style={{ padding: '1.25rem' }}>
-          <p style={{ fontSize: '0.75rem', color: '#888', lineHeight: 1.7, margin: '0 0 0.75rem 0' }}>Hi Sarah,</p>
-          <p style={{ fontSize: '0.75rem', color: '#888', lineHeight: 1.7, margin: '0 0 1rem 0' }}>We noticed you started booking a consultation but didn&apos;t get to finish. No worries, your information is saved and ready whenever you are.</p>
-          <div style={{ textAlign: 'center' as const, margin: '1rem 0' }}>
-            <div style={{ display: 'inline-block', background: '#ff6b35', color: '#fff', fontWeight: 600, padding: '0.5rem 1.25rem', borderRadius: 6, fontSize: '0.7rem' }}>Complete Your Booking</div>
-          </div>
-          <p style={{ fontSize: '0.6875rem', color: '#8f8f93', lineHeight: 1.6, margin: '0.75rem 0 0 0', textAlign: 'center' as const }}>Luxe MedSpa, Dallas, TX<br/>Questions? Call us at (214) 555-1200</p>
-        </div>
-      </div>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5, marginTop: '0.75rem' }}>
-        <svg width="10" height="10" viewBox="0 0 14 14" fill="none" stroke="#ff6b35" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 7L5.5 10L11.5 4"/></svg>
-        <span style={{ fontSize: '0.6875rem', color: '#8f8f93' }}>Sent automatically, branded to your business, not ours</span>
-      </div>
-    </div>
-  )
-}
 
 /* ── Feature Data ─────────────────────────────────────────────────────────── */
 
@@ -215,7 +130,7 @@ const features: FeatureItem[] = [
     ),
     title: 'AI Voice Callback in 60 Seconds (Beta)',
     description: 'Currently in beta and not yet running on live client traffic. When someone abandons your form and leaves a phone number, ReCapture can call them back within a minute. A real phone call, with a voice that identifies itself as an AI assistant calling on behalf of the business, offers to help, and collects their booking preferences. The MIT Lead Response Management study found that responding within one minute makes you 391% more likely to convert. We will take the beta label off when it has run on live traffic, not before.',
-    visual: null,
+    visual: <VoiceBetaVisual />,
   },
   {
     icon: (
@@ -225,7 +140,7 @@ const features: FeatureItem[] = [
     ),
     title: 'Instant SMS Lead Alerts',
     description: 'Your phone buzzes within 60 seconds of someone abandoning your form. Not an email you check later. A text message with their name, their email, and what they were looking for. Research shows that calling a lead within 5 minutes makes you 21x more likely to convert them. No other form abandonment tool offers real-time SMS alerts.',
-    visual: <SmsMockup />,
+    visual: <SmsAlertVisual />,
   },
   {
     icon: (
@@ -235,7 +150,7 @@ const features: FeatureItem[] = [
     ),
     title: 'Lead Scoring',
     description: 'Not every abandoned lead is worth the same follow-up. Someone who typed their name, email, phone number, and selected "$15,000 tummy tuck" is not the same as someone who typed one letter and bounced. ReCapture scores every lead as hot, warm, or cold based on fields completed, contact data provided, time on form, and form detail richness. Your team sees instantly who to call first.',
-    visual: <LeadScoringMockup />,
+    visual: <LeadScoreVisual />,
   },
   {
     icon: (
@@ -245,7 +160,7 @@ const features: FeatureItem[] = [
     ),
     title: 'Auto-Recovery Emails',
     description: 'When someone abandons your form and they entered an email, ReCapture automatically sends a branded recovery email on your behalf. Not from us, from your business, with your name and your booking link. This closes the loop without your team lifting a finger.',
-    visual: <AutoRecoveryMockup />,
+    visual: <RecoveryEmailVisual />,
   },
   {
     icon: (
