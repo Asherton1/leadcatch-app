@@ -23,6 +23,17 @@ export default function MobileNav() {
     root.style.overflow = 'hidden'
     document.body.style.overflow = 'hidden'
 
+    // overflow:hidden on the root turns off position:sticky, and the
+    // nav is sticky on phones. Without this the nav dropped back to its
+    // place in the document, which on a page you have scrolled is far
+    // above the viewport, and it took the menu panel with it: the
+    // header vanished and nothing responded, because the page was
+    // locked and could not be scrolled back up to reach either.
+    // Reported on Chrome Android, reproduced at scrollY 2500 with the
+    // nav landing at -2500.
+    const nav = document.querySelector('.lc-nav')
+    nav?.classList.add('is-menu-open')
+
     // Not position:fixed on body, which is the stronger lock: this page
     // is full of GSAP pins and taking body out of flow mid-scroll makes
     // them jump. overflow:hidden stops a thumb without moving anything.
@@ -31,6 +42,7 @@ export default function MobileNav() {
     return () => {
       root.style.overflow = prevRoot
       document.body.style.overflow = prevBody
+      nav?.classList.remove('is-menu-open')
       window.removeEventListener('keydown', onKey)
     }
   }, [open])

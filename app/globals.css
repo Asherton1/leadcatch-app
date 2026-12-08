@@ -1028,6 +1028,17 @@ body .footer-trust-item { color: #8f8f97; }
   /* 0.5rem, not less: the bar's height is set by the 44px hamburger,
      which is the tap-target floor and does not shrink. 8px around it
      lands the compact bar at 60px against 85 at rest. */
+  /* While the menu is open the nav cannot be sticky, because the
+     scroll lock sets overflow:hidden on the root and that switches
+     sticky off. Fixed holds it in place regardless, and the panel is
+     positioned against the nav so it comes along. */
+  body .lc-nav.is-menu-open {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+  }
+
   body .lc-nav.is-scrolled {
     padding-top: 0.5rem;
     padding-bottom: 0.5rem;

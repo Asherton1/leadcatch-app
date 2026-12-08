@@ -605,3 +605,21 @@ test('the desktop nav fits at laptop widths', () => {
   assert.match(css, /body \.nav-desktop \.nav-link \{ white-space: nowrap; \}/,
     'without nowrap a nav link can break onto two lines again')
 })
+
+// Chrome Android: tapping the menu made the header vanish and the page
+// stop responding. The scroll lock sets overflow:hidden on the root,
+// which switches off position:sticky, so the nav fell back to its
+// place in the document. Reproduced on /why-us at scrollY 2500 with
+// the nav landing at -2500 and the panel at -2424, both off screen,
+// on a page that could no longer be scrolled back up to reach them.
+test('the nav survives the scroll lock when the menu opens', () => {
+  const css = readFileSync(new URL('../app/globals.css', import.meta.url), 'utf8')
+  const tsx = readFileSync(new URL('../app/components/MobileNav.tsx', import.meta.url), 'utf8')
+
+  assert.match(css, /body \.lc-nav\.is-menu-open \{[^}]*position: fixed/,
+    'the open menu no longer pins the nav, so overflow:hidden will drop it off screen again')
+  assert.ok(tsx.includes("classList.add('is-menu-open')"),
+    'nothing marks the nav while the menu is open')
+  assert.ok(tsx.includes("classList.remove('is-menu-open')"),
+    'the nav is never unmarked, so it stays fixed after the menu closes')
+})
