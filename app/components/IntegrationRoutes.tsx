@@ -120,7 +120,11 @@ export default function IntegrationRoutes() {
     return () => io.disconnect()
   }, [on])
 
-  const active = DESTS.find(d => d.id === open)!
+  // No non-null assertion here. There was one, and it is why tsc passed
+  // while the page threw: once a second tap could close the last panel,
+  // `open` went null, `active` went undefined, and key={active.id} took
+  // the whole page down.
+  const active = DESTS.find(d => d.id === open)
 
   return (
     <div className={'ir' + (on ? ' ir-on' : '')} ref={ref}>
@@ -177,10 +181,13 @@ export default function IntegrationRoutes() {
         })}
       </div>
 
-      {/* Detail: desktop position, below the row */}
-      <div className="ir-panel ir-panel-below" key={active.id}>
-        <Panel d={active} />
-      </div>
+      {/* Detail: desktop position, below the row. Absent when every
+          destination is closed. */}
+      {active && (
+        <div className="ir-panel ir-panel-below" key={active.id}>
+          <Panel d={active} />
+        </div>
+      )}
 
       <div className="ir-extras">
         <div className="ir-extras-head">And anything else you run</div>
