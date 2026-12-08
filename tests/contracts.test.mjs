@@ -512,6 +512,11 @@ test('no small text sits in the unreadable grey band', () => {
   }
   // --d-faint is display-only: it dresses headings at 44px and over,
   // where 3:1 is the bar, and .dir-note was moved off it.
+  //
+  // Not covered by this test, and deliberately so: the primary CTA is
+  // white on #ff6b35 at 2.84:1 across 22 rules. Ash was shown the two
+  // fixes and chose to keep it. It is a known, accepted exception, not
+  // an oversight, and it is not to be raised again.
   const EXEMPT = ['--d-faint']
   const offenders = []
 
