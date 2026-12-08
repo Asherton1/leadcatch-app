@@ -71,6 +71,25 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
+      <head>
+        {/* Scroll reveal hides .reveal blocks on desktop and relies on a
+            React component to add .revealed. If that never runs, the
+            content never appears: on a desktop with JavaScript off, every
+            revealed section of this site is a blank screen.
+
+            This marks the page as scripted before anything paints, so the
+            hiding rule can be scoped to it, and arms a failsafe that
+            shows everything after three seconds whatever happens to the
+            component. Content appearing late is survivable. Content never
+            appearing is not. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "document.documentElement.classList.add('js');" +
+              "setTimeout(function(){document.documentElement.classList.add('reveal-all')},3000);",
+          }}
+        />
+      </head>
       <body>
         <Script src="https://www.googletagmanager.com/gtag/js?id=G-132TK8H7D9" strategy="afterInteractive" />
         <Script id="ga4-init" strategy="afterInteractive">

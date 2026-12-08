@@ -2021,12 +2021,28 @@
   opacity: 1 !important;
 }
 
-/* Desktop only: animate from hidden state if JS adds class */
+/* Desktop only: animate from hidden state if JS adds class.
+   Scoped to html.js, which an inline script in the root layout sets
+   before anything paints. Without JavaScript the class is never added,
+   the rule never applies, and the content is simply visible rather than
+   hidden forever waiting for a component that will not run. */
 @media (min-width: 769px) {
-  .reveal:not(.revealed) {
+  html.js .reveal:not(.revealed) {
     opacity: 0;
     transform: translateY(30px);
   }
+}
+
+/* Failsafe. The same inline script arms a three second timer. If the
+   reveal component errors, is slow, or never mounts, everything shows
+   anyway. */
+html.reveal-all .reveal,
+html.reveal-all .reveal-stagger,
+html.reveal-all .reveal-stagger > *,
+html.reveal-all .word-reveal,
+html.reveal-all .word-reveal .word {
+  opacity: 1 !important;
+  transform: none !important;
 }
 
 .reveal.revealed {
