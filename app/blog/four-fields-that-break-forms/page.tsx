@@ -74,7 +74,7 @@ export default function Post() {
       </div>
 
       <div style={{ position: 'relative', width: '100%', height: '400px', borderRadius: '12px', overflow: 'hidden', margin: '0 0 2rem 0' }}>
-        <Image src="/blog-four-fields.webp" alt="Four bars of falling length, the third one marked" fill style={{ objectFit: 'cover' }} />
+        <Image src="/blog-four-fields.webp" alt="A consultation form with the phone field rejecting a valid number, and the dropdown and date picker still empty" fill style={{ objectFit: 'cover' }} />
       </div>
 
       <div className="blog-post-divider"><hr /></div>
