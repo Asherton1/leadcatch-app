@@ -285,24 +285,24 @@ export default function TestForm() {
               {/* Stats row */}
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', borderBottom: '1px solid #1a1a1a' }}>
                 <div style={{ padding: '1.25rem 1.5rem', borderRight: '1px solid #1a1a1a' }}>
-                  <div style={{ fontSize: '0.65rem', color: '#85858d', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600, marginBottom: '0.5rem' }}>{status === 'abandoned' ? 'Abandoned Leads' : 'Active Sessions'}</div>
+                  <div style={{ fontSize: '0.6875rem', color: '#85858d', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600, marginBottom: '0.5rem' }}>{status === 'abandoned' ? 'Abandoned Leads' : 'Active Sessions'}</div>
                   <div style={{ fontSize: '1.75rem', fontWeight: 800, color: dashActive ? '#fff' : '#85858d', transition: 'color 0.4s ease' }}>{dashActive ? '1' : '0'}</div>
                 </div>
                 <div style={{ padding: '1.25rem 1.5rem', borderRight: '1px solid #1a1a1a' }}>
-                  <div style={{ fontSize: '0.65rem', color: '#85858d', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600, marginBottom: '0.5rem' }}>Revenue at Risk</div>
+                  <div style={{ fontSize: '0.6875rem', color: '#85858d', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600, marginBottom: '0.5rem' }}>Revenue at Risk</div>
                   <div style={{ fontSize: '1.75rem', fontWeight: 800, color: dashActive && revenueAtRisk > 0 ? '#ff6b35' : '#85858d', transition: 'color 0.4s ease' }}>
                     {dashActive && revenueAtRisk > 0 ? `$${revenueAtRisk.toLocaleString()}` : '$0'}
                   </div>
                 </div>
                 <div style={{ padding: '1.25rem 1.5rem' }}>
-                  <div style={{ fontSize: '0.65rem', color: '#85858d', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600, marginBottom: '0.5rem' }}>Fields Captured</div>
+                  <div style={{ fontSize: '0.6875rem', color: '#85858d', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600, marginBottom: '0.5rem' }}>Fields Captured</div>
                   <div style={{ fontSize: '1.75rem', fontWeight: 800, color: dashActive ? '#fff' : '#85858d', transition: 'color 0.4s ease' }}>{dashActive ? fieldsCapture : 0}<span style={{ fontSize: '0.875rem', color: '#85858d', fontWeight: 500 }}> / 6</span></div>
                 </div>
               </div>
 
               {/* Lead row */}
               <div style={{ padding: '1.25rem 1.5rem' }}>
-                <div style={{ fontSize: '0.65rem', color: '#85858d', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600, marginBottom: '1rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <div style={{ fontSize: '0.6875rem', color: '#85858d', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600, marginBottom: '1rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <span>Captured Leads</span>
                   {dashActive && (
                     <span style={{ background: 'rgba(255,107,53,0.12)', color: '#ff6b35', padding: '0.2rem 0.6rem', borderRadius: 4, fontSize: '0.6rem', fontWeight: 700 }}>{status === 'abandoned' ? '1 NEW' : '1 ACTIVE'}</span>
@@ -347,7 +347,7 @@ export default function TestForm() {
                         background: status === 'abandoned' ? 'rgba(239,68,68,0.1)' : 'rgba(255,107,53,0.12)',
                         border: status === 'abandoned' ? '1px solid rgba(239,68,68,0.2)' : '1px solid rgba(255,107,53,0.25)',
                         borderRadius: 6,
-                        fontSize: '0.65rem',
+                        fontSize: '0.6875rem',
                         fontWeight: 700,
                         color: status === 'abandoned' ? '#ef4444' : '#ff6b35',
                         textTransform: 'uppercase',
@@ -412,7 +412,7 @@ export default function TestForm() {
                 <span style={{ fontSize: '0.7rem', color: '#85858d' }}>
                   {dashActive ? (status === 'abandoned' ? 'This is what your dashboard looks like when a lead abandons your form.' : 'Capturing in real time: they have not abandoned yet.') : ''}
                 </span>
-                <span style={{ fontSize: '0.65rem', color: '#85858d' }}>userecapture.com</span>
+                <span style={{ fontSize: '0.6875rem', color: '#85858d' }}>userecapture.com</span>
               </div>
             </div>
 

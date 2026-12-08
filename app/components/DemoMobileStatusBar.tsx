@@ -108,7 +108,7 @@ export default function DemoMobileStatusBar({ hasStarted, status, completed, tot
           min-width: 0;
         }
         .dmb-label {
-          font-size: 0.6rem;
+          font-size: 0.6875rem;
           font-weight: 700;
           text-transform: uppercase;
           letter-spacing: 0.09em;
@@ -149,7 +149,7 @@ export default function DemoMobileStatusBar({ hasStarted, status, completed, tot
         .dmb-stat-num.active { color: #fff; }
         .dmb-stat-num.revenue { color: #ff6b35; }
         .dmb-stat-label {
-          font-size: 0.52rem;
+          font-size: 0.6875rem;
           color: #85858d;
           text-transform: uppercase;
           letter-spacing: 0.08em;

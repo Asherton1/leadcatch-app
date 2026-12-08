@@ -1104,3 +1104,29 @@ body .footer-trust-item { color: #8f8f97; }
   body .lc-nav { padding-left: 1.5rem; padding-right: 1.5rem; }
   body .nav-desktop { gap: 0.5rem; }
 }
+
+/* ------------------------------------------------------------------
+   PHONE: the last labels under the 11px floor.
+
+   Found by auditing at 390px the pages the earlier sweep never
+   reached. None of these overflow and none of them are hard to hit;
+   they are simply too small to read on a phone.
+
+     .pr-ask-label, .pr-included-label   pricing and enterprise
+     .fc-head-l, .fc-head-r              how it works
+     .fc-dock-label                      how it works
+
+   Left alone: the "SK" inside the avatar circle on the industry
+   pages. That is a graphic standing in for a face, not a word anyone
+   reads.
+   ------------------------------------------------------------------ */
+
+@media (max-width: 900px) {
+  body .pr-ask-label,
+  body .pr-included-label,
+  body .fc-head-l,
+  body .fc-head-r,
+  body .fc-dock-label {
+    font-size: 0.6875rem;
+  }
+}
