@@ -245,8 +245,8 @@ export default function TestForm() {
               </div>
             ) : (
               <div style={{ background: '#111', border: '1px solid #1e1e1e', borderRadius: 16, padding: '3rem 2.5rem', textAlign: 'center' }}>
-                <div style={{ width: 56, height: 56, borderRadius: '50%', background: 'rgba(16,185,129,0.1)', border: '2px solid #10b981', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1.5rem' }}>
-                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#10b981" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+                <div style={{ width: 56, height: 56, borderRadius: '50%', background: 'rgba(63,169,107,0.1)', border: '2px solid #3fa96b', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1.5rem' }}>
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#3fa96b" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
                 </div>
                 <h2 style={{ fontSize: '1.375rem', fontWeight: 700, color: '#fff', marginBottom: '0.75rem' }}>Demo Request Received</h2>
                 <p style={{ color: '#888', lineHeight: 1.7, marginBottom: '2rem', fontSize: '0.9rem' }}>We&apos;ll be in touch within 24 hours. In the meantime, look at the dashboard to the right: that&apos;s your data, captured before you ever hit submit.</p>
@@ -274,8 +274,8 @@ export default function TestForm() {
               {/* Dashboard top bar */}
               <div style={{ padding: '1rem 1.5rem', borderBottom: '1px solid #1a1a1a', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                  <div style={{ width: 8, height: 8, borderRadius: '50%', background: dashActive ? '#10b981' : '#333', transition: 'background 0.4s ease', boxShadow: dashActive ? '0 0 8px rgba(16,185,129,0.5)' : 'none' }} />
-                  <span style={{ fontSize: '0.75rem', fontWeight: 600, color: dashActive ? '#10b981' : '#85858d', transition: 'color 0.4s ease', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+                  <div style={{ width: 8, height: 8, borderRadius: '50%', background: dashActive ? '#3fa96b' : '#333', transition: 'background 0.4s ease', boxShadow: dashActive ? '0 0 8px rgba(63,169,107,0.5)' : 'none' }} />
+                  <span style={{ fontSize: '0.75rem', fontWeight: 600, color: dashActive ? '#3fa96b' : '#85858d', transition: 'color 0.4s ease', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
                     {dashActive ? 'Live Tracking' : 'Waiting for Input'}
                   </span>
                 </div>

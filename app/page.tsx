@@ -27,7 +27,7 @@ import './direction-components.css'
 // in the app router, and is not needed here.
 
 export const metadata = {
-  title: 'ReCapture | The Recovery Layer for High-Ticket Service Businesses',
+  title: 'ReCapture | Catch the Inquiries That Never Get Submitted',
   description: 'Recapture every high-value lead that almost got away. The recovery layer for high-ticket service businesses.',
 }
 

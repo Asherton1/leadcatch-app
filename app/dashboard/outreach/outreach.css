@@ -70,7 +70,7 @@
 }
 
 .outreach-stat-value.green {
-  color: #10b981;
+  color: #3fa96b;
 }
 
 .outreach-section {
@@ -265,8 +265,8 @@
 }
 
 .outreach-status-sent {
-  background: rgba(16,185,129,0.12);
-  color: #10b981;
+  background: rgba(63,169,107,0.12);
+  color: #3fa96b;
 }
 
 .outreach-status-replied {
@@ -316,9 +316,9 @@
 }
 
 .outreach-flash.success {
-  background: rgba(16,185,129,0.1);
-  border: 1px solid rgba(16,185,129,0.3);
-  color: #10b981;
+  background: rgba(63,169,107,0.1);
+  border: 1px solid rgba(63,169,107,0.3);
+  color: #3fa96b;
 }
 
 .outreach-flash.error {
@@ -915,7 +915,7 @@
 }
 
 .outreach-runway-value.healthy {
-  color: #10b981;
+  color: #3fa96b;
 }
 
 .outreach-runway-context {

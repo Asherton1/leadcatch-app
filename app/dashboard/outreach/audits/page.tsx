@@ -29,7 +29,7 @@ interface OutreachEvent {
 
 const STATUS_COLORS: Record<string, string> = {
   queued: '#6b7280', audit_sent: '#f59e0b', email_sent: '#4a9eff',
-  replied: '#ff6b35', trial_started: '#10b981', paying: '#eab308',
+  replied: '#ff6b35', trial_started: '#3fa96b', paying: '#eab308',
   dead: '#ef4444', unsubscribed: '#6b7280',
 }
 

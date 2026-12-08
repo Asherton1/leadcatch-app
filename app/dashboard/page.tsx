@@ -132,7 +132,7 @@ function filterByDate(leads: Lead[], filter: Filter): Lead[] {
 const STATUS_OPTIONS: { value: LeadStatus; label: string; color: string }[] = [
   { value: 'open',      label: 'Open',      color: '#4a9eff' },
   { value: 'contacted', label: 'Contacted', color: '#f59e0b' },
-  { value: 'converted', label: 'Converted', color: '#10b981' },
+  { value: 'converted', label: 'Converted', color: '#3fa96b' },
   { value: 'lost',      label: 'Lost',      color: '#9c9ca4' },
 ]
 
@@ -2560,7 +2560,7 @@ export default function Dashboard() {
           { v: 'warm', label: 'Warm', dot: '#f59e0b' },
           { v: 'cold', label: 'Cold', dot: '#6b7280' },
           { v: 'contacted', label: 'Contacted', dot: '#f59e0b' },
-          { v: 'converted', label: 'Converted', dot: '#10b981' },
+          { v: 'converted', label: 'Converted', dot: '#3fa96b' },
         ] as const).map(c => (
           <button
             key={c.v}

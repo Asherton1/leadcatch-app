@@ -24,7 +24,7 @@
   --orange-glow: rgba(255, 107, 53, 0.15);
 
   --blue:  #4a9eff;
-  --green: #10b981;
+  --green: #3fa96b;
   --red:   #ef4444;
 }
 
@@ -691,7 +691,7 @@ body {
 .email-sent-badge {
   font-size: 0.625rem;
   font-weight: 700;
-  color: #10b981;
+  color: #3fa96b;
   margin-top: 0.3rem;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -986,9 +986,9 @@ body {
 }
 
 .modal-email-badge.sent {
-  background: rgba(16, 185, 129, 0.08);
-  border: 1px solid rgba(16, 185, 129, 0.22);
-  color: #10b981;
+  background: rgba(63, 169, 107, 0.08);
+  border: 1px solid rgba(63, 169, 107, 0.22);
+  color: #3fa96b;
 }
 
 .modal-email-badge.pending {
@@ -1073,9 +1073,9 @@ body {
 }
 
 .modal-timeline-dot.sent {
-  border-color: rgba(16, 185, 129, 0.6);
-  background: rgba(16, 185, 129, 0.15);
-  box-shadow: 0 0 8px rgba(16, 185, 129, 0.2);
+  border-color: rgba(63, 169, 107, 0.6);
+  background: rgba(63, 169, 107, 0.15);
+  box-shadow: 0 0 8px rgba(63, 169, 107, 0.2);
 }
 
 .modal-timeline-content {
@@ -1573,7 +1573,7 @@ body {
 }
 
 .empty-check-icon.done {
-  color: #10b981;
+  color: #3fa96b;
 }
 
 .empty-check-item:has(.empty-check-icon.done) span {

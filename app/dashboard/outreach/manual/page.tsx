@@ -379,7 +379,7 @@ export default function OutreachAdminPage() {
     const hasQueued = events.some(e => e.status === 'queued')
     if (hasFailed) return '#ef4444'
     if (hasQueued) return '#ff6b35'
-    return '#10b981'
+    return '#3fa96b'
   }
 
   function getTopVerticals(events: CalendarEvent[]): { vertical: string; count: number }[] {
@@ -696,7 +696,7 @@ Available merge tags: {firstName}, {company}, {vertical}, {city}`}
                     Queued
                   </div>
                   <div className="outreach-calendar-legend-item">
-                    <span className="outreach-calendar-legend-dot" style={{ background: '#10b981' }} />
+                    <span className="outreach-calendar-legend-dot" style={{ background: '#3fa96b' }} />
                     All sent
                   </div>
                   <div className="outreach-calendar-legend-item">

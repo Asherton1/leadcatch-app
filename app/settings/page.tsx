@@ -117,7 +117,7 @@ function CopyButton({ text }: { text: string }) {
       onClick={() => { navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 2000) }}
     >
       {copied ? (
-        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2.5 7L5.5 10L11.5 4" stroke="#10b981" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"/></svg>
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2.5 7L5.5 10L11.5 4" stroke="#3fa96b" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"/></svg>
       ) : (
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
       )}
@@ -127,7 +127,7 @@ function CopyButton({ text }: { text: string }) {
 }
 
 function ColorPicker({ value, onChange }: { value: string; onChange: (v: string) => void }) {
-  const presets = ["#ff6b35", "#4a9eff", "#10b981", "#8b5cf6", "#ef4444", "#f59e0b", "#ec4899", "#06b6d4"]
+  const presets = ["#ff6b35", "#4a9eff", "#3fa96b", "#8b5cf6", "#ef4444", "#f59e0b", "#ec4899", "#06b6d4"]
   return (
     <div className="settings-color-picker">
       {presets.map(c => (

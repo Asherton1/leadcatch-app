@@ -18,7 +18,7 @@ function daysUntil(d: string | null) { if (!d) return null; return Math.ceil((ne
 
 function CopyBtn({ text }: { text: string }) {
   const [copied, setCopied] = useState(false)
-  return <button onClick={e => { e.stopPropagation(); navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 2000) }} style={{ background: 'none', border: '1px solid #2a2a2a', borderRadius: 4, color: copied ? '#10b981' : '#85858d', fontSize: '0.6rem', padding: '2px 6px', cursor: 'pointer', fontFamily: 'inherit', marginLeft: '0.5rem' }}>{copied ? 'Copied' : 'Copy'}</button>
+  return <button onClick={e => { e.stopPropagation(); navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 2000) }} style={{ background: 'none', border: '1px solid #2a2a2a', borderRadius: 4, color: copied ? '#3fa96b' : '#85858d', fontSize: '0.6rem', padding: '2px 6px', cursor: 'pointer', fontFamily: 'inherit', marginLeft: '0.5rem' }}>{copied ? 'Copied' : 'Copy'}</button>
 }
 
 function DetailRow({ label, value, copy, mono }: { label: string; value: string; copy?: boolean; mono?: boolean }) {

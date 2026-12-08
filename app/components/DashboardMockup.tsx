@@ -76,8 +76,8 @@ export default function DashboardMockup({ abandoned, revenueAtRisk, recovered, r
           to { opacity: 1; transform: translateY(0); }
         }
         @keyframes status-pulse-recovered {
-          0%, 100% { box-shadow: 0 0 0 0 rgba(16,185,129,0.4); }
-          50% { box-shadow: 0 0 0 4px rgba(16,185,129,0); }
+          0%, 100% { box-shadow: 0 0 0 0 rgba(63,169,107,0.4); }
+          50% { box-shadow: 0 0 0 4px rgba(63,169,107,0); }
         }
         @keyframes status-pulse-live {
           0%, 100% { box-shadow: 0 0 0 0 rgba(255,107,53,0.6); }
@@ -157,11 +157,11 @@ export default function DashboardMockup({ abandoned, revenueAtRisk, recovered, r
         </div>
         <div className="dashboard-stats-cell" style={{ padding: '1.25rem 1rem', borderRight: '1px solid #141414', borderBottom: '1px solid #1a1a1a' }}>
           <div className="dm-stat-label" style={{ fontSize: '0.55rem', color: '#85858d', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600, marginBottom: '0.4rem' }}>Recovered</div>
-          <div className="dashboard-stat-value" style={{ fontSize: '1.5rem', fontWeight: 800, color: '#10b981', fontVariantNumeric: 'tabular-nums' }}>{animRecovered}</div>
+          <div className="dashboard-stat-value" style={{ fontSize: '1.5rem', fontWeight: 800, color: '#3fa96b', fontVariantNumeric: 'tabular-nums' }}>{animRecovered}</div>
         </div>
         <div className="dashboard-stats-cell" style={{ padding: '1.25rem 1rem', borderBottom: '1px solid #1a1a1a' }}>
           <div className="dm-stat-label" style={{ fontSize: '0.55rem', color: '#85858d', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600, marginBottom: '0.4rem' }}>Revenue Saved</div>
-          <div className="dashboard-stat-value" style={{ fontSize: '1.5rem', fontWeight: 800, color: '#10b981', fontVariantNumeric: 'tabular-nums' }}>{fmt(animRecoveredRevenue)}</div>
+          <div className="dashboard-stat-value" style={{ fontSize: '1.5rem', fontWeight: 800, color: '#3fa96b', fontVariantNumeric: 'tabular-nums' }}>{fmt(animRecoveredRevenue)}</div>
         </div>
       </div>
 
@@ -213,8 +213,8 @@ export default function DashboardMockup({ abandoned, revenueAtRisk, recovered, r
                   letterSpacing: '0.06em',
                   padding: '0.25rem 0.5rem',
                   borderRadius: '4px',
-                  background: lead.status === 'Recovered' ? 'rgba(16,185,129,0.12)' : lead.status === 'Contacted' ? 'rgba(255,107,53,0.12)' : 'rgba(120,120,120,0.12)',
-                  color: lead.status === 'Recovered' ? '#10b981' : lead.status === 'Contacted' ? '#ff6b35' : '#888',
+                  background: lead.status === 'Recovered' ? 'rgba(63,169,107,0.12)' : lead.status === 'Contacted' ? 'rgba(255,107,53,0.12)' : 'rgba(120,120,120,0.12)',
+                  color: lead.status === 'Recovered' ? '#3fa96b' : lead.status === 'Contacted' ? '#ff6b35' : '#888',
                 }}
               >
                 {lead.status}
