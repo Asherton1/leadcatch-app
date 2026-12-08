@@ -593,3 +593,30 @@
     clip-path: none !important;
   }
 }
+
+/* Panel head. The label and, where the numbers are invented, the marker
+   that says so. Quiet because it is a disclosure and not a feature, but
+   never invisible: #85858d clears 4.5:1 on this background. */
+.wv .wv-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.wv .wv-head .wv-label { margin-bottom: 0; }
+.wv-flag {
+  flex: 0 0 auto;
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #85858d;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 3px;
+  padding: 0.2rem 0.4rem;
+  white-space: nowrap;
+}
+@media (max-width: 600px) {
+  .wv .wv-head { flex-wrap: wrap; gap: 0.5rem; }
+}

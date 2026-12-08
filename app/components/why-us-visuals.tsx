@@ -13,10 +13,32 @@
  */
 import './why-us-visuals.css'
 
-function Panel({ label, children, foot }: { label: string; children: React.ReactNode; foot?: string }) {
+/**
+ * `example` marks a panel whose numbers are invented.
+ *
+ * Every figure here is a drawing of what the product reports, not a
+ * customer's account. Without the marker a visitor reads them as
+ * results, which is a claim this company cannot back up if anybody
+ * asks. The panels that show no data, only how the product behaves,
+ * do not take it.
+ */
+function Panel({
+  label,
+  children,
+  foot,
+  example,
+}: {
+  label: string
+  children: React.ReactNode
+  foot?: string
+  example?: boolean
+}) {
   return (
     <figure className="wv">
-      <figcaption className="wv-label">{label}</figcaption>
+      <div className="wv-head">
+        <figcaption className="wv-label">{label}</figcaption>
+        {example && <span className="wv-flag">Example</span>}
+      </div>
       {children}
       {foot && <p className="wv-foot">{foot}</p>}
     </figure>
@@ -39,7 +61,7 @@ function Bar({ name, pct, value, tone }: { name: string; pct: number; value: str
 
 export function BreakpointVisual() {
   return (
-    <Panel label="Where people quit, by field" foot="Measured across one med spa consultation form, 30 days.">
+    <Panel example label="Where people quit, by field" foot="An example of the shape this report takes on a consultation form.">
       <div className="wv-bars">
         <Bar name="Name" pct={100} value="412" tone="keep" />
         <Bar name="Email" pct={79} value="326" tone="keep" />
@@ -55,7 +77,7 @@ export function TimingVisual() {
   const hours = [2, 1, 1, 0, 0, 1, 2, 4, 7, 9, 11, 10, 12, 11, 13, 12, 14, 18, 24, 29, 33, 31, 22, 9]
   const peak = Math.max(...hours)
   return (
-    <Panel label="When inquiries actually arrive" foot="Busiest window 7pm to 10pm. 61 percent land outside business hours.">
+    <Panel example label="When inquiries actually arrive" foot="The shape is the point: the busiest window is usually the one nobody is staffed for.">
       <div className="wv-hours" role="img" aria-label="Inquiries by hour of day, peaking between 7pm and 10pm">
         {hours.map((n, h) => (
           <span key={h} className={'wv-hour' + (h >= 18 && h <= 21 ? ' is-peak' : '')}>
@@ -76,7 +98,7 @@ export function AttributionVisual() {
     ['Referral', '4', '6'],
   ]
   return (
-    <Panel label="Submitted against actually captured" foot="The gap is the demand your reporting never counted.">
+    <Panel example label="Submitted against actually captured" foot="The gap is the demand your reporting never counted.">
       <table className="wv-table">
         <thead>
           <tr><th>Channel</th><th>Submitted</th><th>Captured</th></tr>
@@ -93,7 +115,7 @@ export function AttributionVisual() {
 
 export function IntentSignalsVisual() {
   return (
-    <Panel label="What goes back to the platforms" foot="Sent server side, hashed, and deduplicated against your existing pixel.">
+    <Panel example label="What goes back to the platforms" foot="Sent server side, hashed, and deduplicated against your existing pixel.">
       <div className="wv-send">
         <div className="wv-send-row">
           <span className="wv-send-to">Meta CAPI</span>
@@ -117,7 +139,7 @@ export function IntentSignalsVisual() {
 
 export function ReturningVisual() {
   return (
-    <Panel label="One person, three attempts" foot="No submission, so no CRM anywhere has a record of this pattern.">
+    <Panel example label="One person, three attempts" foot="No submission, so no CRM anywhere has a record of this pattern.">
       <ol className="wv-visits">
         <li><b>Mar 4</b><span>Mobile, 2 fields</span></li>
         <li><b>Mar 9</b><span>Mobile, 4 fields</span></li>
@@ -129,7 +151,7 @@ export function ReturningVisual() {
 
 export function AuditVisual() {
   return (
-    <Panel label="What the free audit reports" foot="Only what can be measured from outside. No revenue or traffic estimates.">
+    <Panel example label="What the free audit reports" foot="Only what can be measured from outside. No revenue or traffic estimates.">
       <dl className="wv-audit">
         <div><dt>Fields on your form</dt><dd>7</dd></div>
         <div><dt>Abandonment tracking</dt><dd className="wv-no">Not present</dd></div>
@@ -147,7 +169,7 @@ export function LiveVisitorVisual() {
     ['/', 'Direct', 'Desktop', 19, false],
   ] as const
   return (
-    <Panel label="On your site right now" foot="The score climbs as they engage. It is not a guess about who they are.">
+    <Panel example label="On your site right now" foot="The score climbs as they engage. It is not a guess about who they are.">
       <div className="wv-live">
         {rows.map(([page, src, dev, score, rising]) => (
           <div className="wv-live-row" key={page}>
@@ -171,7 +193,7 @@ export function LeakMapVisual() {
     ['Chat opened, never answered', 12, 'd'],
   ] as const
   return (
-    <Panel label="How a month of inquiries escaped" foot="The form is one exit. On a phone it is rarely the biggest one.">
+    <Panel example label="How a month of inquiries escaped" foot="The form is one exit. On a phone it is rarely the biggest one.">
       <div className="wv-leak-bar" role="img" aria-label="Share of lost inquiries by escape route">
         {exits.map(([name, pct, k]) => (
           <span key={k} className={'wv-leak-seg is-' + k} style={{ width: pct + '%' }} />
@@ -221,7 +243,7 @@ export function ExclusionVisual() {
     ['Outside your service area', 17],
   ] as const
   return (
-    <Panel label="What gets sent back as a negative" foot="Every other tool in the comparison sends only its wins.">
+    <Panel example label="What gets sent back as a negative" foot="Every other tool in the comparison sends only its wins.">
       <ul className="wv-chips">
         {junk.map(([name, n]) => (
           <li key={name}>{name}<b>{n}</b></li>
@@ -246,7 +268,7 @@ export function SmsAlertVisual() {
     ['Fields', '4 of 5'],
   ]
   return (
-    <Panel label="What lands on your phone" foot="Inside 60 seconds of them leaving. Not an email you read later.">
+    <Panel example label="What lands on your phone" foot="Inside 60 seconds of them leaving. Not an email you read later.">
       <div className="wv-alert">
         <div className="wv-alert-head">
           <span className="wv-alert-from">ReCapture lead alert</span>
@@ -270,7 +292,7 @@ export function LeadScoreVisual() {
     ['Unknown', 15, 'No contact details, 1 of 5 fields'],
   ]
   return (
-    <Panel label="Not every abandoned lead is worth the same call" foot="The score is how far they got and what they asked for, not a guess about them.">
+    <Panel example label="Not every abandoned lead is worth the same call" foot="The score is how far they got and what they asked for, not a guess about them.">
       <div className="wv-scores">
         {leads.map(([name, score, meta], i) => (
           <div className={'wv-score' + (i === 0 ? ' is-top' : '')} key={name}>
@@ -291,7 +313,7 @@ export function LeadScoreVisual() {
 
 export function RecoveryEmailVisual() {
   return (
-    <Panel label="Sent on your behalf, in your name" foot="Branded to your business, not ours. Your logo, your booking link, your reply address.">
+    <Panel example label="Sent on your behalf, in your name" foot="Branded to your business, not ours. Your logo, your booking link, your reply address.">
       <div className="wv-mail">
         <div className="wv-mail-row"><span>From</span><b>Luxe MedSpa</b></div>
         <div className="wv-mail-row"><span>To</span><b>sarah@gmail.com</b></div>
