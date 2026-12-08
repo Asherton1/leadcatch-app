@@ -1,0 +1,132 @@
+/* Blog figures. These lean on the .wv vocabulary from the Why Us panels
+   rather than restating it, so the two sets stay in step. Only what is
+   specific to an article lives here.
+
+   Contrast floor is the same as the Why Us set: greys sit above #787878
+   and no white goes below 0.45 alpha on #0a0a0a. */
+
+.bfig {
+  margin: 2.25rem 0;
+}
+
+.bfig-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+/* .wv-label carries its own bottom margin for the panels; inside a
+   figure the flex row owns the spacing instead. */
+.bfig .bfig-label {
+  margin-bottom: 0;
+}
+
+/* Says plainly that the numbers are made up. Quiet, because it is a
+   disclosure and not a feature, but never invisible: #85858d clears
+   4.5:1 on #0a0a0a. */
+.bfig-flag {
+  flex: 0 0 auto;
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #85858d;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 3px;
+  padding: 0.2rem 0.4rem;
+  white-space: nowrap;
+}
+
+/* ── one number ── */
+.bfig-stat {
+  margin: 0;
+  font-size: 3rem;
+  line-height: 1.05;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+.bfig-stat-label {
+  margin: 0.5rem 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: #c4c4ca;
+  max-width: 34rem;
+}
+
+/* ── arithmetic ── */
+.bfig-math {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.bfig-math-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+.bfig-math-row dt {
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: #c4c4ca;
+  margin: 0;
+}
+.bfig-math-row dd {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: #e8e8e8;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.bfig-math-row.is-total {
+  border-bottom: none;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  margin-top: 0.35rem;
+  padding-top: 0.85rem;
+}
+.bfig-math-row.is-total dt { color: #fff; font-weight: 600; }
+.bfig-math-row.is-total dd { color: #ff6b35; font-size: 1.125rem; }
+
+/* ── pull quote ──
+   No panel and no quotation marks. The indent and the rule carry it. */
+.bfig-quote {
+  margin: 2.5rem 0;
+  padding: 0 0 0 1.25rem;
+  border-left: 2px solid #ff6b35;
+  font-size: 1.375rem;
+  line-height: 1.5;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: #e8e8e8;
+}
+.bfig-quote p { margin: 0; font-size: inherit; line-height: inherit; color: inherit; }
+
+@media (max-width: 768px) {
+  .bfig { margin: 1.75rem 0; }
+  .bfig-stat { font-size: 2.25rem; }
+  .bfig-quote { font-size: 1.1875rem; margin: 2rem 0; }
+  .bfig-math-row { gap: 0.75rem; }
+  .bfig-math-row dt { font-size: 0.8125rem; }
+  /* The flag would otherwise push the label onto two lines on a phone. */
+  .bfig-head { flex-wrap: wrap; gap: 0.5rem; }
+}
+
+/* Funnel rows. The note hangs under the bar it belongs to, indented to
+   the start of the track so it reads as belonging to that row. */
+.bfig-funnel-row + .bfig-funnel-row { margin-top: 0.55rem; }
+.bfig-funnel-note {
+  margin: 0.3rem 0 0 10.25rem;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: #ff8a5c;
+}
+@media (max-width: 768px) {
+  .bfig-funnel-note { margin-left: 0; }
+}

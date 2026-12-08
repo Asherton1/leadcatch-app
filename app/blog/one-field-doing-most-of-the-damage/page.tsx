@@ -3,6 +3,7 @@ import Footer from '../../components/Footer'
 import BlogNav from '../../components/BlogNav'
 import PostRail from '../../components/PostRail'
 import PostByline from '../../components/PostByline'
+import { FieldFunnel, MoneyMath, PullQuote } from '../../components/blog-figures'
 import '../blog.css'
 import '../../landing.css'
 import Image from 'next/image'
@@ -88,7 +89,9 @@ export default function Post() {
         <h2>Everyone Measures the Edges</h2>
         <p>The tools that claim to work on this measure the edges of the gap, not the gap itself.</p>
         <p>Heatmaps show you where a mouse went, which is not the same as where a person gave up, and they tell you nothing about someone on a phone. Session recordings exist, but nobody is watching four hundred recordings to find a pattern. Form analytics products mostly report completion rates, which is the number you already had.</p>
-        <p>And the abandoned-cart tools built for e-commerce assume a cart. A consultation request is not a cart. Nobody adds a divorce to a basket.</p>
+        <p>And the abandoned-cart tools built for e-commerce assume a cart. A consultation request is not a cart.</p>
+
+        <PullQuote>Nobody adds a divorce to a basket.</PullQuote>
 
         <h2>The Thing That Makes This Solvable</h2>
         <p>We were already reading form fields. That is how ReCapture works: it captures the contact details somebody entered before they abandoned the form, so a business can follow up on inquiries that never arrived.</p>
@@ -101,10 +104,32 @@ export default function Post() {
         <p>On your desktop that field is fine. You have tested it yourself, probably more than once. It has never failed for you. Meanwhile it is quietly killing a third of your inquiries, and the only people who know are the ones who left.</p>
         <p>An aggregate completion rate will never surface that. Split by device, it is obvious in about four seconds.</p>
 
+        <FieldFunnel
+          caption="Mobile visitors only. Each bar is the share who reached that field; 61 percent of the people who reached Phone stopped there. Figures are an example of the shape Breakpoint reports, not a customer's data."
+          fields={[
+            { name: 'Full name', reached: 1000 },
+            { name: 'Email', reached: 940 },
+            { name: 'Phone', reached: 910, isBreak: true, note: '61% of the people who got this far stopped here' },
+            { name: 'Describe your situation', reached: 355 },
+            { name: 'Submit', reached: 340 },
+          ]}
+        />
+
         <h2>What This Costs in Media Dollars</h2>
         <p>Here is the part that matters if you are buying traffic.</p>
         <p>ReCapture already attributes every captured inquiry back to the channel and campaign that produced it. Put that next to Breakpoint and you can do arithmetic that was previously impossible.</p>
         <p>Suppose you spent four thousand dollars on paid search last month, driving people to a page with that phone field on it. Breakpoint says sixty-one percent of the mobile visitors who reached that field stopped there. Attribution says most of your mobile traffic came from paid search.</p>
+        <MoneyMath
+          caption="Worked through with the example figures above. Your own numbers will differ; the point is that the arithmetic is now possible at all."
+          rows={[
+            { label: 'Paid search last month', value: '$4,000' },
+            { label: 'Share of that traffic on mobile', value: '68%' },
+            { label: 'Mobile visitors who reached the phone field', value: '91%' },
+            { label: 'Of those, the share who stopped there', value: '61%' },
+          ]}
+          total={{ label: 'Spend behind people stopped by one field', value: '$1,510' }}
+        />
+
         <p>You are not looking at a form problem. You are looking at a substantial portion of your advertising budget buying people who were then turned away by an input mask.</p>
         <p>Nobody gets fired for a form field. Somebody absolutely gets fired for the equivalent in wasted spend, and until now there was no way to connect the two.</p>
 
