@@ -1025,9 +1025,12 @@ body .footer-trust-item { color: #8f8f97; }
     transition: padding 0.22s ease;
   }
 
+  /* 0.5rem, not less: the bar's height is set by the 44px hamburger,
+     which is the tap-target floor and does not shrink. 8px around it
+     lands the compact bar at 60px against 85 at rest. */
   body .lc-nav.is-scrolled {
-    padding-top: 0.85rem;
-    padding-bottom: 0.85rem;
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
   }
 }
 
