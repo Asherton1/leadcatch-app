@@ -623,3 +623,41 @@ test('the nav survives the scroll lock when the menu opens', () => {
   assert.ok(tsx.includes("classList.remove('is-menu-open')"),
     'the nav is never unmarked, so it stays fixed after the menu closes')
 })
+
+test('every public page is in the sitemap', () => {
+  // The sitemap was a hand-maintained public/sitemap.xml and it had drifted:
+  // nine of nineteen blog posts missing, thirty-clients listed twice, and three
+  // public pages absent entirely, /paid-media among them. It generates now, but
+  // the static page list is still written by hand, so this catches the next one.
+  const root = new URL('../app/', import.meta.url)
+  const sitemap = readFileSync(new URL('../app/sitemap.ts', import.meta.url), 'utf8')
+  const listed = new Set([...sitemap.matchAll(/path:\s*'([^']+)'/g)].map(m => m[1]))
+
+  // Areas that are deliberately not in the sitemap: private, dynamic or noindex.
+  const PRIVATE = new Set([
+    'dashboard', 'admin', 'settings', 'api', 'auth', 'demo-firm', 'demo-builder',
+    'hero-preview', 's', 'instant-audit', 'enterprise-welcome', 'forgot-password',
+    'signup', 'get-started', 'audit', 'family-law-roi', 'dashboard-tour', 'blog',
+  ])
+
+  const missing = []
+  const walk = (dir, rel) => {
+    for (const e of readdirSync(new URL(dir, root), { withFileTypes: true })) {
+      if (!e.isDirectory()) continue
+      if (e.name.startsWith('[') || e.name.startsWith('_')) continue
+      const path = `${rel}/${e.name}`
+      if (PRIVATE.has(path.split('/')[1])) continue
+      let hasPage = false
+      try {
+        hasPage = readdirSync(new URL(`${dir}${e.name}/`, root)).includes('page.tsx')
+      } catch { /* not a route dir */ }
+      if (hasPage && !listed.has(path)) missing.push(path)
+      walk(`${dir}${e.name}/`, path)
+    }
+  }
+  walk('', '')
+
+  assert.deepEqual(missing, [],
+    'these public pages exist but are not in app/sitemap.ts:\n  ' + missing.join('\n  ') +
+    '\nAdd them to PAGES, or add the segment to PRIVATE if they should not be indexed.')
+})
