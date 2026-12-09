@@ -12,7 +12,15 @@
     "header: Authorization: Bearer <CRON_SECRET>",
     "runner 'inline' means another part of the app calls it directly.",
     "",
-    "Schedules are UTC. Central is UTC-6 in winter."
+    "Jobs registered at cron-job.org run in that job's own timezone, which",
+    "is set to America/Chicago. Their cron expressions here are therefore",
+    "Central time, not UTC, so they hold their local hour across DST rather",
+    "than drifting an hour every spring. The vercel runner is UTC.",
+    "",
+    "Registered and verified at cron-job.org on 2026-12-09:",
+    "  response-guard  enabled, test run 200 OK",
+    "  weekly-report   enabled, first run Monday 2026-12-14 08:00 Central",
+    "The other five external jobs below are still declared only."
   ],
   "jobs": [
     {
@@ -31,6 +39,8 @@
       "path": "/api/cron/response-guard",
       "runner": "external",
       "schedule": "*/5 * * * *",
+      "tz": "America/Chicago",
+      "registered": true,
       "why": "Escalates a hot lead nobody has marked contacted at 5, 15 and 30 minutes. Computes elapsed working minutes from guard_started_at, so a late run escalates correctly, just late."
     },
     {
@@ -54,7 +64,9 @@
     {
       "path": "/api/cron/weekly-report",
       "runner": "external",
-      "schedule": "0 14 * * 1",
+      "schedule": "0 8 * * 1",
+      "tz": "America/Chicago",
+      "registered": true,
       "why": "The weekly client report sold on the pricing page. Monday 8am Central."
     },
     {
