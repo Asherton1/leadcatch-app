@@ -92,7 +92,7 @@ export default function Post() {
 
         <h2>The Math Has Changed</h2>
         <p>For most service businesses, mobile is now the primary inbound channel. Mobile share of web traffic crossed 60 percent globally years ago. For consumer-facing categories (med spas, dental, fertility, plastic surgery, luxury real estate) the share of consultation form submissions coming from someone on a phone is decisively the majority.</p>
-        <p>The problem: mobile users abandon forms at roughly two to three times the rate of desktop users. Baymard Institute&apos;s running checkout benchmarks put mobile abandonment around 85 percent versus 73 percent on desktop. Consultation and contact forms follow the same pattern. Mobile users start more forms and finish fewer of them.</p>
+        <p>The problem: mobile finishes fewer of them. Zuko Analytics&rsquo; 2025 benchmarks, drawn from 93 million form sessions, put desktop completion at 55.5 percent and mobile at 47.5 percent. Just over half of desktop starters finish. Fewer than half of mobile ones do. The gap is not dramatic in a single number, but it lands on the channel that now carries most of the traffic, so it compounds.</p>
         <p>That gap is real, persistent, and widening. And almost all the form recovery infrastructure these businesses use was built when desktop was the default assumption.</p>
 
         <h2>Why Mobile Is Harder</h2>

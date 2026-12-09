@@ -9,12 +9,12 @@ import '../landing.css'
 
 export const metadata = {
   title: 'ReCapture for GoHighLevel Agencies: Form Abandonment Recovery Add-On',
-  description: 'GoHighLevel captures submitted leads. ReCapture captures the 60-70% who never submit. Add form abandonment recovery to any GHL client site with one script tag.',
+  description: 'GoHighLevel captures submitted leads. ReCapture captures the 48% who never submit. Add form abandonment recovery to any GHL client site with one script tag.',
   keywords: 'GoHighLevel form abandonment, GHL lead recovery, GoHighLevel add-on, HighLevel partial form capture, GHL agency tools',
   alternates: { canonical: '/for-gohighlevel' },
   openGraph: {
     title: 'ReCapture for GoHighLevel: Form Abandonment Recovery Add-On',
-    description: 'GoHighLevel captures submitted leads. ReCapture captures the 60-70% who never submit. One script tag, any GHL client site.',
+    description: 'GoHighLevel captures submitted leads. ReCapture captures the 48% who never submit. One script tag, any GHL client site.',
     url: 'https://www.userecapture.com/for-gohighlevel',
     siteName: 'ReCapture',
     type: 'website',
@@ -28,7 +28,7 @@ export const metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'ReCapture for GoHighLevel: Form Abandonment Recovery Add-On',
-    description: 'GHL captures submits. ReCapture catches the 60-70% who never finish. One script tag.',
+    description: 'GHL captures submits. ReCapture catches the 48% who never finish. One script tag.',
     images: ['https://www.userecapture.com/api/og?title=ReCapture%20for%20GoHighLevel&eyebrow=GoHighLevel'],
   },
 }
@@ -53,10 +53,10 @@ export default function ForGoHighLevel() {
               For GoHighLevel Agencies
             </p>
             <h1 className="hero-h1" style={{ fontSize: 'clamp(2rem, 4.5vw, 3rem)', fontWeight: 800, letterSpacing: '-0.03em', lineHeight: 1.1, marginBottom: '1.5rem', color: '#fff' }}>
-              GHL captures submitted leads. We get the 60-70% who never hit submit.
+              GHL captures submitted leads. We get the 48% who never hit submit.
             </h1>
             <p className="hero-sub" style={{ fontSize: '1.0625rem', color: '#a1a1aa', lineHeight: 1.7, marginBottom: '2rem' }}>
-              Baymard Institute puts form abandonment at 60 to 70 percent. GoHighLevel only sees the 30-40% who finished. ReCapture is the layer that captures the rest, deployable across every GHL client site you manage.
+              Zuko's 2025 form benchmarks, across 93 million sessions, show 48 percent of people who start a form never finish it, and 52 percent on mobile. GoHighLevel only sees the 30-40% who finished. ReCapture is the layer that captures the rest, deployable across every GHL client site you manage.
             </p>
             <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
               <Link href="/signup?plan=pro" style={{ display: 'inline-block', background: '#ff6b35', color: '#0a0a0a', fontWeight: 700, padding: '0.875rem 1.75rem', borderRadius: '8px', textDecoration: 'none', fontSize: '0.95rem' }}>
@@ -95,7 +95,7 @@ export default function ForGoHighLevel() {
               GoHighLevel is the operating system for hundreds of thousands of agency-managed sites. It runs the CRM, the funnels, the workflows, the SMS, the email automation. It is genuinely excellent at converting leads who submitted a form.
             </p>
             <p>
-              The problem: Baymard Institute puts form abandonment at 60 to 70 percent. GHL never sees those people. They show up in your client's analytics as bounce-rate or unattributed traffic. Your client paid for the click. The lead disappeared into a black hole.
+              The problem: Zuko's 2025 form benchmarks, across 93 million sessions, show 48 percent of people who start a form never finish it, and 52 percent on mobile. GHL never sees those people. They show up in your client's analytics as bounce-rate or unattributed traffic. Your client paid for the click. The lead disappeared into a black hole.
             </p>
             <p>
               ReCapture is the layer that captures them, before they leave the site. One script tag per client. The lead lands in their dashboard. Recovery via SMS or AI voice callback (beta) fires automatically.
@@ -112,16 +112,16 @@ export default function ForGoHighLevel() {
             02 / The math
           </p>
           <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff', marginBottom: '3rem', lineHeight: 1.25, letterSpacing: '-0.02em', maxWidth: '720px' }}>
-            Baymard Institute puts form abandonment at 60-70%. GHL only sees the rest.
+            Zuko's 2025 form benchmarks put form abandonment at 48%. GHL only sees the rest.
           </h2>
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.5fr', gap: '4rem', alignItems: 'center' }} className="math-grid">
             <div>
               <div style={{ fontSize: 'clamp(4rem, 10vw, 7rem)', fontWeight: 800, color: '#ff6b35', letterSpacing: '-0.04em', lineHeight: 0.9, marginBottom: '1rem' }}>
-                60-70%
+                48%
               </div>
               <div style={{ fontSize: '0.85rem', color: '#91919a', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 600 }}>
-                Of form starts never submit (Baymard, 2024)
+                Of form starts never submit (Zuko, 2025)
               </div>
               <div style={{ height: '1px', background: '#1a1a1a', margin: '2rem 0' }} />
               <div style={{ fontSize: 'clamp(2.5rem, 5vw, 3.5rem)', fontWeight: 800, color: '#fff', letterSpacing: '-0.03em', lineHeight: 0.9, marginBottom: '0.75rem' }}>
@@ -133,13 +133,13 @@ export default function ForGoHighLevel() {
             </div>
             <div style={{ color: '#a1a1aa', lineHeight: 1.8, fontSize: '1rem' }}>
               <p>
-                For an agency managing 30 client sites averaging 1,000 monthly visitors each, that's roughly <strong style={{ color: '#fff' }}>18,000-21,000 abandoned form starts per month across your portfolio</strong>. Even at a conservative 10% recovery rate, you're generating <strong style={{ color: '#fff' }}>1,800-2,100 additional captured leads monthly</strong> across all your clients combined.
+                For an agency managing 30 client sites averaging 100 form starts each per month, that's roughly <strong style={{ color: '#fff' }}>1,440 abandoned form starts per month across your portfolio</strong>. Even at a conservative 10% recovery rate, you're generating <strong style={{ color: '#fff' }}>144 additional captured leads monthly</strong> across all your clients combined.
               </p>
               <p>
                 ReCapture is white-label-ready and bills directly to your agency or your client (your choice). One install per site, agency-wide dashboard for per-client reporting, and lead routing into the existing GHL workflows your clients already use.
               </p>
               <p style={{ fontSize: '0.75rem', color: '#85858d', marginTop: '1.5rem', fontStyle: 'italic' }}>
-                Source: Baymard Institute 2024 form abandonment research.
+                Source: Zuko Analytics 2025 form benchmarks, 93 million sessions.
               </p>
             </div>
           </div>

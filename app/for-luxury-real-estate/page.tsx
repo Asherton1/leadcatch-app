@@ -10,12 +10,12 @@ import '../landing.css'
 
 export const metadata = {
   title: 'Form Abandonment Recovery for Luxury Real Estate | ReCapture',
-  description: '78% of homebuyers work with the first agent who responds. The average agent takes 15+ hours. ReCapture captures every visitor who started typing on your inquiry form and gets you on the phone in five minutes.',
+  description: '74% of homebuyers interview only one agent before choosing one. The average first response to an online lead takes 42 hours. ReCapture captures every visitor who started typing on your inquiry form and gets you on the phone in five minutes.',
   keywords: 'form abandonment real estate, luxury real estate lead recovery, real estate lead generation',
   alternates: { canonical: '/for-luxury-real-estate' },
   openGraph: {
     title: 'Form Abandonment Recovery for Luxury Real Estate | ReCapture',
-    description: '78% of homebuyers work with the first agent who responds. Average response: 15+ hours. ReCapture gets you on the phone in five minutes.',
+    description: '74% of buyers interview only one agent. Average first response to an online lead: 42 hours. ReCapture gets you on the phone in five minutes.',
     url: 'https://www.userecapture.com/for-luxury-real-estate',
     siteName: 'ReCapture',
     type: 'website',
@@ -29,7 +29,7 @@ export const metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Form Abandonment Recovery for Luxury Real Estate | ReCapture',
-    description: '78% of buyers pick the first agent who responds. ReCapture cuts response time to five minutes.',
+    description: '74% of buyers interview only one agent. ReCapture cuts response time to five minutes.',
     images: ['https://www.userecapture.com/api/og?title=Form%20Recovery%20for%20Luxury%20Real%20Estate&eyebrow=Luxury%20Real%20Estate'],
   },
 }
@@ -41,8 +41,8 @@ const SAMPLE_LEADS = [
 ]
 
 const FAQS: { question: string; answer: string }[] = [
-  { question: "How does ReCapture work for luxury real estate inquiry forms?", answer: "Buyer inquiry forms (property tour requests, showing schedules, listing alerts) typically see the 60-70% abandonment Baymard Institute documented in 2024. ReCapture captures the name, email, phone, and property of interest from anyone who starts typing, and triggers immediate recovery within 60 seconds via email, SMS, or AI voice callback (beta)." },
-  { question: "Why does the 5-minute response window matter for luxury real estate?", answer: "78% of homebuyers work with the first agent who responds. The average agent takes 15+ hours. ReCapture closes that gap to under 5 minutes: your team can be on the phone with the prospect while they are still on the listing site of your competitor." },
+  { question: "How does ReCapture work for luxury real estate inquiry forms?", answer: "Buyer inquiry forms (property tour requests, showing schedules, listing alerts) typically see the 65% abandonment Zuko measured in property, the lowest-converting sector in its 2025 benchmarks. ReCapture captures the name, email, phone, and property of interest from anyone who starts typing, and triggers immediate recovery within 60 seconds via email, SMS, or AI voice callback (beta)." },
+  { question: "Why does the 5-minute response window matter for luxury real estate?", answer: "74% of homebuyers interview only one agent before choosing one. The average first response to an online lead takes 42 hours. ReCapture closes that gap to under 5 minutes: your team can be on the phone with the prospect while they are still on the listing site of your competitor." },
   { question: "Does ReCapture integrate with Follow Up Boss, Compass, or kvCORE?", answer: "Yes. Follow Up Boss, Compass and kvCORE all connect by webhook, which pushes each captured lead into your pipeline in real time with the property metadata included. Setup usually takes under ten minutes." },
 ]
 
@@ -60,10 +60,10 @@ export default function ForLuxuryRealEstate() {
               Luxury Real Estate
             </p>
             <h1 className="hero-h1" style={{ fontSize: 'clamp(2rem, 4.5vw, 3rem)', fontWeight: 800, letterSpacing: '-0.03em', lineHeight: 1.1, marginBottom: '1.5rem', color: '#fff' }}>
-              78% of buyers work with whoever responds first. Most agents take 15 hours.
+              74% of buyers interview only one agent. The average first response takes 42 hours.
             </h1>
             <p className="hero-sub" style={{ fontSize: '1.0625rem', color: '#a1a1aa', lineHeight: 1.7, marginBottom: '2rem' }}>
-              Inman's 2025 Real Estate Technology Survey clocked the average agent response time at 917 minutes. NAR's 2025 data shows 78% of homebuyers go with whoever responds first. In luxury real estate, the difference is a $30,000 commission.
+              Harvard Business Review's audit of 2,241 US companies found the average first response to an online lead took 42 hours, and 23% never responded at all. NAR's 2025 Profile of Home Buyers and Sellers reports 74% of buyers interviewed only one agent. There is usually no second interview, so whoever gets the conversation gets the client.
             </p>
             <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
               <Link href="/signup?plan=pro" style={{ display: 'inline-block', background: '#ff6b35', color: '#0a0a0a', fontWeight: 700, padding: '0.875rem 1.75rem', borderRadius: '8px', textDecoration: 'none', fontSize: '0.95rem' }}>
@@ -99,10 +99,10 @@ export default function ForLuxuryRealEstate() {
           </h2>
           <div style={{ color: '#a1a1aa', lineHeight: 1.8, fontSize: '1rem' }}>
             <p>
-              NAR's 2025 Home Buyers and Sellers Generational Trends Report makes it brutally clear: 78% of homebuyers end up working with the first real estate agent who responds to their inquiry. That number has been remarkably consistent for five straight years.
+              NAR's 2025 Profile of Home Buyers and Sellers is blunt about it: 74% of buyers interviewed only one agent before choosing one. That number has been remarkably consistent for five straight years.
             </p>
             <p>
-              Inman's 2025 Real Estate Technology Survey found the average agent takes 917 minutes, over 15 hours, to respond to a new lead inquiry. In a market where 62% of inquiries arrive outside business hours and decisions happen in days, not weeks, that gap is fatal.
+              Harvard Business Review's audit of 2,241 US companies found the average first response to an online lead took 42 hours, only 37% replied within an hour, and 23% never replied at all. Firms that made contact inside the first hour were about seven times more likely to have a qualifying conversation. In a market where 62% of inquiries arrive outside business hours and decisions happen in days, not weeks, that gap is fatal.
             </p>
             <p>
               For luxury real estate (where a single deal generates $30,000+ in commission) every abandoned form on your inquiry page is a transaction that walks down the street to whoever answered first.
@@ -125,17 +125,17 @@ export default function ForLuxuryRealEstate() {
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.5fr', gap: '4rem', alignItems: 'center' }} className="math-grid">
             <div>
               <div style={{ fontSize: 'clamp(4rem, 10vw, 7rem)', fontWeight: 800, color: '#ff6b35', letterSpacing: '-0.04em', lineHeight: 0.9, marginBottom: '1rem' }}>
-                78%
+                74%
               </div>
               <div style={{ fontSize: '0.85rem', color: '#91919a', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 600 }}>
-                Of buyers go with the first responder (NAR, 2025)
+                Of buyers interview only one agent (NAR, 2025)
               </div>
               <div style={{ height: '1px', background: '#1a1a1a', margin: '2rem 0' }} />
               <div style={{ fontSize: 'clamp(2.5rem, 5vw, 3.5rem)', fontWeight: 800, color: '#fff', letterSpacing: '-0.03em', lineHeight: 0.9, marginBottom: '0.75rem' }}>
-                917 min
+                42 hrs
               </div>
               <div style={{ fontSize: '0.85rem', color: '#91919a', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 600 }}>
-                Average agent response time
+                Average first response to an online lead (HBR)
               </div>
             </div>
             <div style={{ color: '#a1a1aa', lineHeight: 1.8, fontSize: '1rem' }}>

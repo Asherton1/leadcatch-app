@@ -93,7 +93,7 @@ export default function Post() {
 
         <p>And then they submit an inquiry, or start to, and disappear.</p>
 
-        <p>Not because they changed their mind. Because the response was too slow, or the form was too clunky, or the moment passed. And in luxury real estate, where <strong>78% of buyers work with the first agent who responds to their inquiry</strong>, the moment passing is not a minor inconvenience. It is the entire deal.</p>
+        <p>Not because they changed their mind. Because the response was too slow, or the form was too clunky, or the moment passed. And in luxury real estate, where <strong>74% of buyers interview only one agent before choosing one</strong>, the moment passing is not a minor inconvenience. It is the entire deal.</p>
 
         <h2>The Buyer Who Moves Faster Than the Industry Expects</h2>
 
@@ -109,7 +109,7 @@ export default function Post() {
 
         <p>The industry benchmarks on response time are damning regardless of price tier, but the gap between what luxury buyers expect and what brokerages deliver is particularly acute.</p>
 
-        <p>The average real estate agent takes 917 minutes, over 15 hours, to respond to a new lead inquiry, per Inman&apos;s 2025 agent survey. In a 2024 study by Roof AI of the top 74 brokerages in the US, 41% did not respond to an online inquiry at all within three days, and only 9% responded within the crucial 5-minute window.</p> 
+        <p>In Harvard Business Review&apos;s audit of 2,241 US companies, the average first response to an online lead took 42 hours and 23 percent never responded at all. In a 2024 study by Roof AI of the top 74 brokerages in the US, 41% did not respond to an online inquiry at all within three days, and only 9% responded within the crucial 5-minute window.</p> 
 
         <p>A buyer who has spent three weeks researching a $4 million listing does not wait 15 hours. They have already identified three comparable properties. When your response arrives the next morning, they are on a showing with the agent who called them back at 8:23 PM.</p>
 

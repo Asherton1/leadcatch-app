@@ -92,7 +92,7 @@ export default function Post() {
 
         <h2>The people the algorithm never meets</h2>
         <p>
-          Baymard Institute&rsquo;s 2024 research puts form abandonment at 60&ndash;70% across the web. Take a hundred people who cared enough about your business to start typing their name into your inquiry form. Roughly thirty finish. Seventy do not.
+          Zuko Analytics&rsquo; 2025 benchmarks, across 93 million form sessions, put form abandonment at 48% and 52% on mobile. Take a hundred people who cared enough about your business to start typing their name into your inquiry form. Roughly thirty finish. Seventy do not.
         </p>
         <p>
           Those seventy did something meaningful. They found you, read enough to be interested, clicked into a form, and started giving you their contact information. Then a call came in, or a child needed something, or the page was awkward on their phone, or they wanted to check one more thing first. They left.

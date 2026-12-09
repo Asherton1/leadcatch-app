@@ -10,7 +10,7 @@ import '../landing.css'
 
 export const metadata = {
   title: 'ReCapture for Boulevard: Capture Consultation Leads Before They Leave',
-  description: 'Boulevard books the consultations that submit. ReCapture captures the 67% of consultation forms that never finish. Push abandoned leads into Boulevard in real-time via webhook.',
+  description: 'Boulevard books the consultations that submit. ReCapture captures the 56% of consultation forms that never finish. Push abandoned leads into Boulevard in real-time via webhook.',
   keywords: 'Boulevard form abandonment, Boulevard lead recovery, Boulevard integration, med spa lead capture, plastic surgery consultation forms, dermatology booking Zapier',
   alternates: { canonical: '/for-boulevard' },
   openGraph: {
@@ -63,7 +63,7 @@ export default function ForBoulevard() {
               Boulevard books the consultations that submit. We capture the 67% of inquiry forms that don't.
             </h1>
             <p className="hero-sub" style={{ fontSize: '1.0625rem', color: '#a1a1aa', lineHeight: 1.7, marginBottom: '2rem' }}>
-              Baymard Institute puts form abandonment at 60 to 70 percent. Boulevard books the consultations that submit. ReCapture is the layer that captures the rest, and pushes them straight into Boulevard in real-time.
+              Zuko's 2025 form benchmarks, across 93 million sessions, show 48 percent of people who start a form never finish it, and 52 percent on mobile. Boulevard books the consultations that submit. ReCapture is the layer that captures the rest, and pushes them straight into Boulevard in real-time.
             </p>
             <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
               <Link href="/signup?plan=pro" style={{ display: 'inline-block', background: '#ff6b35', color: '#0a0a0a', fontWeight: 700, padding: '0.875rem 1.75rem', borderRadius: '8px', textDecoration: 'none', fontSize: '0.95rem' }}>
@@ -102,7 +102,7 @@ export default function ForBoulevard() {
               Boulevard is the operating system for the best med spas, plastic surgery practices, and dermatology offices in North America. It runs the booking flow, the front desk, the POS, the client profiles, the memberships, the consultation scheduling. It is genuinely excellent at converting clients who submitted a consultation request.
             </p>
             <p>
-              The problem: Baymard Institute puts form abandonment at 60 to 70 percent. Boulevard never sees those people. They show up in your site analytics as bounce-rate or unattributed traffic. Your Meta or Google ad spend paid for the click. The client disappeared. Your treatment chair sits empty.
+              The problem: Zuko's 2025 form benchmarks, across 93 million sessions, show 48 percent of people who start a form never finish it, and 52 percent on mobile. Boulevard never sees those people. They show up in your site analytics as bounce-rate or unattributed traffic. Your Meta or Google ad spend paid for the click. The client disappeared. Your treatment chair sits empty.
             </p>
             <p>
               ReCapture is the layer that captures them, before they leave the site. One script tag per client. The lead lands in their dashboard. Recovery via SMS or AI voice callback (beta) fires automatically.
@@ -119,16 +119,16 @@ export default function ForBoulevard() {
             02 / The math
           </p>
           <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff', marginBottom: '3rem', lineHeight: 1.25, letterSpacing: '-0.02em', maxWidth: '720px' }}>
-            67% of consultation inquiries are abandoned. Boulevard only sees the rest.
+            56% of consultation inquiries are abandoned. Boulevard only sees the rest.
           </h2>
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.5fr', gap: '4rem', alignItems: 'center' }} className="math-grid">
             <div>
               <div style={{ fontSize: 'clamp(4rem, 10vw, 7rem)', fontWeight: 800, color: '#ff6b35', letterSpacing: '-0.04em', lineHeight: 0.9, marginBottom: '1rem' }}>
-                60-70%
+                56%
               </div>
               <div style={{ fontSize: '0.85rem', color: '#91919a', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 600 }}>
-                Of form starts never submit (Baymard, 2024)
+                Of form starts never submit (Zuko, 2025)
               </div>
               <div style={{ height: '1px', background: '#1a1a1a', margin: '2rem 0' }} />
               <div style={{ fontSize: 'clamp(2.5rem, 5vw, 3.5rem)', fontWeight: 800, color: '#fff', letterSpacing: '-0.03em', lineHeight: 0.9, marginBottom: '0.75rem' }}>
@@ -140,13 +140,13 @@ export default function ForBoulevard() {
             </div>
             <div style={{ color: '#a1a1aa', lineHeight: 1.8, fontSize: '1rem' }}>
               <p>
-                For a med spa practice with 3,000 monthly site visitors and 40 consultation form starts per day, that's roughly <strong style={{ color: '#fff' }}>800-900 abandoned consultation inquiries per month</strong>. At a 10% recovery rate, a figure worth testing rather than assuming, you would be capturing <strong style={{ color: '#fff' }}>80-90 additional qualified leads monthly</strong>, at an average $2,800 first treatment, that's <strong style={{ color: '#fff' }}>$200K+ in monthly revenue pipeline</strong> that would never have entered Boulevard otherwise.
+                For a med spa practice with 3,000 monthly site visitors and 40 consultation form starts per day, that's roughly <strong style={{ color: '#fff' }}>672 abandoned consultation inquiries per month</strong>. At a 10% recovery rate, a figure worth testing rather than assuming, you would be capturing <strong style={{ color: '#fff' }}>67 additional qualified leads monthly</strong>, at an average $2,800 first treatment, that's <strong style={{ color: '#fff' }}>$200K+ in monthly revenue pipeline</strong> that would never have entered Boulevard otherwise.
               </p>
               <p>
                 ReCapture pushes captured leads directly into Boulevard via webhook. One install on your practice site, real-time sync, and your existing Boulevard automations fire as if the consultation form submitted normally. No automation rebuild, no migration, no platform switch.
               </p>
               <p style={{ fontSize: '0.75rem', color: '#85858d', marginTop: '1.5rem', fontStyle: 'italic' }}>
-                Source: Baymard Institute 2024 form abandonment research.
+                Source: Zuko Analytics 2025 form benchmarks, 93 million sessions.
               </p>
             </div>
           </div>

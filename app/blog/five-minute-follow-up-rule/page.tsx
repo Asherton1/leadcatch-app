@@ -106,7 +106,7 @@ export default function Post() {
         <h2>What "Speed to Lead" Actually Requires</h2>
         <p>Following up fast sounds simple. In practice, it requires two things most businesses don't have in place:</p>
         <p><strong>1. Awareness in real time.</strong> You cannot follow up fast if you don't know a lead exists until hours later. Most CRMs send a notification email when a form is submitted. That email goes to a shared inbox. Someone reads it eventually. The friction between "lead arrives" and "someone on your team knows about it" is where speed to lead dies.</p>
-        <p><strong>2. Visibility into partial leads.</strong> Completed form submissions are only part of the picture. Research consistently shows that 60 to 70 percent of people who start a contact form never finish it. That means the majority of your potential leads are invisible: they touched your form, showed intent, and left without a trace. You cannot follow up on someone you don't know exists.</p>
+        <p><strong>2. Visibility into partial leads.</strong> Completed form submissions are only part of the picture. Research consistently shows that 48 percent of people who start a contact form never finish it. That means the majority of your potential leads are invisible: they touched your form, showed intent, and left without a trace. You cannot follow up on someone you don't know exists.</p>
         <p>Fixing speed to lead without solving the visibility problem is like putting a faster engine in a car with no fuel gauge. You might move faster, but you are still working with a fraction of the leads you actually have.</p>
 
         <h2>The Industries Where This Matters Most</h2>

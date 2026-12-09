@@ -193,8 +193,8 @@ export default function WhyUsPage() {
               </p>
               <p>
                 The common thread is high-ticket services where one recovered lead is
-                worth $1,500 to $10,000, and where Baymard Institute puts form
-                abandonment at 60 to 70 percent.
+                worth $1,500 to $10,000, and where Zuko's 2025 benchmarks put form
+                abandonment at 48 percent.
               </p>
             </div>
           </div>

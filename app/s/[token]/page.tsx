@@ -559,7 +559,7 @@ function EnterpriseContent({ industry, notes }: { firstName: string; industry: R
           </div>
 
           <p className="sl-roi-conclusion">
-            Industry data shows {industry.label.toLowerCase()} businesses lose 60-70% of high-intent web visitors to form abandonment. Recovering even 15% of those at <strong>${industry.avgLeadValue.toLocaleString()}</strong> per lead transforms your monthly revenue.
+            Industry data shows {industry.label.toLowerCase()} businesses lose 48% of high-intent web visitors to form abandonment. Recovering even 15% of those at <strong>${industry.avgLeadValue.toLocaleString()}</strong> per lead transforms your monthly revenue.
           </p>
         </div>
       </section>
@@ -664,7 +664,7 @@ function GeneralContent({ industry }: { firstName: string; industry: ReturnType<
               <div className="sl-roi-label">Average lead value in your industry</div>
             </div>
             <div className="sl-roi-card sl-roi-card-highlight">
-              <div className="sl-roi-num">60-70%</div>
+              <div className="sl-roi-num">48%</div>
               <div className="sl-roi-label">Of high-intent visitors abandon forms</div>
             </div>
             <div className="sl-roi-card">

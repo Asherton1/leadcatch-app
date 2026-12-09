@@ -84,7 +84,7 @@ export default function LandingPage() {
               <span className="q">Named, valued, and sent back to them.</span>
             </h2>
             <p className="dir-lede">
-              Baymard Institute puts form abandonment at 60 to 70 percent. Every one of
+              Zuko's 2025 form benchmarks, across 93 million sessions, show 48 percent of people who start a form never finish it, and 52 percent on mobile. Every one of
               those people was a buying signal your campaigns never received.
             </p>
           </div>

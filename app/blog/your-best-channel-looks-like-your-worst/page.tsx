@@ -88,7 +88,7 @@ export default function Post() {
           It would be a curiosity if it happened at random. It does not. It skews in a consistent direction, and always against the same kind of channel.
         </p>
         <p>
-          Abandonment rises with hesitation. Someone booking a haircut fills the form. Someone deciding whether to file for divorce, book a surgical consultation, or inquire about a nine-hundred-thousand-dollar house does not do it on the first pass. They start, they stop, they think, they come back. Baymard Institute puts general form abandonment at 60 to 70 percent, and considered purchases sit at the top of that band rather than the bottom.
+          Abandonment rises with hesitation. Someone booking a haircut fills the form. Someone deciding whether to file for divorce, book a surgical consultation, or inquire about a nine-hundred-thousand-dollar house does not do it on the first pass. They start, they stop, they think, they come back. Baymard Institute puts general form abandonment at 48 percent, and considered purchases sit at the top of that band rather than the bottom.
         </p>
         <p>
           Abandonment also rises with form length, and forms get longer as stakes get higher. A legal intake form asks for matter type and county. A consultation request asks about medical history. Those fields exist for good reasons, and every one of them is a place to stop.

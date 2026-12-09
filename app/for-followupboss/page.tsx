@@ -63,7 +63,7 @@ export default function ForFollowUpBoss() {
               Follow Up Boss only sees the leads who finished. We get the property inquiries who didn't.
             </h1>
             <p className="hero-sub" style={{ fontSize: '1.0625rem', color: '#a1a1aa', lineHeight: 1.7, marginBottom: '2rem' }}>
-              Baymard Institute puts form abandonment at 60 to 70 percent. Follow Up Boss sees only the ones who hit submit. ReCapture is the layer that captures the rest, and pushes them straight into Follow Up Boss in real-time.
+              Zuko's 2025 form benchmarks, across 93 million sessions, show 48 percent of people who start a form never finish it, and 52 percent on mobile. Follow Up Boss sees only the ones who hit submit. ReCapture is the layer that captures the rest, and pushes them straight into Follow Up Boss in real-time.
             </p>
             <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
               <Link href="/signup?plan=pro" style={{ display: 'inline-block', background: '#ff6b35', color: '#0a0a0a', fontWeight: 700, padding: '0.875rem 1.75rem', borderRadius: '8px', textDecoration: 'none', fontSize: '0.95rem' }}>
@@ -102,7 +102,7 @@ export default function ForFollowUpBoss() {
               Follow Up Boss is the operating system for high-performing real estate teams. It runs the CRM, the lead routing, the action plans, the agent assignments, the drip campaigns. It is genuinely excellent at converting leads who submitted a property inquiry.
             </p>
             <p>
-              The problem: Baymard Institute puts form abandonment at 60 to 70 percent. Follow Up Boss never sees those people. They show up in your IDX analytics as bounce-rate or unattributed traffic. You paid for the click. The lead disappeared into a black hole.
+              The problem: Zuko's 2025 form benchmarks, across 93 million sessions, show 48 percent of people who start a form never finish it, and 52 percent on mobile. Follow Up Boss never sees those people. They show up in your IDX analytics as bounce-rate or unattributed traffic. You paid for the click. The lead disappeared into a black hole.
             </p>
             <p>
               ReCapture is the layer that captures them, before they leave the site. One script tag per client. The lead lands in their dashboard. Recovery via SMS or AI voice callback (beta) fires automatically.
@@ -119,16 +119,16 @@ export default function ForFollowUpBoss() {
             02 / The math
           </p>
           <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff', marginBottom: '3rem', lineHeight: 1.25, letterSpacing: '-0.02em', maxWidth: '720px' }}>
-            71% of property inquiry starters never submit. Follow Up Boss only sees the rest.
+            65% of property inquiry starters never submit. Follow Up Boss only sees the rest.
           </h2>
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.5fr', gap: '4rem', alignItems: 'center' }} className="math-grid">
             <div>
               <div style={{ fontSize: 'clamp(4rem, 10vw, 7rem)', fontWeight: 800, color: '#ff6b35', letterSpacing: '-0.04em', lineHeight: 0.9, marginBottom: '1rem' }}>
-                60-70%
+                65%
               </div>
               <div style={{ fontSize: '0.85rem', color: '#91919a', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 600 }}>
-                Of form starts never submit (Baymard, 2024)
+                Of form starts never submit (Zuko, 2025)
               </div>
               <div style={{ height: '1px', background: '#1a1a1a', margin: '2rem 0' }} />
               <div style={{ fontSize: 'clamp(2.5rem, 5vw, 3.5rem)', fontWeight: 800, color: '#fff', letterSpacing: '-0.03em', lineHeight: 0.9, marginBottom: '0.75rem' }}>
@@ -140,13 +140,13 @@ export default function ForFollowUpBoss() {
             </div>
             <div style={{ color: '#a1a1aa', lineHeight: 1.8, fontSize: '1rem' }}>
               <p>
-                For a real estate team with 3,000 monthly site visitors and 30 property inquiry starters per day, that's roughly <strong style={{ color: '#fff' }}>600-700 abandoned inquiries per month</strong>. At a 10% recovery rate, a figure worth testing rather than assuming, you would be capturing <strong style={{ color: '#fff' }}>60-70 additional qualified buyers/sellers monthly</strong>, at an average $12K commission, that's <strong style={{ color: '#fff' }}>$720K+ in annual pipeline</strong> that would never have entered Follow Up Boss otherwise.
+                For a real estate team with 3,000 monthly site visitors and 30 property inquiry starters per day, that's roughly <strong style={{ color: '#fff' }}>585 abandoned inquiries per month</strong>. At a 10% recovery rate, a figure worth testing rather than assuming, you would be capturing <strong style={{ color: '#fff' }}>58 additional qualified buyers/sellers monthly</strong>, at an average $12K commission, that's <strong style={{ color: '#fff' }}>$720K+ in annual pipeline</strong> that would never have entered Follow Up Boss otherwise.
               </p>
               <p>
                 ReCapture pushes captured leads directly into Follow Up Boss via webhook. One install on your IDX/MLS site, real-time sync, and your existing Follow Up Boss action plans fire as if the lead submitted the form normally. No automation rebuild, no migration, no platform switch.
               </p>
               <p style={{ fontSize: '0.75rem', color: '#85858d', marginTop: '1.5rem', fontStyle: 'italic' }}>
-                Source: Baymard Institute 2024 form abandonment research.
+                Source: Zuko Analytics 2025 form benchmarks, 93 million sessions.
               </p>
             </div>
           </div>

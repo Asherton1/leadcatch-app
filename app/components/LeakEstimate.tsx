@@ -7,10 +7,11 @@ export default function LeakEstimate({ locationCount }: { locationCount: number 
   const [perMonth, setPerMonth] = useState(locationCount ? locationCount * 10 : 25)
 
   // They know their submissions. They cannot know how many started, which is the
-  // whole point. So work backwards: if 60 to 70 percent abandon, submissions are
-  // the remaining 30 to 40 percent of everyone who started.
-  const lowLost = Math.round(perMonth / 0.4 - perMonth)   // at 60% abandonment
-  const highLost = Math.round(perMonth / 0.3 - perMonth)  // at 70% abandonment
+  // whole point. So work backwards from Zuko's 2025 benchmarks: 48 percent of
+  // form starters abandon overall and 52 percent on mobile, so submissions are
+  // the remaining 52 to 48 percent of everyone who started.
+  const lowLost = Math.round(perMonth / 0.52 - perMonth)  // at 48% abandonment
+  const highLost = Math.round(perMonth / 0.48 - perMonth) // at 52%, mobile
 
   return (
     <div className="le">
@@ -46,8 +47,8 @@ export default function LeakEstimate({ locationCount }: { locationCount: number 
 
         <p className="le-note">
           You know your submissions. You cannot know how many people started and left,
-          because nothing currently records them. This works backwards from Baymard
-          Institute&apos;s 60 to 70 percent abandonment figure. It is arithmetic, not a
+          because nothing currently records them. This works backwards from Zuko
+          Analytics&apos; 2025 form benchmarks. It is arithmetic, not a
           measurement of your site. After a week of the trial you stop estimating.
         </p>
       </div>

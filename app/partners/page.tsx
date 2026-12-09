@@ -79,7 +79,7 @@ export default function PartnersPage() {
       {/* The Pitch */}
       <section className="partners-pitch">
         <p className="partners-pitch-body">
-          You drive paid traffic to your clients&rsquo; sites. <strong>60&ndash;70% of that traffic abandons the form before submitting.</strong> The lead never makes it to the CRM. The ad spend never shows attribution. The client never knows.
+          You drive paid traffic to your clients&rsquo; sites. <strong>48% of that traffic abandons the form before submitting.</strong> The lead never makes it to the CRM. The ad spend never shows attribution. The client never knows.
         </p>
         <p className="partners-pitch-body">
           ReCapture catches those leads in real time. <strong>You get the credit. And 20% of every dollar.</strong>

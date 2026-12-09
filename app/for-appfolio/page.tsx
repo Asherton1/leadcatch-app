@@ -63,7 +63,7 @@ export default function ForAppFolio() {
               AppFolio tracks the prospects who hit submit. We capture the leasing inquiries who didn't.
             </h1>
             <p className="hero-sub" style={{ fontSize: '1.0625rem', color: '#a1a1aa', lineHeight: 1.7, marginBottom: '2rem' }}>
-              Baymard Institute puts form abandonment at 60 to 70 percent. AppFolio tracks the prospects who finish. ReCapture is the layer that captures the rest, and pushes them straight into AppFolio in real-time.
+              Zuko's 2025 form benchmarks, across 93 million sessions, show 48 percent of people who start a form never finish it, and 52 percent on mobile. AppFolio tracks the prospects who finish. ReCapture is the layer that captures the rest, and pushes them straight into AppFolio in real-time.
             </p>
             <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
               <Link href="/signup?plan=pro" style={{ display: 'inline-block', background: '#ff6b35', color: '#0a0a0a', fontWeight: 700, padding: '0.875rem 1.75rem', borderRadius: '8px', textDecoration: 'none', fontSize: '0.95rem' }}>
@@ -102,7 +102,7 @@ export default function ForAppFolio() {
               AppFolio is the operating system for property management companies of every size. It runs the leasing pipeline, the prospect tracking, the application flows, the lease signing, the resident communication, the accounting. It is genuinely excellent at converting prospects who submitted a leasing inquiry.
             </p>
             <p>
-              The problem: Baymard Institute puts form abandonment at 60 to 70 percent. AppFolio never sees those people. They show up in your site analytics as bounce-rate or unattributed traffic. Your ad budget paid for the click. The prospect disappeared. Your unit stays vacant.
+              The problem: Zuko's 2025 form benchmarks, across 93 million sessions, show 48 percent of people who start a form never finish it, and 52 percent on mobile. AppFolio never sees those people. They show up in your site analytics as bounce-rate or unattributed traffic. Your ad budget paid for the click. The prospect disappeared. Your unit stays vacant.
             </p>
             <p>
               ReCapture is the layer that captures them, before they leave the site. One script tag per client. The lead lands in their dashboard. Recovery via SMS or AI voice callback (beta) fires automatically.
@@ -125,10 +125,10 @@ export default function ForAppFolio() {
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.5fr', gap: '4rem', alignItems: 'center' }} className="math-grid">
             <div>
               <div style={{ fontSize: 'clamp(4rem, 10vw, 7rem)', fontWeight: 800, color: '#ff6b35', letterSpacing: '-0.04em', lineHeight: 0.9, marginBottom: '1rem' }}>
-                60-70%
+                65%
               </div>
               <div style={{ fontSize: '0.85rem', color: '#91919a', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 600 }}>
-                Of form starts never submit (Baymard, 2024)
+                Of form starts never submit (Zuko, 2025)
               </div>
               <div style={{ height: '1px', background: '#1a1a1a', margin: '2rem 0' }} />
               <div style={{ fontSize: 'clamp(2.5rem, 5vw, 3.5rem)', fontWeight: 800, color: '#fff', letterSpacing: '-0.03em', lineHeight: 0.9, marginBottom: '0.75rem' }}>
@@ -140,13 +140,13 @@ export default function ForAppFolio() {
             </div>
             <div style={{ color: '#a1a1aa', lineHeight: 1.8, fontSize: '1rem' }}>
               <p>
-                For a multifamily portfolio with 200 units and ~800 monthly leasing inquiry starters across your site, that's roughly <strong style={{ color: '#fff' }}>500-560 abandoned inquiries per month</strong>. At a 10% recovery rate, a figure worth testing rather than assuming, you would be capturing <strong style={{ color: '#fff' }}>50-56 additional qualified prospects monthly</strong>, feeding the top of your AppFolio leasing pipeline with applicants who would otherwise have disappeared into your bounce rate.
+                For a multifamily portfolio with 200 units and ~800 monthly leasing inquiry starters across your site, that's roughly <strong style={{ color: '#fff' }}>520 abandoned inquiries per month</strong>. At a 10% recovery rate, a figure worth testing rather than assuming, you would be capturing <strong style={{ color: '#fff' }}>52 additional qualified prospects monthly</strong>, feeding the top of your AppFolio leasing pipeline with applicants who would otherwise have disappeared into your bounce rate.
               </p>
               <p>
                 ReCapture pushes captured prospects directly into AppFolio via webhook. One install on your leasing site, real-time sync, and your existing AppFolio prospect workflows fire as if the inquiry submitted normally. No automation rebuild, no migration, no platform switch.
               </p>
               <p style={{ fontSize: '0.75rem', color: '#85858d', marginTop: '1.5rem', fontStyle: 'italic' }}>
-                Source: Baymard Institute 2024 form abandonment research.
+                Source: Zuko Analytics 2025 form benchmarks, 93 million sessions.
               </p>
             </div>
           </div>
