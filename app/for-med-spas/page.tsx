@@ -180,7 +180,7 @@ export default function ForMedSpas() {
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
                 <div className="recovered-dot-pulse" style={{ width: 7, height: 7, borderRadius: '50%', background: '#3fa96b', boxShadow: '0 0 8px rgba(63,169,107,0.6)' }} />
-                <span style={{ fontSize: '0.6rem', color: '#3fa96b', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em' }}>Recovered</span>
+                <span className="dm-caption" style={{ fontSize: '0.6rem', color: '#3fa96b', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em' }}>Recovered</span>
               </div>
             </div>
 

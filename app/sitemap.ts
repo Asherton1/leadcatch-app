@@ -56,9 +56,9 @@ const PAGES: Entry[] = [
   { path: '/enterprise', priority: 0.7, changeFrequency: 'monthly', lastModified: '2026-05-13' },
   { path: '/baa', priority: 0.7, changeFrequency: 'monthly', lastModified: '2026-05-27' },
   { path: '/legal/client-privacy-template', priority: 0.7, changeFrequency: 'monthly', lastModified: '2026-05-27' },
-  // Both missing before. /paid-media is the consulting side of the business.
+  // Was missing before. /paid-media is the consulting side of the business.
+  // (/agency is deliberately absent: it is the signed-in agency portal.)
   { path: '/paid-media', priority: 0.7, changeFrequency: 'monthly', lastModified: '2026-12-09' },
-  { path: '/agency', priority: 0.6, changeFrequency: 'monthly', lastModified: '2026-12-09' },
 
   { path: '/partners', priority: 0.6, changeFrequency: 'monthly', lastModified: '2026-05-27' },
   { path: '/docs/api', priority: 0.6, changeFrequency: 'monthly', lastModified: '2026-05-27' },

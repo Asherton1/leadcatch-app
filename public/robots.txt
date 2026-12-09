@@ -6,5 +6,9 @@ Disallow: /api/
 Disallow: /enterprise-welcome
 Disallow: /demo-firm
 Disallow: /demo-builder
+Disallow: /agency
+Disallow: /settings
+Disallow: /auth
+Disallow: /hero-preview
 
 Sitemap: https://www.userecapture.com/sitemap.xml

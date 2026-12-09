@@ -145,7 +145,9 @@
   gap: 0.15rem;
 }
 .sa-bar-count b { color: #ff6b35; font-weight: 700; font-size: 0.8125rem; }
-.sa-bar-count i { color: #91919a; font-style: normal; }
+/* Inherited 10px from the bar, the only text left under the 11px floor
+   on /paid-media. The b beside it is already 0.8125rem. */
+.sa-bar-count i { color: #91919a; font-style: normal; font-size: 0.6875rem; }
 
 /* ---------- the verdict ---------- */
 

@@ -194,7 +194,7 @@ export default function DashboardMockup({ abandoned, revenueAtRisk, recovered, r
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-              <div style={{ width: 28, height: 28, borderRadius: '50%', background: 'linear-gradient(135deg, #ff6b35, #e85d2c)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.6rem', fontWeight: 700, color: '#fff', flexShrink: 0 }}>{lead.initials}</div>
+              <div className="dm-initials" style={{ width: 28, height: 28, borderRadius: '50%', background: 'linear-gradient(135deg, #ff6b35, #e85d2c)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.6rem', fontWeight: 700, color: '#fff', flexShrink: 0 }}>{lead.initials}</div>
               <div>
                 <div style={{ fontSize: '0.75rem', fontWeight: 600, color: '#fff' }}>{lead.name}</div>
                 <div className="dm-email" style={{ fontSize: '0.6rem', color: '#85858d' }}>{lead.email}</div>

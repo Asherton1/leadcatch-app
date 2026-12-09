@@ -887,7 +887,14 @@ html { scrollbar-gutter: stable; }
   body .dm-period,
   body .dm-email,
   body .dm-live,
-  body .dm-pill {
+  body .dm-pill,
+  /* The avatar initials and the "Recovered" caption carried no class, so
+     the first version of this rule could not reach them. Measured live on
+     /for-dental at 390px: both 9.6px. The column headings are 8.8px but
+     .dashboard-lead-headers is display:none at this width, so they are
+     not a phone problem and get no rule here. */
+  body .dm-initials,
+  body .dm-caption {
     font-size: 0.6875rem !important;
   }
 

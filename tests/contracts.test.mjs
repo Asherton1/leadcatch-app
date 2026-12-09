@@ -638,6 +638,7 @@ test('every public page is in the sitemap', () => {
     'dashboard', 'admin', 'settings', 'api', 'auth', 'demo-firm', 'demo-builder',
     'hero-preview', 's', 'instant-audit', 'enterprise-welcome', 'forgot-password',
     'signup', 'get-started', 'audit', 'family-law-roi', 'dashboard-tour', 'blog',
+    'agency',
   ])
 
   const missing = []
