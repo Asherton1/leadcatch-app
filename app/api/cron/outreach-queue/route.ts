@@ -160,7 +160,7 @@ ${psHtml(company)}
 
 <p>Following up on my note from earlier this week. Inboxes get buried fast mid-week.</p>
 
-<p>Quick recap: Strolid's analysis of 2.3 million auto leads found dealers who respond within 5 minutes are 21-100x more likely to convert than those waiting 30 minutes. But the average dealership takes 42-47 hours. The prospect who started a finance pre-qual or test-drive request at 9 PM Tuesday (and got a Thursday afternoon callback) already walked into the dealership down the street.</p>
+<p>Quick recap: Strolid published a benchmark table from 2.3 million automotive leads across 847 dealerships between 2022 and 2024. Answer inside a minute and 35% of leads become appointments. At five minutes it is 28%, at thirty it is 12%, and after a day it is 2%. Most of the damage is done in the first ten minutes. The prospect who started a finance pre-qual or test-drive request at 9 PM Tuesday, and got a Thursday afternoon callback, already walked into the dealership down the street.</p>
 
 <p>ReCapture closes that gap with one line of JavaScript: every visitor who started typing on a finance, test-drive, or vehicle inquiry form on ${c}'s site is captured and pushed to your floor with an SMS within seconds, even if they never hit submit. Optional AI voice callback in under 5 minutes for high-intent leads.</p>
 

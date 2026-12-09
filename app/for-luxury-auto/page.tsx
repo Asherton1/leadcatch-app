@@ -9,12 +9,12 @@ import '../landing.css'
 
 export const metadata = {
   title: 'Form Abandonment Recovery for Luxury Auto | ReCapture',
-  description: 'Average auto dealer response time is 42-47 hours. Responding within 5 minutes makes you 21-100x more likely to convert. ReCapture captures every visitor who started typing on your inquiry form.',
+  description: 'Answer a dealership lead in five minutes and 28% become appointments. Wait thirty and it is 12%. ReCapture captures every visitor who started typing on your inquiry form.',
   keywords: 'form abandonment luxury auto, dealership lead recovery, auto lead generation',
   alternates: { canonical: '/for-luxury-auto' },
   openGraph: {
     title: 'Form Abandonment Recovery for Luxury Auto | ReCapture',
-    description: 'Average dealer response time is 42-47 hours. Responding in 5 minutes makes you 21-100x more likely to convert. ReCapture catches every form starter.',
+    description: 'Answer in five minutes and 28% of leads become appointments. Wait thirty and it is 12%. ReCapture catches every form starter.',
     url: 'https://www.userecapture.com/for-luxury-auto',
     siteName: 'ReCapture',
     type: 'website',
@@ -28,7 +28,7 @@ export const metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Form Abandonment Recovery for Luxury Auto | ReCapture',
-    description: 'Dealer avg response: 42-47 hours. ReCapture cuts it to five minutes.',
+    description: 'Most dealers answer in hours. ReCapture cuts it to five minutes.',
     images: ['https://www.userecapture.com/api/og?title=Form%20Recovery%20for%20Luxury%20Auto&eyebrow=Luxury%20Auto'],
   },
 }
@@ -53,10 +53,10 @@ export default function ForLuxuryAuto() {
               Luxury Auto
             </p>
             <h1 className="hero-h1" style={{ fontSize: 'clamp(2rem, 4.5vw, 3rem)', fontWeight: 800, letterSpacing: '-0.03em', lineHeight: 1.1, marginBottom: '1.5rem', color: '#fff' }}>
-              Average dealer takes 42 hours. The first 5 minutes are 100x more valuable.
+              At five minutes, 28% of leads book. At thirty, 12%.
             </h1>
             <p className="hero-sub" style={{ fontSize: '1.0625rem', color: '#a1a1aa', lineHeight: 1.7, marginBottom: '2rem' }}>
-              Strolid's 2024 analysis of 2.3 million auto leads found dealers responding within 5 minutes are 21-100x more likely to convert than those waiting 30 minutes. Yet the industry average response time is 42 hours. Every abandoned form is a buyer driving to your competitor.
+              A benchmark table published by Strolid, drawn from 2.3 million automotive leads across 847 dealerships between 2022 and 2024, puts the lead-to-appointment rate at 35% when you answer inside a minute, 28% at five minutes, 12% at thirty and 2% after a day. Strolid sells BDC services, so read it as their own data rather than independent research. Every abandoned form is a buyer driving to your competitor.
             </p>
             <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
               <Link href="/signup?plan=pro" style={{ display: 'inline-block', background: '#ff6b35', color: '#0a0a0a', fontWeight: 700, padding: '0.875rem 1.75rem', borderRadius: '8px', textDecoration: 'none', fontSize: '0.95rem' }}>
@@ -88,14 +88,14 @@ export default function ForLuxuryAuto() {
             01 / The problem
           </p>
           <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff', marginBottom: '1.25rem', lineHeight: 1.25, letterSpacing: '-0.02em' }}>
-            The conversion gap between 5 minutes and 30 minutes is 21x. Most dealers wait 42 hours.
+            The appointment rate more than halves between five minutes and thirty.
           </h2>
           <div style={{ color: '#a1a1aa', lineHeight: 1.8, fontSize: '1rem' }}>
             <p>
-              Demand Local's 2026 dealership benchmark study and Strolid's analysis of 2.3 million auto leads paint a brutal picture: the average dealer takes 42-47 hours to respond to internet leads. The data is consistent across thousands of dealerships and multiple research firms.
+              We are not going to give you an industry average response time. The numbers in circulation run from 42 hours to 47, they trace back to vendor pages that name no source, and the 42-hour figure everyone repeats comes from a 2011 Harvard Business Review audit of companies across all industries, not dealerships. What is worth your attention is the shape of the decay, which is steep and which somebody has actually measured.
             </p>
             <p>
-              Meanwhile, dealerships responding within 5 minutes are 21-100x more likely to convert. Wait 30 minutes and lead effectiveness drops by 21x. The decay curve is logarithmic and unforgiving.
+              On Strolid's table the lead-to-appointment rate runs 35% at one minute, 28% at five, 18% at ten, 12% at thirty, 7% at an hour and 2% after a day. Most of the damage is done inside the first ten minutes. You will see a 21x figure quoted for this same gap. It comes from a 2007 study in other industries, it measures qualifying rather than appointments, and Strolid's own table puts the five-to-thirty gap nearer 2.3x. We would rather hand you the smaller number we can show you than the larger one we cannot.
             </p>
             <p>
               Combine that with a Pied Piper 2026 study finding that only 51% of dealers deliver a 'perfect response' within 15 minutes, and you have an industry-wide opportunity for any dealer willing to respond first.
@@ -112,34 +112,34 @@ export default function ForLuxuryAuto() {
             02 / The math
           </p>
           <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff', marginBottom: '3rem', lineHeight: 1.25, letterSpacing: '-0.02em', maxWidth: '720px' }}>
-            $42 average cost-per-lead. Recovering 5 leads pays for the year.
+            $43 a lead on Google Ads. Ten recovered a month covers the subscription.
           </h2>
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.5fr', gap: '4rem', alignItems: 'center' }} className="math-grid">
             <div>
               <div style={{ fontSize: 'clamp(4rem, 10vw, 7rem)', fontWeight: 800, color: '#ff6b35', letterSpacing: '-0.04em', lineHeight: 0.9, marginBottom: '1rem' }}>
-                42 hrs
+                28%
               </div>
               <div style={{ fontSize: '0.85rem', color: '#91919a', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 600 }}>
-                Average dealer response time (Strolid, 2024)
+                Lead-to-appointment rate at five minutes (Strolid)
               </div>
               <div style={{ height: '1px', background: '#1a1a1a', margin: '2rem 0' }} />
               <div style={{ fontSize: 'clamp(2.5rem, 5vw, 3.5rem)', fontWeight: 800, color: '#fff', letterSpacing: '-0.03em', lineHeight: 0.9, marginBottom: '0.75rem' }}>
-                21x
+                12%
               </div>
               <div style={{ fontSize: '0.85rem', color: '#91919a', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 600 }}>
-                Conversion lift at 5-min response
+                Same measure at thirty minutes
               </div>
             </div>
             <div style={{ color: '#a1a1aa', lineHeight: 1.8, fontSize: '1rem' }}>
               <p>
-                According to Demand Local's 2026 benchmarks, the average dealership cost-per-lead is <strong style={{ color: '#fff' }}>$42.95</strong>, with internet leads closing at 6% within 30 days. Phone leads close at 14%. <strong style={{ color: '#fff' }}>Phone leads convert at more than double the rate of internet leads.</strong>
+                Urban Science puts the 30-day close rate for internet leads at <strong style={{ color: '#fff' }}>6%</strong> and for phone leads at <strong style={{ color: '#fff' }}>14%</strong>. <strong style={{ color: '#fff' }}>A phone lead closes at more than double the rate of a form lead.</strong> On cost, $42.95 is a Google Ads cost per lead for vehicle sales campaigns and the bottom of a range that runs to $283 depending on source, so treat it as the cheapest lead you buy rather than your average.
               </p>
               <p>
                 For a dealership generating 200 monthly form starts, an 8-22% recovery rate via 5-minute callback translates to <strong style={{ color: '#fff' }}>16-44 additional phone-quality leads per month</strong>. At a 14% close rate and average deal value, that's 2-6 additional vehicle sales monthly from leads you already had.
               </p>
               <p style={{ fontSize: '0.75rem', color: '#85858d', marginTop: '1.5rem', fontStyle: 'italic' }}>
-                Sources: Demand Local 2026 Dealership Conversion Benchmarks; Strolid 2024 Lead Response Time Analysis (2.3M leads); Pied Piper PSI 2026 Internet Lead Effectiveness Study.
+                Sources: Strolid, lead response time benchmarks, 2.3M automotive leads across 847 dealerships, 2022 to 2024; Urban Science close rates by lead type, compiled by Demand Local; Google Ads cost per lead for vehicle sales campaigns, compiled by Demand Local.
               </p>
             </div>
           </div>

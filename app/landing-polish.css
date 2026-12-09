@@ -291,9 +291,10 @@
   transform: translateY(-1px);
 }
 
-@media (max-width: 1180px) {
-  .nav-cta { display: none; }
-}
+/* This hid the trial button between 1160 and 1180 on the home page only,
+   because landing-polish.css is imported by the home page alone. Every
+   other page kept showing it. The nav now hands over to the hamburger at
+   1159, so there is no width where the button needs hiding. */
 
 /* ------------------------------------------------------------
    8. LEAK ROWS INSIDE THE LEDGER

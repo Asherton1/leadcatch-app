@@ -9,11 +9,11 @@ import Image from 'next/image'
 
 export const metadata = {
   title: 'The 5-Minute Follow-Up Rule: Speed to Lead Wins Every Time',
-  description: 'Research shows that calling a lead within 5 minutes makes you 21x more likely to convert. Here is why most businesses miss that window, and how to close it automatically.',
+  description: 'Calling a lead at five minutes rather than thirty makes you 21 times likelier to qualify it. Here is what that research actually says, and how to close the window automatically.',
   alternates: { canonical: '/blog/five-minute-follow-up-rule' },
   openGraph: {
     title: 'The 5-Minute Follow-Up Rule: Speed to Lead Wins Every Time',
-    description: 'Research shows that calling a lead within 5 minutes makes you 21x more likely to convert. Here is why most businesses miss that window, and how to close it automatically.',
+    description: 'Calling a lead at five minutes rather than thirty makes you 21 times likelier to qualify it. Here is what that research actually says, and how to close the window automatically.',
     url: 'https://www.userecapture.com/blog/five-minute-follow-up-rule',
     siteName: 'ReCapture',
     type: 'article',
@@ -27,7 +27,7 @@ export const metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'The 5-Minute Follow-Up Rule: Speed to Lead Wins Every Time',
-    description: 'Research shows that calling a lead within 5 minutes makes you 21x more likely to convert. Here is why most businesses miss that window, and how to cl',
+    description: 'Calling a lead at five minutes rather than thirty makes you 21 times likelier to qualify it. Here is what that research actually says.',
     images: ['https://www.userecapture.com/api/og?title=The+5-Minute+Follow-Up+Rule&eyebrow=Blog'],
   },
 }
@@ -44,7 +44,7 @@ export default function Post() {
             '@context': 'https://schema.org',
             '@type': 'Article',
             headline: 'The 5-Minute Follow-Up Rule: Speed to Lead Wins Every Time',
-            description: 'Research shows that calling a lead within 5 minutes makes you 21x more likely to convert. Here is why most businesses miss that window, and how to close it automatically.',
+            description: 'Calling a lead at five minutes rather than thirty makes you 21 times likelier to qualify it. Here is what that research actually says, and how to close the window automatically.',
             image: 'https://www.userecapture.com/api/og?title=The+5-Minute+Follow-Up+Rule&eyebrow=Blog',
             datePublished: '2026-04-17T00:00:00Z',
             dateModified: '2026-05-27T00:00:00Z',
@@ -91,10 +91,10 @@ export default function Post() {
       <div className="blog-post-body">
 
         <h2>The Stat That Changes Everything</h2>
-        <p>In 2011, a landmark study from Harvard Business Review and MIT analyzed 1.25 million sales leads across six companies over three years. The finding was jarring: companies that contacted a prospect within one hour of receiving an inquiry were nearly seven times more likely to qualify the lead than those who waited just one hour longer.</p>
-        <p>But the number that really matters is this: contact a lead within five minutes and you are <strong>21 times more likely to convert them</strong> than if you wait 30 minutes.</p>
+        <p>Harvard Business Review audited 2,241 US companies in 2011. The average first response to an online lead took 42 hours. Only 37 percent replied within an hour. Twenty-three percent never replied at all. Firms that made contact inside the first hour were about seven times more likely to have a qualifying conversation as those who waited an hour longer.</p>
+        <p>A separate study puts a finer point on that first hour. Contact a lead at five minutes rather than thirty and the odds of qualifying it are <strong>21 times higher</strong>. That is the Lead Response Management study: six companies, three years, more than 15,000 leads and over 100,000 call attempts, analysed by James Oldroyd while he was a faculty fellow at MIT Sloan. Note what it measures. Qualifying, not closing. The authors say plainly that they did not look at close ratios, so anyone quoting this as a conversion rate is overstating it. This page used to.</p>
         <p>Twenty-one times. Not 21 percent. 21x.</p>
-        <p>That number has been replicated in study after study across industries: real estate, healthcare, professional services, automotive. The pattern is consistent. Speed to lead is one of the highest-leverage actions a business can take. And most businesses are getting it completely wrong.</p>
+        <p>We are not going to tell you it has been replicated across every industry, because we went looking for the replications and could not find them. What we can tell you is that the study was run by InsideSales.com, who sold lead response software, that it dates from 2007, and that its own authors note the pattern only shows clearly once several companies are pooled, because it varies a great deal between them. It is still the largest published dataset on the question. Treat it as a strong signal about the shape of the problem rather than a number to put in a board deck.</p>
 
         <h2>Why Most Businesses Miss the Window</h2>
         <p>Here is the typical scenario. A prospect lands on your website, finds your contact form, and starts filling it out. They type their name, their email, their phone number, and a note about what they are looking for. Then they hit submit, or they don't ,  and your form either captures a completed submission or loses them entirely.</p>

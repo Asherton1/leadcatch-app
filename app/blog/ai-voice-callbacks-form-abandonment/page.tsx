@@ -124,7 +124,7 @@ export default function Post() {
           Speed is the single biggest factor in lead conversion. The data is clear:
         </p>
         <p>
-          The Lead Response Management study, run out of MIT and later replicated in Harvard Business Review, found that responding within one minute increases conversion rates by 391% compared with waiting even two minutes. Within five minutes you are still in a strong position. After 30 minutes the odds drop by more than 21 times. After an hour, most leads are effectively gone.
+          The Lead Response Management study, run by InsideSales.com and analysed by James Oldroyd while he was a faculty fellow at MIT Sloan, found the odds of qualifying a lead are 21 times higher at five minutes than at thirty. It is a 2007 study, it was run by a company selling lead response software, and it measured qualifying rather than closing. You will also see a 391% conversion lift quoted for answering inside one minute. That figure is not in this study and we have not been able to source it anywhere, so we are not going to repeat it.
         </p>
         <p>
           The AI voice callback eliminates the response gap entirely. There is no delay for your front desk to check their email. No delay for a sales rep to see a notification. The system fires automatically, every time, within 60 seconds.

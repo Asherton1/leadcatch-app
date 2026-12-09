@@ -111,15 +111,23 @@
 /* Solid at rest, hollow on hover. The border is on both states so the
    button does not resize by 2px when you point at it, and the ring
    gives the hollow state something to be instead of just emptier. */
+/* The home page imports landing-polish.css, which redefined .nav-cta at
+   13px/700 with tighter padding. Every other page fell through to this
+   rule at 14px/600, so the same button was two different sizes and the
+   nav row on an inner page ran 16px wider than the home page's. That
+   16px is what pushed /for-luxury-real-estate over at 1280 while the
+   home page looked fine. The polished values are the intended ones, so
+   they live here now and apply everywhere. */
 .nav-cta {
   background: var(--orange);
   border: 1px solid var(--orange);
   color: #fff;
-  padding: 0.625rem 1.5rem;
+  padding: 0.6rem 1.15rem;
   border-radius: 0.5rem;
   font-family: var(--font-geist-sans), sans-serif;
-  font-weight: 600;
-  font-size: 0.875rem;
+  font-weight: 700;
+  font-size: 0.8125rem;
+  white-space: nowrap;
   cursor: pointer;
   transition: background 0.22s ease, color 0.22s ease,
               border-color 0.22s ease, box-shadow 0.22s ease,

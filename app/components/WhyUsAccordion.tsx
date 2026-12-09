@@ -129,7 +129,7 @@ const features: FeatureItem[] = [
       </svg>
     ),
     title: 'AI Voice Callback in 60 Seconds (Beta)',
-    description: 'Currently in beta and not yet running on live client traffic. When someone abandons your form and leaves a phone number, ReCapture can call them back within a minute. A real phone call, with a voice that identifies itself as an AI assistant calling on behalf of the business, offers to help, and collects their booking preferences. The MIT Lead Response Management study found that responding within one minute makes you 391% more likely to convert. We will take the beta label off when it has run on live traffic, not before.',
+    description: 'Currently in beta and not yet running on live client traffic. When someone abandons your form and leaves a phone number, ReCapture can call them back within a minute. A real phone call, with a voice that identifies itself as an AI assistant calling on behalf of the business, offers to help, and collects their booking preferences. The Lead Response Management study, run by InsideSales.com with an MIT Sloan faculty fellow in 2007, found the odds of qualifying a lead are 21 times higher at five minutes than at thirty. It measured qualifying, not closing. We will take the beta label off when it has run on live traffic, not before.',
     visual: <VoiceBetaVisual />,
   },
   {
@@ -139,7 +139,7 @@ const features: FeatureItem[] = [
       </svg>
     ),
     title: 'Instant SMS Lead Alerts',
-    description: 'Your phone buzzes within 60 seconds of someone abandoning your form. Not an email you check later. A text message with their name, their email, and what they were looking for. Research shows that calling a lead within 5 minutes makes you 21x more likely to convert them. No other form abandonment tool offers real-time SMS alerts.',
+    description: 'Your phone buzzes within 60 seconds of someone abandoning your form. Not an email you check later. A text message with their name, their email, and what they were looking for. On the one large study anyone has published, calling a lead at five minutes rather than thirty makes you 21 times likelier to qualify it. No other form abandonment tool offers real-time SMS alerts.',
     visual: <SmsAlertVisual />,
   },
   {

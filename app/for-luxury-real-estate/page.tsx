@@ -105,7 +105,7 @@ export default function ForLuxuryRealEstate() {
               Harvard Business Review's audit of 2,241 US companies found the average first response to an online lead took 42 hours, only 37% replied within an hour, and 23% never replied at all. Firms that made contact inside the first hour were about seven times more likely to have a qualifying conversation. In a market where decisions happen in days rather than weeks, and where the inquiry that matters often lands long after the office has emptied, that gap is fatal.
             </p>
             <p>
-              For luxury real estate (where a single deal generates $30,000+ in commission) every abandoned form on your inquiry page is a transaction that walks down the street to whoever answered first.
+              For luxury real estate, where one side of a $1.5M sale is $45,000 in gross commission at the 3% this page assumes, every abandoned form on your inquiry page is a transaction that walks down the street to whoever answered first. Use your own rate if it differs. Since the NAR settlement there is no standard one, and we are not going to pretend otherwise.
             </p>
           </div>
         </section>
@@ -119,7 +119,7 @@ export default function ForLuxuryRealEstate() {
             02 / The math
           </p>
           <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff', marginBottom: '3rem', lineHeight: 1.25, letterSpacing: '-0.02em', maxWidth: '720px' }}>
-            $30,000 average commission. One recovery pays for six years of subscription.
+            $45,000 a side on a $1.5M sale. One recovery pays for nine years of subscription.
           </h2>
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.5fr', gap: '4rem', alignItems: 'center' }} className="math-grid">

@@ -113,7 +113,7 @@ export default function Post() {
 
         <p>A buyer who has spent three weeks researching a $4 million listing does not wait 15 hours. They have already identified three comparable properties. When your response arrives the next morning, they are on a showing with the agent who called them back at 8:23 PM.</p>
 
-        <p>Leads contacted within 5 minutes are 21 times more likely to be qualified than leads contacted at 30 minutes, per the MIT and InsideSales.com Lead Response Management Study.  At luxury price points, where each qualified lead represents $12,000 or more in commission, that multiplier is not an abstraction. It is the difference between a productive quarter and a flat one.</p>
+        <p>Contact a lead at five minutes rather than thirty and the odds of qualifying it are 21 times higher. That comes from the Lead Response Management study: three years of data, six companies, more than 15,000 leads and over 100,000 call attempts, analysed by James Oldroyd while he was a faculty fellow at MIT Sloan. Two things are worth saying about it. It was run by InsideSales.com, who sold lead response software, and the authors note the pattern only shows clearly once several companies are pooled, because it varies a great deal between them. It is also from 2007. We cite it because it is still the largest published dataset on the question, not because it settles it. At luxury price points that multiplier is not an abstraction. It is the difference between a productive quarter and a flat one.</p>
 
         <h2>The After-Hours Problem Is Structural, Not Accidental</h2>
 
@@ -141,7 +141,7 @@ export default function Post() {
 
         <h2>The Math at Luxury Price Points</h2>
 
-        <p>Take a mid-size luxury brokerage. Fifteen active agents, average commission per transaction around $12,000. Their collective listings generate 300 form starts per month across their websites and listing detail pages.</p>
+        <p>Take a mid-size luxury brokerage. Fifteen active agents. We are using $12,000 per transaction here, which is roughly what reaches an individual agent after the brokerage split, not the gross commission on the deal. The gross on one side of a mid-seven-figure sale is several times that. Put your own split in if you want the brokerage-level number. Their collective listings generate 300 form starts per month across their websites and listing detail pages.</p>
 
         <p>Zuko Analytics&apos; 2025 benchmark, built on 93 million form sessions, puts the Property sector at a 65% abandonment rate, the worst of any sector it measures. At 65%, <strong>195 of those form starts never become submitted inquiries</strong>. They evaporate before the brokerage ever knows they existed.</p>
 
