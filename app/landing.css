@@ -1280,7 +1280,7 @@
 .nav-hamburger { display: none; background: none; border: none; cursor: pointer; padding: 8px; flex-direction: column; gap: 5px; }
 .nav-mobile-menu { display: none; }
 
-@media (max-width: 768px) {
+@media (max-width: 1159px) {
   .nav-hamburger { display: flex; }
   .nav-mobile-menu {
     display: flex;
@@ -1573,7 +1573,7 @@
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 1159px) {
   .nav-hamburger {
     display: flex !important;
   }
@@ -1634,7 +1634,7 @@
   to { width: 100%; left: 0; }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 1159px) {
   .nav-desktop {
     display: none !important;
   }

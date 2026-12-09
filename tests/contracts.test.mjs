@@ -596,13 +596,53 @@ test('no small text sits in the unreadable grey band', () => {
 // four of them broke onto two lines and the row went ragged. The
 // hamburger does not take over until 900, which left every width from
 // 901 to about 1240 showing a broken nav and nobody had measured it.
+// The first version of this test asserted that three magic media-query
+// strings existed. That is not the contract, and it passed happily while
+// the nav was visibly broken at 1280.
+//
+// Two real invariants, both of which were violated:
+//
+// 1. The desktop row needs 1208px (1051 of links, a 117px wordmark and a
+//    40px gap). Against the base 6rem padding that is a 1400px viewport,
+//    so the tightened band has to reach at least that high. It stopped at
+//    1240, leaving 1241 to 1399 broken, 1280 among them.
+//
+// 2. The band floor and the hamburger breakpoint have to meet. The bands
+//    started at 901 while the hamburger only took over at 768, so 769 to
+//    900 got the desktop nav at full padding: three-line links, a 124px
+//    nav bar and the wordmark touching About Us. A gap between these two
+//    numbers is always a broken band, whichever way it opens.
 test('the desktop nav fits at laptop widths', () => {
-  const css = readFileSync(new URL('../app/globals.css', import.meta.url), 'utf8')
-  for (const q of ['max-width: 1240px', 'max-width: 1040px', 'max-width: 960px']) {
-    assert.ok(css.includes(`@media (${q}) and (min-width: 901px)`),
-      `the ${q} step that keeps the nav on one line is gone`)
-  }
-  assert.match(css, /body \.nav-desktop \.nav-link \{ white-space: nowrap; \}/,
+  const globals = readFileSync(new URL('../app/globals.css', import.meta.url), 'utf8')
+  const landing = readFileSync(new URL('../app/landing.css', import.meta.url), 'utf8')
+
+  const bands = [...globals.matchAll(
+    /@media \(max-width: (\d+)px\) and \(min-width: (\d+)px\) \{[\s\S]{0,400}?\.nav-desktop/g,
+  )].map(m => ({ max: +m[1], min: +m[2] }))
+
+  assert.ok(bands.length, 'the nav spacing bands are gone entirely')
+
+  const top = Math.max(...bands.map(b => b.max))
+  assert.ok(top >= 1400,
+    `the nav needs 1208px of row, which is a 1400px viewport at the base ` +
+    `padding, but the tightened band stops at ${top}px. Every width from ` +
+    `${top + 1} to 1399 renders the nav with wrapped links.`)
+
+  const floor = Math.min(...bands.map(b => b.min))
+
+  // The width at or below which .nav-desktop is hidden and the hamburger shows.
+  const hide = [...landing.matchAll(
+    /@media \(max-width: (\d+)px\) \{\s*\.nav-desktop \{\s*display: none/g,
+  )].map(m => +m[1])
+  assert.ok(hide.length, 'nothing hides the desktop nav for the hamburger any more')
+  const hamburger = Math.max(...hide)
+
+  assert.strictEqual(floor, hamburger + 1,
+    `the desktop nav bands start at ${floor}px but the hamburger only takes ` +
+    `over at ${hamburger}px. Widths ${hamburger + 1} to ${floor - 1} fall ` +
+    `through both and render the desktop nav at full padding.`)
+
+  assert.match(globals, /body \.nav-desktop \.nav-link \{ white-space: nowrap; \}/,
     'without nowrap a nav link can break onto two lines again')
 })
 

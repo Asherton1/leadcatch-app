@@ -273,7 +273,7 @@ footer a:hover {
 }
 
 /* Mobile nav animation overrides */
-@media (max-width: 768px) {
+@media (max-width: 1159px) {
   /* The height of the bar itself. The open menu starts directly below
      it, so the two have to agree on one number. */
   :root { --nav-h: 73px; }
@@ -1084,32 +1084,49 @@ body .footer-trust-item { color: #8f8f97; }
 /* ------------------------------------------------------------------
    LAPTOP WIDTHS: the desktop nav did not fit and nobody had measured.
 
-   Measured on the live page at 1024: the items need 1111px against
-   1024 available. Flex had nowhere to put the overflow, so About Us,
-   Why Us, How It Works and Live Demo each broke onto two lines and
-   the row went ragged. The hamburger does not take over until 900,
-   so every width from 901 to about 1240 was showing a broken nav.
+   Measured on the live page at 1280, the width this was first capped
+   just below: .nav-desktop needs 1051px at its natural width, the logo
+   takes 117px, and a readable gap between them is 40px. That is 1208px.
+   At the base 6rem padding the nav only has 1088px at 1280, so flex
+   shrank the row, About Us / Why Us / How It Works / Live Demo each
+   broke onto two lines, and the wordmark ended up touching About Us
+   with zero gap.
 
-   The fix is space, not fewer links: the gap is 1.75rem, which is
-   generous for ten items. Three steps down, each measured against
-   what the row actually needs (649px of text plus the logo and the
-   nav's own padding), and nowrap so a link can never break again.
+   1208px against 6rem padding means the base nav needs a 1400px
+   viewport. The first pass measured 1024 only and stopped the band at
+   1240, which left every width from 1241 to 1399 broken, including
+   1280. The band now runs to 1440 so the handoff back to the base
+   padding has real slack rather than one pixel of it.
+
+   Measured per width on /for-luxury-real-estate, which is the widest
+   nav on the site: its Start free trial button is 14px/600 where the
+   home page sets 13px/700, so its row is 16px wider and it breaks
+   first. Everything here is sized against that page, not the home page,
+   which looks fine at 1280 and hid this for a long time.
+
+   Below 1160 the row cannot be made to fit at any spacing: at 1150 the
+   gap to the wordmark is 11px and at 1140 it is 1px, with padding and
+   gap already at their tightest. So 1160 is the floor and the hamburger
+   takes over beneath it. The spacing steps used to start at 901 while
+   the hamburger only took over at 768, so 769 to 900 fell through both
+   and rendered the desktop nav at full 6rem padding, How It Works over
+   three lines and a 122px nav bar. The 1040 and 960 steps are gone
+   because nothing can reach them any more.
+
+   The fix is space, not fewer links. Three steps down, each measured
+   against what the row actually needs, and nowrap so a link can never
+   break again.
    ------------------------------------------------------------------ */
 
-@media (max-width: 1240px) and (min-width: 901px) {
+@media (max-width: 1440px) and (min-width: 1160px) {
   body .lc-nav { padding-left: 2rem; padding-right: 2rem; }
-  body .nav-desktop { gap: 1rem; }
+  body .nav-desktop { gap: 1.25rem; }
   body .nav-desktop > * { flex: 0 0 auto; }
   body .nav-desktop .nav-link { white-space: nowrap; }
 }
 
-@media (max-width: 1040px) and (min-width: 901px) {
-  body .nav-desktop { gap: 0.75rem; }
-}
-
-@media (max-width: 960px) and (min-width: 901px) {
-  body .lc-nav { padding-left: 1.5rem; padding-right: 1.5rem; }
-  body .nav-desktop { gap: 0.5rem; }
+@media (max-width: 1240px) and (min-width: 1160px) {
+  body .nav-desktop { gap: 1rem; }
 }
 
 /* ------------------------------------------------------------------
