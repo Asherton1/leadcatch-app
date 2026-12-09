@@ -60,7 +60,7 @@ export default function ForDental() {
               Dental Practices
             </p>
             <h1 className="hero-h1" style={{ fontSize: 'clamp(2rem, 4.5vw, 3rem)', fontWeight: 800, letterSpacing: '-0.03em', lineHeight: 1.1, marginBottom: '1.5rem', color: '#fff' }}>
-              When the patient calls and nobody answers, they call your competitor.
+              They started your appointment form. They never finished it.
             </h1>
             <p className="hero-sub" style={{ fontSize: '1.0625rem', color: '#a1a1aa', lineHeight: 1.7, marginBottom: '2rem' }}>
               The average practice takes 39 days to get a new patient into the chair. The top ten percent take 5.4 days. Every inquiry that waits is a patient your practice spent ad budget acquiring, then handed to the dental office down the street.
