@@ -39,10 +39,10 @@
     {
       "path": "/api/cron/response-guard",
       "runner": "external",
-      "schedule": "*/5 * * * *",
+      "schedule": "*/15 * * * *",
       "tz": "America/Chicago",
       "registered": true,
-      "why": "Escalates a hot lead nobody has marked contacted at 5, 15 and 30 minutes. Computes elapsed working minutes from guard_started_at, so a late run escalates correctly, just late."
+      "why": "Every 15 min, not every 5. Vercel Hobby allows 4h of Fluid Active CPU per rolling 30 days and 1h37m was already spent with no crons running at all, so 288 runs a day was the one job that could have blown it. At 15 min it is 96 a day. The 15 and 30 minute escalation tiers are unaffected; the 5 minute tier now fires at up to 15. Revisit if the CPU meter turns out to have headroom. Escalates a hot lead nobody has marked contacted at 5, 15 and 30 minutes. Computes elapsed working minutes from guard_started_at, so a late run escalates correctly, just late."
     },
     {
       "path": "/api/cron/follow-up-sequence",
