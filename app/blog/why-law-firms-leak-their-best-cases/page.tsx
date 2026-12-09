@@ -95,8 +95,9 @@ export default function Post() {
         </div>
       </div>
 
-      <div style={{ position: 'relative', width: '100%', height: '400px', borderRadius: '12px', overflow: 'hidden', margin: '0 0 2rem 0' }}>
-        <Image src="/blog-law-firms-intake.webp" alt="Why law firms leak their best cases at the intake form" fill style={{ objectFit: 'cover' }} />
+      <div className="blog-post-hero">
+        <Image src="/blog-law-firms-intake.webp" alt="Why law firms leak their best cases at the intake form" fill
+          sizes="(max-width: 768px) 100vw, 656px" style={{ objectFit: 'cover' }} />
       </div>
 
       <div className="blog-post-divider"><hr /></div>

@@ -81,8 +81,9 @@ export default function Post() {
         <p className="post-subtitle">The aesthetics inquiry that arrives at 9 PM on a Saturday is the most valuable you&apos;ll get, and the most likely to disappear before you ever see it.</p>
       </div>
 
-      <div style={{ position: 'relative', width: '100%', height: '400px', borderRadius: '12px', overflow: 'hidden', margin: '0 0 2rem 0' }}>
-        <Image src="/blog-medspa-after-hours.jpg" alt="Med spa treatment room at dusk" fill style={{ objectFit: 'cover' }} />
+      <div className="blog-post-hero">
+        <Image src="/blog-medspa-after-hours.jpg" alt="Med spa treatment room at dusk" fill
+          sizes="(max-width: 768px) 100vw, 656px" style={{ objectFit: 'cover' }} />
       </div>
 
       <div className="blog-post-divider"><hr /></div>

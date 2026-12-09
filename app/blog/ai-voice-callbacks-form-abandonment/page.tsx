@@ -81,8 +81,9 @@ export default function Post() {
         <p className="post-subtitle">Your leads are abandoning forms right now. By the time your team follows up, they have already booked with someone else. What if you could call them back in 60 seconds, automatically?</p>
       </div>
 
-      <div style={{ position: 'relative', width: '100%', height: '400px', borderRadius: '12px', overflow: 'hidden', margin: '0 0 2rem 0' }}>
-        <Image src="/blog-ai-voice-callbacks.webp" alt="AI voice callback: phone ringing on desk" fill style={{ objectFit: 'cover', objectPosition: 'center 60%' }} />
+      <div className="blog-post-hero">
+        <Image src="/blog-ai-voice-callbacks.webp" alt="AI voice callback: phone ringing on desk" fill
+          sizes="(max-width: 768px) 100vw, 656px" style={{ objectFit: 'cover', objectPosition: 'center 60%' }} />
       </div>
 
       <div className="blog-post-divider"><hr /></div>

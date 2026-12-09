@@ -75,8 +75,9 @@ export default function Post() {
         <p className="post-subtitle">Almost every ad account reports cost per lead. Almost none report cost per client. For a business where one customer is worth thousands, those two numbers routinely point in opposite directions, and the reporting makes the wrong one look like success.</p>
       </div>
 
-      <div style={{ position: 'relative', width: '100%', height: '400px', borderRadius: '12px', overflow: 'hidden', margin: '0 0 2rem 0' }}>
-        <Image src="/blog-cheapest-leads.webp" alt="Cost per lead and cost per client point in opposite directions" fill style={{ objectFit: 'cover' }} />
+      <div className="blog-post-hero">
+        <Image src="/blog-cheapest-leads.webp" alt="Cost per lead and cost per client point in opposite directions" fill
+          sizes="(max-width: 768px) 100vw, 656px" style={{ objectFit: 'cover' }} />
       </div>
 
       <div className="blog-post-divider"><hr /></div>

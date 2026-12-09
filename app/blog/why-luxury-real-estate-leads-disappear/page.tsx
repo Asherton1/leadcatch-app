@@ -81,8 +81,9 @@ export default function Post() {
         <p className="post-subtitle">The buyer who spent three weeks researching your listing submitted an inquiry at 8 PM on a Sunday. By Monday morning, they were already touring with someone else.</p>
       </div>
 
-      <div style={{ position: 'relative', width: '100%', height: '400px', borderRadius: '12px', overflow: 'hidden', margin: '0 0 2rem 0' }}>
-        <Image src="/blog-luxury-real-estate.webp" alt="Luxury real estate property at dusk" fill style={{ objectFit: 'cover' }} />
+      <div className="blog-post-hero">
+        <Image src="/blog-luxury-real-estate.webp" alt="Luxury real estate property at dusk" fill
+          sizes="(max-width: 768px) 100vw, 656px" style={{ objectFit: 'cover' }} />
       </div>
 
       <div className="blog-post-divider"><hr /></div>

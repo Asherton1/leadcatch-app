@@ -81,8 +81,9 @@ export default function Post() {
         <p className="post-subtitle">The buyer researched your tower for six months, walked through three comparable projects, submitted a reservation form at 9:47 PM on a Sunday, and never heard back before Monday morning&apos;s meeting with your competitor down the street.</p>
       </div>
 
-      <div style={{ position: 'relative', width: '100%', height: '400px', borderRadius: '12px', overflow: 'hidden', margin: '0 0 2rem 0' }}>
-        <Image src="/blog-preconstruction-condos.webp" alt="Pre-construction luxury condominium tower at dusk" fill style={{ objectFit: 'cover' }} />
+      <div className="blog-post-hero">
+        <Image src="/blog-preconstruction-condos.webp" alt="Pre-construction luxury condominium tower at dusk" fill
+          sizes="(max-width: 768px) 100vw, 656px" style={{ objectFit: 'cover' }} />
       </div>
 
       <div className="blog-post-divider"><hr /></div>

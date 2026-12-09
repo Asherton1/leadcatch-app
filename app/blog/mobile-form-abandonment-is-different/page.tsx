@@ -81,8 +81,9 @@ export default function Post() {
         <p className="post-subtitle">Mobile drives the majority of inbound inquiries for most service businesses. The form recovery tools they use were built for desktop browsers and miss how mobile users actually leave.</p>
       </div>
 
-      <div style={{ position: 'relative', width: '100%', height: '400px', borderRadius: '12px', overflow: 'hidden', margin: '0 0 2rem 0' }}>
-        <Image src="/blog-mobile-abandonment.webp" alt="Mobile form abandonment is different" fill style={{ objectFit: 'cover' }} />
+      <div className="blog-post-hero">
+        <Image src="/blog-mobile-abandonment.webp" alt="Mobile form abandonment is different" fill
+          sizes="(max-width: 768px) 100vw, 656px" style={{ objectFit: 'cover' }} />
       </div>
 
       <div className="blog-post-divider"><hr /></div>

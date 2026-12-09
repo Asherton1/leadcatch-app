@@ -77,8 +77,9 @@ export default function Post() {
         <p className="post-subtitle">Form-abandonment recovery and keystroke logging can look identical in a demo. They are not the same thing, and the difference is where your legal exposure lives. Here are four questions that get a straight answer from any vendor.</p>
       </div>
 
-      <div style={{ position: 'relative', width: '100%', height: '400px', borderRadius: '12px', overflow: 'hidden', margin: '0 0 2rem 0' }}>
-        <Image src="/blog-lead-recovery-keylogger.webp" alt="How to tell honest form-abandonment recovery from keystroke logging" fill style={{ objectFit: 'cover' }} />
+      <div className="blog-post-hero">
+        <Image src="/blog-lead-recovery-keylogger.webp" alt="How to tell honest form-abandonment recovery from keystroke logging" fill
+          sizes="(max-width: 768px) 100vw, 656px" style={{ objectFit: 'cover' }} />
       </div>
 
       <div className="blog-post-divider"><hr /></div>

@@ -81,8 +81,9 @@ export default function Post() {
         <p className="post-subtitle">Most form abandonment tools were built before the laws caught up. Here is what changed in 2025, what it means for your business, and how ReCapture handles compliance differently from the competitors who pretend the problem does not exist.</p>
       </div>
 
-      <div style={{ position: 'relative', width: '100%', height: '400px', borderRadius: '12px', overflow: 'hidden', margin: '0 0 2rem 0' }}>
-        <Image src="/blog-compliance-problem.webp" alt="Compliance and legal infrastructure for form abandonment recovery" fill style={{ objectFit: 'cover' }} />
+      <div className="blog-post-hero">
+        <Image src="/blog-compliance-problem.webp" alt="Compliance and legal infrastructure for form abandonment recovery" fill
+          sizes="(max-width: 768px) 100vw, 656px" style={{ objectFit: 'cover' }} />
       </div>
 
       <div className="blog-post-divider"><hr /></div>

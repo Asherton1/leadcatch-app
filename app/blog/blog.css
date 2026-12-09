@@ -1378,3 +1378,32 @@
   .blog-lead, .blog-chip, .blog-row-title, .blog-row-thumb img,
   .blog-lead-cta::after { transition: none; }
 }
+
+/* Post hero image.
+   This was an inline-styled div at width:100% sitting as a direct child
+   of .blog-post-page, so it spanned the entire viewport while the
+   headline and body sat in a 720px column. Nobody noticed for twenty
+   posts because every hero was a dark abstract image that read as
+   background. Put a photograph in it and it is a full-bleed billboard
+   that has nothing to do with the article's measure.
+   656px is the text column: 720px max-width less its 2rem of padding
+   on each side, so the image lines up with the headline exactly. */
+.blog-post-page .blog-post-hero {
+  position: relative;
+  width: calc(100% - 4rem);
+  max-width: 656px;
+  height: 400px;
+  margin: 0 auto 2rem;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #111;
+}
+
+@media (max-width: 768px) {
+  .blog-post-page .blog-post-hero {
+    /* matches the 1.5rem the body copy drops to at this width */
+    width: calc(100% - 3rem);
+    height: 220px;
+    margin-bottom: 1.5rem;
+  }
+}

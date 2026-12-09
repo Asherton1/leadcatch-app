@@ -69,8 +69,9 @@ export default function Post() {
         <p className="post-subtitle">Meta and Google only find out that someone wanted what you sell when that person presses submit. Everyone who started your form and walked away is invisible to them. That gap is not a reporting problem: it is a training-data problem, and it compounds every day your campaigns keep running.</p>
       </div>
 
-      <div style={{ position: 'relative', width: '100%', height: '400px', borderRadius: '12px', overflow: 'hidden', margin: '0 0 2rem 0' }}>
-        <Image src="/blog-ad-platforms-fraction.webp" alt="Aerial view of a housing development at dusk with only a few lights on" fill style={{ objectFit: 'cover' }} />
+      <div className="blog-post-hero">
+        <Image src="/blog-ad-platforms-fraction.webp" alt="Aerial view of a housing development at dusk with only a few lights on" fill
+          sizes="(max-width: 768px) 100vw, 656px" style={{ objectFit: 'cover' }} />
       </div>
 
       <div className="blog-post-divider"><hr /></div>

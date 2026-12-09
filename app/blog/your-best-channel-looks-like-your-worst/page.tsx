@@ -65,8 +65,9 @@ export default function Post() {
         <p className="post-subtitle">Every attribution report you have ever read counts submissions. That sounds neutral until you notice what it does to channels that attract careful, expensive, slow-moving buyers: the ones who think before they type, and often stop halfway.</p>
       </div>
 
-      <div style={{ position: 'relative', width: '100%', height: '400px', borderRadius: '12px', overflow: 'hidden', margin: '0 0 2rem 0' }}>
-        <Image src="/blog-best-channel.webp" alt="A crowd in near darkness, only a few faces catching the light" fill style={{ objectFit: 'cover' }} />
+      <div className="blog-post-hero">
+        <Image src="/blog-best-channel.webp" alt="A crowd in near darkness, only a few faces catching the light" fill
+          sizes="(max-width: 768px) 100vw, 656px" style={{ objectFit: 'cover' }} />
       </div>
 
       <div className="blog-post-divider"><hr /></div>

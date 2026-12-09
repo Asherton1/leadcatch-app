@@ -81,8 +81,9 @@ export default function Post() {
         <p className="post-subtitle">Every multi-location operator knows how many leads come in. Almost none have a number for how many never show up.</p>
       </div>
 
-      <div style={{ position: 'relative', width: '100%', height: '400px', borderRadius: '12px', overflow: 'hidden', margin: '0 0 2rem 0' }}>
-        <Image src="/blog-form-abandonment-at-scale.jpg" alt="Form abandonment at scale visualization" fill style={{ objectFit: 'cover' }} />
+      <div className="blog-post-hero">
+        <Image src="/blog-form-abandonment-at-scale.jpg" alt="Form abandonment at scale visualization" fill
+          sizes="(max-width: 768px) 100vw, 656px" style={{ objectFit: 'cover' }} />
       </div>
 
       <div className="blog-post-divider"><hr /></div>

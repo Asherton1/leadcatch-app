@@ -82,8 +82,9 @@ export default function Post() {
         <p className="post-subtitle">You&apos;re measuring traffic in and submissions out. But nobody is measuring what happens in between, and that&apos;s where the money is.</p>
       </div>
 
-      <div style={{ position: 'relative', width: '100%', height: '400px', borderRadius: '12px', overflow: 'hidden', margin: '0 0 2rem 0' }}>
-        <Image src="/blog-ga-lying.webp" alt="Broken analytics dashboard" fill style={{ objectFit: 'cover' }} />
+      <div className="blog-post-hero">
+        <Image src="/blog-ga-lying.webp" alt="Broken analytics dashboard" fill
+          sizes="(max-width: 768px) 100vw, 656px" style={{ objectFit: 'cover' }} />
       </div>
 
       <div className="blog-post-divider"><hr /></div>

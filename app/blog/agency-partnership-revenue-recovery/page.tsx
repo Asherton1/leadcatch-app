@@ -81,8 +81,9 @@ export default function Post() {
         <p className="post-subtitle">There is a quiet shift happening at the top of the boutique agency market. The shops that used to compete on creative are now competing on measurable revenue outcomes their clients can attribute directly to the partnership, and form-abandonment recovery is the layer making it possible.</p>
       </div>
 
-      <div style={{ position: 'relative', width: '100%', height: '400px', borderRadius: '12px', overflow: 'hidden', margin: '0 0 2rem 0' }}>
-        <Image src="/blog-agency-partnership.webp" alt="Marketing agency partnership revenue recovery" fill style={{ objectFit: 'cover' }} />
+      <div className="blog-post-hero">
+        <Image src="/blog-agency-partnership.webp" alt="Marketing agency partnership revenue recovery" fill
+          sizes="(max-width: 768px) 100vw, 656px" style={{ objectFit: 'cover' }} />
       </div>
 
       <div className="blog-post-divider"><hr /></div>

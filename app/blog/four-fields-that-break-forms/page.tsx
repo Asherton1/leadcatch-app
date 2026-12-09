@@ -73,8 +73,9 @@ export default function Post() {
         <p className="post-subtitle">Most contact forms are not badly designed. They have one field on them that behaves differently than the person building it expects, usually on a phone, and it costs more than anything else on the page.</p>
       </div>
 
-      <div style={{ position: 'relative', width: '100%', height: '400px', borderRadius: '12px', overflow: 'hidden', margin: '0 0 2rem 0' }}>
-        <Image src="/blog-four-fields.webp" alt="A hand holding a phone in near darkness, thumb paused over the screen" fill style={{ objectFit: 'cover' }} />
+      <div className="blog-post-hero">
+        <Image src="/blog-four-fields.webp" alt="A hand holding a phone in near darkness, thumb paused over the screen" fill
+          sizes="(max-width: 768px) 100vw, 656px" style={{ objectFit: 'cover' }} />
       </div>
 
       <div className="blog-post-divider"><hr /></div>
