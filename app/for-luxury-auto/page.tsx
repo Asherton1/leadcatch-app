@@ -98,7 +98,7 @@ export default function ForLuxuryAuto() {
               On Strolid's table the lead-to-appointment rate runs 35% at one minute, 28% at five, 18% at ten, 12% at thirty, 7% at an hour and 2% after a day. Most of the damage is done inside the first ten minutes. You will see a 21x figure quoted for this same gap. It comes from a 2007 study in other industries, it measures qualifying rather than appointments, and Strolid's own table puts the five-to-thirty gap nearer 2.3x. We would rather hand you the smaller number we can show you than the larger one we cannot.
             </p>
             <p>
-              Combine that with a Pied Piper 2026 study finding that only 51% of dealers deliver a 'perfect response' within 15 minutes, and you have an industry-wide opportunity for any dealer willing to respond first.
+              Pied Piper's 2026 Internet Lead Effectiveness study submitted real inquiries to 3,290 dealership websites and tracked what came back over the following 24 hours. Only 51% of dealers managed what it calls a perfect response, meaning they answered the question quickly and across the paths a customer might actually use: email, text and phone. That is double the rate of five years ago, and it still leaves half the industry losing to whoever answers properly.
             </p>
           </div>
         </section>
@@ -139,7 +139,7 @@ export default function ForLuxuryAuto() {
                 For a dealership generating 200 monthly form starts, an 8-22% recovery rate via 5-minute callback translates to <strong style={{ color: '#fff' }}>16-44 additional phone-quality leads per month</strong>. At a 14% close rate and average deal value, that's 2-6 additional vehicle sales monthly from leads you already had.
               </p>
               <p style={{ fontSize: '0.75rem', color: '#85858d', marginTop: '1.5rem', fontStyle: 'italic' }}>
-                Sources: Strolid, lead response time benchmarks, 2.3M automotive leads across 847 dealerships, 2022 to 2024; Urban Science close rates by lead type, compiled by Demand Local; Google Ads cost per lead for vehicle sales campaigns, compiled by Demand Local.
+                Sources: Pied Piper PSI 2026 Internet Lead Effectiveness Auto Industry Study, 3,290 dealership websites, fifteenth annual, published February 2026; Strolid, lead response time benchmarks, 2.3M automotive leads across 847 dealerships, 2022 to 2024; Urban Science close rates by lead type, compiled by Demand Local; Google Ads cost per lead for vehicle sales campaigns, compiled by Demand Local.
               </p>
             </div>
           </div>
