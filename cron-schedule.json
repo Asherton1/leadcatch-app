@@ -17,10 +17,11 @@
     "Central time, not UTC, so they hold their local hour across DST rather",
     "than drifting an hour every spring. The vercel runner is UTC.",
     "",
-    "Registered and verified at cron-job.org on 2026-12-09:",
-    "  response-guard  enabled, test run 200 OK",
-    "  weekly-report   enabled, first run Monday 2026-12-14 08:00 Central",
-    "The other five external jobs below are still declared only."
+    "All six external jobs are registered and enabled at cron-job.org as of",
+    "2026-12-09. Response Guard is the only one with run history so far:",
+    "it failed 401 at 15:50 and succeeded at 15:55 once the rotated secret",
+    "went live. monday-outreach is deliberately NOT registered: it emails a",
+    "named prospect and stays manual until Ash says otherwise."
   ],
   "jobs": [
     {
@@ -47,18 +48,24 @@
       "path": "/api/cron/follow-up-sequence",
       "runner": "external",
       "schedule": "0 * * * *",
+      "tz": "America/Chicago",
+      "registered": true,
       "why": "Steps each lead through its follow-up sequence"
     },
     {
       "path": "/api/cron/trial-reminders",
       "runner": "external",
-      "schedule": "0 15 * * *",
+      "schedule": "0 9 * * *",
+      "tz": "America/Chicago",
+      "registered": true,
       "why": "Nudges trials before they lapse. 9am Central."
     },
     {
       "path": "/api/cron/install-nudge",
       "runner": "external",
-      "schedule": "0 16 * * *",
+      "schedule": "0 10 * * *",
+      "tz": "America/Chicago",
+      "registered": true,
       "why": "Chases accounts that signed up and never installed the snippet. 10am Central."
     },
     {
@@ -73,13 +80,16 @@
       "path": "/api/cron/monday-outreach",
       "runner": "external",
       "schedule": "0 14 * * 1",
-      "why": "Ash's Monday prospecting. Monday 8am Central."
+      "registered": false,
+      "why": "Ash's Monday prospecting. Monday 8am Central. NOT registered on purpose: it emails a named prospect, so it stays manual."
     },
     {
       "path": "/api/admin/install-audit",
       "runner": "external",
-      "schedule": "0 13 * * *",
-      "why": "Checks every install and speaks up only when one is broken. Add ?alert=1. 7am Central.",
+      "schedule": "0 7 * * *",
+      "tz": "America/Chicago",
+      "registered": true,
+      "why": "Checks every install and speaks up only when one is broken. Registered with ?alert=1. 7am Central.",
       "notAJob": true
     }
   ]
