@@ -109,7 +109,7 @@ export default function Post() {
 
         <p>The industry benchmarks on response time are damning regardless of price tier, but the gap between what luxury buyers expect and what brokerages deliver is particularly acute.</p>
 
-        <p>In Harvard Business Review&apos;s audit of 2,241 US companies, the average first response to an online lead took 42 hours and 23 percent never responded at all. In a 2024 study by Roof AI of the top 74 brokerages in the US, 41% did not respond to an online inquiry at all within three days, and only 9% responded within the crucial 5-minute window.</p> 
+        <p>In Harvard Business Review&apos;s audit of 2,241 US companies, the average first response to an online lead took 42 hours and 23 percent never responded at all. Roof AI ran a secret shopper test against the 74 largest US brokerages and reported that 41% never replied at all, about half replied inside three days, and 9% replied inside five minutes. That one is a vendor testing its own market rather than independent research, and it does not say when it was run, so take it as directional.</p> 
 
         <p>A buyer who has spent three weeks researching a $4 million listing does not wait 15 hours. They have already identified three comparable properties. When your response arrives the next morning, they are on a showing with the agent who called them back at 8:23 PM.</p>
 
@@ -119,7 +119,7 @@ export default function Post() {
 
         <p>The timing of luxury buyer inquiries compounds the response-time problem in a specific way.</p>
 
-        <p>62% of real estate inquiries are submitted outside traditional business hours (evenings between 6 and 9 PM and weekends are the peak inquiry windows) meaning a manual-only response system misses the majority of leads by structural design, not agent negligence.</p> 
+        <p>Evenings and weekends are when buyers do their research, and they are also the hours with the thinnest staffing. We have not found a published figure for how much inquiry volume lands outside business hours in this category that we are willing to stand behind, so we are not going to invent one. The structural point survives without it: a manual-only response system is unstaffed for most of the week by design, not by agent negligence.</p> 
 
         <p>The luxury buyer researching a $3.5 million listing is not doing it at 2 PM on a Tuesday. They are doing it Sunday evening, after dinner, when the house is quiet and they have time to focus. They pull up the listing, they read the detail, they start the inquiry form, and they hit submit at 8:47 PM.</p>
 
@@ -143,9 +143,9 @@ export default function Post() {
 
         <p>Take a mid-size luxury brokerage. Fifteen active agents, average commission per transaction around $12,000. Their collective listings generate 300 form starts per month across their websites and listing detail pages.</p>
 
-        <p>At a 62% abandonment rate (consistent with industry data on high-ticket service forms) <strong>186 of those form starts never become submitted inquiries</strong>. They evaporate before the brokerage ever knows they existed.</p>
+        <p>Zuko Analytics&apos; 2025 benchmark, built on 93 million form sessions, puts the Property sector at a 65% abandonment rate, the worst of any sector it measures. At 65%, <strong>195 of those form starts never become submitted inquiries</strong>. They evaporate before the brokerage ever knows they existed.</p>
 
-        <p>At an 8% recovery rate, which is a figure to test rather than one we can promise, that is 15 recovered leads per month. At $12,000 average commission value and a 20% lead-to-close rate, the annualized recovery opportunity is roughly <strong>$432,000 in commissions</strong> sitting in a blind spot.</p>
+        <p>At an 8% recovery rate, which is a figure to test rather than one we can promise, that is 16 recovered leads per month. At $12,000 average commission value and a 20% lead-to-close rate, the annualized recovery opportunity is roughly <strong>$460,000 in commissions</strong> sitting in a blind spot.</p>
 
         <p>That number does not include the submitted-but-slow-responded leads that went to a competitor. It is only the leads that disappeared before the inquiry was ever logged.</p>
 
@@ -157,7 +157,7 @@ export default function Post() {
 
         <p>The buyer who abandoned your inquiry form at 8:47 PM on Sunday gets a warm, personalized response at 8:48 PM. Before they open a competitor&apos;s listing page. Before they decide the brokerage was not responsive enough to earn their business.</p>
 
-        <p>AI-assisted response systems report 40% or more improvement in lead capture rates, according to Inman and Real Trends 2025 data.  In luxury real estate, where a single recovered lead is worth $12,000 or more, a 40% lift in capture rate is not a marginal improvement. It is a material change to quarterly revenue.</p>
+        <p>You will see a 40% lift in lead capture attributed to automated response systems. We cannot trace that number to anything we are willing to stand behind, so we are not going to repeat it as though we can. The narrower claim is the one that holds: a recovered inquiry in luxury real estate is worth $12,000 or more in commission, so the recovery rate does not have to be impressive for the arithmetic to work.</p>
 
         <h2>The Bottom Line</h2>
 

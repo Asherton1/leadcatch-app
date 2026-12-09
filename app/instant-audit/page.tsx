@@ -193,7 +193,7 @@ export default function InstantAuditPage() {
                   </div>
                   <div className="ia-preview-stat">
                     <p className="ia-preview-stat-label">Abandonment</p>
-                    <p className="ia-preview-stat-value ia-preview-red">62%</p>
+                    <p className="ia-preview-stat-value ia-preview-red">56%</p>
                   </div>
                 </div>
                 <div className="ia-preview-reveal">

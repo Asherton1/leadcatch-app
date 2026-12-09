@@ -115,9 +115,9 @@ export default function Post() {
 
         <p>Take a regional dental group. 10 locations. Each location&apos;s website averages 400 form starts per month. Total: 4,000 form starts.</p>
 
-        <p>At a 62% abandonment rate, <strong>2,480 of those people never submit</strong>. They typed their name. They picked a procedure interest. They bounced before submitting.</p>
+        <p>Zuko Analytics&apos; 2025 benchmark, built on 93 million form sessions, puts the healthcare sector at a 56% abandonment rate. At 56%, <strong>2,240 of those people never submit</strong>. They typed their name. They picked a procedure interest. They bounced before submitting.</p>
 
-        <p>The conservative first-year value of a new dental patient is roughly $1,900. Pick a recovery rate you believe. At 8%, that is 198 patients per month at $1,900 each. We have no basis for telling you what your rate would be, because it depends far more on how fast your front desk follows up than on the software. <strong>$377,000 in annual revenue</strong>, sitting in a blind spot.</p>
+        <p>The conservative first-year value of a new dental patient is roughly $1,900. Pick a recovery rate you believe. At 8%, that is 179 patients per month, or about <strong>$340,000 a month</strong> in first-year patient value across the ten locations. That works out to roughly $34,000 per location. We have no basis for telling you what your rate would be, because it depends far more on how fast your front desk follows up than on the software.</p>
 
         <p>At 10 locations, you can still feel each office individually. The Cleveland office manager could probably name patients she remembers calling. You haven&apos;t yet built the systems where this revenue disappears into corporate-level abstraction. You can see what&apos;s missing if you go looking.</p>
 
@@ -127,9 +127,9 @@ export default function Post() {
 
         <p>Now scale to 100 locations. A mid-market DSO. A fast-growing med spa chain.</p>
 
-        <p>100 locations, 400 form starts each, 62% abandonment = <strong>24,800 lost form starts per month</strong>.</p>
+        <p>100 locations, 400 form starts each, 56% abandonment = <strong>22,400 lost form starts per month</strong>.</p>
 
-        <p>At $1,900 per recovered dental patient, at an 8% recovery rate, the annualised opportunity would be north of <strong>$4.5 million</strong>. For an aesthetic chain at $2,800 average client value across the first visit and retention tail, the number gets closer to <strong>$6.6 million</strong>.</p>
+        <p>At an 8% recovery rate that is 1,792 recovered patients a month. At $1,900 in first-year value, about <strong>$3.4 million a month</strong>, which is still roughly $34,000 per location. For an aesthetic chain at $2,800 average client value across the first visit and retention tail, nearer <strong>$5.0 million a month</strong>. We are giving you the monthly figure because the annual version stops sounding real, and per location is the only version you can check against your own books.</p>
 
         <p>But the more important shift at 100 locations isn&apos;t financial. It&apos;s operational.</p>
 

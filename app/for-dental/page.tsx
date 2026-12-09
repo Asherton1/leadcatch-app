@@ -10,12 +10,12 @@ import '../landing.css'
 
 export const metadata = {
   title: 'Form Abandonment Recovery for Dental Practices | ReCapture',
-  description: '32% of dental practice phone calls go unanswered and the average appointment confirmation rate is just 44%. ReCapture captures every visitor who started typing on your appointment form and recovers them in under five minutes.',
+  description: 'The average dental practice takes 39 days to get a new patient into the chair. The top ten percent take 5.4 days. ReCapture captures every visitor who started typing on your appointment form and recovers them in under five minutes.',
   keywords: 'form abandonment dental, dental practice lead recovery, dental lead generation, patient intake form tracking',
   alternates: { canonical: '/for-dental' },
   openGraph: {
     title: 'Form Abandonment Recovery for Dental Practices | ReCapture',
-    description: '32% of dental practice phone calls go unanswered. ReCapture captures every visitor who started typing on your appointment form and recovers them in under five minutes.',
+    description: 'The average dental practice takes 39 days to seat a new patient. The top ten percent take 5.4 days. ReCapture captures every visitor who started typing on your appointment form and recovers them in under five minutes.',
     url: 'https://www.userecapture.com/for-dental',
     siteName: 'ReCapture',
     type: 'website',
@@ -29,7 +29,7 @@ export const metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Form Abandonment Recovery for Dental Practices | ReCapture',
-    description: '32% of dental phone calls go unanswered. ReCapture recovers them in under five minutes.',
+    description: '39 days to seat a new patient, against 5.4 days for the top ten percent. ReCapture recovers inquiries in under five minutes.',
     images: ['https://www.userecapture.com/api/og?title=Form%20Recovery%20for%20Dental%20Practices&eyebrow=For%20Dental'],
   },
 }
@@ -63,7 +63,7 @@ export default function ForDental() {
               When the patient calls and nobody answers, they call your competitor.
             </h1>
             <p className="hero-sub" style={{ fontSize: '1.0625rem', color: '#a1a1aa', lineHeight: 1.7, marginBottom: '2rem' }}>
-              32% of dental practice calls go to voicemail or hang up. The average appointment confirmation rate is just 44%. Every unanswered inquiry is a patient your practice spent ad budget acquiring, then handed to the dental office down the street.
+              The average practice takes 39 days to get a new patient into the chair. The top ten percent take 5.4 days. Every inquiry that waits is a patient your practice spent ad budget acquiring, then handed to the dental office down the street.
             </p>
             <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
               <Link href="/signup?plan=pro" style={{ display: 'inline-block', background: '#ff6b35', color: '#0a0a0a', fontWeight: 700, padding: '0.875rem 1.75rem', borderRadius: '8px', textDecoration: 'none', fontSize: '0.95rem' }}>
@@ -102,7 +102,7 @@ export default function ForDental() {
               You spent thousands on Google Ads driving prospective patients to your appointment request page. Some of them filled out the form. Most of them did not.
             </p>
             <p>
-              According to Henry Schein One's 2024 Industry Report, the average dental practice has a 44% appointment confirmation rate, meaning more than half of opportunities never reach the chair. Add to that the 32% of calls that go unanswered (Arini AI 2025), and the picture becomes clear: most dental practices are losing patients before the front desk ever sees them.
+              Henry Schein One's 2024 benchmark report puts the average new patient lead time at 39 days. For the top ten percent of practices it is 5.4 days. The same report has the average practice confirming 44% of its appointments against 87% for the top ten percent, and cancelling 12% against 1%. None of that spread is clinical. It is how fast a practice answers, and it starts at the first inquiry.
             </p>
             <p>
               Your CRM never registered them. Your reports never showed them. Your practice spent the marketing dollars to bring them to your site, and the only people equipped to bring them back never knew they existed.
@@ -125,28 +125,28 @@ export default function ForDental() {
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.5fr', gap: '4rem', alignItems: 'center' }} className="math-grid">
             <div>
               <div style={{ fontSize: 'clamp(4rem, 10vw, 7rem)', fontWeight: 800, color: '#ff6b35', letterSpacing: '-0.04em', lineHeight: 0.9, marginBottom: '1rem' }}>
-                32%
+                39 days
               </div>
               <div style={{ fontSize: '0.85rem', color: '#91919a', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 600 }}>
-                Of dental calls unanswered (Arini, 2025)
+                Avg new patient lead time (Henry Schein One, 2024)
               </div>
               <div style={{ height: '1px', background: '#1a1a1a', margin: '2rem 0' }} />
               <div style={{ fontSize: 'clamp(2.5rem, 5vw, 3.5rem)', fontWeight: 800, color: '#fff', letterSpacing: '-0.03em', lineHeight: 0.9, marginBottom: '0.75rem' }}>
-                44%
+                5.4 days
               </div>
               <div style={{ fontSize: '0.85rem', color: '#91919a', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 600 }}>
-                Avg appointment confirmation rate
+                Same metric, top 10% of practices
               </div>
             </div>
             <div style={{ color: '#a1a1aa', lineHeight: 1.8, fontSize: '1rem' }}>
               <p>
-                The average dental new patient lifetime value is approximately <strong style={{ color: '#fff' }}>$1,900</strong> across cleanings, restorative work, and cosmetic procedures (Henry Schein One, 2024). Pro plan ReCapture costs <strong style={{ color: '#fff' }}>$397/month</strong>. Three recovered patients across the year covers the entire annual subscription.
+                A commonly used planning figure for a new dental patient's first year is about <strong style={{ color: '#fff' }}>$1,900</strong> across hygiene, restorative and cosmetic work. We are not going to attach a source to it, because the number that matters is the one out of your own ledger. Pro plan ReCapture costs <strong style={{ color: '#fff' }}>$397/month</strong>. At $1,900, three recovered patients across the year covers the entire annual subscription.
               </p>
               <p>
                 Realistic recovery rates for tracked partial submissions sit between <strong style={{ color: '#fff' }}>8% and 22%</strong> depending on follow-up speed. For a practice generating 100 form starts per month, that's <strong style={{ color: '#fff' }}>8 to 22 additional patients monthly</strong>, patients who already showed buying intent and would otherwise be invisible.
               </p>
               <p style={{ fontSize: '0.75rem', color: '#85858d', marginTop: '1.5rem', fontStyle: 'italic' }}>
-                Sources: Henry Schein One 2024 Industry Report; Arini AI Receptionist 2025 dental call analytics.
+                Source: Henry Schein One, 2024 Dental Industry Benchmark Report (third annual, published July 2024), drawn from its Jarvis Analytics practice data.
               </p>
             </div>
           </div>

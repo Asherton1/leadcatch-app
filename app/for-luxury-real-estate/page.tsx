@@ -102,7 +102,7 @@ export default function ForLuxuryRealEstate() {
               NAR's 2025 Profile of Home Buyers and Sellers is blunt about it: 74% of buyers interviewed only one agent before choosing one. That number has been remarkably consistent for five straight years.
             </p>
             <p>
-              Harvard Business Review's audit of 2,241 US companies found the average first response to an online lead took 42 hours, only 37% replied within an hour, and 23% never replied at all. Firms that made contact inside the first hour were about seven times more likely to have a qualifying conversation. In a market where 62% of inquiries arrive outside business hours and decisions happen in days, not weeks, that gap is fatal.
+              Harvard Business Review's audit of 2,241 US companies found the average first response to an online lead took 42 hours, only 37% replied within an hour, and 23% never replied at all. Firms that made contact inside the first hour were about seven times more likely to have a qualifying conversation. In a market where decisions happen in days rather than weeks, and where the inquiry that matters often lands long after the office has emptied, that gap is fatal.
             </p>
             <p>
               For luxury real estate (where a single deal generates $30,000+ in commission) every abandoned form on your inquiry page is a transaction that walks down the street to whoever answered first.
@@ -140,13 +140,13 @@ export default function ForLuxuryRealEstate() {
             </div>
             <div style={{ color: '#a1a1aa', lineHeight: 1.8, fontSize: '1rem' }}>
               <p>
-                Industry data from NAR and Real Trends shows that internet leads convert at <strong style={{ color: '#fff' }}>2-3% from inquiry to closed transaction</strong>. Top producers with 5-minute response systems hit <strong style={{ color: '#fff' }}>5%+ conversion</strong>. The gap is response time.
+                We are not going to quote you an internet lead conversion rate. Every figure in circulation traces back to vendor blogs citing each other, and the only honest source for yours is your own CRM. What the research does support is the direction of travel: in the HBR audit, firms that made contact inside the first hour were about seven times more likely to reach a qualifying conversation.
               </p>
               <p>
                 For a luxury brokerage generating 100 monthly inquiry-form starters, even a 10% recovery rate translates to <strong style={{ color: '#fff' }}>10 additional buyer touchpoints per month</strong>. At a 5% close rate and a $1.5M average price point, that's roughly <strong style={{ color: '#fff' }}>$22,500 in additional monthly commission</strong> from leads that were already paying for clicks to your site.
               </p>
               <p style={{ fontSize: '0.75rem', color: '#85858d', marginTop: '1.5rem', fontStyle: 'italic' }}>
-                Sources: NAR 2025 Home Buyers and Sellers Generational Trends Report; Inman 2025 Real Estate Technology Survey; Real Trends 2025 internet lead conversion analysis.
+                Sources: NAR 2025 Profile of Home Buyers and Sellers, Exhibit 4-8; Harvard Business Review, The Short Life of Online Sales Leads (2011), an audit of 2,241 US companies.
               </p>
             </div>
           </div>
@@ -269,10 +269,10 @@ export default function ForLuxuryRealEstate() {
                 After-hours coverage
               </p>
               <h3 style={{ fontSize: '1.125rem', fontWeight: 700, color: '#fff', marginBottom: '0.875rem', letterSpacing: '-0.01em', lineHeight: 1.3 }}>
-                62% of luxury inquiries arrive after 6 PM.
+                Buyers research at night. Nobody is staffed at night.
               </h3>
               <p style={{ color: '#a1a1aa', fontSize: '0.9rem', lineHeight: 1.7, margin: 0 }}>
-                NAR data shows the majority of luxury inquiries arrive outside business hours, especially evenings and weekends. Marissa works 24/7 within your configured call hours and quiet windows.
+                The inquiry window that matters most is usually the one with no one in the office. Marissa works around the clock inside your configured call hours and quiet windows.
               </p>
             </div>
 
