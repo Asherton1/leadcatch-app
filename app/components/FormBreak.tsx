@@ -10,28 +10,27 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
 
 /**
- * A form coming apart, and the part of it we keep.
+ * Interception.
  *
- * A dense slab of polished tiles, held at an angle so it reads as an
- * object with thickness rather than a diagram pasted onto the page. About
- * a fifth of the tiles carry the orange. As you scroll the slab shatters:
- * most tiles tumble away and fade, which is the abandonment, and the
- * orange ones are gathered into a dense core, which is the recovery.
+ * Dark shards fall continuously through the frame, which is everything
+ * that starts a form and leaves. A thin orange blade of light cuts across
+ * it. As you scroll the blade comes up to power and takes a share of what
+ * is falling out of the fall: those shards ignite and come to rest in a
+ * dense band riding on the light, while the rest keep going past it and
+ * out of frame.
  *
- * It was briefly built as literal form rows, a title bar and labelled
- * fields and a submit. That reads as a skeleton loading state, which is
- * the one thing a hero must never look like, so it went back to a field.
+ * It falls whether or not anyone scrolls, so the hero is alive on arrival
+ * rather than being a still picture waiting to be driven.
  *
- * It also publishes its smoothed scroll position as --field-p on the
- * driving element, which is how the page hands the screen over from the
- * hero copy to the object on a phone.
+ * It publishes its smoothed scroll position as --field-p on the driving
+ * element, which the page uses to dim it behind the copy on a phone and
+ * to dissolve it at the end of the stage.
  */
 
-const COLS = 13
-const ROWS = 18
-const TILE = 0.112
-const GAP = 0.03
-const UNIT = TILE + GAP
+const TOP = 2.6
+const BOT = -2.9
+const RANGE = TOP - BOT
+const PLANE_Y = -0.3
 
 export default function FormBreak({ driveSelector = '[data-field-drive]' }: { driveSelector?: string }) {
   const hostRef = useRef<HTMLDivElement | null>(null)
@@ -48,159 +47,131 @@ export default function FormBreak({ driveSelector = '[data-field-drive]' }: { dr
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' })
     } catch { return }
 
-    // Bloom costs real time per pixel, so this is capped harder than a
-    // plain forward render would need.
+    const N = small ? 300 : 420
+    const COL_X = small ? 0.8 : 1.05
+    const COL_Z = 0.55
+    const Z0 = small ? 5.4 : 4.9
+
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, small ? 1.25 : 1.6))
-    // Transparent. Painting #0a0a0a here instead leaves a visibly lighter
-    // rectangle on the page, because tone mapping lifts it.
+    // Transparent: painting #0a0a0a here leaves a visibly lighter rectangle
+    // on the page, because tone mapping lifts it.
     renderer.setClearColor(0x000000, 0)
     renderer.toneMapping = THREE.ACESFilmicToneMapping
     renderer.toneMappingExposure = 1.05
 
     const scene = new THREE.Scene()
-    const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100)
-
-    // The tilt widens the slab's projection, so a phone needs a little more
-    // distance and a little less of it to keep the slab off the edges.
-    const Z0 = small ? 6.0 : 5.7
-    const ZT = small ? 1.9 : 1.8
-    const YAW = small ? -0.30 : -0.42
-
-    // One timing everywhere. The phone used to delay the arc so the hero
-    // copy could clear the screen first; the copy stays now, so there is
-    // nothing to wait for.
-    const B0 = 0.06
-    const BL = 0.52
-    const R0 = 0.34
-    const RL = 0.60
-
-    camera.position.set(0, 0, Z0)
+    const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100)
+    camera.position.set(0, 0.1, Z0)
+    camera.lookAt(0, -0.05, 0)
 
     const pmrem = new THREE.PMREMGenerator(renderer)
     const envRT = pmrem.fromScene(new RoomEnvironment(), 0.04)
     scene.environment = envRT.texture
 
-    // A bevel gives every edge a highlight to catch. Hard boxes read flat.
-    const geo = new RoundedBoxGeometry(TILE, TILE, TILE * 0.46, 3, 0.0075)
+    // Slivers rather than cubes, so they read as pieces of something
+    // rather than as pixels. The bevel gives each one an edge to catch.
+    const geo = new RoundedBoxGeometry(0.085, 0.022, 0.055, 2, 0.008)
 
     const lostMat = new THREE.MeshPhysicalMaterial({
-      color: new THREE.Color('#15151a'),
-      metalness: 0.78, roughness: 0.28, clearcoat: 0.35, clearcoatRoughness: 0.42,
-      envMapIntensity: 0.9,
+      color: new THREE.Color('#16161b'),
+      metalness: 0.82, roughness: 0.3, clearcoat: 0.35, clearcoatRoughness: 0.45,
+      envMapIntensity: 0.75,
     })
     const keptMat = new THREE.MeshPhysicalMaterial({
-      color: new THREE.Color('#2a1208'),
-      metalness: 0.7, roughness: 0.26, clearcoat: 0.35, clearcoatRoughness: 0.42,
-      emissive: new THREE.Color('#ff6b35'), emissiveIntensity: 0.38,
-      envMapIntensity: 0.9,
+      color: new THREE.Color('#6b2a0d'),
+      metalness: 0.55, roughness: 0.26, clearcoat: 0.4, clearcoatRoughness: 0.4,
+      emissive: new THREE.Color('#ff6b35'), emissiveIntensity: 0.5,
+      envMapIntensity: 0.6,
     })
 
-    type Tile = {
-      home: THREE.Vector3
-      dir: THREE.Vector3
-      core: THREE.Vector3
-      rest: THREE.Vector3
-      spin: THREE.Vector3
-      lift: number
-      seed: number
-      row: number
-      kept: boolean
-      idx: number
+    type Shard = {
+      x: number; z: number; phase: number; speed: number
+      spin: THREE.Vector3; tilt: number; slot: THREE.Vector3
+      order: number; seed: number; kept: boolean; idx: number
     }
 
-    const tiles: Tile[] = []
-    const w = COLS * UNIT
-    const h = ROWS * UNIT
-
-    for (let r = 0; r < ROWS; r++) {
-      // Gutters, so the slab reads as a form rather than a solid wall.
-      const gutter = r === 2 || r === 7 || r === 12
-      for (let c = 0; c < COLS; c++) {
-        if (gutter && c > 1 && c < COLS - 1 && Math.random() < 0.5) continue
-
-        const x = (c + 0.5) * UNIT - w / 2
-        const y = h / 2 - (r + 0.5) * UNIT
-
-        // Uniform through the volume, so the core is a body rather than a
-        // shell with a hole through it.
-        const theta = Math.random() * Math.PI * 2
-        const phi = Math.acos(2 * Math.random() - 1)
-        const rad = 0.38 * Math.cbrt(Math.random())
-
-        tiles.push({
-          home: new THREE.Vector3(x, y, 0),
-          core: new THREE.Vector3(
-            rad * Math.sin(phi) * Math.cos(theta),
-            rad * Math.sin(phi) * Math.sin(theta) * 1.3,
-            rad * Math.cos(phi),
-          ),
-          dir: new THREE.Vector3(
-            x * 1.6 + (Math.random() - 0.5),
-            y * 1.4 + (Math.random() - 0.5),
-            (Math.random() - 0.3) * 3.2,
-          ).normalize(),
-          // Without a resting angle of its own every tile caught the light
-          // identically and the core read as one flat orange shape.
-          rest: new THREE.Vector3((Math.random() - 0.5) * 1.15, (Math.random() - 0.5) * 1.15, (Math.random() - 0.5) * 1.15),
-          spin: new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).multiplyScalar(3.4),
-          // Depth across the resting slab. A perfectly flat plane of tiles
-          // has no object in it, whatever the material does.
-          lift: 0.12 + Math.random() * 0.5,
-          seed: Math.random(),
-          row: r,
-          kept: Math.random() < 0.19,
-          idx: 0,
-        })
-      }
+    const shards: Shard[] = []
+    for (let i = 0; i < N; i++) {
+      const a = Math.random() * Math.PI * 2
+      const rr = Math.sqrt(Math.random())
+      shards.push({
+        x: (Math.random() * 2 - 1) * COL_X,
+        z: (Math.random() * 2 - 1) * COL_Z,
+        phase: Math.random(),
+        speed: 0.34 + Math.random() * 0.3,
+        spin: new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).multiplyScalar(1.5),
+        tilt: Math.random() * Math.PI * 2,
+        // Where a caught shard comes to rest: a flat disc riding the light.
+        slot: new THREE.Vector3(
+          Math.cos(a) * rr * (COL_X * 0.82),
+          PLANE_Y + 0.035 + Math.random() * 0.17,
+          Math.sin(a) * rr * (COL_Z * 0.9),
+        ),
+        order: 0,
+        seed: Math.random(),
+        kept: Math.random() < 0.3,
+        idx: i,
+      })
     }
 
-    const lost = tiles.filter(t => !t.kept)
-    const kept = tiles.filter(t => t.kept)
-    lost.forEach((t, i) => (t.idx = i))
-    kept.forEach((t, i) => (t.idx = i))
+    let ko = 0
+    const keptCount = shards.filter(s => s.kept).length
+    for (const s of shards) if (s.kept) s.order = (ko++) / Math.max(1, keptCount - 1)
 
-    const lostMesh = new THREE.InstancedMesh(geo, lostMat, lost.length)
-    const keptMesh = new THREE.InstancedMesh(geo, keptMat, kept.length)
+    // Both meshes carry every shard. Each frame a shard is drawn by one and
+    // collapsed to nothing in the other, so being caught is a state change
+    // rather than a crossfade.
+    const lostMesh = new THREE.InstancedMesh(geo, lostMat, shards.length)
+    const keptMesh = new THREE.InstancedMesh(geo, keptMat, shards.length)
     lostMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
     keptMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
+    scene.add(lostMesh, keptMesh)
 
-    const tone = new THREE.Color()
-    for (const tile of kept) {
-      const mix = 0.55 + 0.6 * tile.seed
-      keptMesh.setColorAt(tile.idx, tone.setRGB(mix, mix * 0.92, mix * 0.85))
-    }
-    if (keptMesh.instanceColor) keptMesh.instanceColor.needsUpdate = true
-    for (const tile of lost) lostMesh.setColorAt(tile.idx, tone.setRGB(1, 1, 1))
+    const blade = new THREE.Mesh(
+      new THREE.PlaneGeometry(7.5, 0.012),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color('#ff8a4c'), transparent: true, opacity: 0.9 }),
+    )
+    blade.position.set(0, PLANE_Y, 0)
+    scene.add(blade)
 
-    const group = new THREE.Group()
-    group.add(lostMesh, keptMesh)
-    scene.add(group)
+    // A soft wash sitting on the blade so it reads as light rather than as
+    // a drawn line, faded at both ends so it never meets a hard edge.
+    const washMat = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      uniforms: { uI: { value: 0.06 } },
+      vertexShader: 'varying vec2 v; void main(){ v=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+      fragmentShader: `varying vec2 v; uniform float uI;
+        void main(){
+          float d = abs(v.y - 0.5) * 2.0;
+          float a = pow(1.0 - d, 3.0) * uI;
+          float e = smoothstep(0.0, 0.12, v.x) * smoothstep(0.0, 0.12, 1.0 - v.x);
+          gl_FragColor = vec4(1.0, 0.42, 0.20, a * e);
+        }`,
+    })
+    const washGeo = new THREE.PlaneGeometry(7.5, 0.46)
+    const wash = new THREE.Mesh(washGeo, washMat)
+    wash.position.set(0, PLANE_Y, -0.05)
+    scene.add(wash)
 
-    const key = new THREE.DirectionalLight('#ffffff', 2.9)
-    key.position.set(3.2, 2.4, 4.6)
+    const key = new THREE.DirectionalLight('#ffffff', 2.2)
+    key.position.set(3.2, 2.6, 4.2)
     scene.add(key)
-
-    // Neutral. A blue fill and a blue sky were casting the lower half of
-    // the slab cold, which read as a colour fault rather than as lighting.
-    const fillLight = new THREE.DirectionalLight('#8d9199', 0.5)
-    fillLight.position.set(-3, -2.4, 3)
+    const fillLight = new THREE.DirectionalLight('#8d9199', 0.45)
+    fillLight.position.set(-3, -1.6, 2.4)
     scene.add(fillLight)
-
-    const sky = new THREE.HemisphereLight('#aeb2ba', '#17141a', 0.8)
+    const sky = new THREE.HemisphereLight('#aeb2ba', '#17141a', 0.7)
     scene.add(sky)
-
-    // Low and to the left, so the orange rakes across a corner instead of
-    // pooling in the middle of the slab.
-    const rim = new THREE.PointLight('#ff6b35', 30, 18, 2)
-    rim.position.set(-2.9, -2.0, 1.9)
-    scene.add(rim)
+    // Sits in the blade, so shards passing through are lit by it.
+    const bladeLight = new THREE.PointLight('#ff6b35', 10, 2.6, 2)
+    bladeLight.position.set(0, PLANE_Y, 0.35)
+    scene.add(bladeLight)
 
     host.appendChild(renderer.domElement)
     Object.assign(renderer.domElement.style, { width: '100%', height: '100%', display: 'block' })
 
     const composer = new EffectComposer(renderer)
     composer.addPass(new RenderPass(scene, camera))
-    const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.06, 0.34, 0.9)
+    const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.14, 0.3, 0.86)
     composer.addPass(bloom)
     composer.addPass(new OutputPass())
 
@@ -216,13 +187,6 @@ export default function FormBreak({ driveSelector = '[data-field-drive]' }: { dr
     resize()
     const ro = new ResizeObserver(resize)
     ro.observe(host)
-
-    const ptr = { tx: 0, ty: 0, x: 0, y: 0 }
-    const onMove = (ev: PointerEvent) => {
-      ptr.tx = (ev.clientX / window.innerWidth - 0.5) * 0.8
-      ptr.ty = (ev.clientY / window.innerHeight - 0.5) * 0.5
-    }
-    if (!small) window.addEventListener('pointermove', onMove, { passive: true })
 
     const driver = document.querySelector(driveSelector) as HTMLElement | null
     let progress = 0
@@ -246,6 +210,8 @@ export default function FormBreak({ driveSelector = '[data-field-drive]' }: { dr
     const e = new THREE.Euler()
     const pos = new THREE.Vector3()
     const scl = new THREE.Vector3()
+    const tmp = new THREE.Vector3()
+    const EMPTY = new THREE.Matrix4().makeScale(0, 0, 0)
     let raf = 0
     let p = 0
     let published = -1
@@ -253,6 +219,7 @@ export default function FormBreak({ driveSelector = '[data-field-drive]' }: { dr
 
     const smooth = (x: number) => x * x * (3 - 2 * x)
     const clamp01 = (x: number) => Math.min(1, Math.max(0, x))
+    const lerp = THREE.MathUtils.lerp
 
     const loop = () => {
       raf = requestAnimationFrame(loop)
@@ -262,8 +229,7 @@ export default function FormBreak({ driveSelector = '[data-field-drive]' }: { dr
 
       // Frame rate independent. A fixed step per frame meant the object
       // trailed the scroll by progressively more the further a device fell
-      // below 60fps, which reads as the page fighting you. The constant is
-      // chosen so this matches the old feel exactly at 60fps.
+      // below 60fps, which reads as the page fighting you.
       const now = performance.now()
       const dt = Math.min(0.1, (now - last) / 1000)
       last = now
@@ -275,80 +241,60 @@ export default function FormBreak({ driveSelector = '[data-field-drive]' }: { dr
         published = rounded
       }
 
-      // The two halves overlap. Cubic ease-out front loaded it badly: the
-      // slab was most of the way gone before the gathering had begun.
-      const breakUp = smooth(clamp01((p - B0) / BL))
-      const recover = smooth(clamp01((p - R0) / RL))
-      const intact = 1 - breakUp
+      // How much of the band has filled, and how hard the blade is running.
+      const fill = smooth(clamp01((p - 0.05) / 0.8))
+      const power = smooth(clamp01((p - 0.02) / 0.55))
 
-      // A caret running down the slab while it is whole, so the resting
-      // state is something being filled in rather than a still picture.
-      const caret = (t * 2.6) % (ROWS + 4) - 2
+      for (const sh of shards) {
+        // Continuous fall, wrapped.
+        const yRaw = TOP - ((t * sh.speed + sh.phase * RANGE) % RANGE)
 
-      const write = (list: Tile[], mesh: THREE.InstancedMesh) => {
-        for (const tile of list) {
-          // One ripple travelling down the slab, rather than every tile
-          // bobbing on its own.
-          const wobble = Math.sin(t * 1.25 - tile.row * 0.38) * 0.013 * intact
-          const near = Math.max(0, 1 - Math.abs(tile.row - caret) * 0.9) * intact
-          const depth = wobble + near * 0.045 + tile.lift * TILE * intact
+        // As the band fills past this shard's place in the queue it is
+        // taken out of the fall and ignited. Short range, so it reads as a
+        // catch rather than a fade.
+        const capture = sh.kept ? smooth(clamp01((fill - sh.order) * 7)) : 0
 
-          if (tile.kept) {
-            const fly = breakUp * (1 - recover)
-            pos.copy(tile.home).addScaledVector(tile.dir, fly * (0.5 + tile.seed * 0.7))
-            pos.lerp(tile.core, recover)
-            pos.x += Math.sin(t * 0.9 + tile.seed * 6.0) * 0.03 * recover
-            pos.y += Math.cos(t * 0.8 + tile.seed * 6.0) * 0.03 * recover
-            pos.z += depth
-            const g = 1 + recover * 0.95
-            scl.set(g, g, g)
-            e.set(
-              tile.spin.x * fly * 2.2 + tile.rest.x * recover,
-              tile.spin.y * fly * 2.2 + t * 0.25 * recover + tile.rest.y * recover,
-              tile.spin.z * fly * 2.2 + tile.rest.z * recover,
-            )
-          } else {
-            // Short throw. Further than this and the pieces stop reading as
-            // one slab coming apart and start reading as confetti filling a
-            // rectangle, which is what the live page was doing.
-            pos.copy(tile.home).addScaledVector(tile.dir, breakUp * (0.45 + tile.seed * 0.95))
-            pos.z += depth
-            // A power curve holds them near full size while they travel and
-            // collapses them at the end, reaching exactly zero so none are
-            // left hanging around the edges as debris.
-            const g = Math.max(0, 1 - Math.pow(breakUp, 1.9 + tile.seed * 1.0))
-            scl.set(g, g, g)
-            e.set(tile.spin.x * breakUp * 3.0, tile.spin.y * breakUp * 3.0, tile.spin.z * breakUp * 3.0)
-            const glow = 1 + near * 0.5
-            lostMesh.setColorAt(tile.idx, tone.setRGB(glow, glow, glow))
-          }
+        pos.set(sh.x, yRaw, sh.z)
+        e.set(sh.spin.x * yRaw * 1.4, sh.tilt + sh.spin.y * yRaw, sh.spin.z * yRaw * 1.4)
 
-          q.setFromEuler(e)
-          m.compose(pos, q, scl)
-          mesh.setMatrixAt(tile.idx, m)
+        // Fades in at the top and out at the bottom so nothing pops.
+        let f = Math.min(clamp01((TOP - yRaw) / 0.5), clamp01((yRaw - BOT) / 1.0))
+
+        if (capture > 0) {
+          const drift = t * 0.5 + sh.seed * 7
+          pos.lerp(tmp.set(
+            sh.slot.x + Math.sin(drift) * 0.012,
+            sh.slot.y + Math.sin(drift * 0.8) * 0.008,
+            sh.slot.z + Math.cos(drift) * 0.012,
+          ), capture)
+          e.set(
+            lerp(e.x, 0.06 * Math.sin(drift), capture),
+            lerp(e.y, sh.tilt + t * 0.08, capture),
+            lerp(e.z, 0.06 * Math.cos(drift), capture),
+          )
+          f = lerp(f, 1 + fill * 0.14, capture)
         }
-        mesh.instanceMatrix.needsUpdate = true
+
+        q.setFromEuler(e)
+        scl.set(f, f, f)
+        m.compose(pos, q, scl)
+
+        const lit = capture > 0.1
+        keptMesh.setMatrixAt(sh.idx, lit ? m : EMPTY)
+        lostMesh.setMatrixAt(sh.idx, lit ? EMPTY : m)
       }
+      lostMesh.instanceMatrix.needsUpdate = true
+      keptMesh.instanceMatrix.needsUpdate = true
 
-      write(lost, lostMesh)
-      write(kept, keptMesh)
-      if (lostMesh.instanceColor) lostMesh.instanceColor.needsUpdate = true
+      keptMat.emissiveIntensity = 0.3 + power * 0.5
+      blade.material.opacity = 0.2 + power * 0.65
+      washMat.uniforms.uI.value = 0.06 + power * 0.2
+      bladeLight.intensity = 3 + power * 11
+      bloom.strength = 0.12 + power * 0.16
 
-      keptMat.emissiveIntensity = 0.38 + breakUp * 0.3 + recover * 0.42
-      rim.intensity = 30 + recover * 46
-      bloom.strength = 0.06 + recover * 0.3
-
-      ptr.x += (ptr.tx - ptr.x) * 0.05
-      ptr.y += (ptr.ty - ptr.y) * 0.05
-      // Held off axis so the slab is seen as an object with thickness, not
-      // a diagram laid flat against the page.
-      group.rotation.y = YAW + ptr.x + p * 0.95 + (reduced ? 0 : Math.sin(t * 0.18) * 0.05)
-      group.rotation.x = 0.13 + ptr.y * 0.7 + p * 0.16
-
-      // Pulls back while the slab shatters so the whole cloud stays in
-      // frame, then pushes in for the core. Moving in throughout, as it
-      // used to, made the break overfill the column.
-      camera.position.z = Z0 + breakUp * 1.0 - recover * (ZT + 1.0)
+      camera.position.z = Z0 - p * 0.7
+      camera.position.y = 0.1 + p * 0.1
+      camera.lookAt(0, -0.05 - p * 0.08, 0)
 
       composer.render()
     }
@@ -357,11 +303,13 @@ export default function FormBreak({ driveSelector = '[data-field-drive]' }: { dr
     return () => {
       cancelAnimationFrame(raf)
       ro.disconnect(); io.disconnect()
-      window.removeEventListener('pointermove', onMove)
       window.removeEventListener('scroll', readProgress)
       window.removeEventListener('resize', readProgress)
       driver?.style.removeProperty('--field-p')
-      geo.dispose()
+      geo.dispose(); washGeo.dispose()
+      blade.geometry.dispose()
+      ;(blade.material as THREE.Material).dispose()
+      washMat.dispose()
       lostMat.dispose(); keptMat.dispose()
       lostMesh.dispose(); keptMesh.dispose()
       bloom.dispose(); composer.dispose()
