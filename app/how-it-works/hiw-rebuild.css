@@ -351,19 +351,13 @@
 
 .hiw2 .hiw2-stage .hiw2-sub { max-width: 40ch; }
 
-/* Black under the copy column, clearing before the object starts, so
-   the field never sits behind a word. */
-.hiw2 .hiw2-stage .hiw2-hero::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: linear-gradient(90deg,
-    #0a0a0a 0%,
-    #0a0a0a 44%,
-    rgba(10, 10, 10, 0) 62%);
-}
+/* There is deliberately no scrim over the field. A black overlay on top
+   of an already dimmed canvas hides the object rather than dimming it:
+   the two multiply, and at 82% black over 38% opacity the slab was
+   showing at roughly 7% of its brightness. Desktop needs nothing at all,
+   because the copy column ends at 48% and the field starts at 52%. The
+   phone dims the canvas itself and protects the words with a text
+   shadow, which darkens only what is directly behind each glyph. */
 
 /* MOBILE: a deliberately different treatment, not the desktop one squeezed.
    There is no second column on a phone, so the object sits behind the copy
@@ -393,8 +387,25 @@
 
   .hiw2 .hiw2-stage .hiw2-sub { max-width: none; }
 
+  /* Dimmed, not hidden. It eases back as the core ignites because the
+     recovered core is several times brighter than the resting slab, but
+     it stays well clear of invisible at every point in the scroll. */
   .hiw2 .hiw2-stage-canvas {
-    opacity: clamp(0.14, calc(0.38 - var(--field-p, 0) * 0.22), 0.38);
+    opacity: clamp(0.4, calc(0.58 - var(--field-p, 0) * 0.2), 0.58);
+  }
+
+  /* Only the glyphs get a darker ground, so the object behind them is
+     untouched. */
+  .hiw2 .hiw2-stage .hiw2-headline {
+    text-shadow: 0 2px 22px rgba(10, 10, 10, 0.98), 0 0 8px rgba(10, 10, 10, 0.9);
+  }
+
+  .hiw2 .hiw2-stage .hiw2-sub {
+    text-shadow: 0 1px 16px rgba(10, 10, 10, 0.98), 0 0 7px rgba(10, 10, 10, 0.95), 0 0 3px rgba(10, 10, 10, 0.9);
+  }
+
+  .hiw2 .hiw2-stage .hiw2-eyebrow {
+    text-shadow: 0 0 10px rgba(10, 10, 10, 0.95);
   }
 
   .hiw2 .hiw2-stage-canvas .intent-field {
@@ -404,16 +415,6 @@
     bottom: 0;
     -webkit-mask-image: radial-gradient(ellipse 88% 72% at 50% 52%, #000 44%, rgba(0, 0, 0, 0.9) 66%, transparent 100%);
     mask-image: radial-gradient(ellipse 88% 72% at 50% 52%, #000 44%, rgba(0, 0, 0, 0.9) 66%, transparent 100%);
-  }
-
-  /* Enough to seat the headline on near-black; the object is already dim,
-     so this stays light rather than blanking the top of the screen. */
-  .hiw2 .hiw2-stage .hiw2-hero::after {
-    background: linear-gradient(180deg,
-      #0a0a0a 0%,
-      rgba(10, 10, 10, 0.82) 42%,
-      rgba(10, 10, 10, 0.3) 72%,
-      rgba(10, 10, 10, 0) 100%);
   }
 }
 
