@@ -69,12 +69,10 @@
   max-width: 54ch;
 }
 
-/* The sticky canvas is pulled out of flow with a negative margin equal to
-   its own height, which means its painted box carries a full viewport past
-   the end of the stage, over whatever follows. These sections had no
-   background of their own, and the page background sits on an ancestor,
-   which paints underneath the canvas rather than over it, so the object
-   showed straight through the copy below. They are opaque and above it. */
+/* These sections carry their own background rather than relying on the
+   page's, which sits on an ancestor and therefore paints underneath
+   anything a descendant draws. Nothing draws over them today; this is
+   here so that nothing can. */
 .hiw2 .hiw2-flow,
 .hiw2 .hiw2-setup,
 .hiw2 .hiw2-cta {
@@ -264,57 +262,4 @@
   .hiw2 .hiw2-cta-link { transition: none; }
 }
 
-/* ------------------------------------------------------------------
-   THE HERO DEMO.
-
-   The hero is two columns that do not overlap: copy left, the form
-   demo right. There is no sticky stage any more. The scroll driven
-   heroes that came before needed one two viewports tall, and that
-   stage is what caused every layering fault this page had, from a
-   canvas painting over the section below it to a black panel wiping
-   the object off as you scrolled out. A hero that runs on its own
-   clock needs none of it.
-   ------------------------------------------------------------------ */
-
-.hiw2 .hiw2-herogrid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 4rem;
-  align-items: center;
-}
-
-.hiw2 .hiw2-herocopy .hiw2-headline {
-  font-size: clamp(2.25rem, 3.6vw, 3.75rem);
-  max-width: 15ch;
-}
-
-.hiw2 .hiw2-herocopy .hiw2-sub { max-width: 42ch; }
-
-.hiw2 .hiw2-herodemo {
-  position: relative;
-  min-height: 540px;
-}
-
-.hiw2 .hiw2-herodemo .intent-field {
-  position: absolute;
-  inset: 0;
-}
-
-/* MOBILE: deliberately different. One column, so the copy reads first on
-   clean black and the demo sits under it at full size and full contrast.
-   Nothing overlaps, so nothing has to be dimmed to stay legible. */
-@media (max-width: 900px) {
-  .hiw2 .hiw2-herogrid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 2.5rem;
-  }
-
-  .hiw2 .hiw2-herocopy .hiw2-headline {
-    font-size: clamp(2.125rem, 8.2vw, 3rem);
-    max-width: 14ch;
-  }
-
-  .hiw2 .hiw2-herocopy .hiw2-sub { max-width: none; }
-
-  .hiw2 .hiw2-herodemo { min-height: 380px; }
 }

@@ -1,6 +1,5 @@
 import BlogNav from '../components/BlogNav'
 import FlowConsole from '../components/FlowConsole'
-import FunnelField from '../components/FunnelField'
 import Footer from '../components/Footer'
 import RelatedPages from '../components/RelatedPages'
 import ScrollReveal from '../components/ScrollReveal'
@@ -41,34 +40,17 @@ export default function HowItWorksPage() {
       <BlogNav />
       <ScrollReveal />
 
-      {/* Same engine as the mark on the home page and the field on
-          /paid-media: points seeded onto an extruded shape, scattered and
-          rebuilt by a shader, orange in patches. Only the shape differs,
-          so it belongs to the same family by construction.
-
-          The shape is a funnel with its upper left wall missing, which is
-          the one picture this audience reads without a caption, and the
-          gap is where the demand goes. The fifth that comes home is
-          redistributed across the whole shape, so a fifth rebuilds the
-          entire funnel.
-
-          It reads the page's own scroll rather than a sticky stage. The
-          stage the scroll driven heroes needed is what caused every
-          layering fault this page had, and it is not coming back. */}
       <section className="hiw2-hero">
-        <div className="hiw2-wrap hiw2-herogrid">
-          <div className="hiw2-herocopy">
-            <p className="hiw2-eyebrow">How it works</p>
-            <h1 className="hiw2-headline">
-              From abandoned form <span className="hiw2-muted">to recovered revenue.</span>
-            </h1>
-            <p className="hiw2-sub">
-              Most form tools only see completed submissions. ReCapture sees everything: the
-              moment a visitor starts typing, we capture their data, score the lead, alert
-              your team, and send recovery emails automatically.
-            </p>
-          </div>
-          <div className="hiw2-herodemo"><FunnelField /></div>
+        <div className="hiw2-wrap">
+          <p className="hiw2-eyebrow">How it works</p>
+          <h1 className="hiw2-headline">
+            From abandoned form <span className="hiw2-muted">to recovered revenue.</span>
+          </h1>
+          <p className="hiw2-sub">
+            Most form tools only see completed submissions. ReCapture sees everything: the
+            moment a visitor starts typing, we capture their data, score the lead, alert
+            your team, and send recovery emails automatically.
+          </p>
         </div>
       </section>
 
