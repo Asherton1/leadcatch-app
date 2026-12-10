@@ -255,19 +255,28 @@
 
    FormBreak is a form coming apart: most tiles tumble away and fade,
    about a fifth ignite orange and are pulled back into a dense core.
-   It was built in November and never placed on a page. It belongs here,
-   because the hero and the flow are the two sections that describe
-   exactly that, so the object and the copy say the same thing at the
-   same moment.
+   It was built in November and never placed on a page. It belongs on
+   this page, whose headline is the same sentence the object performs.
 
-   It reads scroll progress from [data-field-drive], which is the stage
-   wrapping those two sections. Mechanics match the home page's
-   dir-stage: the canvas is sticky and pulled back out of flow with a
-   negative margin, so the sections scroll over a fixed object instead
-   of pushing it down the page.
+   It gets the hero and nothing else. The flow section below is a
+   two-column readout with a solid console in the right column and
+   step copy in the left, so there is no empty ground there for an
+   object to stand on. The hero is given the scroll length instead:
+   the stage runs two viewports, the copy and the canvas both pin, and
+   the one viewport of travel between them is the whole arc. The page
+   then releases into the flow on clean black.
+
+   Composition is two columns that do not overlap. Copy holds the left
+   48% of the content wrap; the field owns the right of the viewport
+   and bleeds off the edge, which is why it is positioned against the
+   viewport rather than inside the wrap.
    ------------------------------------------------------------------ */
 
-.hiw2 .hiw2-stage { position: relative; }
+.hiw2 .hiw2-stage {
+  position: relative;
+  min-height: 200vh;
+  min-height: 200svh;
+}
 
 .hiw2 .hiw2-stage-canvas {
   position: sticky;
@@ -280,24 +289,49 @@
   margin-bottom: -100svh;
 }
 
-.hiw2 .hiw2-stage-canvas .intent-field { position: absolute; inset: 0; }
+/* The host box is what FormBreak measures for its camera aspect, so
+   the column is set here rather than by transforming the canvas. */
+.hiw2 .hiw2-stage-canvas .intent-field {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 52%;
+  right: 0;
+}
 
-.hiw2 .hiw2-stage > section { position: relative; z-index: 1; }
-
-/* The hero sits fully inside the field, so it needs the height to give
-   the object room, and a floor under the copy so the headline never
-   fights a highlight. The floor runs left to right on desktop because
-   the copy column is left and the object sits right. */
 .hiw2 .hiw2-stage .hiw2-hero {
+  position: sticky;
+  top: 0;
+  z-index: 1;
   min-height: 100vh;
   min-height: 100svh;
   display: flex;
   align-items: center;
-  padding-top: 7rem;
+  padding: 7rem 0 0;
   background: transparent;
   border-bottom: none;
 }
 
+.hiw2 .hiw2-stage .hiw2-hero .hiw2-wrap {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 48%) 1fr;
+}
+
+.hiw2 .hiw2-stage .hiw2-hero .hiw2-wrap > * { grid-column: 1; }
+
+/* The column is narrower than the full-width hero this page used to
+   have, so the headline steps down a size rather than breaking into
+   five short lines. */
+.hiw2 .hiw2-stage .hiw2-headline {
+  font-size: clamp(2.25rem, 3.6vw, 3.75rem);
+  max-width: 15ch;
+}
+
+.hiw2 .hiw2-stage .hiw2-sub { max-width: 40ch; }
+
+/* Black under the copy column, clearing before the object starts, so
+   the field never sits behind a word. */
 .hiw2 .hiw2-stage .hiw2-hero::after {
   content: '';
   position: absolute;
@@ -306,49 +340,61 @@
   pointer-events: none;
   background: linear-gradient(90deg,
     #0a0a0a 0%,
-    rgba(10, 10, 10, 0.94) 40%,
-    rgba(10, 10, 10, 0.4) 70%,
-    rgba(10, 10, 10, 0) 100%);
-}
-
-/* FlowConsole is a solid readout. It gets its own floor so the object
-   does not show through behind the panel. */
-.hiw2 .hiw2-stage .hiw2-flow {
-  background: linear-gradient(180deg, rgba(10, 10, 10, 0) 0%, #0a0a0a 16%);
+    #0a0a0a 44%,
+    rgba(10, 10, 10, 0) 62%);
 }
 
 /* MOBILE: a deliberately different treatment, not the desktop one
-   squeezed. On a phone there is no room for copy beside the object, so
-   the field is pushed below the fold of the headline and the floor runs
-   top to bottom instead of left to right. The headline sits on clean
-   black and the form breaks apart underneath it as you scroll into the
-   flow. */
-@media (max-width: 768px) {
+   squeezed. There is no room for two columns on a phone, so the
+   composition stacks: the headline holds the top of the screen on
+   clean black and the form stands in a band underneath it, breaking
+   apart as you scroll. The floor turns ninety degrees with it. */
+@media (max-width: 900px) {
+  .hiw2 .hiw2-stage { min-height: 185vh; min-height: 185svh; }
+
   .hiw2 .hiw2-stage .hiw2-hero {
-    min-height: 0;
-    display: block;
+    align-items: flex-start;
     padding-top: 6.5rem;
   }
 
-  .hiw2 .hiw2-stage-canvas {
-    top: 18vh;
-    top: 18svh;
-    height: 72vh;
-    height: 72svh;
-    margin-bottom: -72vh;
-    margin-bottom: -72svh;
+  .hiw2 .hiw2-stage .hiw2-hero .hiw2-wrap {
+    display: block;
+  }
+
+  .hiw2 .hiw2-stage .hiw2-headline {
+    font-size: clamp(2.125rem, 8.2vw, 3rem);
+    max-width: 14ch;
+  }
+
+  .hiw2 .hiw2-stage .hiw2-sub { max-width: none; }
+
+  .hiw2 .hiw2-stage-canvas .intent-field {
+    left: 0;
+    right: 0;
+    top: 46%;
+    bottom: 0;
   }
 
   .hiw2 .hiw2-stage .hiw2-hero::after {
     background: linear-gradient(180deg,
       #0a0a0a 0%,
-      rgba(10, 10, 10, 0.95) 52%,
-      rgba(10, 10, 10, 0.6) 100%);
+      #0a0a0a 40%,
+      rgba(10, 10, 10, 0) 58%);
   }
 }
 
-/* The object is the whole point, but it is still motion. */
+/* The object is the whole point, but it is still motion. Without it
+   the stage has no reason to be two viewports tall. */
 @media (prefers-reduced-motion: reduce) {
+  .hiw2 .hiw2-stage { min-height: 0; }
   .hiw2 .hiw2-stage-canvas { display: none; }
-  .hiw2 .hiw2-stage .hiw2-hero { min-height: 0; display: block; padding-top: 10rem; }
+  .hiw2 .hiw2-stage .hiw2-hero {
+    position: static;
+    min-height: 0;
+    display: block;
+    padding: 10rem 0 5.5rem;
+  }
+  .hiw2 .hiw2-stage .hiw2-hero .hiw2-wrap { display: block; }
+  .hiw2 .hiw2-stage .hiw2-headline { font-size: clamp(2.5rem, 6vw, 5.25rem); max-width: 17ch; }
+  .hiw2 .hiw2-stage .hiw2-sub { max-width: 54ch; }
 }

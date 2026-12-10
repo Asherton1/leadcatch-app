@@ -44,31 +44,37 @@ export default function HowItWorksPage() {
       {/* FormBreak is a client component that renders an empty div and only
           creates its WebGL context inside an effect, so it server renders
           harmlessly. It reads scroll progress from [data-field-drive], which
-          is the stage below: the form holds together through the hero, comes
-          apart as you reach the flow, and the orange is pulled back into a
-          core by the time the flow has finished explaining the recovery. */}
+          is the stage below.
+
+          The stage holds the hero alone. The flow section underneath is a
+          two-column readout with a solid console panel in the right column,
+          so it has no empty ground for an object to stand on; running the
+          field behind it put tiles across the copy and the panel. The hero
+          is given the extra scroll length instead: copy pinned left, the
+          form standing in its own column right, and one full viewport of
+          travel for it to come apart and be pulled back into the core
+          before the page releases into the flow on clean black. */}
       <div className="hiw2-stage" data-field-drive>
         <div className="hiw2-stage-canvas"><FormBreak /></div>
 
-      <section className="hiw2-hero">
-        <div className="hiw2-wrap">
-          <p className="hiw2-eyebrow">How it works</p>
-          <h1 className="hiw2-headline">
-            From abandoned form <span className="hiw2-muted">to recovered revenue.</span>
-          </h1>
-          <p className="hiw2-sub">
-            Most form tools only see completed submissions. ReCapture sees everything: the
-            moment a visitor starts typing, we capture their data, score the lead, alert
-            your team, and send recovery emails automatically.
-          </p>
-        </div>
-      </section>
+        <section className="hiw2-hero">
+          <div className="hiw2-wrap">
+            <p className="hiw2-eyebrow">How it works</p>
+            <h1 className="hiw2-headline">
+              From abandoned form <span className="hiw2-muted">to recovered revenue.</span>
+            </h1>
+            <p className="hiw2-sub">
+              Most form tools only see completed submissions. ReCapture sees everything: the
+              moment a visitor starts typing, we capture their data, score the lead, alert
+              your team, and send recovery emails automatically.
+            </p>
+          </div>
+        </section>
+      </div>
 
       <section className="hiw2-flow">
         <FlowConsole />
       </section>
-
-      </div>
 
       <section className="hiw2-setup reveal">
         <div className="hiw2-wrap">
