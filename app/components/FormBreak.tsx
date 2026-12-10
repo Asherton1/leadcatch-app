@@ -66,13 +66,13 @@ export default function FormBreak({ driveSelector = '[data-field-drive]' }: { dr
     const ZT = small ? 1.9 : 1.8
     const YAW = small ? -0.30 : -0.42
 
-    // On a phone the copy and the object share one column, so they take
-    // turns: the first fifth of the scroll belongs to the copy fading out
-    // against --field-p, and the arc only begins once it has gone.
-    const B0 = small ? 0.22 : 0.06
-    const BL = small ? 0.42 : 0.52
-    const R0 = small ? 0.46 : 0.34
-    const RL = small ? 0.52 : 0.60
+    // One timing everywhere. The phone used to delay the arc so the hero
+    // copy could clear the screen first; the copy stays now, so there is
+    // nothing to wait for.
+    const B0 = 0.06
+    const BL = 0.52
+    const R0 = 0.34
+    const RL = 0.60
 
     camera.position.set(0, 0, Z0)
 
@@ -286,7 +286,7 @@ export default function FormBreak({ driveSelector = '[data-field-drive]' }: { dr
 
           if (tile.kept) {
             const fly = breakUp * (1 - recover)
-            pos.copy(tile.home).addScaledVector(tile.dir, fly * (1.15 + tile.seed * 1.05))
+            pos.copy(tile.home).addScaledVector(tile.dir, fly * (0.5 + tile.seed * 0.7))
             pos.lerp(tile.core, recover)
             pos.x += Math.sin(t * 0.9 + tile.seed * 6.0) * 0.03 * recover
             pos.y += Math.cos(t * 0.8 + tile.seed * 6.0) * 0.03 * recover
@@ -299,14 +299,15 @@ export default function FormBreak({ driveSelector = '[data-field-drive]' }: { dr
               tile.spin.z * fly * 2.2 + tile.rest.z * recover,
             )
           } else {
-            // Short throw: at the old distance the slab did not shatter in
-            // view, the pieces simply left the frame.
-            pos.copy(tile.home).addScaledVector(tile.dir, breakUp * (1.0 + tile.seed * 1.7))
+            // Short throw. Further than this and the pieces stop reading as
+            // one slab coming apart and start reading as confetti filling a
+            // rectangle, which is what the live page was doing.
+            pos.copy(tile.home).addScaledVector(tile.dir, breakUp * (0.45 + tile.seed * 0.95))
             pos.z += depth
             // A power curve holds them near full size while they travel and
             // collapses them at the end, reaching exactly zero so none are
             // left hanging around the edges as debris.
-            const g = Math.max(0, 1 - Math.pow(breakUp, 2.4 + tile.seed * 1.1))
+            const g = Math.max(0, 1 - Math.pow(breakUp, 1.9 + tile.seed * 1.0))
             scl.set(g, g, g)
             e.set(tile.spin.x * breakUp * 3.0, tile.spin.y * breakUp * 3.0, tile.spin.z * breakUp * 3.0)
             const glow = 1 + near * 0.5
@@ -335,7 +336,10 @@ export default function FormBreak({ driveSelector = '[data-field-drive]' }: { dr
       group.rotation.y = YAW + ptr.x + p * 0.95 + (reduced ? 0 : Math.sin(t * 0.18) * 0.05)
       group.rotation.x = 0.13 + ptr.y * 0.7 + p * 0.16
 
-      camera.position.z = Z0 - p * ZT
+      // Pulls back while the slab shatters so the whole cloud stays in
+      // frame, then pushes in for the core. Moving in throughout, as it
+      // used to, made the break overfill the column.
+      camera.position.z = Z0 + breakUp * 1.0 - recover * (ZT + 1.0)
 
       composer.render()
     }

@@ -69,6 +69,20 @@
   max-width: 54ch;
 }
 
+/* The sticky canvas is pulled out of flow with a negative margin equal to
+   its own height, which means its painted box carries a full viewport past
+   the end of the stage, over whatever follows. These sections had no
+   background of their own, and the page background sits on an ancestor,
+   which paints underneath the canvas rather than over it, so the object
+   showed straight through the copy below. They are opaque and above it. */
+.hiw2 .hiw2-flow,
+.hiw2 .hiw2-setup,
+.hiw2 .hiw2-cta {
+  position: relative;
+  z-index: 2;
+  background: #0a0a0a;
+}
+
 /* ---------------- the flow ---------------- */
 
 .hiw2 .hiw2-flow {
@@ -290,13 +304,20 @@
 }
 
 /* The host box is what FormBreak measures for its camera aspect, so
-   the column is set here rather than by transforming the canvas. */
+   the column is set here rather than by transforming the canvas.
+
+   The mask is not decoration. The canvas is a rectangle, and without it
+   the field ends in a hard vertical seam down the page at 52% with tiles
+   sliced off along it, which reads as a cropped panel rather than an
+   object sitting in space. */
 .hiw2 .hiw2-stage-canvas .intent-field {
   position: absolute;
   top: 0;
   bottom: 0;
   left: 52%;
   right: 0;
+  -webkit-mask-image: radial-gradient(ellipse 78% 86% at 58% 50%, #000 42%, rgba(0, 0, 0, 0.9) 62%, transparent 100%);
+  mask-image: radial-gradient(ellipse 78% 86% at 58% 50%, #000 42%, rgba(0, 0, 0, 0.9) 62%, transparent 100%);
 }
 
 .hiw2 .hiw2-stage .hiw2-hero {
@@ -344,35 +365,26 @@
     rgba(10, 10, 10, 0) 62%);
 }
 
-/* MOBILE: a deliberately different treatment, not the desktop one
-   squeezed. There is no room for two columns on a phone, so the
-   composition stacks: the headline holds the top of the screen on
-   clean black and the form stands in a band underneath it, breaking
-   apart as you scroll. The floor turns ninety degrees with it. */
 /* MOBILE: a deliberately different treatment, not the desktop one squeezed.
-   There is no room for two columns on a phone, so the composition takes
-   turns instead of sharing the screen. The headline holds the top on clean
-   black; as you scroll it dims out and the field rises into its place and
-   takes the whole screen at full size.
+   There is no second column on a phone, so the object sits behind the copy
+   rather than beside it. The copy does not move and does not fade: it is
+   the object that gives way, held at a low opacity so it reads as texture
+   behind the words instead of competing with them, and dimmed further as
+   the core ignites, because the recovered core is by far the brightest
+   thing the scene produces.
 
-   FormBreak publishes its own smoothed scroll position as --field-p on the
-   stage, which is what drives the dimming. With no script, or with motion
-   reduced, the variable is simply absent and the fallback of 0 leaves the
-   copy at full opacity. */
+   An earlier version faded the headline out instead and let the object
+   take the screen. That was wrong: the headline is the page's argument,
+   and watching it vanish under tumbling tiles read as a fault. */
 @media (max-width: 900px) {
-  /* Taller than desktop because the first fifth of the travel is spent
-     handing the screen over from the copy to the object. */
-  .hiw2 .hiw2-stage { min-height: 230vh; min-height: 230svh; }
+  .hiw2 .hiw2-stage { min-height: 200vh; min-height: 200svh; }
 
   .hiw2 .hiw2-stage .hiw2-hero {
     align-items: flex-start;
     padding-top: 5.5rem;
   }
 
-  .hiw2 .hiw2-stage .hiw2-hero .hiw2-wrap {
-    display: block;
-    opacity: clamp(0, calc(1.1 - var(--field-p, 0) * 6.5), 1);
-  }
+  .hiw2 .hiw2-stage .hiw2-hero .hiw2-wrap { display: block; }
 
   .hiw2 .hiw2-stage .hiw2-headline {
     font-size: clamp(2.125rem, 8.2vw, 3rem);
@@ -381,25 +393,27 @@
 
   .hiw2 .hiw2-stage .hiw2-sub { max-width: none; }
 
-  /* Full height, so the form is as large as the screen allows once the copy
-     has gone. It starts lower, clear of the headline, and rises as it takes
-     over. */
+  .hiw2 .hiw2-stage-canvas {
+    opacity: clamp(0.14, calc(0.38 - var(--field-p, 0) * 0.22), 0.38);
+  }
+
   .hiw2 .hiw2-stage-canvas .intent-field {
     left: 0;
     right: 0;
     top: 0;
     bottom: 0;
-    transform: translateY(calc(6% * (1 - var(--field-p, 0))));
+    -webkit-mask-image: radial-gradient(ellipse 88% 72% at 50% 52%, #000 44%, rgba(0, 0, 0, 0.9) 66%, transparent 100%);
+    mask-image: radial-gradient(ellipse 88% 72% at 50% 52%, #000 44%, rgba(0, 0, 0, 0.9) 66%, transparent 100%);
   }
 
-  /* The floor keeps the headline off the form while both are on screen, and
-     clears once the copy has faded. */
+  /* Enough to seat the headline on near-black; the object is already dim,
+     so this stays light rather than blanking the top of the screen. */
   .hiw2 .hiw2-stage .hiw2-hero::after {
     background: linear-gradient(180deg,
       #0a0a0a 0%,
-      #0a0a0a 66%,
-      rgba(10, 10, 10, 0) 82%);
-    opacity: clamp(0, calc(1.25 - var(--field-p, 0) * 5), 1);
+      rgba(10, 10, 10, 0.82) 42%,
+      rgba(10, 10, 10, 0.3) 72%,
+      rgba(10, 10, 10, 0) 100%);
   }
 }
 
