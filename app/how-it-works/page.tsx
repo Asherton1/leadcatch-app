@@ -1,6 +1,6 @@
 import BlogNav from '../components/BlogNav'
 import FlowConsole from '../components/FlowConsole'
-import FormCapture from '../components/FormCapture'
+import FunnelField from '../components/FunnelField'
 import Footer from '../components/Footer'
 import RelatedPages from '../components/RelatedPages'
 import ScrollReveal from '../components/ScrollReveal'
@@ -41,17 +41,20 @@ export default function HowItWorksPage() {
       <BlogNav />
       <ScrollReveal />
 
-      {/* The hero performs the page's argument rather than describing it:
-          a real form fills in, the visitor leaves before pressing the
-          button, and the values they typed are still there underneath.
+      {/* Same engine as the mark on the home page and the field on
+          /paid-media: points seeded onto an extruded shape, scattered and
+          rebuilt by a shader, orange in patches. Only the shape differs,
+          so it belongs to the same family by construction.
 
-          It runs on its own clock, not on scroll. The previous heroes were
-          scroll driven, which forced the hero into a two viewport sticky
-          stage, and that stage is what produced every layering fault on
-          this page: a canvas whose painted box overhung the section below
-          it, copy competing with an object for one column on a phone, and
-          a black panel sliding up to wipe the object off. None of that
-          exists now. */}
+          The shape is a funnel with its upper left wall missing, which is
+          the one picture this audience reads without a caption, and the
+          gap is where the demand goes. The fifth that comes home is
+          redistributed across the whole shape, so a fifth rebuilds the
+          entire funnel.
+
+          It reads the page's own scroll rather than a sticky stage. The
+          stage the scroll driven heroes needed is what caused every
+          layering fault this page had, and it is not coming back. */}
       <section className="hiw2-hero">
         <div className="hiw2-wrap hiw2-herogrid">
           <div className="hiw2-herocopy">
@@ -65,7 +68,7 @@ export default function HowItWorksPage() {
               your team, and send recovery emails automatically.
             </p>
           </div>
-          <div className="hiw2-herodemo"><FormCapture /></div>
+          <div className="hiw2-herodemo"><FunnelField /></div>
         </div>
       </section>
 
