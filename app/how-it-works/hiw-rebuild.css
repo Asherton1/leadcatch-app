@@ -360,16 +360,18 @@
    reduced, the variable is simply absent and the fallback of 0 leaves the
    copy at full opacity. */
 @media (max-width: 900px) {
-  .hiw2 .hiw2-stage { min-height: 200vh; min-height: 200svh; }
+  /* Taller than desktop because the first fifth of the travel is spent
+     handing the screen over from the copy to the object. */
+  .hiw2 .hiw2-stage { min-height: 230vh; min-height: 230svh; }
 
   .hiw2 .hiw2-stage .hiw2-hero {
     align-items: flex-start;
-    padding-top: 6.5rem;
+    padding-top: 5.5rem;
   }
 
   .hiw2 .hiw2-stage .hiw2-hero .hiw2-wrap {
     display: block;
-    opacity: clamp(0, calc(1.15 - var(--field-p, 0) * 3.2), 1);
+    opacity: clamp(0, calc(1.1 - var(--field-p, 0) * 6.5), 1);
   }
 
   .hiw2 .hiw2-stage .hiw2-headline {
@@ -387,7 +389,7 @@
     right: 0;
     top: 0;
     bottom: 0;
-    transform: translateY(calc(15% * (1 - var(--field-p, 0))));
+    transform: translateY(calc(6% * (1 - var(--field-p, 0))));
   }
 
   /* The floor keeps the headline off the form while both are on screen, and
@@ -395,9 +397,9 @@
   .hiw2 .hiw2-stage .hiw2-hero::after {
     background: linear-gradient(180deg,
       #0a0a0a 0%,
-      #0a0a0a 38%,
-      rgba(10, 10, 10, 0) 56%);
-    opacity: clamp(0, calc(1.1 - var(--field-p, 0) * 2.6), 1);
+      #0a0a0a 66%,
+      rgba(10, 10, 10, 0) 82%);
+    opacity: clamp(0, calc(1.25 - var(--field-p, 0) * 5), 1);
   }
 }
 

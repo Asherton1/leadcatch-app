@@ -86,6 +86,15 @@ export default function FormBreak({ driveSelector = '[data-field-drive]' }: { dr
     const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100)
     const Z0 = small ? 5.3 : 5.7
     const ZT = small ? 1.5 : 1.8
+
+    // On a phone the copy and the object share one column, so they take
+    // turns: the first fifth of the scroll belongs to the copy fading out
+    // against --field-p, and the arc only starts once it has gone. Running
+    // the desktop timing there put tiles across half-faded text.
+    const B0 = small ? 0.22 : 0.06
+    const BL = small ? 0.42 : 0.52
+    const R0 = small ? 0.46 : 0.34
+    const RL = small ? 0.52 : 0.60
     camera.position.set(0, 0, Z0)
 
     const pmrem = new THREE.PMREMGenerator(renderer)
@@ -294,8 +303,8 @@ export default function FormBreak({ driveSelector = '[data-field-drive]' }: { dr
       // The two halves overlap. Cubic ease-out front loaded it badly: the
       // form was most of the way gone before the gathering had begun, and
       // the last stretch of travel barely moved.
-      const breakUp = smooth(clamp01((p - 0.06) / 0.52))
-      const recover = smooth(clamp01((p - 0.34) / 0.60))
+      const breakUp = smooth(clamp01((p - B0) / BL))
+      const recover = smooth(clamp01((p - R0) / RL))
       const intact = 1 - breakUp
 
       // A caret running down the fields while the form is whole, so the
