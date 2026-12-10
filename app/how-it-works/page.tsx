@@ -1,6 +1,6 @@
 import BlogNav from '../components/BlogNav'
 import FlowConsole from '../components/FlowConsole'
-import FormBreak from '../components/FormBreak'
+import FormCapture from '../components/FormCapture'
 import Footer from '../components/Footer'
 import RelatedPages from '../components/RelatedPages'
 import ScrollReveal from '../components/ScrollReveal'
@@ -41,24 +41,20 @@ export default function HowItWorksPage() {
       <BlogNav />
       <ScrollReveal />
 
-      {/* FormBreak is a client component that renders an empty div and only
-          creates its WebGL context inside an effect, so it server renders
-          harmlessly. It reads scroll progress from [data-field-drive], which
-          is the stage below.
+      {/* The hero performs the page's argument rather than describing it:
+          a real form fills in, the visitor leaves before pressing the
+          button, and the values they typed are still there underneath.
 
-          The stage holds the hero alone. The flow section underneath is a
-          two-column readout with a solid console panel in the right column,
-          so it has no empty ground for an object to stand on; running the
-          field behind it put tiles across the copy and the panel. The hero
-          is given the extra scroll length instead: copy pinned left, the
-          form standing in its own column right, and one full viewport of
-          travel for it to come apart and be pulled back into the core
-          before the page releases into the flow on clean black. */}
-      <div className="hiw2-stage" data-field-drive>
-        <div className="hiw2-stage-canvas"><FormBreak /></div>
-
-        <section className="hiw2-hero">
-          <div className="hiw2-wrap">
+          It runs on its own clock, not on scroll. The previous heroes were
+          scroll driven, which forced the hero into a two viewport sticky
+          stage, and that stage is what produced every layering fault on
+          this page: a canvas whose painted box overhung the section below
+          it, copy competing with an object for one column on a phone, and
+          a black panel sliding up to wipe the object off. None of that
+          exists now. */}
+      <section className="hiw2-hero">
+        <div className="hiw2-wrap hiw2-herogrid">
+          <div className="hiw2-herocopy">
             <p className="hiw2-eyebrow">How it works</p>
             <h1 className="hiw2-headline">
               From abandoned form <span className="hiw2-muted">to recovered revenue.</span>
@@ -69,8 +65,9 @@ export default function HowItWorksPage() {
               your team, and send recovery emails automatically.
             </p>
           </div>
-        </section>
-      </div>
+          <div className="hiw2-herodemo"><FormCapture /></div>
+        </div>
+      </section>
 
       <section className="hiw2-flow">
         <FlowConsole />
