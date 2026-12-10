@@ -301,6 +301,13 @@
   pointer-events: none;
   margin-bottom: -100vh;
   margin-bottom: -100svh;
+  /* The negative margin means this paints a full viewport beyond the end
+     of the stage, over whatever follows. The sections below are opaque so
+     nothing shows through them, but that alone makes a black panel slide
+     up and wipe the object off as you leave the hero. So it takes itself
+     out instead: the arc finishes at 94% of the travel, and the last
+     stretch dissolves it, leaving nothing for the page to cover. */
+  opacity: clamp(0, calc((1 - var(--field-p, 0)) * 6), 1);
 }
 
 /* The host box is what FormBreak measures for its camera aspect, so
@@ -390,8 +397,11 @@
   /* Dimmed, not hidden. It eases back as the core ignites because the
      recovered core is several times brighter than the resting slab, but
      it stays well clear of invisible at every point in the scroll. */
+  /* Dimmed, not hidden, and carrying the same exit as desktop: whichever
+     of the two is lower wins, so it holds around 0.4 through the arc and
+     then dissolves at the end. */
   .hiw2 .hiw2-stage-canvas {
-    opacity: clamp(0.4, calc(0.58 - var(--field-p, 0) * 0.2), 0.58);
+    opacity: clamp(0, min(calc(0.58 - var(--field-p, 0) * 0.2), calc((1 - var(--field-p, 0)) * 6)), 0.58);
   }
 
   /* Only the glyphs get a darker ground, so the object behind them is
