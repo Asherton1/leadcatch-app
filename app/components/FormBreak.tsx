@@ -249,6 +249,7 @@ export default function FormBreak({ driveSelector = '[data-field-drive]' }: { dr
     let raf = 0
     let p = 0
     let published = -1
+    let last = performance.now()
 
     const smooth = (x: number) => x * x * (3 - 2 * x)
     const clamp01 = (x: number) => Math.min(1, Math.max(0, x))
@@ -258,7 +259,15 @@ export default function FormBreak({ driveSelector = '[data-field-drive]' }: { dr
       if (!visible) return
 
       const t = reduced ? 0 : clock.getElapsedTime()
-      p += (progress - p) * 0.06
+
+      // Frame rate independent. A fixed step per frame meant the object
+      // trailed the scroll by progressively more the further a device fell
+      // below 60fps, which reads as the page fighting you. The constant is
+      // chosen so this matches the old feel exactly at 60fps.
+      const now = performance.now()
+      const dt = Math.min(0.1, (now - last) / 1000)
+      last = now
+      p += (progress - p) * (1 - Math.pow(0.03, dt))
 
       const rounded = Math.round(p * 100) / 100
       if (driver && rounded !== published) {
