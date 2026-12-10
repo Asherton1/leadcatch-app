@@ -58,12 +58,14 @@ export default function FormBreak({ driveSelector = '[data-field-drive]' }: { dr
       color: new THREE.Color('#2a1208'),
       metalness: 0.75, roughness: 0.18, clearcoat: 1,
       emissive: new THREE.Color('#ff6b35'), emissiveIntensity: 0.35,
-      envMapIntensity: 1.3,
+      envMapIntensity: 1.0,
     })
 
     type Tile = {
       home: THREE.Vector3
       dir: THREE.Vector3
+      core: THREE.Vector3
+      rest: THREE.Vector3
       spin: THREE.Vector3
       seed: number
       kept: boolean
@@ -84,9 +86,28 @@ export default function FormBreak({ driveSelector = '[data-field-drive]' }: { dr
         const y = h / 2 - (r + 0.5) * (TILE + GAP)
         const kept = Math.random() < 0.2
 
+        // Where a kept tile ends up. Scaling the grid down the way this
+        // used to just gives a smaller grid; the recovery has to read as
+        // a dense body, so each tile gets its own point in a small
+        // volume instead. Taller than it is wide so it reads as an
+        // object rather than a generic ball.
+        const theta = Math.random() * Math.PI * 2
+        const phi = Math.acos(2 * Math.random() - 1)
+        const rad = 0.38 * Math.cbrt(Math.random())
+
         tiles.push({
           home: new THREE.Vector3(x, y, 0),
+          core: new THREE.Vector3(
+            rad * Math.sin(phi) * Math.cos(theta),
+            rad * Math.sin(phi) * Math.sin(theta) * 1.3,
+            rad * Math.cos(phi),
+          ),
           dir: new THREE.Vector3(x * 1.6 + (Math.random() - 0.5), y * 1.4 + (Math.random() - 0.5), (Math.random() - 0.3) * 3.2).normalize(),
+          // Every tile came to rest axis aligned, so each one caught the
+          // light identically and the core read as a flat orange shape
+          // rather than a body of tiles. A resting angle per tile is what
+          // gives it facets.
+          rest: new THREE.Vector3((Math.random() - 0.5) * 1.15, (Math.random() - 0.5) * 1.15, (Math.random() - 0.5) * 1.15),
           spin: new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).multiplyScalar(3.4),
           seed: Math.random(),
           kept,
@@ -104,6 +125,16 @@ export default function FormBreak({ driveSelector = '[data-field-drive]' }: { dr
     const keptMesh = new THREE.InstancedMesh(geo, keptMat, kept.length)
     lostMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
     keptMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
+
+    // A spread of base tones under one orange rim light, so the core has
+    // depth instead of reading as a single flat silhouette.
+    const tone = new THREE.Color()
+    for (const tile of kept) {
+      const k = 0.4 + 0.6 * tile.seed
+      tone.setRGB(0.165 * k * 1.9, 0.07 * k * 1.6, 0.03 * k)
+      keptMesh.setColorAt(tile.idx, tone)
+    }
+    if (keptMesh.instanceColor) keptMesh.instanceColor.needsUpdate = true
 
     const group = new THREE.Group()
     group.add(lostMesh, keptMesh)
@@ -164,6 +195,7 @@ export default function FormBreak({ driveSelector = '[data-field-drive]' }: { dr
     let p = 0
 
     const easeOut = (x: number) => 1 - Math.pow(1 - x, 3)
+    const smooth = (x: number) => x * x * (3 - 2 * x)
 
     const loop = () => {
       raf = requestAnimationFrame(loop)
@@ -172,30 +204,45 @@ export default function FormBreak({ driveSelector = '[data-field-drive]' }: { dr
       const t = reduced ? 0 : clock.getElapsedTime()
       p += (progress - p) * 0.06
 
-      // Break starts a third of the way in; recovery pulls back after that.
-      const breakUp = easeOut(Math.min(1, Math.max(0, (p - 0.12) / 0.55)))
-      const recover = easeOut(Math.min(1, Math.max(0, (p - 0.5) / 0.5)))
+      // The two halves overlap on purpose. Run end to end, the form was
+      // fully dispersed by 45% of the scroll and the recovery did not
+      // start until 50%, which left a stretch of empty screen in the
+      // middle of the hero. Gathering now begins while the rest of the
+      // form is still coming apart, which is also the truer picture:
+      // the recovery is not something that happens afterwards.
+      // Cubic ease-out front loads badly: the form was 82% gone by 30% of
+      // the scroll and the last 40% barely moved. Smoothstep spreads the
+      // arc across the whole travel.
+      const breakUp = smooth(Math.min(1, Math.max(0, (p - 0.06) / 0.52)))
+      const recover = smooth(Math.min(1, Math.max(0, (p - 0.34) / 0.60)))
 
       const write = (list: Tile[], mesh: THREE.InstancedMesh) => {
         for (const tile of list) {
           const wobble = Math.sin(t * 1.1 + tile.seed * 8.0) * 0.012
 
           if (tile.kept) {
-            // Thrown out with everything else, then reeled into the core.
+            // Thrown out with everything else, then drawn to its place
+            // in the core rather than shrunk toward the middle.
             const fly = breakUp * (1 - recover)
-            pos.copy(tile.home)
-              .addScaledVector(tile.dir, fly * (1.8 + tile.seed * 1.4))
-              .multiplyScalar(1 - recover * 0.82)
-            pos.x += Math.sin(t * 0.9 + tile.seed * 6.0) * 0.05 * recover
-            pos.y += Math.cos(t * 0.8 + tile.seed * 6.0) * 0.05 * recover
+            pos.copy(tile.home).addScaledVector(tile.dir, fly * (1.8 + tile.seed * 1.4))
+            pos.lerp(tile.core, recover)
+            pos.x += Math.sin(t * 0.9 + tile.seed * 6.0) * 0.03 * recover
+            pos.y += Math.cos(t * 0.8 + tile.seed * 6.0) * 0.03 * recover
             pos.z += wobble
-            const s = 1 + recover * 0.35
+            const s = 1 + recover * 0.65
             scl.set(s, s, s)
-            e.set(tile.spin.x * fly * 2.2, tile.spin.y * fly * 2.2 + t * 0.25 * recover, tile.spin.z * fly * 2.2)
+            e.set(
+              tile.spin.x * fly * 2.2 + tile.rest.x * recover,
+              tile.spin.y * fly * 2.2 + t * 0.25 * recover + tile.rest.y * recover,
+              tile.spin.z * fly * 2.2 + tile.rest.z * recover,
+            )
           } else {
             pos.copy(tile.home).addScaledVector(tile.dir, breakUp * (2.4 + tile.seed * 3.6))
             pos.z += wobble
-            const s = Math.max(0, 1 - breakUp * (0.55 + tile.seed * 0.5))
+            // Had to reach zero. At the old rate the smallest tiles
+            // still held 45% of their size at the end of the break and
+            // hung around the edges of the frame as debris.
+            const s = Math.max(0, 1 - breakUp * (1.15 + tile.seed * 0.5))
             scl.set(s, s, s)
             e.set(tile.spin.x * breakUp * 3.0, tile.spin.y * breakUp * 3.0, tile.spin.z * breakUp * 3.0)
           }
@@ -210,15 +257,18 @@ export default function FormBreak({ driveSelector = '[data-field-drive]' }: { dr
       write(lost, lostMesh)
       write(kept, keptMesh)
 
-      keptMat.emissiveIntensity = 0.3 + recover * 1.5
-      rim.intensity = 26 + recover * 55
+      // Pushed to 1.8 this blew out to flat orange and lost the metal
+      // and clearcoat entirely, so the core read as a smear rather than
+      // a body of tiles. Held low enough that the faces still catch.
+      keptMat.emissiveIntensity = 0.22 + recover * 0.42
+      rim.intensity = 26 + recover * 110
 
       ptr.x += (ptr.tx - ptr.x) * 0.05
       ptr.y += (ptr.ty - ptr.y) * 0.05
       group.rotation.y = ptr.x + p * 0.85 + (reduced ? 0 : Math.sin(t * 0.18) * 0.06)
       group.rotation.x = ptr.y * 0.7 + p * 0.18
 
-      camera.position.z = 6.2 - p * 1.3
+      camera.position.z = 6.2 - p * 2.0
 
       renderer.render(scene, camera)
     }
