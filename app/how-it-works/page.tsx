@@ -1,5 +1,6 @@
 import BlogNav from '../components/BlogNav'
 import FlowConsole from '../components/FlowConsole'
+import FormBreak from '../components/FormBreak'
 import Footer from '../components/Footer'
 import RelatedPages from '../components/RelatedPages'
 import ScrollReveal from '../components/ScrollReveal'
@@ -40,6 +41,15 @@ export default function HowItWorksPage() {
       <BlogNav />
       <ScrollReveal />
 
+      {/* FormBreak is a client component that renders an empty div and only
+          creates its WebGL context inside an effect, so it server renders
+          harmlessly. It reads scroll progress from [data-field-drive], which
+          is the stage below: the form holds together through the hero, comes
+          apart as you reach the flow, and the orange is pulled back into a
+          core by the time the flow has finished explaining the recovery. */}
+      <div className="hiw2-stage" data-field-drive>
+        <div className="hiw2-stage-canvas"><FormBreak /></div>
+
       <section className="hiw2-hero">
         <div className="hiw2-wrap">
           <p className="hiw2-eyebrow">How it works</p>
@@ -57,6 +67,8 @@ export default function HowItWorksPage() {
       <section className="hiw2-flow">
         <FlowConsole />
       </section>
+
+      </div>
 
       <section className="hiw2-setup reveal">
         <div className="hiw2-wrap">

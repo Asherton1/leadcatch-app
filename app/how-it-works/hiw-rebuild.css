@@ -249,3 +249,106 @@
   .hiw2 .hiw2-cta-primary,
   .hiw2 .hiw2-cta-link { transition: none; }
 }
+
+/* ------------------------------------------------------------------
+   THE FIELD.
+
+   FormBreak is a form coming apart: most tiles tumble away and fade,
+   about a fifth ignite orange and are pulled back into a dense core.
+   It was built in November and never placed on a page. It belongs here,
+   because the hero and the flow are the two sections that describe
+   exactly that, so the object and the copy say the same thing at the
+   same moment.
+
+   It reads scroll progress from [data-field-drive], which is the stage
+   wrapping those two sections. Mechanics match the home page's
+   dir-stage: the canvas is sticky and pulled back out of flow with a
+   negative margin, so the sections scroll over a fixed object instead
+   of pushing it down the page.
+   ------------------------------------------------------------------ */
+
+.hiw2 .hiw2-stage { position: relative; }
+
+.hiw2 .hiw2-stage-canvas {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  z-index: 0;
+  pointer-events: none;
+  margin-bottom: -100vh;
+  margin-bottom: -100svh;
+}
+
+.hiw2 .hiw2-stage-canvas .intent-field { position: absolute; inset: 0; }
+
+.hiw2 .hiw2-stage > section { position: relative; z-index: 1; }
+
+/* The hero sits fully inside the field, so it needs the height to give
+   the object room, and a floor under the copy so the headline never
+   fights a highlight. The floor runs left to right on desktop because
+   the copy column is left and the object sits right. */
+.hiw2 .hiw2-stage .hiw2-hero {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  padding-top: 7rem;
+  background: transparent;
+  border-bottom: none;
+}
+
+.hiw2 .hiw2-stage .hiw2-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(90deg,
+    #0a0a0a 0%,
+    rgba(10, 10, 10, 0.94) 40%,
+    rgba(10, 10, 10, 0.4) 70%,
+    rgba(10, 10, 10, 0) 100%);
+}
+
+/* FlowConsole is a solid readout. It gets its own floor so the object
+   does not show through behind the panel. */
+.hiw2 .hiw2-stage .hiw2-flow {
+  background: linear-gradient(180deg, rgba(10, 10, 10, 0) 0%, #0a0a0a 16%);
+}
+
+/* MOBILE: a deliberately different treatment, not the desktop one
+   squeezed. On a phone there is no room for copy beside the object, so
+   the field is pushed below the fold of the headline and the floor runs
+   top to bottom instead of left to right. The headline sits on clean
+   black and the form breaks apart underneath it as you scroll into the
+   flow. */
+@media (max-width: 768px) {
+  .hiw2 .hiw2-stage .hiw2-hero {
+    min-height: 0;
+    display: block;
+    padding-top: 6.5rem;
+  }
+
+  .hiw2 .hiw2-stage-canvas {
+    top: 18vh;
+    top: 18svh;
+    height: 72vh;
+    height: 72svh;
+    margin-bottom: -72vh;
+    margin-bottom: -72svh;
+  }
+
+  .hiw2 .hiw2-stage .hiw2-hero::after {
+    background: linear-gradient(180deg,
+      #0a0a0a 0%,
+      rgba(10, 10, 10, 0.95) 52%,
+      rgba(10, 10, 10, 0.6) 100%);
+  }
+}
+
+/* The object is the whole point, but it is still motion. */
+@media (prefers-reduced-motion: reduce) {
+  .hiw2 .hiw2-stage-canvas { display: none; }
+  .hiw2 .hiw2-stage .hiw2-hero { min-height: 0; display: block; padding-top: 10rem; }
+}
