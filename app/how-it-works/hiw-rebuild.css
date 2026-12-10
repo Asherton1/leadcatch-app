@@ -349,8 +349,18 @@
    composition stacks: the headline holds the top of the screen on
    clean black and the form stands in a band underneath it, breaking
    apart as you scroll. The floor turns ninety degrees with it. */
+/* MOBILE: a deliberately different treatment, not the desktop one squeezed.
+   There is no room for two columns on a phone, so the composition takes
+   turns instead of sharing the screen. The headline holds the top on clean
+   black; as you scroll it dims out and the field rises into its place and
+   takes the whole screen at full size.
+
+   FormBreak publishes its own smoothed scroll position as --field-p on the
+   stage, which is what drives the dimming. With no script, or with motion
+   reduced, the variable is simply absent and the fallback of 0 leaves the
+   copy at full opacity. */
 @media (max-width: 900px) {
-  .hiw2 .hiw2-stage { min-height: 185vh; min-height: 185svh; }
+  .hiw2 .hiw2-stage { min-height: 200vh; min-height: 200svh; }
 
   .hiw2 .hiw2-stage .hiw2-hero {
     align-items: flex-start;
@@ -359,6 +369,7 @@
 
   .hiw2 .hiw2-stage .hiw2-hero .hiw2-wrap {
     display: block;
+    opacity: clamp(0, calc(1.15 - var(--field-p, 0) * 3.2), 1);
   }
 
   .hiw2 .hiw2-stage .hiw2-headline {
@@ -368,18 +379,25 @@
 
   .hiw2 .hiw2-stage .hiw2-sub { max-width: none; }
 
+  /* Full height, so the form is as large as the screen allows once the copy
+     has gone. It starts lower, clear of the headline, and rises as it takes
+     over. */
   .hiw2 .hiw2-stage-canvas .intent-field {
     left: 0;
     right: 0;
-    top: 46%;
+    top: 0;
     bottom: 0;
+    transform: translateY(calc(15% * (1 - var(--field-p, 0))));
   }
 
+  /* The floor keeps the headline off the form while both are on screen, and
+     clears once the copy has faded. */
   .hiw2 .hiw2-stage .hiw2-hero::after {
     background: linear-gradient(180deg,
       #0a0a0a 0%,
-      #0a0a0a 40%,
-      rgba(10, 10, 10, 0) 58%);
+      #0a0a0a 38%,
+      rgba(10, 10, 10, 0) 56%);
+    opacity: clamp(0, calc(1.1 - var(--field-p, 0) * 2.6), 1);
   }
 }
 
