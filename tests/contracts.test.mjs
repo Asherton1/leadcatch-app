@@ -702,3 +702,22 @@ test('every public page is in the sitemap', () => {
     'these public pages exist but are not in app/sitemap.ts:\n  ' + missing.join('\n  ') +
     '\nAdd them to PAGES, or add the segment to PRIVATE if they should not be indexed.')
 })
+
+// A stray brace in a stylesheet fails the Vercel build and nothing else.
+// tsc does not read CSS, and the rest of this suite reads it as text, so
+// a hero removal that cut one line too few shipped a broken file with
+// typecheck clean and 33 of 33 passing. The build is the only thing that
+// catches it, and the build cannot run locally here because the font
+// fetch is blocked. So it is caught here instead.
+test('every stylesheet parses', async () => {
+  const postcss = (await import('postcss')).default
+  const bad = []
+  for (const { path, text } of sources(['.css'])) {
+    try {
+      postcss.parse(text, { from: path })
+    } catch (err) {
+      bad.push(`${path}: ${err.message}`)
+    }
+  }
+  assert.deepEqual(bad, [], `stylesheet will not parse:\n  ${bad.join('\n  ')}`)
+})
