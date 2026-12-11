@@ -6882,3 +6882,92 @@ select.audit-form-input option {
   max-width: 760px;
   text-wrap: balance;
 }
+
+/* ==================================================================
+   /contact — form surface, honest promises, mobile ordering
+
+   Scoped to .contact- throughout. The inputs are .audit-form-* which
+   /form-audit also renders, so nothing here edits those rules; it
+   overrides them inside .contact-form-wrap only. Editing the shared
+   rules would restyle a second page silently.
+   ================================================================== */
+
+/* The form had no surface at all: underline-only fields on pure black
+   next to an equally bare column, which reads as a wireframe. This is
+   the panel language the site already uses elsewhere, same hairline
+   border and 22px radius as the console on /how-it-works. */
+.contact-form-wrap {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 22px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.028) 0%, rgba(255, 255, 255, 0.008) 100%);
+  padding: 2.25rem 2.25rem 2.5rem;
+}
+
+.contact-form-wrap .audit-form-input {
+  background: #0c0c10;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  padding: 0.8rem 0.9rem;
+  font-size: 0.9375rem;
+}
+
+.contact-form-wrap .audit-form-input::placeholder { color: #85858d; }
+
+.contact-form-wrap .audit-form-input:focus {
+  border-color: rgba(255, 107, 53, 0.6);
+  box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.1);
+}
+
+.contact-form-wrap textarea.audit-form-input {
+  min-height: 150px;
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.contact-form-wrap .audit-form-label {
+  color: #9a9aa2;
+  letter-spacing: 0.14em;
+}
+
+/* Fine print belongs with the button it qualifies, not wedged under the
+   phone field where it broke the form's rhythm. */
+.contact-consent {
+  font-size: 0.75rem;
+  color: #9c9ca4;
+  line-height: 1.55;
+  margin: 0.25rem 0 0;
+}
+.contact-consent a { color: #ff6b35; }
+
+/* These are commitments, not measured averages, so they sit after the
+   form rather than between the phone number and it. On desktop they go
+   back under the Direct column; on a phone they fall after the form in
+   document order, which is where they stop being an obstacle. */
+.contact-promises {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  padding-top: 1.75rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.contact-promises .contact-stat-value { line-height: 1.15; }
+.contact-promises .contact-stat-label { line-height: 1.45; max-width: 22ch; }
+
+@media (min-width: 901px) {
+  .contact-direct { grid-column: 1; grid-row: 1; }
+  .contact-form-wrap { grid-column: 2; grid-row: 1 / span 2; }
+  .contact-promises { grid-column: 1; grid-row: 2; margin-top: 2.25rem; }
+}
+
+@media (max-width: 900px) {
+  .contact-form-wrap {
+    padding: 1.5rem 1.25rem 1.75rem;
+    border-radius: 18px;
+  }
+  .contact-promises {
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+  }
+}

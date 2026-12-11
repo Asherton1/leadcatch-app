@@ -139,7 +139,7 @@ export default function ContactPage() {
           Talk to a <span className="contact-headline-accent">real human</span>.
         </h1>
         <p className="contact-sub">
-          Every message gets a real reply. Most come same-day.
+          Every message is read and answered by a person who works on the product.
         </p>
       </section>
 
@@ -149,11 +149,11 @@ export default function ContactPage() {
           <p className="contact-section-label">Direct</p>
 
           <div className="contact-path">
-            <div className="contact-path-label">Concierge line</div>
+            <div className="contact-path-label">Direct line</div>
             <a href="tel:+18886060630" className="contact-path-value">(888) 606-0630</a>
             <div className="contact-path-meta">
               <span className="contact-availability-dot" />
-              <span>8a&ndash;8p CT, Monday&ndash;Friday</span>
+              <span>Monday&ndash;Friday, Central time</span>
             </div>
           </div>
 
@@ -165,18 +165,6 @@ export default function ContactPage() {
             </div>
           </div>
 
-          <div className="contact-path-divider" />
-
-          <div className="contact-stats">
-            <div className="contact-stat">
-              <div className="contact-stat-value">&lt;24h</div>
-              <div className="contact-stat-label">Avg response</div>
-            </div>
-            <div className="contact-stat">
-              <div className="contact-stat-value">100%</div>
-              <div className="contact-stat-label">Human-written</div>
-            </div>
-          </div>
         </aside>
 
         <div className="contact-form-wrap">
@@ -268,9 +256,6 @@ export default function ContactPage() {
                     disabled={submitting}
                     autoComplete="tel"
                   />
-                  <p style={{ fontSize: "0.75rem", color: "#9c9ca4", lineHeight: 1.55, marginTop: "0.45rem" }}>
-                    By providing your phone number you agree ReCapture may text you about your inquiry. Message and data rates may apply. Reply STOP to opt out, HELP for help. See our <a href="/terms" style={{ color: "#ff6b35" }}>Terms</a> and <a href="/privacy" style={{ color: "#ff6b35" }}>Privacy Policy</a>.
-                  </p>
                 </div>
 
                 <div className="audit-form-field">
@@ -301,6 +286,12 @@ export default function ContactPage() {
                   />
                 </div>
 
+                <p className="contact-consent">
+                  By giving your phone number you agree ReCapture may text you about your inquiry.
+                  Message and data rates may apply. Reply STOP to opt out, HELP for help. See our{' '}
+                  <a href="/terms">Terms</a> and <a href="/privacy">Privacy Policy</a>.
+                </p>
+
                 {error && <div className="audit-form-error">{error}</div>}
 
                 <button
@@ -314,6 +305,17 @@ export default function ContactPage() {
               </div>
             </div>
           )}
+        </div>
+
+        <div className="contact-promises">
+          <div className="contact-stat">
+            <div className="contact-stat-value">24 hours</div>
+            <div className="contact-stat-label">The reply window we hold ourselves to</div>
+          </div>
+          <div className="contact-stat">
+            <div className="contact-stat-value">A person</div>
+            <div className="contact-stat-label">Writes every reply. No bot, no SDR script</div>
+          </div>
         </div>
       </section>
 
