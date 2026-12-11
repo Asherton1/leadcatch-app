@@ -153,6 +153,25 @@ export default function ContactPage() {
         </p>
       </section>
 
+      {/* REACH: the two direct routes, promoted out of a sidebar */}
+      <section className="contact-reach">
+        <div className="contact-reach-cell">
+          <span className="contact-reach-key">Call</span>
+          <a href="tel:+18886060630" className="contact-reach-value">(888) 606-0630</a>
+          <div className="contact-reach-meta">
+            <span className="contact-availability-dot" />
+            <span>Monday&ndash;Friday, Central time</span>
+          </div>
+        </div>
+        <div className="contact-reach-cell">
+          <span className="contact-reach-key">Email</span>
+          <a href="mailto:hello@userecapture.com" className="contact-reach-value">hello@userecapture.com</a>
+          <div className="contact-reach-meta">
+            <span>Reply within 24 hours</span>
+          </div>
+        </div>
+      </section>
+
       {/* INTENT: the routing choice, made before a word is typed */}
       {!submitted && (
         <section className="contact-intent">
@@ -175,30 +194,8 @@ export default function ContactPage() {
         </section>
       )}
 
-      {/* MAIN: two-column */}
+      {/* MAIN: the form, on its own */}
       <section className="contact-main">
-        <aside className="contact-direct">
-          <p className="contact-section-label">Direct</p>
-
-          <div className="contact-path">
-            <div className="contact-path-label">Direct line</div>
-            <a href="tel:+18886060630" className="contact-path-value">(888) 606-0630</a>
-            <div className="contact-path-meta">
-              <span className="contact-availability-dot" />
-              <span>Monday&ndash;Friday, Central time</span>
-            </div>
-          </div>
-
-          <div className="contact-path">
-            <div className="contact-path-label">Email</div>
-            <a href="mailto:hello@userecapture.com" className="contact-path-value">hello@userecapture.com</a>
-            <div className="contact-path-meta">
-              <span>Reply within 24 hours</span>
-            </div>
-          </div>
-
-        </aside>
-
         <div className="contact-form-wrap">
           <p className="contact-section-label">{submitted ? 'Send a message' : currentType.label}</p>
 
