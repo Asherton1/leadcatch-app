@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase-admin'
+import { authorizeLead } from '@/lib/lead-auth'
 import { sendMetaConversion, sendGoogleAdjustment } from '@/lib/ad-conversions'
 
 export const dynamic = 'force-dynamic'
@@ -15,9 +16,17 @@ export const runtime = 'nodejs'
  */
 export async function POST(request: NextRequest) {
   try {
-    const { lead_id, reason, undo } = await request.json()
+    const { lead_id, reason, undo, token } = await request.json()
     if (!lead_id) {
       return NextResponse.json({ ok: false, error: 'lead_id required' }, { status: 400 })
+    }
+
+    // This route sends conversions to Meta and Google. It took a lead_id and
+    // nothing else, so anyone holding one could file signal against a client's
+    // pixel. The caller now has to own the lead.
+    const auth = await authorizeLead(token, lead_id)
+    if (!auth.ok) {
+      return NextResponse.json({ ok: false, error: auth.error }, { status: auth.status })
     }
 
     const { data: lead } = await supabaseAdmin

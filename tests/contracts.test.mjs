@@ -853,3 +853,44 @@ test('no secret falls back to a value committed in this repository', () => {
     'a secret with a hard-coded fallback is a published secret:\n  ' +
     offenders.join('\n  '))
 })
+
+test('no route acts on a lead id from the body without proving who is asking', () => {
+  // /api/leads/delete got this right: it refuses a batch spanning two clients
+  // and checks the session owns the client. Its siblings did not.
+  // /api/leads/disqualify and /api/lead-converted took a lead_id and acted on
+  // it with the service-role client, so row-level security did not apply
+  // either. Both push to Meta and Google, so an unauthenticated caller with a
+  // lead id could file conversions at a value of their choosing against a
+  // client's pixel, or suppress real people from their audiences.
+  const offenders = []
+  for (const f of sources()) {
+    if (!f.path.startsWith('app/api/')) continue
+    const fromBody =
+      /\{[^}]*\b(lead_id|leadId|leadIds)\b[^}]*\}\s*=\s*(await\s+)?(request|req)\.json\(\)/.test(f.text) ||
+      /\bbody\.(lead_id|leadId|leadIds)\b/.test(f.text)
+    if (!fromBody) continue
+    const authed = /authorizeLead\(|auth\.getUser\(|\bapi_key\b|CRON_SECRET|webhookAuthFailure/.test(f.text)
+    if (!authed) offenders.push(f.path)
+  }
+  assert.deepEqual(offenders, [],
+    'these act on a lead id with nothing to prove the caller may touch it:\n  ' +
+    offenders.join('\n  '))
+})
+
+test('a lead is authorised before anything reaches an ad platform', () => {
+  // Checking ownership after the conversion has already been filed would be
+  // no check at all.
+  for (const f of sources()) {
+    if (!f.path.startsWith('app/api/')) continue
+    const gate = f.text.indexOf('authorizeLead(')
+    if (gate === -1) continue
+    for (const send of ['sendMetaConversion(', 'sendGoogleConversion(', 'sendGoogleAdjustment(', 'addToSuppressionAudience(']) {
+      // the import line names it too, so look only after the handler starts
+      const from = f.text.indexOf('export async function POST')
+      const at = f.text.indexOf(send, from)
+      if (at > -1) {
+        assert.ok(gate < at, `${f.path} calls ${send} before it authorises the lead`)
+      }
+    }
+  }
+})

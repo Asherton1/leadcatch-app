@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { sendMetaConversion, sendGoogleConversion, addToSuppressionAudience } from '@/lib/ad-conversions'
+import { authorizeLead } from '@/lib/lead-auth'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -9,10 +10,18 @@ const supabase = createClient(
 
 export async function POST(request: Request) {
   try {
-    const { lead_id, converted_value } = await request.json()
+    const { lead_id, converted_value, token } = await request.json()
 
     if (!lead_id) {
       return NextResponse.json({ error: 'lead_id required' }, { status: 400 })
+    }
+
+    // This route files a Purchase conversion at a caller-supplied value and
+    // adds the person to a suppression audience. It took a lead_id and nothing
+    // else. The caller now has to own the lead.
+    const auth = await authorizeLead(token, lead_id)
+    if (!auth.ok) {
+      return NextResponse.json({ error: auth.error }, { status: auth.status })
     }
 
     const value = Number(converted_value ?? 0)

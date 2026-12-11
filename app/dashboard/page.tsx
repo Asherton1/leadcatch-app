@@ -425,11 +425,16 @@ function LeadModal({
     const value = Number(convValue.replace(/[^0-9.]/g, ''))
     if (pendingStatus === 'converted' && value > 0) {
       try {
-        await fetch('/api/lead-converted', {
+        const { data: { session } } = await supabase.auth.getSession()
+        const convRes = await fetch('/api/lead-converted', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ lead_id: lead.id, converted_value: value }),
+          body: JSON.stringify({ lead_id: lead.id, converted_value: value, token: session?.access_token }),
         })
+        if (!convRes.ok) {
+          console.error('lead-converted failed', convRes.status)
+          return
+        }
         onStatusChange(lead.id, pendingStatus)
         setSaved(true)
         setTimeout(() => setSaved(false), 2000)
@@ -714,11 +719,16 @@ function LeadModal({
               onClick={async () => {
                 const undo = !!lead.disqualified_at
                 try {
-                  await fetch('/api/leads/disqualify', {
+                  const { data: { session } } = await supabase.auth.getSession()
+                  const dqRes = await fetch('/api/leads/disqualify', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ lead_id: lead.id, undo }),
+                    body: JSON.stringify({ lead_id: lead.id, undo, token: session?.access_token }),
                   })
+                  if (!dqRes.ok) {
+                    console.error('disqualify failed', dqRes.status)
+                    return
+                  }
                   onClose()
                 } catch (e) {
                   console.error('disqualify failed', e)
