@@ -4880,21 +4880,23 @@ html.reveal-all .word-reveal .word {
   text-transform: uppercase;
 }
 .audit-form-input {
-  background: transparent;
-  border: none;
-  border-bottom: 1px solid #2a2a2a;
-  padding: 0.5rem 0;
+  background: #0c0c10;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  padding: 0.8rem 0.9rem;
   color: #fff;
   font-family: var(--font-geist-sans), sans-serif;
-  font-size: 1rem;
+  font-size: 0.9375rem;
   width: 100%;
   box-sizing: border-box;
-  transition: border-color 0.2s ease;
-  border-radius: 0;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
   outline: none;
 }
 .audit-form-input::placeholder { color: #85858d; }
-.audit-form-input:focus { border-bottom-color: #ff6b35; }
+.audit-form-input:focus {
+  border-color: rgba(255, 107, 53, 0.6);
+  box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.1);
+}
 .audit-form-submit {
   background: #ff6b35;
   color: #fff;
@@ -5288,8 +5290,8 @@ select.audit-form-input {
   -webkit-appearance: none;
   background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%23888' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
-  background-position: right 0.5rem center;
-  padding-right: 2rem;
+  background-position: right 0.9rem center;
+  padding-right: 2.4rem;
   cursor: pointer;
 }
 
@@ -6839,22 +6841,6 @@ select.audit-form-input option {
   border-radius: 22px;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.028) 0%, rgba(255, 255, 255, 0.008) 100%);
   padding: 2.25rem 2.25rem 2.5rem;
-}
-
-.contact-form-wrap .audit-form-input {
-  background: #0c0c10;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 10px;
-  padding: 0.8rem 0.9rem;
-  font-size: 0.9375rem;
-}
-
-.contact-form-wrap .audit-form-input::placeholder { color: #85858d; }
-
-.contact-form-wrap .audit-form-input:focus {
-  border-color: rgba(255, 107, 53, 0.6);
-  box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.1);
 }
 
 .contact-form-wrap textarea.audit-form-input {
