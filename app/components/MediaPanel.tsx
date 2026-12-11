@@ -21,9 +21,12 @@ export default function MediaPanel() {
   // which meant the account fixed itself whether or not you had read a
   // word of why. The panel now moves only as far as the audit has got:
   // every step it takes has a finding behind it.
-  const { found, total: totalFindings } = useAudit()
-  const progress = totalFindings > 0 ? Math.min(1, found.length / totalFindings) : 0
-  const fixed = progress >= 1
+  // The headline figures come straight from the audit so the panel and the
+  // status bar can never disagree. They did on the first pass: the bar read
+  // 13 clients while the panel read 24, twenty pixels apart, because the
+  // panel was interpolating its rows while the bar followed the ledger.
+  const { found, total: totalFindings, conversions, costPer, valued } = useAudit()
+  const fixed = totalFindings > 0 && found.length >= totalFindings
 
   useEffect(() => {
     const el = ref.current
@@ -36,8 +39,16 @@ export default function MediaPanel() {
   }, [on])
 
   const total = ROWS.reduce((a, r) => a + r.spend, 0)
-  const conv = ROWS.reduce(
-    (a, r) => a + Math.round(r.before + (r.after - r.before) * progress), 0)
+  const conv = conversions
+
+  // Rows are scaled along the same line the headline is on, and the last one
+  // absorbs the rounding, so the column always adds up to the number above it.
+  const asReported = ROWS.reduce((a, r) => a + r.before, 0)
+  const measured = ROWS.reduce((a, r) => a + r.after, 0)
+  const frac = measured === asReported ? 0 : (conv - asReported) / (measured - asReported)
+  const head = ROWS.slice(0, -1).map(r =>
+    Math.max(0, Math.round(r.before + (r.after - r.before) * frac)))
+  const rowValues = [...head, Math.max(0, conv - head.reduce((a, b) => a + b, 0))]
 
   return (
     <div className={'mp' + (on ? ' mp-on' : '') + (fixed ? ' mp-fixed' : '')} ref={ref}>
@@ -68,14 +79,20 @@ export default function MediaPanel() {
         </div>
         <span className="mp-divider" aria-hidden="true" />
         <div className="mp-stat">
-          <span className="mp-stat-num">${conv > 0 ? Math.round(total / conv).toLocaleString() : 'None'}</span>
-          <span className="mp-stat-label">Cost per conversion</span>
+          <span className="mp-stat-num">${conv > 0 ? costPer.toLocaleString() : 'None'}</span>
+          {/* Finding three attaches value to the conversions, which does not
+              change the count, so without this the panel sat still for a
+              whole step. It changes what the number is called instead, which
+              is the distinction the copy beside it is already making. */}
+          <span className="mp-stat-label">
+            {valued ? 'Cost per client' : 'Cost per conversion'}
+          </span>
         </div>
       </div>
 
       <div className="mp-rows">
         {ROWS.map((r, i) => {
-          const v = Math.round(r.before + (r.after - r.before) * progress)
+          const v = rowValues[i]
           const pct = Math.min(100, (v / 24) * 100)
           return (
             <div className="mp-row" key={r.label} style={{ ['--i' as string]: i }}>
