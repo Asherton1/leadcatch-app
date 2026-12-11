@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin as supabase } from '@/lib/supabase-admin'
 import { createHash } from 'crypto'
+import { entitlementFailure } from '@/lib/entitlement'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -53,7 +54,7 @@ export async function POST(req: NextRequest) {
 
     const { data: client } = await supabase
       .from('clients')
-      .select('id, active, allowed_domains, predict_enabled, predict_copy')
+      .select('id, email, active, stripe_subscription_id, trial_ends_at, allowed_domains, predict_enabled, predict_copy')
       .eq('api_key', api_key)
       .maybeSingle()
 
@@ -63,6 +64,11 @@ export async function POST(req: NextRequest) {
     if (!client.active) {
       return NextResponse.json({ error: 'Client not active' }, { status: 403, headers: corsHeaders })
     }
+
+    // Same gate as /api/track. Without it an account with no subscription
+    // still had visitor tracking, which is half a paywall.
+    const denied = entitlementFailure(client, 'visitor-ping')
+    if (denied) return NextResponse.json(denied.body, { status: denied.status, headers: corsHeaders })
 
     // An empty list means no restriction has been set, not that nothing is
     // permitted. An empty array used to reject every request from the client's

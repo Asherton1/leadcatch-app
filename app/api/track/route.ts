@@ -4,6 +4,7 @@ import { sendEmailForLead } from '@/lib/email'
 import { sendSmsAlert } from '@/lib/sms'
 import { sendFirstLeadCelebration } from '@/lib/onboarding-emails'
 import { sendEmailAlert } from '@/lib/email-alert'
+import { entitlementFailure } from '@/lib/entitlement'
 import { sendMetaConversion, sendGoogleConversion } from '@/lib/ad-conversions'
 import { openFinishSession, nextUnanswered } from '@/lib/finish-anywhere'
 import { opsAlert } from '@/lib/ops-alert'
@@ -221,7 +222,7 @@ export async function POST(request: NextRequest) {
   // Validate client by api_key
   const { data: client, error: clientError } = await supabase
     .from('clients')
-    .select('id, avg_lead_value, active, stripe_subscription_id, trial_ends_at, auto_email_enabled, email_delay_minutes, plan, sms_enabled, sms_phone, slack_webhook_url, teams_webhook_url, ghl_webhook_url, retell_agent_id, ai_callback_enabled, webhook_url, company_name, name, quiet_hours_start, quiet_hours_end, min_lead_score, ai_agent_name, ai_services_list, ai_call_hours_start, ai_call_hours_end, email_alert_enabled, email_alert_address, auto_mark_contacted, brand_color, reply_to_email, email_footer, company_tagline, contact_phone, contact_email, meta_capi_enabled, meta_pixel_id, meta_access_token, meta_test_event_code, google_ads_enabled, google_ads_customer_id, google_ads_conversion_id, google_ads_conversion_label, google_ads_refresh_token, allowed_domains, website_url, first_lead_email_sent, email, first_name, timezone, breakpoint_enabled, response_guard_enabled, finish_anywhere_enabled, finish_consent_confirmed')
+    .select('id, email, avg_lead_value, active, stripe_subscription_id, trial_ends_at, auto_email_enabled, email_delay_minutes, plan, sms_enabled, sms_phone, slack_webhook_url, teams_webhook_url, ghl_webhook_url, retell_agent_id, ai_callback_enabled, webhook_url, company_name, name, quiet_hours_start, quiet_hours_end, min_lead_score, ai_agent_name, ai_services_list, ai_call_hours_start, ai_call_hours_end, email_alert_enabled, email_alert_address, auto_mark_contacted, brand_color, reply_to_email, email_footer, company_tagline, contact_phone, contact_email, meta_capi_enabled, meta_pixel_id, meta_access_token, meta_test_event_code, google_ads_enabled, google_ads_customer_id, google_ads_conversion_id, google_ads_conversion_label, google_ads_refresh_token, allowed_domains, website_url, first_lead_email_sent, email, first_name, timezone, breakpoint_enabled, response_guard_enabled, finish_anywhere_enabled, finish_consent_confirmed')
     .eq('api_key', api_key)
     .single()
 
@@ -303,32 +304,10 @@ export async function POST(request: NextRequest) {
   }
 
   // === SUBSCRIPTION ENTITLEMENT ===
-  // active on its own never expires. ensureClient() creates every row with
-  // active:true, and the only code that sets it false is the Stripe webhook,
-  // on invoice.payment_failed and customer.subscription.deleted. Both need a
-  // subscription to exist, so an account that never finished checkout could
-  // track forever. trial_ends_at existed but only ever drove reminder emails.
-  //
-  // TRACK_ENTITLEMENT: 'shadow' (default) logs what it would reject and lets
-  // the request through. 'enforce' rejects. 'off' skips the check entirely.
-  // It ships in shadow so switching this on cannot quietly break a paying
-  // customer: read the logs first, then set enforce.
-  const entitlementMode = process.env.TRACK_ENTITLEMENT ?? 'shadow'
-  if (entitlementMode !== 'off') {
-    const trialEndsMs = client.trial_ends_at ? new Date(client.trial_ends_at).getTime() : NaN
-    const onTrial = Number.isFinite(trialEndsMs) && trialEndsMs > Date.now()
-    const entitled = Boolean(client.stripe_subscription_id) || onTrial
-    if (!entitled) {
-      if (entitlementMode === 'enforce') {
-        return fail({ error: 'Subscription required', code: 'subscription_required' }, 402)
-      }
-      console.warn('[track] entitlement: would reject', {
-        clientId: client.id,
-        hasSubscription: Boolean(client.stripe_subscription_id),
-        trialEndsAt: client.trial_ends_at,
-      })
-    }
-  }
+  // See lib/entitlement.ts. Ships in shadow: it logs what it would reject and
+  // lets the request through until TRACK_ENTITLEMENT is set to enforce.
+  const denied = entitlementFailure(client, 'track')
+  if (denied) return fail(denied.body, denied.status)
 
   // Plan-tier-driven valuation: if the form captured a plan_tier (from /demo),
   // use it as the est_value so the dashboard reflects what the lead is worth

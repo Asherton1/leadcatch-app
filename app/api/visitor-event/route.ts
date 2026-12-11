@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin as supabase } from '@/lib/supabase-admin'
+import { entitlementFailure } from '@/lib/entitlement'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -25,7 +26,7 @@ export async function POST(req: NextRequest) {
 
     const { data: client } = await supabase
       .from('clients')
-      .select('id, active')
+      .select('id, email, active, stripe_subscription_id, trial_ends_at')
       .eq('api_key', api_key)
       .maybeSingle()
 
@@ -35,6 +36,11 @@ export async function POST(req: NextRequest) {
         { status: 401, headers: corsHeaders }
       )
     }
+
+    // Same gate as /api/track. Without it an account with no subscription
+    // still had visitor tracking, which is half a paywall.
+    const denied = entitlementFailure(client, 'visitor-event')
+    if (denied) return NextResponse.json(denied.body, { status: denied.status, headers: corsHeaders })
 
     // Insert the event
     await supabase

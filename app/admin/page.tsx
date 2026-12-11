@@ -9,7 +9,7 @@ import Footer from '../components/Footer'
 import '../landing.css'
 
 interface DemoRequest { id: string; name: string; email: string; phone: string; service: string; message: string; created_at: string }
-interface Client { id: string; name: string | null; email: string | null; first_name: string | null; last_name: string | null; company_name: string | null; api_key: string; active: boolean; trial_ends_at: string | null; stripe_customer_id: string | null; created_at: string }
+interface Client { id: string; name: string | null; email: string | null; first_name: string | null; last_name: string | null; company_name: string | null; api_key: string; active: boolean; trial_ends_at: string | null; stripe_customer_id: string | null; stripe_subscription_id: string | null; plan: string | null; created_at: string }
 type Tab = 'demos' | 'signups' | 'activity'
 
 function formatDate(d: string) { return new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' }) }
@@ -61,10 +61,17 @@ export default function AdminPage() {
     load()
   }, [router])
 
-  const compedEmails = ['david.mann@esdhealth.net', 'richardhughes@clearph.com', 'asherton.c@me.com']
+  // A client counts toward MRR only when Stripe says there is a subscription
+  // behind them, priced by the plan they are actually on. This used to be
+  // every active client not on a hardcoded comp list, multiplied by 200, a
+  // price that no longer exists. On 11 Dec 2026 it read $800 while not one
+  // account had a subscription: two of the four it counted were demo rows and
+  // a third was hello@userecapture.com. The true figure was zero.
+  const PLAN_PRICES: Record<string, number> = { essentials: 197, pro: 397, group: 897, enterprise: 1997 }
   const activeClients = clients.filter(c => c.active)
-  const payingClients = activeClients.filter(c => !compedEmails.includes(c.email?.toLowerCase() || ''))
-  const mrr = payingClients.length * 200
+  const payingClients = activeClients.filter(c => Boolean(c.stripe_subscription_id))
+  const mrr = payingClients.reduce(
+    (sum, c) => sum + (PLAN_PRICES[(c.plan ?? 'pro').toLowerCase()] ?? 0), 0)
   const trialsExpiring = clients.filter(c => { const d = daysUntil(c.trial_ends_at); return d !== null && d >= 0 && d <= 3 })
   const convRate = demos.length > 0 ? Math.round((clients.length / demos.length) * 100) : 0
 

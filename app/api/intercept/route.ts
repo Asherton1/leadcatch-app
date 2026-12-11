@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase-admin'
+import { entitlementFailure } from '@/lib/entitlement'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -39,13 +40,18 @@ export async function POST(req: NextRequest) {
 
     const { data: client } = await supabaseAdmin
       .from('clients')
-      .select('id, active, predict_enabled')
+      .select('id, email, active, stripe_subscription_id, trial_ends_at, predict_enabled')
       .eq('api_key', api_key)
       .maybeSingle()
 
     if (!client || !client.active) {
       return NextResponse.json({ error: 'Invalid api_key' }, { status: 401, headers: corsHeaders })
     }
+
+    // Same gate as /api/track. Without it an account with no subscription
+    // still had visitor tracking, which is half a paywall.
+    const denied = entitlementFailure(client, 'intercept')
+    if (denied) return NextResponse.json(denied.body, { status: denied.status, headers: corsHeaders })
     // Belt and braces: if the toggle is off, we do not store events for it.
     if (!client.predict_enabled) {
       return NextResponse.json({ ok: true, ignored: true }, { headers: corsHeaders })

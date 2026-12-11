@@ -722,19 +722,31 @@ test('every stylesheet parses', async () => {
   assert.deepEqual(bad, [], `stylesheet will not parse:\n  ${bad.join('\n  ')}`)
 })
 
-test('a tracking key is worth nothing without a subscription or a live trial', () => {
-  // /api/track authorised on client.active alone. ensureClient() creates every
-  // row with active:true, and the only code that sets it false is the Stripe
-  // webhook, on payment_failed and subscription.deleted, both of which need a
-  // subscription to exist. An account that never finished checkout therefore
-  // tracked forever, and trial_ends_at only ever drove reminder emails.
-  const t = read('app/api/track/route.ts')
-  assert.match(t, /\.select\('id,[^']*stripe_subscription_id/,
-    '/api/track must read stripe_subscription_id to tell a paid account apart')
-  assert.match(t, /\.select\('id,[^']*trial_ends_at/,
-    '/api/track must read trial_ends_at to tell a live trial apart')
-  assert.match(t, /subscription_required/,
-    '/api/track must have a rejection path for an account with neither')
+test('every route that accepts an api_key checks entitlement, not just active', () => {
+  // active on its own never expires: ensureClient() sets it true and only the
+  // Stripe webhook sets it false, on events that need a subscription to exist.
+  // The gate first went on /api/track alone, which left visitor tracking open
+  // to an account with no subscription: half a paywall.
+  const GATED = [
+    'app/api/track/route.ts',
+    'app/api/visitor-ping/route.ts',
+    'app/api/visitor-event/route.ts',
+    'app/api/intercept/route.ts',
+  ]
+  for (const p of GATED) {
+    const t = read(p)
+    assert.match(t, /entitlementFailure\(/, `${p} must check entitlement`)
+    assert.match(t, /\.select\('[^']*stripe_subscription_id/,
+      `${p} must read stripe_subscription_id to tell a paid account apart`)
+    assert.match(t, /\.select\('[^']*trial_ends_at/,
+      `${p} must read trial_ends_at to tell a live trial apart`)
+    assert.match(t, /\.select\('[^']*\bemail\b/,
+      `${p} must read email so a comped account can be recognised`)
+  }
+  const lib = read('lib/entitlement.ts')
+  assert.match(lib, /subscription_required/, 'the gate must have a rejection path')
+  assert.match(lib, /ENTITLEMENT_COMPED_EMAILS/,
+    'there must be a way to keep an account working without faking a trial')
 })
 
 test('a new client row is born with a trial window that ends', () => {
@@ -791,11 +803,11 @@ test('every webhook Retell can call checks the shared secret first', () => {
   // can suppress a client's own leads. None of them authenticated at all. The
   // Authorization headers already in these files are outbound Twilio
   // credentials, not inbound checks, which is why a grep for auth looked fine.
-  const ROUTES = [
-    'app/api/marissa/send-followup/route.ts',
-    'app/api/marissa/send-followup-sms/route.ts',
-    'app/api/marissa/opt-out/route.ts',
-  ]
+  // send-followup and opt-out were deleted on 11 Dec 2026: a check of every
+  // agent in the Retell account showed send_followup_sms was the only function
+  // configured and the agent-level webhook URL was empty, so those two were
+  // live URLs that nothing called. This covers whatever remains.
+  const ROUTES = ['app/api/marissa/send-followup-sms/route.ts']
   for (const p of ROUTES) {
     const t = read(p)
     const gate = t.indexOf('webhookAuthFailure(')
