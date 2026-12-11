@@ -617,7 +617,7 @@ function FormAuditContent({ firstName }: { firstName: string }) {
 
           <div className="sl-cta-row">
             <a href="/form-audit" className="sl-cta-primary">Request your free audit →</a>
-            <span className="sl-cta-meta">No credit card · Report delivered within 48 hours</span>
+            <span className="sl-cta-meta">No credit card · Report usually delivered within minutes</span>
           </div>
         </div>
       </section>

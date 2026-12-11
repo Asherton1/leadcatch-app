@@ -67,9 +67,9 @@ export default function FormAuditPage() {
         {submitted ? (
           <div className="audit-success">
             <svg className="audit-success-icon" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#ff6b35" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
-            <h2 className="audit-success-headline">Audit started.</h2>
+            <h2 className="audit-success-headline">Report sent.</h2>
             <p className="audit-success-body">
-              We&rsquo;re analyzing <strong>{url}</strong> right now. Your report lands in your inbox within the next 2&ndash;3 hours.
+              We analyzed <strong>{url}</strong> and sent your report. It usually lands in your inbox within a few minutes.
             </p>
           </div>
         ) : (
@@ -118,7 +118,7 @@ export default function FormAuditPage() {
               </button>
             </div>
             <p className="audit-form-footnote">
-              Delivered within 2&ndash;3 hours. No spam. One-click unsubscribe.
+              Usually delivered within minutes. No spam. One-click unsubscribe.
             </p>
           </div>
         )}
@@ -195,7 +195,7 @@ export default function FormAuditPage() {
           </div>
 
           <p className="audit-preview-footnote">
-            Your report arrives within <strong>2&ndash;3 hours of submission</strong>. Fully personalized to your actual site, your detected industry, and your current setup.
+            Your report usually arrives <strong>within minutes of submission</strong>. Fully personalized to your actual site, your detected industry, and your current setup.
           </p>
         </div>
       </section>
