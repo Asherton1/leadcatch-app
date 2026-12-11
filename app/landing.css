@@ -5347,8 +5347,6 @@ select.audit-form-input option {
   display: flex;
   flex-direction: column;
   gap: 2.25rem;
-  position: sticky;
-  top: 6rem;
 }
 
 .contact-section-label {
@@ -6956,9 +6954,13 @@ select.audit-form-input option {
 .contact-promises .contact-stat-label { line-height: 1.45; max-width: 22ch; }
 
 @media (min-width: 901px) {
+  /* Row 1 has to hug the Direct block. Left to itself the grid spread the
+     spanning form's height across both rows and inflated row 1 from 321px
+     to 526px, which opened a 205px void under the email address. */
+  .contact-main { grid-template-rows: min-content 1fr; }
   .contact-direct { grid-column: 1; grid-row: 1; }
   .contact-form-wrap { grid-column: 2; grid-row: 1 / span 2; }
-  .contact-promises { grid-column: 1; grid-row: 2; margin-top: 2.25rem; }
+  .contact-promises { grid-column: 1; grid-row: 2; }
 }
 
 @media (max-width: 900px) {
