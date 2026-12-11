@@ -340,11 +340,24 @@ export default function ContactPage() {
           <h2 className="contact-who-headline">
             Real humans. <span className="contact-who-headline-muted">No funnel.</span>
           </h2>
-          <p className="contact-who-body">
-            No SDR funnel, no chatbot pretending to be human, no &ldquo;someone from our team will be in touch&rdquo;
-            auto-reply that goes nowhere. We read every message, write every reply, and respond same-day on most days.
-            If you reach out on a weekend, we may be a bit slower, but you&rsquo;ll still hear back.
-          </p>
+          <div className="contact-who-split">
+            <div>
+              <p className="contact-who-collabel">What you will not get</p>
+              <ul className="contact-who-list is-not">
+                <li>An SDR funnel</li>
+                <li>A chatbot pretending to be a person</li>
+                <li>An auto-reply saying someone will be in touch</li>
+              </ul>
+            </div>
+            <div>
+              <p className="contact-who-collabel">What happens instead</p>
+              <ul className="contact-who-list is-yes">
+                <li>Your message is read by a person who works on the product</li>
+                <li>The reply is written for you, not picked from a template</li>
+                <li>It arrives within 24 hours. Weekends may run slower</li>
+              </ul>
+            </div>
+          </div>
           <div className="contact-who-meta">
             <span className="contact-who-meta-bar" />
             Based in the Harwood District, Dallas, TX

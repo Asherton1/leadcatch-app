@@ -5442,20 +5442,6 @@ select.audit-form-input option {
   margin: 0 0 1.5rem;
   max-width: 30ch;
 }
-.contact-who-body {
-  font-size: 1.125rem;
-  color: #aaa;
-  line-height: 1.7;
-  max-width: 44rem;
-  margin: 0 0 1.75rem;
-}
-.contact-who-signature {
-  font-size: 0.9375rem;
-  color: #ff6b35;
-  font-weight: 600;
-  margin: 0 0 2.5rem;
-  letter-spacing: 0.01em;
-}
 .contact-who-meta {
   font-size: 0.875rem;
   color: #91919a;
@@ -7107,4 +7093,97 @@ select.audit-form-input option {
 
 @media (prefers-reduced-motion: reduce) {
   .contact-reach-value { transition: none; }
+}
+
+/* ------------------------------------------------------------------
+   /contact — who responds
+
+   The copy was already a contrast, three things that do not happen
+   and three that do, but it was set as one paragraph where neither
+   half could be read at a glance. The contrast is the layout now.
+
+   Markers rather than bullets: a dash for the things you will not
+   get, the brand plus for the things you will. The plus is drawn in
+   CSS from the same two bars as the mark in the header.
+   ------------------------------------------------------------------ */
+
+.contact-who-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4rem;
+  margin: 2.25rem 0 2.75rem;
+  max-width: 1000px;
+}
+
+.contact-who-collabel {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #91919a;
+  margin: 0 0 1.1rem;
+  padding-bottom: 0.8rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.contact-who-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+}
+
+.contact-who-list li {
+  position: relative;
+  padding-left: 1.75rem;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.contact-who-list.is-not li { color: #85858d; }
+.contact-who-list.is-yes li { color: #fff; }
+
+.contact-who-list.is-not li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.62em;
+  width: 11px;
+  height: 2px;
+  background: #5a5a62;
+  border-radius: 1px;
+}
+
+.contact-who-list.is-yes li::before,
+.contact-who-list.is-yes li::after {
+  content: '';
+  position: absolute;
+  background: #ff6b35;
+  border-radius: 1px;
+}
+.contact-who-list.is-yes li::before {
+  left: 4px;
+  top: calc(0.62em - 5px);
+  width: 3px;
+  height: 12px;
+}
+.contact-who-list.is-yes li::after {
+  left: 0;
+  top: 0.62em;
+  width: 12px;
+  height: 3px;
+}
+
+/* Side by side is the whole point on a desktop. A phone cannot hold two
+   columns of prose, so it stacks and keeps the two labels doing the
+   work of the comparison. */
+@media (max-width: 900px) {
+  .contact-who-split {
+    grid-template-columns: 1fr;
+    gap: 2.25rem;
+    margin: 1.75rem 0 2.25rem;
+  }
+  .contact-who-list li { font-size: 0.9375rem; }
 }
