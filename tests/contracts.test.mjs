@@ -810,3 +810,46 @@ test('every webhook Retell can call checks the shared secret first', () => {
     }
   }
 })
+
+test('no route accepts a bearer token when CRON_SECRET is unset', () => {
+  // Twelve routes compared the header against `Bearer ${process.env.CRON_SECRET}`
+  // without first checking the variable exists. Unset, that expression is the
+  // literal string "Bearer undefined", which anyone can send. Production has
+  // the secret, so this was latent there, but a preview deployment that does
+  // not inherit it would have exposed every one of these: sending email and
+  // SMS, exporting company lists, running the outreach queue.
+  const offenders = []
+  const REFUSES_WHEN_UNSET =
+    /if\s*\(\s*!\s*CRON_SECRET\s*\|\||!process\.env\.CRON_SECRET\s*\|\|/
+  for (const f of sources()) {
+    if (!f.path.startsWith('app/api/')) continue
+    if (!/CRON_SECRET/.test(f.text)) continue
+    if (!/!==|!=/.test(f.text)) continue
+    if (REFUSES_WHEN_UNSET.test(f.text)) continue
+    offenders.push(f.path)
+  }
+  assert.deepEqual(offenders, [],
+    'these let "Bearer undefined" through when the secret is missing:\n  ' +
+    offenders.join('\n  '))
+})
+
+test('no secret falls back to a value committed in this repository', () => {
+  // The unsubscribe token was signed and verified with
+  // 'recapture-fallback-secret-change-me' whenever no secret was configured.
+  // A signing key that is readable in the source is not a key: anyone could
+  // forge a token for any lead id and unsubscribe addresses that were not
+  // theirs. An empty-string fallback is fine, because it cannot sign anything.
+  const offenders = []
+  const PATTERN = /process\.env\.[A-Z0-9_]*(SECRET|KEY|TOKEN|PASSWORD)[A-Z0-9_]*\s*(\|\||\?\?)\s*'([^']+)'/g
+  for (const f of sources()) {
+    for (const m of f.text.matchAll(PATTERN)) {
+      const fallback = m[3]
+      // chained env lookups are not a literal fallback
+      if (fallback.startsWith('process.env')) continue
+      offenders.push(`${f.path}: falls back to '${fallback}'`)
+    }
+  }
+  assert.deepEqual(offenders, [],
+    'a secret with a hard-coded fallback is a published secret:\n  ' +
+    offenders.join('\n  '))
+})

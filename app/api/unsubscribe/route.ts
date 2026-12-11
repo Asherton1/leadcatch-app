@@ -1,16 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createHmac } from 'crypto'
 import { supabaseAdmin as supabase } from '@/lib/supabase-admin'
-
-function verifyUnsubscribeToken(token: string): string | null {
-  const secret = process.env.UNSUBSCRIBE_SECRET || process.env.CRON_SECRET || 'recapture-fallback-secret-change-me'
-  const parts = token.split('.')
-  if (parts.length !== 2) return null
-  const [leadId, sig] = parts
-  const expected = createHmac('sha256', secret).update(leadId).digest('hex').slice(0, 16)
-  if (sig !== expected) return null
-  return leadId
-}
+import { verifyUnsubscribeToken } from '@/lib/unsubscribe-token'
 
 function htmlPage(title: string, message: string, success: boolean): string {
   const accent = success ? '#22c55e' : '#ef4444'

@@ -1,5 +1,5 @@
 import { Resend } from 'resend'
-import { createHmac } from 'crypto'
+import { signUnsubscribeToken } from './unsubscribe-token'
 // MUST be the service-role client. This module runs only in API routes
 // (track, send-recovery, cron/send-emails). It previously imported the ANON
 // client, so row-level security blocked the lead lookup below: every call
@@ -7,13 +7,9 @@ import { createHmac } from 'crypto'
 // Resend. That is why no recovery email has ever been sent, for any client.
 import { supabaseAdmin as supabase } from './supabase-admin'
 
-// Sign a lead's email for one-click unsubscribe links.
-// Signature uses UNSUBSCRIBE_SECRET env var. Token format: <leadId>.<sig>
-function signUnsubscribeToken(leadId: string): string {
-  const secret = process.env.UNSUBSCRIBE_SECRET || process.env.CRON_SECRET || 'recapture-fallback-secret-change-me'
-  const sig = createHmac('sha256', secret).update(leadId).digest('hex').slice(0, 16)
-  return `${leadId}.${sig}`
-}
+// Signing lives in lib/unsubscribe-token.ts so that the half that mints a
+// token and the half that checks it cannot drift apart, and so neither can
+// fall back to a secret committed to this repository.
 
 const DEFAULT_SUBJECT = 'Still interested in {service} at {business_name}?'
 
@@ -173,8 +169,14 @@ export async function sendEmailForLead(leadId: string): Promise<EmailResult> {
   // it can be a tagline (e.g. "Effortless Sleep Diagnostics") rather than a legal name.
   const emailHeader: string = client.email_header ?? client.name
 
-  // Build signed unsubscribe URL -- token is HMAC-signed so it can't be forged
+  // Build signed unsubscribe URL -- token is HMAC-signed so it can't be forged.
+  // No secret means no honourable unsubscribe link, and a marketing email whose
+  // opt-out does not work is worse than one that never goes out, so this stops
+  // rather than sending something the recipient cannot get away from.
   const unsubToken = signUnsubscribeToken(lead.id)
+  if (!unsubToken) {
+    return { success: false, error: 'Unsubscribe secret not configured; refusing to send' }
+  }
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://www.userecapture.com'
   const unsubscribeUrl = `${baseUrl}/api/unsubscribe?token=${encodeURIComponent(unsubToken)}`
 
