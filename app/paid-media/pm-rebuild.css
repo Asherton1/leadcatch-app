@@ -637,3 +637,64 @@
   .pm2 .pm2-stack-names span { display: inline; }
   .pm2 .pm2-stack-names span::before { content: ', '; }
 }
+
+/* ---------- service standards ----------
+
+   The commitments were three paragraphs on the seventh screen, which is
+   past the point where somebody deciding whether this outfit is serious
+   has already decided. Same claims, set as a scannable pair of columns
+   directly under the heading. Hairlines rather than cards: the page
+   already uses rules everywhere and four boxes would read as a pricing
+   table. */
+
+.pm2-standards {
+  list-style: none;
+  margin: 0 0 2.75rem;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.pm2-standard {
+  padding: 1.3rem 0 1.4rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.pm2-standard:nth-child(odd) {
+  padding-right: 2rem;
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.pm2-standard:nth-child(even) { padding-left: 2rem; }
+
+.pm2-standard-k {
+  display: block;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #ff6b35;
+  margin-bottom: 0.55rem;
+}
+
+.pm2-standard-v {
+  display: block;
+  color: #c8c8ce;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+/* A phone gets one column and no vertical rule. Two columns at this width
+   gives each value about twenty characters a line, which turns four short
+   commitments into eight ragged ones. */
+@media (max-width: 760px) {
+  .pm2-standards { grid-template-columns: 1fr; margin-bottom: 2rem; }
+  .pm2-standard,
+  .pm2-standard:nth-child(odd),
+  .pm2-standard:nth-child(even) {
+    padding: 1.1rem 0 1.15rem;
+    border-right: 0;
+  }
+  .pm2-standard-v { font-size: 0.9rem; }
+}

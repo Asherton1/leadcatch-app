@@ -33,10 +33,20 @@ const FIGURES: [string, string][] = [
   ['~$1M', 'In managed ad spend'],
   ['38', 'Long-term client relationships'],
   ['10+', 'Years buying media'],
-  ['1', 'Person in your account'],
+  ['Weekly', 'Account reviews, not monthly check-ins'],
 ]
 
 const NOT = ['SEO', 'Social media management', 'Content calendars', 'Branding', 'Email marketing']
+
+/* The service standards. Every one of these is a claim the page already made
+   further down in prose, moved to where somebody deciding whether we are
+   serious will actually see it. */
+const STANDARDS: [string, string][] = [
+  ['In the account', 'Several times a week. Not once a month before the report.'],
+  ['Written report', 'Every month: what was spent, what it produced, what changed.'],
+  ['Between reports', 'Anything meaningful reaches you when it happens, not four weeks later.'],
+  ['When you email', 'You get the person making the changes. No ticket queue, no coordinator.'],
+]
 
 function Section({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -64,9 +74,10 @@ export default function PaidMediaPage() {
             Somebody has to actually <span className="pm2-muted">be in the account.</span>
           </h1>
           <p className="pm2-sub">
-            I run Google and Meta campaigns for businesses where one client is worth
-            thousands. No account team, no coordinator relaying messages. You email
-            me, I am the one in the account.
+            We run Google and Meta for businesses where a single client is worth
+            thousands. Senior hands on the account from the first day, a written
+            report every month, and the person making the changes is the person
+            you email.
           </p>
         </div>
         <span className="sf-cue">
@@ -130,7 +141,7 @@ export default function PaidMediaPage() {
       </Section>
 
       <Section label="The work">
-        <h2 className="pm2-h2">What I actually do.</h2>
+        <h2 className="pm2-h2">What we actually do.</h2>
 
         {/* The sentence said "most accounts need two run properly" and
             then listed five platforms in a row, which argues the
@@ -208,7 +219,20 @@ export default function PaidMediaPage() {
       </Section>
 
       <Section label="The cadence">
-        <h2 className="pm2-h2">What a month looks like.</h2>
+        <h2 className="pm2-h2">How your account gets run.</h2>
+
+        {/* The commitments were three paragraphs at the bottom of the page,
+            which is where a buyer deciding whether these people are serious
+            never reaches. Same claims, set as standards you can scan. */}
+        <ul className="pm2-standards">
+          {STANDARDS.map(([k, v]) => (
+            <li className="pm2-standard" key={k}>
+              <span className="pm2-standard-k">{k}</span>
+              <span className="pm2-standard-v">{v}</span>
+            </li>
+          ))}
+        </ul>
+
         <div className="pm2-cadence">
         <div className="pm2-prose">
           <p>
@@ -220,16 +244,8 @@ export default function PaidMediaPage() {
               finding="Phone calls from ads not tracked at all"
             />
             : search terms, bids, creative fatigue, budget that stopped earning its
-            place.
-          </p>
-          <p>
-            You get a written report monthly covering spend, what it produced, and
-            what changed. If something meaningful happens in between, you hear about
-            it then rather than four weeks later.
-          </p>
-          <p>
-            And when you email, you get me. Not a ticket, not an account coordinator,
-            and not a Monday morning status call that exists to fill an hour.
+            place. None of it is dramatic on any given day, and all of it compounds
+            over a quarter.
           </p>
         </div>
 
@@ -262,7 +278,7 @@ export default function PaidMediaPage() {
       <section className="pm2-band">
         <div className="pm2-wrap">
           <p className="pm2-band-label">The limits</p>
-          <h2 className="pm2-band-h">What I do not do.</h2>
+          <h2 className="pm2-band-h">What we do not do.</h2>
           <ul className="pm2-nots">
             {NOT.map(v => (
               <li key={v}>
@@ -272,9 +288,9 @@ export default function PaidMediaPage() {
             ))}
           </ul>
           <p className="pm2-band-note">
-            All useful, none of it what I am good at. Paid media is a full discipline
-            on its own and the people who claim all of it are usually doing one thing
-            properly. If you need the rest, I would rather point you at someone than
+            All useful, none of it ours. Paid media is a full discipline on its own,
+            and the shops that claim all of it are usually doing one thing properly.
+            If you need the rest, we would rather point you at someone good than
             pretend.
           </p>
         </div>
@@ -282,16 +298,16 @@ export default function PaidMediaPage() {
 
       <section className="pm2-band pm2-band-say">
         <div className="pm2-wrap">
-          <p className="pm2-band-label">The constraint</p>
+          <p className="pm2-band-label">How we protect the work</p>
           <blockquote className="pm2-say">
-            There are stretches where I have no capacity at all. If the timing is
-            wrong, I will tell you.
+            The client list is capped on purpose. When we are full, we say so
+            rather than stretch an account thin.
           </blockquote>
           <p className="pm2-band-note">
-            I keep the client list small because the work does not scale the way an
-            agency needs it to. Running an account properly takes real attention, and
-            attention is the thing that runs out first. Which means I would rather say
-            no than take the retainer and stretch myself across one more account.
+            Attention is the thing that runs out first, long before hours do. Most
+            shops solve a full roster by adding a junior and a status call. We solve
+            it by not taking the account until there is room to run it properly, which
+            is the only version of this that holds up over a year.
           </p>
         </div>
       </section>

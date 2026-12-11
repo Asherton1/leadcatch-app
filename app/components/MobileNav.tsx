@@ -106,6 +106,10 @@ export default function MobileNav() {
             <Link href="/contact" className="nav-dropdown-item">Contact</Link>
           </div>
         </div>
+        {/* Last in the group on purpose. The consulting is the second
+            conversation, not an alternative to the first, so a visitor
+            still working out what ReCapture is does not meet it mid-decision. */}
+        <Link data-label="Consulting" href="/paid-media" className={isActive('/paid-media') ? 'nav-link nav-active' : 'nav-link'}>Consulting</Link>
         <a href="tel:+18886060630" className="nav-phone">(888) 606-0630</a>
         <Link href="/login" className="nav-login">Login</Link>
         <Link href="/start-trial" className="nav-cta">Start free trial</Link>
@@ -206,6 +210,7 @@ export default function MobileNav() {
               <Link href="/contact" className={isActive('/contact') ? 'mobile-link-active' : ''} style={{ paddingLeft: '2.5rem' }}>Contact</Link>
             </div>
           </div>
+          <Link href="/paid-media" className={isActive('/paid-media') ? 'mobile-link-active' : ''}>Consulting</Link>
           <Link href="/login" className="mobile-login">Login</Link>
           <Link href="/start-trial" className="nav-mobile-cta">Start your 7-day free trial</Link>
         </div>
