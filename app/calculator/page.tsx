@@ -72,7 +72,10 @@ export default function CalculatorPage() {
   const closedFromRecovery = Math.round(recoveredLeads * (closeRate / 100))
   const recoveredRevenue = closedFromRecovery * deal
   const annualRecovered = recoveredRevenue * 12
-  const recaptureCost = 200
+  // Pro. Matches /pricing, /demo, settings, the SMS upgrade prompt and
+  // the vertical pages. This was 200, which inflated every figure below
+  // it and contradicted the price a click away.
+  const recaptureCost = 397
   const monthlyROI = recoveredRevenue > 0 ? Math.round(((recoveredRevenue - recaptureCost) / recaptureCost) * 100) : 0
   const costPerRecoveredLead = recoveredLeads > 0 ? Math.round(recaptureCost / recoveredLeads) : 0
   const costPerAcquisitionNow = adSpend > 0 && submissions > 0 ? Math.round(adSpend / submissions) : 0
@@ -99,7 +102,7 @@ export default function CalculatorPage() {
         <div className="canon-hero-inner">
           <p className="canon-hero-eyebrow">ROI Estimator</p>
           <h1 className="canon-hero-headline">How much revenue are your forms losing?</h1>
-          <p className="canon-hero-sub">Studies show 60 to 74% of people who start a form never finish it. For high-ticket businesses, that translates to thousands in lost revenue every month. Enter your numbers and see the real cost.</p>
+          <p className="canon-hero-sub">Depending on the industry, 60 to 74% of people who start a form never finish it. For high-ticket businesses, that translates to thousands in lost revenue every month. Enter your numbers and see the real cost.</p>
         </div>
       </section>
 

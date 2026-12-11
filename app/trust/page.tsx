@@ -5,6 +5,8 @@ import Footer from "@/app/components/Footer"
 import RelatedPages from "@/app/components/RelatedPages"
 import "../blog/blog.css"
 import "../landing.css"
+import TrustIndex from "@/app/components/TrustIndex"
+import "./trust.css"
 import { Metadata } from "next"
 
 export const metadata: Metadata = {
@@ -39,7 +41,7 @@ export default function TrustPage() {
       <ScrollReveal />
 
       {/* Hero */}
-      <section style={{ maxWidth: "780px", margin: "0 auto", padding: "8rem 2rem 3rem" }}>
+      <section className="trust-hero">
         <p style={{ fontSize: "0.7rem", fontWeight: 700, color: "#ff6b35", letterSpacing: "0.2em", textTransform: "uppercase", marginBottom: "1.5rem" }}>
           Trust & Compliance
         </p>
@@ -54,22 +56,40 @@ export default function TrustPage() {
         </p>
       </section>
 
-      <div style={{ maxWidth: "780px", margin: "0 auto", padding: "0 2rem 4rem" }}>
+      <div className="trust-layout">
+        <TrustIndex />
+        <div className="trust-col">
 
         {/* Section: What we capture and when */}
-        <section className="reveal" style={{ marginTop: "3rem", paddingTop: "3rem", borderTop: "1px solid #1a1a1a" }}>
-          <p style={{ fontSize: "0.7rem", fontWeight: 700, color: "#ff6b35", letterSpacing: "0.15em", textTransform: "uppercase", marginBottom: "0.75rem" }}>
+        <section className="reveal trust-section" id="capture">
+          <p className="trust-eyebrow">
             01 · What we capture
           </p>
-          <h2 style={{ fontSize: "1.5rem", fontWeight: 700, color: "#fff", marginBottom: "1.25rem", lineHeight: 1.3 }}>
+          <h2 className="trust-h2">
             Form abandonment data, captured before submission.
           </h2>
-          <div style={{ color: "#a1a1aa", lineHeight: 1.8, fontSize: "0.95rem" }}>
+          <div className="trust-split">
+            <div>
+              <p className="trust-collabel">What we capture</p>
+              <ul className="trust-list is-yes">
+                <li>Name, email and phone, as entered</li>
+                <li>Time spent on the form</li>
+                <li>Device type and page URL</li>
+              </ul>
+            </div>
+            <div>
+              <p className="trust-collabel">What we never capture</p>
+              <ul className="trust-list is-not">
+                <li>Passwords, card data, social security numbers, CVVs</li>
+                <li>Free-text fields such as a message box</li>
+                <li>Individual keystrokes, or session replay</li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="trust-body">
             <p>
               When a visitor begins typing into a form on a customer’s website, ReCapture captures the contact details a visitor enters (name, email and phone number) along with non-content metadata: the time spent on the form, the device type, and the page URL. It does not capture the contents of free-text fields such as a message or "describe your situation" box.
-            </p>
-            <p>
-              We do not capture: passwords, payment card data, social security numbers, credit card CVVs, or any field marked sensitive by the customer or detected by our defensive filters.
             </p>
             <p>
               ReCapture reads a field's value after the visitor finishes entering it. It does not log individual keystrokes and does not record or replay browsing sessions. Captured contact details are transmitted when a form is abandoned: on tab close, page navigation, exit-intent, or via a periodic check while the form sits incomplete. Visitors who never start a form are never captured.
@@ -84,14 +104,14 @@ export default function TrustPage() {
         </section>
 
         {/* Section: Client responsibilities */}
-        <section className="reveal" style={{ marginTop: "3rem", paddingTop: "3rem", borderTop: "1px solid #1a1a1a" }}>
-          <p style={{ fontSize: "0.7rem", fontWeight: 700, color: "#ff6b35", letterSpacing: "0.15em", textTransform: "uppercase", marginBottom: "0.75rem" }}>
+        <section className="reveal trust-section" id="responsibilities">
+          <p className="trust-eyebrow">
             02 · Customer responsibilities
           </p>
-          <h2 style={{ fontSize: "1.5rem", fontWeight: 700, color: "#fff", marginBottom: "1.25rem", lineHeight: 1.3 }}>
+          <h2 className="trust-h2">
             ReCapture is the infrastructure. You own the relationship with your visitors.
           </h2>
-          <div style={{ color: "#a1a1aa", lineHeight: 1.8, fontSize: "0.95rem" }}>
+          <div className="trust-body">
             <p>
               ReCapture provides software. Customers control the deployment, the consent flows, and the visitor relationship. As a customer, you are responsible for:
             </p>
@@ -119,14 +139,14 @@ export default function TrustPage() {
         </section>
 
         {/* Section: Security */}
-        <section className="reveal" style={{ marginTop: "3rem", paddingTop: "3rem", borderTop: "1px solid #1a1a1a" }}>
-          <p style={{ fontSize: "0.7rem", fontWeight: 700, color: "#ff6b35", letterSpacing: "0.15em", textTransform: "uppercase", marginBottom: "0.75rem" }}>
+        <section className="reveal trust-section" id="security">
+          <p className="trust-eyebrow">
             03 · Security posture
           </p>
-          <h2 style={{ fontSize: "1.5rem", fontWeight: 700, color: "#fff", marginBottom: "1.25rem", lineHeight: 1.3 }}>
+          <h2 className="trust-h2">
             Encryption in transit and at rest. Row-level access controls. Audit logs.
           </h2>
-          <div style={{ color: "#a1a1aa", lineHeight: 1.8, fontSize: "0.95rem" }}>
+          <div className="trust-body">
             <p>
               All data transmitted between visitor browsers, our tracker, and our backend is encrypted in transit via TLS 1.3. All data at rest in our Postgres database is encrypted using AES-256.
             </p>
@@ -143,14 +163,14 @@ export default function TrustPage() {
         </section>
 
         {/* Section: TCPA */}
-        <section className="reveal" style={{ marginTop: "3rem", paddingTop: "3rem", borderTop: "1px solid #1a1a1a" }}>
-          <p style={{ fontSize: "0.7rem", fontWeight: 700, color: "#ff6b35", letterSpacing: "0.15em", textTransform: "uppercase", marginBottom: "0.75rem" }}>
+        <section className="reveal trust-section" id="tcpa">
+          <p className="trust-eyebrow">
             04 · TCPA & voice callback
           </p>
-          <h2 style={{ fontSize: "1.5rem", fontWeight: 700, color: "#fff", marginBottom: "1.25rem", lineHeight: 1.3 }}>
+          <h2 className="trust-h2">
             AI voice callback is opt-in, disclosed, and quiet-hours aware.
           </h2>
-          <div style={{ color: "#a1a1aa", lineHeight: 1.8, fontSize: "0.95rem" }}>
+          <div className="trust-body">
             <p>
               AI voice callback is disabled by default for all new customers. Enabling it requires explicit acknowledgment of TCPA, FCC, and Texas SB 140 compliance responsibility, captured with timestamp and version in our database.
             </p>
@@ -167,14 +187,14 @@ export default function TrustPage() {
         </section>
 
         {/* Section: Data retention */}
-        <section className="reveal" style={{ marginTop: "3rem", paddingTop: "3rem", borderTop: "1px solid #1a1a1a" }}>
-          <p style={{ fontSize: "0.7rem", fontWeight: 700, color: "#ff6b35", letterSpacing: "0.15em", textTransform: "uppercase", marginBottom: "0.75rem" }}>
+        <section className="reveal trust-section" id="retention">
+          <p className="trust-eyebrow">
             05 · Data retention
           </p>
-          <h2 style={{ fontSize: "1.5rem", fontWeight: 700, color: "#fff", marginBottom: "1.25rem", lineHeight: 1.3 }}>
+          <h2 className="trust-h2">
             Lead data is retained as long as the customer account is active. Opt-outs are retained indefinitely.
           </h2>
-          <div style={{ color: "#a1a1aa", lineHeight: 1.8, fontSize: "0.95rem" }}>
+          <div className="trust-body">
             <p>
               Lead data captured by ReCapture is retained while the customer account is active and the customer has not requested earlier deletion. Customers can request deletion of any lead at any time via the dashboard.
             </p>
@@ -194,14 +214,14 @@ export default function TrustPage() {
         </section>
 
         {/* Section: Subprocessors */}
-        <section className="reveal" style={{ marginTop: "3rem", paddingTop: "3rem", borderTop: "1px solid #1a1a1a" }}>
-          <p style={{ fontSize: "0.7rem", fontWeight: 700, color: "#ff6b35", letterSpacing: "0.15em", textTransform: "uppercase", marginBottom: "0.75rem" }}>
+        <section className="reveal trust-section" id="subprocessors">
+          <p className="trust-eyebrow">
             06 · Subprocessors
           </p>
-          <h2 style={{ fontSize: "1.5rem", fontWeight: 700, color: "#fff", marginBottom: "1.25rem", lineHeight: 1.3 }}>
+          <h2 className="trust-h2">
             Vendors that process customer or visitor data on our behalf.
           </h2>
-          <div style={{ color: "#a1a1aa", lineHeight: 1.8, fontSize: "0.95rem" }}>
+          <div className="trust-body">
             <table style={{ width: "100%", marginTop: "1rem", borderCollapse: "collapse", fontSize: "0.875rem" }}>
               <thead>
                 <tr style={{ borderBottom: "1px solid #2a2a2a" }}>
@@ -250,14 +270,14 @@ export default function TrustPage() {
         </section>
 
         {/* Section: HIPAA / BAA */}
-        <section className="reveal" style={{ marginTop: "3rem", paddingTop: "3rem", borderTop: "1px solid #1a1a1a" }}>
-          <p style={{ fontSize: "0.7rem", fontWeight: 700, color: "#ff6b35", letterSpacing: "0.15em", textTransform: "uppercase", marginBottom: "0.75rem" }}>
+        <section className="reveal trust-section" id="healthcare">
+          <p className="trust-eyebrow">
             07 · Healthcare & HIPAA
           </p>
-          <h2 style={{ fontSize: "1.5rem", fontWeight: 700, color: "#fff", marginBottom: "1.25rem", lineHeight: 1.3 }}>
+          <h2 className="trust-h2">
             HIPAA-ready architecture. BAAs available on Enterprise plans.
           </h2>
-          <div style={{ color: "#a1a1aa", lineHeight: 1.8, fontSize: "0.95rem" }}>
+          <div className="trust-body">
             <p>
               ReCapture is built HIPAA-ready across all plans, with our subprocessor stack and architecture designed to support healthcare deployments. Business Associate Agreements are executed with HIPAA-covered customers on Enterprise plans, activated upon signed commitment.
             </p>
@@ -271,14 +291,14 @@ export default function TrustPage() {
         </section>
 
         {/* Section: Compliance contact */}
-        <section className="reveal" style={{ marginTop: "3rem", paddingTop: "3rem", borderTop: "1px solid #1a1a1a" }}>
-          <p style={{ fontSize: "0.7rem", fontWeight: 700, color: "#ff6b35", letterSpacing: "0.15em", textTransform: "uppercase", marginBottom: "0.75rem" }}>
+        <section className="reveal trust-section" id="contact">
+          <p className="trust-eyebrow">
             08 · Contact
           </p>
-          <h2 style={{ fontSize: "1.5rem", fontWeight: 700, color: "#fff", marginBottom: "1.25rem", lineHeight: 1.3 }}>
+          <h2 className="trust-h2">
             Questions, security disclosures, data subject requests.
           </h2>
-          <div style={{ color: "#a1a1aa", lineHeight: 1.8, fontSize: "0.95rem" }}>
+          <div className="trust-body">
             <p>
               For privacy questions, data subject access or deletion requests, or general compliance inquiries: <a href="mailto:privacy@userecapture.com" style={{ color: "#ff6b35", fontWeight: 600 }}>privacy@userecapture.com</a>
             </p>
@@ -294,6 +314,7 @@ export default function TrustPage() {
           </div>
         </section>
 
+      </div>
       </div>
 
       <RelatedPages page="trust" />
