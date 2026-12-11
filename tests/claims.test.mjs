@@ -90,3 +90,32 @@ test('the advertised enterprise prices match what the webhook records', () => {
       `Advertised: ${advertised.join(', ')}`)
   }
 })
+
+/**
+ * How soon a buyer sees their first captured lead depends on their own
+ * traffic, not on the product. Capture fires the moment someone abandons a
+ * form, so a site with visitors sees one quickly and a quiet site does not.
+ *
+ * The site used to promise both at once: "within 48 hours" in ten places and
+ * "the same day" in two, each stated as a certainty. Every one of those is a
+ * promise about the customer's traffic. This requires a hedge on any line
+ * that puts a clock on the first lead.
+ */
+const FIRST_LEAD = /\bfirst\b[^.]{0,40}\b(lead|inquiry|intake|enquiry)\b|\bsees? (a|an|your) (captured|recovered|abandoned) (lead|inquiry|intake)\b/i
+const CLOCK = /\bwithin \d+ (hour|day|minute)|\bsame day\b|\bsame-day\b|\bin \d+ (hour|day)/i
+const HEDGE = /\bmost\b|\busually\b|\btypically\b|\boften\b|\bmany\b|\bcan\b|\baverage\b/i
+
+test('no page puts an unhedged clock on the first captured lead', () => {
+  const offenders = []
+  for (const f of sources()) {
+    for (const { n, t } of linesOf(f.text)) {
+      if (!FIRST_LEAD.test(t)) continue
+      if (!CLOCK.test(t)) continue
+      if (HEDGE.test(t)) continue
+      offenders.push(`${f.path}:${n}  ${t.trim().slice(0, 110)}`)
+    }
+  }
+  assert.deepEqual(offenders, [],
+    'these promise a first-lead arrival time with no hedge, which depends on the\n' +
+    'customer traffic rather than on the product:\n  ' + offenders.join('\n  '))
+})

@@ -263,7 +263,7 @@ export default function CalculatorPage() {
 
             <div className="calc-cta">
               <h3 className="calc-cta-title">Stop Leaving Money on the Table</h3>
-              <p className="calc-cta-sub">One script tag. 60-second setup. Your first recovered lead within 48 hours.</p>
+              <p className="calc-cta-sub">One script tag. 60-second setup. Most sites see their first recovered lead within 48 hours.</p>
               <div className="calc-cta-actions">
                 <Link href="/demo" className="calc-cta-primary">Try the Live Demo</Link>
                 <Link href="/start-trial" className="calc-cta-secondary">Start your 7-day free trial</Link>

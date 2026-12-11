@@ -366,7 +366,7 @@ export default function ForLegal() {
             See the cases you are already losing.
           </h2>
           <p style={{ color: '#a1a1aa', lineHeight: 1.7, fontSize: '1rem', marginBottom: '2rem', maxWidth: '560px' }}>
-            Drop the tracker and watch the first abandoned intake come through the same day. Or run a free audit on your intake form first and see the numbers before you decide.
+            Drop the tracker and watch the first abandoned intake come through, usually within 48 hours. Or run a free audit on your intake form first and see the numbers before you decide.
           </p>
           <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
             <Link href="/signup?plan=pro" style={{ display: 'inline-block', background: '#ff6b35', color: '#0a0a0a', fontWeight: 700, padding: '1rem 2rem', borderRadius: '8px', textDecoration: 'none', fontSize: '0.95rem' }}>

@@ -199,7 +199,7 @@ export default function DashboardTour() {
       <section className="dt-final reveal">
         <div className="dt-inner dt-narrow">
           <h2 className="dt-h2">See it against your own traffic.</h2>
-          <p className="dt-body">Seven-day free trial. One line of JavaScript. You will see your first captured inquiry the same day it goes on.</p>
+          <p className="dt-body">Seven-day free trial. One line of JavaScript. Most sites see their first captured inquiry within 48 hours.</p>
           <div className="dt-cta-row">
             <Link href="/signup?plan=pro" className="dt-btn">Start your 7-day free trial</Link>
             <Link href="/form-audit" className="dt-btn-ghost">Run a free form audit first</Link>
