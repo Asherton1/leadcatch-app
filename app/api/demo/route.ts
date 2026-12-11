@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { Resend } from 'resend'
 import { isSpam } from '@/lib/form-security'
+import { clientIp, isRateLimited } from '@/lib/rate-limit'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -92,6 +93,10 @@ function prospectConfirmationHtml(name: string) {
 }
 
 export async function POST(req: NextRequest) {
+  const ip = clientIp(req)
+  if (isRateLimited('demo', ip, { max: 5, windowMs: 10 * 60 * 1000 })) {
+    return NextResponse.json({ error: 'Too many submissions. Try again in a few minutes.' }, { status: 429 })
+  }
   const body = await req.json()
   const { name, email, phone, service, message, website } = body
 

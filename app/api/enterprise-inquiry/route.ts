@@ -1,10 +1,15 @@
 import { NextResponse } from 'next/server'
 import { Resend } from 'resend'
 import { isSpam, escapeHtml } from '@/lib/form-security'
+import { clientIp, isRateLimited } from '@/lib/rate-limit'
 
 const resend = new Resend(process.env.RESEND_API_KEY)
 
 export async function POST(req: Request) {
+  const ip = clientIp(req)
+  if (isRateLimited('enterprise-inquiry', ip, { max: 5, windowMs: 10 * 60 * 1000 })) {
+    return NextResponse.json({ error: 'Too many submissions. Try again in a few minutes.' }, { status: 429 })
+  }
   try {
     const body = await req.json()
     const { name, email, company, locations, message, website } = body

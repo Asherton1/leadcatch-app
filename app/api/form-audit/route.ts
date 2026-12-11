@@ -1,8 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { clientIp, isRateLimited } from '@/lib/rate-limit'
 
 const RESEND_KEY = process.env.RESEND_API_KEY
 
 export async function POST(request: NextRequest) {
+  // Every call fetches a URL, calls the Anthropic API and sends an email, so
+  // an unthrottled loop here spends real money and mails whoever it names.
+  const ip = clientIp(request)
+  if (isRateLimited('form-audit', ip, { max: 5, windowMs: 10 * 60 * 1000 })) {
+    return NextResponse.json(
+      { error: 'Too many audits requested. Try again in a few minutes.' },
+      { status: 429 },
+    )
+  }
+
   let body: Record<string, unknown>
   try {
     body = await request.json()

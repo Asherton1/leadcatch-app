@@ -1,5 +1,6 @@
 // Shared spam-detection + HTML-escape utilities for public form endpoints.
-// Used by /api/demo, /api/enterprise-inquiry, /api/form-audit.
+// Used by /api/demo and /api/enterprise-inquiry. This said form-audit too,
+// which never imported it; that route is rate limited in lib/rate-limit.ts.
 
 export function isSpam(data: Record<string, string>): string | null {
   // Honeypot — hidden field that real users never fill in

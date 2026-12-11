@@ -1,10 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase-admin'
+import { clientIp, isRateLimited } from '@/lib/rate-limit'
 
 const isEmail = (v: unknown): v is string =>
   typeof v === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim())
 
 export async function POST(request: NextRequest) {
+  const ip = clientIp(request)
+  if (isRateLimited('audit-request', ip, { max: 3, windowMs: 10 * 60 * 1000 })) {
+    return NextResponse.json({ error: 'Too many submissions. Try again in a few minutes.' }, { status: 429 })
+  }
   let body: Record<string, unknown>
   try {
     body = await request.json()

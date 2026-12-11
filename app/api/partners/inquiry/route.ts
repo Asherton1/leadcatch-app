@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { Resend } from 'resend'
+import { clientIp, isRateLimited } from '@/lib/rate-limit'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -16,6 +17,10 @@ function escapeHtml(str: string): string {
 }
 
 export async function POST(req: NextRequest) {
+  const ip = clientIp(req)
+  if (isRateLimited('partners-inquiry', ip, { max: 5, windowMs: 10 * 60 * 1000 })) {
+    return NextResponse.json({ error: 'Too many submissions. Try again in a few minutes.' }, { status: 429 })
+  }
   try {
     const body = await req.json()
     const { name, agency, email, message } = body as Record<string, string>

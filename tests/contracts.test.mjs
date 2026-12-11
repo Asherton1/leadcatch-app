@@ -894,3 +894,25 @@ test('a lead is authorised before anything reaches an ad platform', () => {
     }
   }
 })
+
+test('every public endpoint that spends money per call is rate limited', () => {
+  // /api/form-audit fetched a URL from the request, sent the page to the
+  // Anthropic API and emailed the report to an address also from the request,
+  // with nothing limiting how often. A loop against it spends on two services
+  // and delivers mail to whoever it names. /api/audit-request sends Twilio SMS
+  // the same way. The limiter lived inside /api/contact, so only that one had
+  // it, and lib/form-security.ts claimed in a comment to cover form-audit,
+  // which never imported it.
+  const SPENDS = /api\.anthropic\.com|api\.resend\.com|api\.twilio\.com|Resend\(/
+  const AUTHED = /\bapi_key\b|CRON_SECRET|webhookAuthFailure|authorizeLead|auth\.getUser|stripe\.webhooks|X-Twilio-Signature|MARISSA_PROMPT_KEY|GADS_FEED_SECRET/
+  const offenders = []
+  for (const f of sources()) {
+    if (!f.path.startsWith('app/api/')) continue
+    if (!SPENDS.test(f.text)) continue
+    if (AUTHED.test(f.text)) continue          // not public
+    if (/isRateLimited\(/.test(f.text)) continue
+    offenders.push(f.path)
+  }
+  assert.deepEqual(offenders, [],
+    'anyone can make these spend money in a loop:\n  ' + offenders.join('\n  '))
+})

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { clientIp, isRateLimited } from '@/lib/rate-limit'
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY!
@@ -10,44 +11,15 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_KEY)
 
 const VALID_INQUIRY_TYPES = ['sales', 'demo', 'partnership', 'support', 'other']
 
-// In-memory rate limit: IP -> array of submission timestamps (ms).
-// Resets on container restart. Sufficient for contact form spam levels.
+// Rate limiting now lives in lib/rate-limit.ts, so the public endpoints
+// share one implementation rather than each keeping its own copy.
 const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000  // 10 minutes
 const RATE_LIMIT_MAX = 3                       // 3 submissions per window per IP
-const submissionLog = new Map<string, number[]>()
-
-function getClientIp(request: NextRequest): string {
-  const xff = request.headers.get('x-forwarded-for')
-  if (xff) return xff.split(',')[0].trim()
-  const real = request.headers.get('x-real-ip')
-  if (real) return real.trim()
-  return 'unknown'
-}
-
-function isRateLimited(ip: string): boolean {
-  const now = Date.now()
-  const windowStart = now - RATE_LIMIT_WINDOW_MS
-  const previous = submissionLog.get(ip) || []
-  const inWindow = previous.filter(t => t > windowStart)
-  if (inWindow.length >= RATE_LIMIT_MAX) {
-    submissionLog.set(ip, inWindow)
-    return true
-  }
-  inWindow.push(now)
-  submissionLog.set(ip, inWindow)
-  // Cleanup: if map grows too large, drop oldest entries
-  if (submissionLog.size > 5000) {
-    const entries = Array.from(submissionLog.entries())
-    entries.sort((a, b) => Math.max(...a[1]) - Math.max(...b[1]))
-    for (let i = 0; i < 1000; i++) submissionLog.delete(entries[i][0])
-  }
-  return false
-}
 
 export async function POST(request: NextRequest) {
   // Rate limit check (before parsing body)
-  const ip = getClientIp(request)
-  if (isRateLimited(ip)) {
+  const ip = clientIp(request)
+  if (isRateLimited('contact', ip, { max: RATE_LIMIT_MAX, windowMs: RATE_LIMIT_WINDOW_MS })) {
     return NextResponse.json({ error: 'Too many submissions. Try again in a few minutes.' }, { status: 429 })
   }
 
