@@ -761,3 +761,52 @@ test('signup does not hand over an install key when the subscription failed', ()
   assert.match(branch, /setError\(/,
     'a failed subscription setup must be shown to the person, not only logged')
 })
+
+test('no API route trusts a client_id from the request body either', () => {
+  // The sibling test above covers client_id on the query string. /api/webhook
+  // took it from the JSON body instead, and so slipped past: 24 lines, no
+  // authentication, and it set clients.webhook_url for whatever id it was
+  // handed. Any account UUID would have redirected that client's captured
+  // leads, names, emails and phone numbers included, to another server.
+  const offenders = []
+  const FROM_BODY = [
+    /const\s*\{[^}]*\bclient_id\b[^}]*\}\s*=\s*await\s+req(uest)?\.json\(\)/,
+    /\bbody\.client_id\b/,
+    /\bargs\.client_id\b/,
+  ]
+  for (const f of sources()) {
+    if (!f.path.startsWith('app/api/')) continue
+    if (!FROM_BODY.some(re => re.test(f.text))) continue
+    const authed = /x-recapture-key|api_key|CRON_SECRET|validateAdminToken|Authorization|webhookAuthFailure|auth\.getUser|getSession/.test(f.text)
+    if (!authed) offenders.push(f.path)
+  }
+  assert.deepEqual(offenders, [],
+    'these take a client_id from the body with nothing to prove the caller owns it:\n  ' +
+    offenders.join('\n  '))
+})
+
+test('every webhook Retell can call checks the shared secret first', () => {
+  // All three sent something real on behalf of the business: email from the
+  // ReCapture domain, SMS billed to the Twilio account, and opt-out rows that
+  // can suppress a client's own leads. None of them authenticated at all. The
+  // Authorization headers already in these files are outbound Twilio
+  // credentials, not inbound checks, which is why a grep for auth looked fine.
+  const ROUTES = [
+    'app/api/marissa/send-followup/route.ts',
+    'app/api/marissa/send-followup-sms/route.ts',
+    'app/api/marissa/opt-out/route.ts',
+  ]
+  for (const p of ROUTES) {
+    const t = read(p)
+    const gate = t.indexOf('webhookAuthFailure(')
+    assert.ok(gate > -1, `${p} must check the shared secret`)
+    // and it has to run before anything is sent, written or spent
+    for (const act of ['.insert(', '.update(', 'resend', 'fetch(']) {
+      const at = t.indexOf(act, t.indexOf('export async function POST'))
+      if (at > -1) {
+        assert.ok(gate < at,
+          `${p} checks the secret after it already does "${act}"`)
+      }
+    }
+  }
+})

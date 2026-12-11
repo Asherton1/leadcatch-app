@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin as supabase } from '@/lib/supabase-admin'
+import { webhookAuthFailure } from '@/lib/webhook-auth'
 
 // Marissa calls this function when she detects an opt-out keyword during a call.
 // Architecture matches /api/marissa/send-followup-sms — Retell wraps function args
@@ -11,6 +12,8 @@ import { supabaseAdmin as supabase } from '@/lib/supabase-admin'
 //   3. Returns a confirmation that Marissa speaks back to the caller before ending call
 
 export async function POST(request: NextRequest) {
+  const denied = webhookAuthFailure(request, 'marissa-opt-out')
+  if (denied) return NextResponse.json(denied.body, { status: denied.status })
   let body: Record<string, unknown>
   try {
     body = await request.json()

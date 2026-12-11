@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { Resend } from 'resend'
 import { supabaseAdmin } from '@/lib/supabase-admin'
+import { webhookAuthFailure } from '@/lib/webhook-auth'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -88,6 +89,8 @@ Setup is one line of code and nothing changes about how your forms work.`,
 }
 
 export async function POST(req: NextRequest) {
+  const denied = webhookAuthFailure(req, 'marissa-followup')
+  if (denied) return NextResponse.json(denied.body, { status: denied.status })
   try {
     const body: Record<string, unknown> = await req.json()
     console.log('[marissa-followup] raw body:', JSON.stringify(body))

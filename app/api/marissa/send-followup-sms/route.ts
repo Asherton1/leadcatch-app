@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { Resend } from 'resend'
 import { supabaseAdmin } from '@/lib/supabase-admin'
 import { sendSmsAlert } from '@/lib/sms'
+import { webhookAuthFailure } from '@/lib/webhook-auth'
 import crypto from 'crypto'
 
 export const dynamic = 'force-dynamic'
@@ -41,6 +42,8 @@ function topicLabel(topic: string): string {
 }
 
 export async function POST(req: NextRequest) {
+  const denied = webhookAuthFailure(req, 'marissa-sms')
+  if (denied) return NextResponse.json(denied.body, { status: denied.status })
   try {
     const rawBody: Record<string, unknown> = await req.json()
     console.log('[marissa-sms] raw body:', JSON.stringify(rawBody))
