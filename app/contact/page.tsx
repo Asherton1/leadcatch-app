@@ -160,7 +160,7 @@ export default function ContactPage() {
           <a href="tel:+18886060630" className="contact-reach-value">(888) 606-0630</a>
           <div className="contact-reach-meta">
             <span className="contact-availability-dot" />
-            <span>Marissa, our AI concierge, picks up 24/7</span>
+            <span>Marissa, our AI concierge, answers this line</span>
           </div>
         </div>
         <div className="contact-reach-cell">

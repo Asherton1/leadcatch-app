@@ -310,7 +310,7 @@ export default function EnterprisePage() {
             Want to scope a deployment? <span className="ent2-muted">Call the concierge.</span>
           </h2>
           <p className="ent2-lede">
-            Marissa, our AI concierge, picks up 24/7. She will text you a custom
+            Marissa, our AI concierge, answers this line. She will text you a custom
             proposal in 60 seconds based on your locations, integrations and timeline.
           </p>
           <a href="tel:+18886060630" className="ent2-phone">(888) 606-0630</a>

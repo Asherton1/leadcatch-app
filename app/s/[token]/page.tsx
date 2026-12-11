@@ -275,7 +275,7 @@ export default async function ShortLinkPage({ params }: PageProps) {
         <div className="sl-section-inner sl-contact-inner">
           <p className="sl-eyebrow">Need to talk again?</p>
           <h2 className="sl-section-headline">Our concierge line is always open.</h2>
-          <p className="sl-contact-desc">Call back any time, or email us directly. Marissa picks up 24/7.</p>
+          <p className="sl-contact-desc">Call back any time, or email us directly. Marissa answers this line.</p>
           <div className="sl-contact-grid">
             <a href="tel:+18886060630" className="sl-contact-card">
               <div className="sl-contact-label">Concierge line</div>
