@@ -6973,3 +6973,92 @@ select.audit-form-input option {
     gap: 1.25rem;
   }
 }
+
+/* ------------------------------------------------------------------
+   /contact — the intent selector
+
+   The page's headline is "Skip the maze", and the routing decision was
+   a <select> sitting fifth in the form. It is the first thing you do
+   now: pick the lane, and the form's heading and its message prompt
+   follow from it. Buttons, not a radio group, because each one is a
+   target with a label and a description rather than a dot.
+   ------------------------------------------------------------------ */
+
+.contact-intent {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 1.25rem 2rem 0;
+}
+
+.contact-intent-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.875rem;
+}
+
+.contact-intent-card {
+  display: block;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  background: #0d0d11;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  padding: 1.1rem 1.1rem 1.15rem;
+  transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s ease;
+}
+
+.contact-intent-card:hover {
+  border-color: rgba(255, 255, 255, 0.22);
+  transform: translateY(-2px);
+}
+
+.contact-intent-card:focus-visible {
+  outline: 2px solid #ff6b35;
+  outline-offset: 2px;
+}
+
+.contact-intent-card.is-on {
+  border-color: rgba(255, 107, 53, 0.65);
+  background: linear-gradient(180deg, rgba(255, 107, 53, 0.09) 0%, rgba(255, 107, 53, 0.02) 100%);
+}
+
+.contact-intent-icon {
+  display: block;
+  margin-bottom: 0.7rem;
+  color: #85858d;
+  transition: color 0.18s ease;
+}
+
+.contact-intent-card.is-on .contact-intent-icon { color: #ff6b35; }
+
+.contact-intent-name {
+  display: block;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: -0.01em;
+  margin-bottom: 0.3rem;
+}
+
+.contact-intent-desc {
+  display: block;
+  font-size: 0.75rem;
+  color: #9a9aa2;
+  line-height: 1.45;
+}
+
+/* Five across does not survive a phone. Two columns of real tap targets,
+   with Other taking the full width rather than sitting orphaned. */
+@media (max-width: 900px) {
+  .contact-intent { padding: 0.75rem 1.25rem 0; }
+  .contact-intent-grid { grid-template-columns: 1fr 1fr; gap: 0.7rem; }
+  .contact-intent-card { padding: 0.9rem; border-radius: 12px; }
+  .contact-intent-card:last-child { grid-column: 1 / -1; }
+  .contact-intent-card:hover { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-intent-card { transition: none; }
+  .contact-intent-card:hover { transform: none; }
+}

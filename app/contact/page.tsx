@@ -14,26 +14,36 @@ const INQUIRY_TYPES = [
   {
     value: 'sales',
     label: 'Sales inquiry',
+    desc: 'Pricing, fit, and your lead flow',
+    icon: 'M3 17l6-6 4 4 7-7M14 8h7v7',
     placeholder: 'Tell us about your business and what you are hoping ReCapture can help with. Industry, locations, current lead flow: whatever is useful.',
   },
   {
     value: 'demo',
     label: 'Demo request',
+    desc: 'See it running on a real form',
+    icon: 'M8 5v14l11-7z',
     placeholder: 'What does your current form flow look like? Any specific scenarios you want to see ReCapture handle?',
   },
   {
     value: 'partnership',
     label: 'Partnership',
+    desc: 'Agencies, integrations, co-marketing',
+    icon: 'M9 12a3 3 0 100-6 3 3 0 000 6zM15 18a3 3 0 100-6 3 3 0 000 6zM11 10l2 4',
     placeholder: 'What kind of partnership are you imagining? Agency, integration, co-marketing: give us the picture.',
   },
   {
     value: 'support',
     label: 'Support',
+    desc: 'Something broken or behaving oddly',
+    icon: 'M12 22a10 10 0 100-20 10 10 0 000 20zM12 17v.01M12 14a2 2 0 011-1.7 2.5 2.5 0 10-3-3.9',
     placeholder: 'What is the issue? Include error messages, screenshots, or anything else that helps us dig in fast.',
   },
   {
     value: 'other',
     label: 'Other',
+    desc: 'Anything that does not fit above',
+    icon: 'M5 12h.01M12 12h.01M19 12h.01',
     placeholder: 'What is on your mind?',
   },
 ]
@@ -143,6 +153,28 @@ export default function ContactPage() {
         </p>
       </section>
 
+      {/* INTENT: the routing choice, made before a word is typed */}
+      {!submitted && (
+        <section className="contact-intent">
+          <p className="contact-section-label">What can we help with?</p>
+          <div className="contact-intent-grid" role="group" aria-label="What can we help with?">
+            {INQUIRY_TYPES.map((t) => (
+              <button
+                key={t.value}
+                type="button"
+                className={`contact-intent-card${inquiryType === t.value ? ' is-on' : ''}`}
+                aria-pressed={inquiryType === t.value}
+                onClick={() => setInquiryType(t.value)}
+              >
+                <svg className="contact-intent-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d={t.icon} /></svg>
+                <span className="contact-intent-name">{t.label}</span>
+                <span className="contact-intent-desc">{t.desc}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* MAIN: two-column */}
       <section className="contact-main">
         <aside className="contact-direct">
@@ -168,7 +200,7 @@ export default function ContactPage() {
         </aside>
 
         <div className="contact-form-wrap">
-          <p className="contact-section-label">Send a message</p>
+          <p className="contact-section-label">{submitted ? 'Send a message' : currentType.label}</p>
 
           {submitted ? (
             <div className="contact-success">
@@ -256,21 +288,6 @@ export default function ContactPage() {
                     disabled={submitting}
                     autoComplete="tel"
                   />
-                </div>
-
-                <div className="audit-form-field">
-                  <label className="audit-form-label" htmlFor="contact-type">What can we help with?</label>
-                  <select
-                    id="contact-type"
-                    className="audit-form-input"
-                    value={inquiryType}
-                    onChange={(e) => setInquiryType(e.target.value)}
-                    disabled={submitting}
-                  >
-                    {INQUIRY_TYPES.map(t => (
-                      <option key={t.value} value={t.value}>{t.label}</option>
-                    ))}
-                  </select>
                 </div>
 
                 <div className="audit-form-field">
