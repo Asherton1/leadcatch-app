@@ -107,6 +107,11 @@ export async function ensureClient(
       email_header:        'Revenue Recovery',
       active:              true,
       email:               email,
+      // A new row used to be created with active:true and no expiry, which
+      // left nothing downstream able to tell an unpaid account from a paying
+      // one. Stripe setup overwrites this with the real subscription trial
+      // end. Existing rows are deliberately untouched.
+      trial_ends_at:       new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
     })
     .select(SELECT_COLS)
     .single()

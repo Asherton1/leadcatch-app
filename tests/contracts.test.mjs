@@ -721,3 +721,43 @@ test('every stylesheet parses', async () => {
   }
   assert.deepEqual(bad, [], `stylesheet will not parse:\n  ${bad.join('\n  ')}`)
 })
+
+test('a tracking key is worth nothing without a subscription or a live trial', () => {
+  // /api/track authorised on client.active alone. ensureClient() creates every
+  // row with active:true, and the only code that sets it false is the Stripe
+  // webhook, on payment_failed and subscription.deleted, both of which need a
+  // subscription to exist. An account that never finished checkout therefore
+  // tracked forever, and trial_ends_at only ever drove reminder emails.
+  const t = read('app/api/track/route.ts')
+  assert.match(t, /\.select\('id,[^']*stripe_subscription_id/,
+    '/api/track must read stripe_subscription_id to tell a paid account apart')
+  assert.match(t, /\.select\('id,[^']*trial_ends_at/,
+    '/api/track must read trial_ends_at to tell a live trial apart')
+  assert.match(t, /subscription_required/,
+    '/api/track must have a rejection path for an account with neither')
+})
+
+test('a new client row is born with a trial window that ends', () => {
+  // Without this, a row exists with active:true and no expiry, and nothing
+  // downstream can distinguish an unpaid account from a paying one.
+  const t = read('lib/provision.ts')
+  const from = t.indexOf('.insert({')
+  assert.ok(from > -1, 'ensureClient must still insert a client row')
+  const insert = t.slice(from, t.indexOf('.select(', from))
+  assert.match(insert, /trial_ends_at:/,
+    'ensureClient must stamp trial_ends_at when it creates a row')
+})
+
+test('signup does not hand over an install key when the subscription failed', () => {
+  // This branch logged to the console and fell through to /get-started, which
+  // prints a working tracking script tag. A declined card produced a free
+  // permanent account and showed the person no error at all.
+  const t = read('app/signup/page.tsx')
+  const start = t.indexOf('if (!setupRes.ok)')
+  assert.ok(start > -1, 'signup must still handle a failed subscription setup')
+  const branch = t.slice(start, t.indexOf("router.replace('/get-started')", start))
+  assert.match(branch, /\breturn\b/,
+    'a failed subscription setup must stop, not continue to the install page')
+  assert.match(branch, /setError\(/,
+    'a failed subscription setup must be shown to the person, not only logged')
+})

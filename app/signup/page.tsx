@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, Suspense } from 'react'
+import { useState, useEffect, useRef, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -38,6 +38,10 @@ function SignupForm() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [cardError, setCardError] = useState('')
+  // Holds the account made on a first attempt. A retry after a failed
+  // subscription must not call signUp again: the email is already taken by
+  // then, and the resulting error strands the person on this screen.
+  const sessionRef = useRef<{ access_token: string } | null>(null)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [baaAccepted, setBaaAccepted] = useState(false)
@@ -61,12 +65,10 @@ function SignupForm() {
     if (!stripe || !elements) return
     // BAA acknowledgment removed from Pro signup flow, BAAs are activated only on Enterprise contracts
     setError(''); setCardError(''); setLoading(true)
-    const { data, error: authErr } = await supabase.auth.signUp({
-      email, password,
-      options: { data: { first_name: firstName.trim(), last_name: lastName.trim(), company_name: companyName.trim() || null } },
-    })
-    if (authErr) { setError(authErr.message); setLoading(false); return }
-    const session = data.session
+
+    // The card is validated before the account is created. A declined card is
+    // the common failure here, and taking it first means a decline no longer
+    // leaves an auth user behind with no subscription attached to it.
     const cardElement = elements.getElement(CardElement)
     if (!cardElement) { setError('Card element not found, please refresh and try again.'); setLoading(false); return }
     const { paymentMethod, error: pmErr } = await stripe.createPaymentMethod({
@@ -74,12 +76,34 @@ function SignupForm() {
       billing_details: { name: `${firstName} ${lastName}`.trim(), email },
     })
     if (pmErr) { setCardError(pmErr.message ?? 'Invalid card details.'); setLoading(false); return }
+
+    let session = sessionRef.current
+    if (!session) {
+      const { data, error: authErr } = await supabase.auth.signUp({
+        email, password,
+        options: { data: { first_name: firstName.trim(), last_name: lastName.trim(), company_name: companyName.trim() || null } },
+      })
+      if (authErr) { setError(authErr.message); setLoading(false); return }
+      session = data.session
+      sessionRef.current = session
+    }
+
     const setupRes = await fetch('/api/stripe/setup', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ token: session?.access_token, paymentMethodId: paymentMethod.id, firstName: firstName.trim(), lastName: lastName.trim(), companyName: companyName.trim() || null, plan }),
     })
-    if (!setupRes.ok) { const json = await setupRes.json().catch(() => ({})); console.error('[signup] setup failed:', json.error) }
+    // This used to log to the console and continue to /get-started regardless,
+    // which handed over a working tracking key with no subscription behind it.
+    if (!setupRes.ok) {
+      const json = await setupRes.json().catch(() => ({}))
+      console.error('[signup] setup failed:', json.error)
+      setError(typeof json.error === 'string' && json.error
+        ? json.error
+        : 'We could not start your subscription. Your card has not been charged. Check the details and try again.')
+      setLoading(false)
+      return
+    }
     router.replace('/get-started')
   }
 
