@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { useAudit } from './SelfAudit'
 import './media-panel.css'
 
 const PLATFORMS = ['Google Ads', 'Meta', 'TikTok', 'Microsoft Ads', 'X Ads']
@@ -15,7 +16,14 @@ const ROWS = [
 export default function MediaPanel() {
   const ref = useRef<HTMLDivElement | null>(null)
   const [on, setOn] = useState(false)
-  const [fixed, setFixed] = useState(false)
+
+  // This used to correct itself 2.2 seconds after it scrolled into view,
+  // which meant the account fixed itself whether or not you had read a
+  // word of why. The panel now moves only as far as the audit has got:
+  // every step it takes has a finding behind it.
+  const { found, total: totalFindings } = useAudit()
+  const progress = totalFindings > 0 ? Math.min(1, found.length / totalFindings) : 0
+  const fixed = progress >= 1
 
   useEffect(() => {
     const el = ref.current
@@ -27,14 +35,9 @@ export default function MediaPanel() {
     return () => io.disconnect()
   }, [on])
 
-  useEffect(() => {
-    if (!on) return
-    const t = setTimeout(() => setFixed(true), 2200)
-    return () => clearTimeout(t)
-  }, [on])
-
   const total = ROWS.reduce((a, r) => a + r.spend, 0)
-  const conv = ROWS.reduce((a, r) => a + (fixed ? r.after : r.before), 0)
+  const conv = ROWS.reduce(
+    (a, r) => a + Math.round(r.before + (r.after - r.before) * progress), 0)
 
   return (
     <div className={'mp' + (on ? ' mp-on' : '') + (fixed ? ' mp-fixed' : '')} ref={ref}>
@@ -42,7 +45,11 @@ export default function MediaPanel() {
         <span className="mp-pip" aria-hidden="true" />
         <span className="mp-title">Account overview</span>
         <span className={'mp-state' + (fixed ? ' is-good' : '')}>
-          {fixed ? 'Measured correctly' : 'Tracking incomplete'}
+          {fixed
+            ? 'Measured correctly'
+            : found.length > 0
+              ? `Correcting, ${found.length} of ${totalFindings}`
+              : 'Tracking incomplete'}
         </span>
       </div>
 
@@ -53,7 +60,10 @@ export default function MediaPanel() {
         </div>
         <span className="mp-divider" aria-hidden="true" />
         <div className="mp-stat">
-          <span className={'mp-stat-num' + (fixed ? ' mp-good' : ' mp-bad')} key={String(fixed)}>{conv}</span>
+          <span
+            className={'mp-stat-num' + (fixed ? ' mp-good' : ' mp-bad')}
+            key={conv}
+          >{conv}</span>
           <span className="mp-stat-label">Conversions recorded</span>
         </div>
         <span className="mp-divider" aria-hidden="true" />
@@ -65,7 +75,7 @@ export default function MediaPanel() {
 
       <div className="mp-rows">
         {ROWS.map((r, i) => {
-          const v = fixed ? r.after : r.before
+          const v = Math.round(r.before + (r.after - r.before) * progress)
           const pct = Math.min(100, (v / 24) * 100)
           return (
             <div className="mp-row" key={r.label} style={{ ['--i' as string]: i }}>

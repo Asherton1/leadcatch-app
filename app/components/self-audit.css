@@ -149,6 +149,52 @@
    on /paid-media. The b beside it is already 0.8125rem. */
 .sa-bar-count i { color: #91919a; font-style: normal; font-size: 0.6875rem; }
 
+/* ---------- the live readout ----------
+
+   The account's own numbers, carried on the bar that is already pinned to
+   every screen. Spend is set in the same muted grey as a label because it
+   never moves; the two that do are the ones worth watching, so they are the
+   only things here in white, and they flash orange on the step that
+   changes them. */
+
+.sa-read {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 1.1rem;
+  padding-left: 1.1rem;
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.sa-read-cell {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3rem;
+  white-space: nowrap;
+}
+
+.sa-read-cell b {
+  font-weight: 700;
+  font-size: 0.8125rem;
+  color: #9a9aa2;
+  font-variant-numeric: tabular-nums;
+}
+
+.sa-read-cell i {
+  font-style: normal;
+  font-size: 0.6875rem;
+  color: #91919a;
+}
+
+.sa-read-live { color: #f4f4f5; }
+.sa-read-live.is-moved { animation: sa-tick .45s cubic-bezier(.22, 1, .36, 1) both; }
+
+@keyframes sa-tick {
+  0%   { color: #ff6b35; transform: translateY(-3px); opacity: 0; }
+  40%  { color: #ff6b35; transform: none; opacity: 1; }
+  100% { color: #f4f4f5; transform: none; opacity: 1; }
+}
+
 /* ---------- the verdict ---------- */
 
 .sa-verdict {
@@ -235,8 +281,19 @@
     padding: 0.6rem 1.25rem 0.65rem;
     font-size: 0.625rem;
   }
-  /* no room for all four on a phone: the account name goes */
+  /* No room for all of it on a phone. The account name goes first, then
+     the latest finding: the bar already names it, and the numbers moving
+     are the part that cannot be read anywhere else on screen. Spend is
+     dropped too, since it is the one number that never changes. */
   .sa-bar-acct { display: none; }
+  .sa-bar-latest { display: none; }
+  .sa-read {
+    margin-left: auto;
+    gap: 0.7rem;
+    padding-left: 0;
+    border-left: 0;
+  }
+  .sa-read-cell:first-child { display: none; }
 
   .sa-verdict-head,
   .sa-verdict-list li,
@@ -254,6 +311,7 @@
   .sa-right,
   .sa-verdict { transition: none; }
   .sa-bar-pip { animation: none; }
+  .sa-read-live.is-moved { animation: none; }
   .sa-bar-latest,
   .sa-verdict-list li { animation: none; }
 }

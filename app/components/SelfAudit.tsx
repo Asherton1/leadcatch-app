@@ -24,11 +24,36 @@ import './self-audit.css'
 
 type Finding = { id: string; label: string }
 
+/**
+ * What each finding does to the account's own numbers.
+ *
+ * The first two REMOVE conversions, because a tag firing on page load and
+ * a second tag counting the same lead are both inventing them. Only then do
+ * the missing ones get added back. A number that only ever climbs is a sales
+ * animation; a number that falls first is what a real teardown looks like.
+ *
+ * Spend never moves. That is the whole argument: same month, same money.
+ */
+const SPEND = 13690
+const CONVERSIONS_AS_REPORTED = 18
+const DELTA: Record<string, number> = {
+  f1: -5,   // tag fires on page load, not on submit
+  f2: -4,   // two tags counting the same lead twice
+  f3: 0,    // no value attached: changes what the number means, not the count
+  f4: +5,   // budget running to a campaign with no recorded outcome
+  f5: +19,  // phone calls from ads not tracked at all
+  f6: +21,  // platforms optimising against a fraction of real demand
+}
+
 type Ctx = {
   found: Finding[]
   report: (f: Finding) => void
   total: number
   setTotal: (n: number) => void
+  spend: number
+  conversions: number
+  costPer: number
+  valued: boolean
 }
 
 const AuditCtx = createContext<Ctx | null>(null)
@@ -49,7 +74,22 @@ export function SelfAudit({ children }: { children: React.ReactNode }) {
     setFound(prev => (prev.some(x => x.id === f.id) ? prev : [...prev, f]))
   }, [])
 
-  const value = useMemo(() => ({ found, report, total, setTotal }), [found, report, total])
+  const conversions = useMemo(
+    () => found.reduce((n, f) => n + (DELTA[f.id] ?? 0), CONVERSIONS_AS_REPORTED),
+    [found],
+  )
+  const valued = useMemo(() => found.some(f => f.id === 'f3'), [found])
+
+  const value = useMemo(
+    () => ({
+      found, report, total, setTotal,
+      spend: SPEND,
+      conversions,
+      costPer: conversions > 0 ? Math.round(SPEND / conversions) : 0,
+      valued,
+    }),
+    [found, report, total, conversions, valued],
+  )
 
   return (
     <AuditCtx.Provider value={value}>
@@ -101,12 +141,46 @@ function AuditBar() {
           {latest ? latest.label : 'reading the account as reported'}
         </span>
 
+        {/* The instrument. The bar was already pinned to every screen and
+            already counting, so the account's own numbers belong here
+            rather than in a card three screens up that nobody can see
+            while the findings are landing. */}
+        <AuditReadout />
+
         <span className="sa-bar-count">
           <b>{String(n).padStart(2, '0')}</b>
           <i>/{String(total || n).padStart(2, '0')} found</i>
         </span>
       </div>
     </div>
+  )
+}
+
+/* ---------- the live account numbers, inside the bar ---------- */
+
+function AuditReadout() {
+  const { spend, conversions, costPer, found } = useAudit()
+  const moved = found.length > 0
+
+  return (
+    <span className="sa-read">
+      <span className="sa-read-cell">
+        <b>${spend.toLocaleString()}</b>
+        <i>spend</i>
+      </span>
+      <span className="sa-read-cell">
+        <b className={'sa-read-live' + (moved ? ' is-moved' : '')} key={conversions}>
+          {conversions}
+        </b>
+        <i>clients</i>
+      </span>
+      <span className="sa-read-cell">
+        <b className={'sa-read-live' + (moved ? ' is-moved' : '')} key={costPer}>
+          ${costPer.toLocaleString()}
+        </b>
+        <i>each</i>
+      </span>
+    </span>
   )
 }
 
