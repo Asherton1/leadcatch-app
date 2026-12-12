@@ -639,12 +639,11 @@
    MOBILE HERO CORRECTIONS
    ------------------------------------------------------------------ */
 @media (max-width: 900px) {
-  /* The nav sat 48px in from each edge, which pushed the wordmark and the
-     menu button toward each other. 16px gives them the full width. */
-  .dir .lc-nav {
-    padding-left: 1rem;
-    padding-right: 1rem;
-  }
+  /* The nav's gutter is not this page's to set. This rule gave the
+     homepage 16px while every other page on the site used 24px, so the
+     wordmark jumped 8px sideways whenever you navigated to or from the
+     homepage. It was written against a 48px gutter that no longer
+     applies here. */
 
   /* 56px tall buttons read as slabs on a phone. Full width is right for
      thumbs, the height was not. */
