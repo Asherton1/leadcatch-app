@@ -1,0 +1,91 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { ROOT } from './_helpers.mjs'
+
+/**
+ * The opening read on the dashboard. These are the states a real account
+ * actually passes through, and each one has to produce sentences that are
+ * true, grammatical and not contradictory.
+ *
+ * The engine is compiled through tsx so the test runs the real module
+ * rather than a copy that can drift away from it.
+ */
+const run = (input) => {
+  const code = `
+    import { summarise, footnote } from './lib/dashboard-summary.ts'
+    const d = ${JSON.stringify(input)}
+    const text = summarise(d).map(l => ({ id: l.id, s: l.runs.map(r => r.t).join('') }))
+    const fn = footnote(d)
+    process.stdout.write(JSON.stringify({ text, footnote: fn ? fn.map(r => r.t).join('') : null }))
+  `
+  const out = execFileSync('npx', ['--yes', 'tsx', '--eval', code], { cwd: ROOT, encoding: 'utf8' })
+  return JSON.parse(out.slice(out.indexOf('{')))
+}
+
+const base = {
+  periodLabel: 'Last 30 days', comparable: true,
+  captured: 0, prevCaptured: 0, pipeline: 0, emailed: 0, converted: 0, recovered: 0,
+  liveNow: 0, hotUncontacted: 0, hotValue: 0, daysSinceLastCapture: null,
+  capturing: true, botsHidden: 0, returning: 0,
+}
+
+test('a brand new account is told what to do, not shown four zeroes', () => {
+  const r = run({ ...base, capturing: false })
+  assert.equal(r.text[0].s, 'Nothing is being captured yet.')
+  assert.ok(r.text.some(l => /Add the snippet/.test(l.s)), JSON.stringify(r))
+  assert.ok(!r.text.some(l => /\$0/.test(l.s)), 'never opens on a zero')
+})
+
+test('a quiet period says so in plain words', () => {
+  const r = run({ ...base, captured: 0 })
+  assert.equal(r.text[0].s, 'Nobody abandoned a form in the last 30 days.')
+})
+
+test('one lead reads as one person, not 1 people', () => {
+  const r = run({ ...base, captured: 1, pipeline: 1200, emailed: 1 })
+  assert.equal(r.text[0].s, '1 person started your form and left.')
+  assert.equal(r.text[2].s, '1 was emailed. None closed.')
+})
+
+test('growth and decline are both stated against the prior period', () => {
+  const up = run({ ...base, captured: 12, prevCaptured: 4, pipeline: 9000 })
+  assert.match(up.text[0].s, /^12 people started your form and left, up from 4\.$/)
+  const down = run({ ...base, captured: 3, prevCaptured: 20, pipeline: 2000 })
+  assert.match(down.text[0].s, /down from 20\.$/)
+})
+
+test('money closed outranks money sitting there', () => {
+  const r = run({ ...base, captured: 6, pipeline: 8000, recovered: 5000, converted: 2, emailed: 6 })
+  assert.equal(r.text[1].s, '$5,000 has been recovered from them.')
+  assert.equal(r.text[2].s, '2 of them have closed so far.')
+})
+
+test('a broken snippet outranks everything else in the last slot', () => {
+  const r = run({ ...base, captured: 4, pipeline: 4700, emailed: 2, capturing: false, daysSinceLastCapture: 15, hotUncontacted: 1 })
+  assert.equal(r.text[2].s, 'The snippet has stopped answering, and nothing new has arrived in 15 days.')
+})
+
+test('hot leads nobody called are surfaced when capture is healthy', () => {
+  const r = run({ ...base, captured: 9, pipeline: 12000, emailed: 9, hotUncontacted: 3, hotValue: 6000 })
+  assert.equal(r.text[2].s, '3 of them are worth calling today and nobody has.')
+})
+
+test('All time does not claim a comparison it does not have', () => {
+  const r = run({ ...base, comparable: false, captured: 46, prevCaptured: 0, pipeline: 53600, emailed: 2 })
+  assert.equal(r.text[0].s, '46 people started your form and left.')
+  assert.ok(!/up from|down from/.test(JSON.stringify(r.text)))
+  assert.match(r.footnote, /no earlier period to compare/)
+})
+
+test('never more than three lines, and never an empty one', () => {
+  for (const d of [
+    { ...base },
+    { ...base, capturing: false },
+    { ...base, captured: 46, pipeline: 53600, emailed: 2, converted: 1, recovered: 5000, liveNow: 2, botsHidden: 42, returning: 3 },
+  ]) {
+    const r = run(d)
+    assert.ok(r.text.length <= 3, 'at most three lines')
+    for (const l of r.text) assert.ok(l.s.trim().length > 0, 'no empty line')
+  }
+})
