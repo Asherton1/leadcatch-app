@@ -73,12 +73,40 @@
    page's, which sits on an ancestor and therefore paints underneath
    anything a descendant draws. Nothing draws over them today; this is
    here so that nothing can. */
+.hiw2 .hiw2-ghost,
 .hiw2 .hiw2-flow,
 .hiw2 .hiw2-setup,
 .hiw2 .hiw2-cta {
   position: relative;
   z-index: 2;
   background: #0a0a0a;
+}
+
+/* ---------------- the moment ----------------
+   The demo stands alone and centred on a phone, and sits beside the words
+   on a wide screen, because at 440px wide it would otherwise float in a
+   column of empty space. */
+
+.hiw2 .hiw2-ghost {
+  padding: 6.5rem 0 6rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.hiw2 .hiw2-ghost-stage {
+  display: flex;
+  justify-content: center;
+  margin-top: 3.25rem;
+}
+
+@media (min-width: 1040px) {
+  .hiw2 .hiw2-ghost .hiw2-wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 440px;
+    align-items: center;
+    column-gap: 5rem;
+  }
+  .hiw2 .hiw2-ghost .hiw2-lede { margin-bottom: 0; }
+  .hiw2 .hiw2-ghost-stage { margin-top: 0; }
 }
 
 /* ---------------- the flow ---------------- */
@@ -232,6 +260,8 @@
   .hiw2 .hiw2-wrap { padding: 0 1.25rem; }
 
   .hiw2 .hiw2-hero { padding: 6.5rem 0 3.5rem; }
+  .hiw2 .hiw2-ghost { padding: 4rem 0 4.5rem; }
+  .hiw2 .hiw2-ghost-stage { margin-top: 2.25rem; }
   .hiw2 .hiw2-flow { padding: 3.5rem 0 4rem; }
   .hiw2 .hiw2-setup { padding: 4rem 0; }
   .hiw2 .hiw2-cta { padding: 4.5rem 0; }

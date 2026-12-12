@@ -1,5 +1,6 @@
 import BlogNav from '../components/BlogNav'
 import FlowConsole from '../components/FlowConsole'
+import GhostLeadDemoCompact from '../components/GhostLeadDemoCompact'
 import Footer from '../components/Footer'
 import RelatedPages from '../components/RelatedPages'
 import ScrollReveal from '../components/ScrollReveal'
@@ -51,6 +52,27 @@ export default function HowItWorksPage() {
             moment a visitor starts typing, we capture their data, score the lead, alert
             your team, and send recovery emails automatically.
           </p>
+        </div>
+      </section>
+
+      {/* The moment the pitch rests on, and the only part of it nothing on
+          the site actually showed: somebody filling the form in and leaving.
+          FlowConsole below picks the same lead up from there. */}
+      <section className="hiw2-ghost reveal">
+        <div className="hiw2-wrap">
+          <div className="hiw2-ghost-copy">
+            <p className="hiw2-eyebrow">The moment</p>
+            <h2 className="hiw2-h2">
+              She typed all of it. <span className="hiw2-muted">Then she was gone.</span>
+            </h2>
+            <p className="hiw2-lede">
+              Nothing was submitted, so nothing reached your inbox, your CRM or your
+              analytics. Watch what we keep.
+            </p>
+          </div>
+          <div className="hiw2-ghost-stage">
+            <GhostLeadDemoCompact />
+          </div>
         </div>
       </section>
 
