@@ -1190,6 +1190,21 @@ test('the dashboard stylesheet holds no colour outside its token block', () => {
     })
   }
 
+  // Colours written into the TSX as inline styles or SVG attributes cannot
+  // be reached by any stylesheet at all. 48 hex values and 7 rgba values
+  // lived there, which is why the lead pills and the wordmark stayed on
+  // their dark-theme colours under a light dashboard.
+  for (const f of ['app/dashboard/page.tsx', 'app/components/ThemeToggle.tsx']) {
+    const t = read(f)
+    linesOf(t).forEach(({ n, t: line }) => {
+      for (const m of line.matchAll(/#[0-9a-fA-F]{3,8}\b/g)) offenders0.push(`${f}:${n}  ${m[0]}`)
+      for (const m of line.matchAll(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/g)) {
+        if (m[1] === '0' && m[2] === '0' && m[3] === '0') continue
+        offenders0.push(`${f}:${n}  ${m[0]})`)
+      }
+    })
+  }
+
   const css = read('app/dashboard/dashboard.css')
   // The token block is the definitions themselves, which are necessarily literal.
   const end = css.indexOf('\n}', css.lastIndexOf(':root[data-theme="light"] {'))

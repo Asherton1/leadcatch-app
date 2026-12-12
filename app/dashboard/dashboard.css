@@ -70,6 +70,9 @@
   --db-brand-wash:    #fff6f1;
 
   --logo-ink:         #141210;
+  /* The orange half of the wordmark is 2.54:1 on paper. The mark keeps the
+     brand orange; the word takes an ink that can actually be read. */
+  --logo-brand-ink:   #b5400e;
 
   color-scheme: light;
 }

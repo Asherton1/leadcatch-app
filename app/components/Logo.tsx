@@ -37,7 +37,7 @@ export default function Logo({ size = 'md', className = '' }: LogoProps) {
       >
         <path
           d="M12 4v16M4 12h16"
-          stroke="#ff6b35"
+          stroke="var(--db-brand, #ff6b35)"
           strokeWidth="3.5"
           strokeLinecap="round"
         />
@@ -47,7 +47,7 @@ export default function Logo({ size = 'md', className = '' }: LogoProps) {
             the wordmark rendered as "Capture" with the Re invisible. The
             fallback keeps every other page exactly as it was. */}
         <span style={{ color: 'var(--logo-ink, #fff)' }}>Re</span>
-        <span style={{ color: '#ff6b35' }}>Capture</span>
+        <span style={{ color: 'var(--logo-brand-ink, #ff6b35)' }}>Capture</span>
       </span>
     </span>
   )

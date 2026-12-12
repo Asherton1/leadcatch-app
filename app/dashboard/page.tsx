@@ -169,14 +169,14 @@ function recoveredValue(l: Lead): number {
 }
 
 const STATUS_OPTIONS: { value: LeadStatus; label: string; color: string }[] = [
-  { value: 'open',      label: 'Open',      color: '#4a9eff' },
-  { value: 'contacted', label: 'Contacted', color: '#f59e0b' },
-  { value: 'converted', label: 'Converted', color: '#3fa96b' },
-  { value: 'lost',      label: 'Lost',      color: '#9c9ca4' },
+  { value: 'open',      label: 'Open',      color: 'var(--db-info)' },
+  { value: 'contacted', label: 'Contacted', color: 'var(--db-warn)' },
+  { value: 'converted', label: 'Converted', color: 'var(--db-good-deep)' },
+  { value: 'lost',      label: 'Lost',      color: 'var(--db-text-muted)' },
 ]
 
 function statusColor(status: string): string {
-  return STATUS_OPTIONS.find(o => o.value === status)?.color ?? '#6b7280'
+  return STATUS_OPTIONS.find(o => o.value === status)?.color ?? 'var(--db-text-faint)'
 }
 
 // ── Lead Scoring ──────────────────────────────────────────────────────────────
@@ -280,9 +280,9 @@ function scoreLead(lead: Lead, returnCount = 1): LeadScore {
   const capped = Math.min(score, 100)
   const base = { score: Math.min(current, 100), peak: capped, trajectory, daysSince, returnCount, breakdown }
 
-  if (current >= 70) return { ...base, label: 'Hot', color: '#ef4444', bg: 'rgba(239,68,68,0.12)' }
-  if (current >= 40) return { ...base, label: 'Warm', color: '#f59e0b', bg: 'rgba(245,158,11,0.12)' }
-  return { ...base, label: 'Cold', color: '#9c9ca4', bg: 'rgba(107,114,128,0.12)' }
+  if (current >= 70) return { ...base, label: 'Hot', color: 'var(--db-danger)', bg: 'rgba(var(--db-danger-rgb), 0.12)' }
+  if (current >= 40) return { ...base, label: 'Warm', color: 'var(--db-warn)', bg: 'rgba(var(--db-warn-rgb), 0.12)' }
+  return { ...base, label: 'Cold', color: 'var(--db-text-muted)', bg: 'rgba(var(--db-neutral-rgb), 0.12)' }
 }
 
 
@@ -359,10 +359,10 @@ function CopyContact({ value }: { value: string }) {
 type Freshness = { key: string; label: string; color: string }
 function freshnessOf(iso: string): Freshness {
   const mins = (Date.now() - new Date(iso).getTime()) / 60000
-  if (mins < 5)  return { key: 'live',    label: 'Call now',      color: '#ef4444' }
-  if (mins < 30) return { key: 'warm',    label: 'Still warm',    color: '#f59e0b' }
-  if (mins < 120) return { key: 'cooling', label: 'Cooling',      color: '#a3a3a3' }
-  return { key: 'cold', label: 'Cold', color: '#9c9ca4' }
+  if (mins < 5)  return { key: 'live',    label: 'Call now',      color: 'var(--db-danger)' }
+  if (mins < 30) return { key: 'warm',    label: 'Still warm',    color: 'var(--db-warn)' }
+  if (mins < 120) return { key: 'cooling', label: 'Cooling',      color: 'var(--db-text-muted)' }
+  return { key: 'cold', label: 'Cold', color: 'var(--db-text-muted)' }
 }
 
 function hostOf(u: string | null): string {
@@ -647,16 +647,16 @@ function LeadModal({
                     <span style={{ width: 8, height: 8, borderRadius: "50%", background: s.color, display: "inline-block" }} />
                     {s.label}
                   </div>
-                  <span style={{ fontSize: "0.85rem", color: "#888" }}>{s.score} / 100</span>
+                  <span style={{ fontSize: "0.85rem", color: "var(--db-text-faint)" }}>{s.score} / 100</span>
                 </div>
                 <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
                   {s.breakdown.map((item, idx) => (
                     <div key={idx} style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                      <span style={{ fontSize: "0.75rem", color: "#888", width: "120px", flexShrink: 0 }}>{item.label}</span>
-                      <div style={{ flex: 1, height: 4, background: "#1e1e1e", borderRadius: 2, overflow: "hidden" }}>
+                      <span style={{ fontSize: "0.75rem", color: "var(--db-text-faint)", width: "120px", flexShrink: 0 }}>{item.label}</span>
+                      <div style={{ flex: 1, height: 4, background: "var(--db-line-solid)", borderRadius: 2, overflow: "hidden" }}>
                         <div style={{ width: item.maxPoints > 0 ? (item.points / item.maxPoints * 100) + "%" : "0%", height: "100%", background: s.color, borderRadius: 2 }} />
                       </div>
-                      <span style={{ fontSize: "0.7rem", color: "#91919a", width: "40px", textAlign: "right", flexShrink: 0 }}>{item.points}/{item.maxPoints}</span>
+                      <span style={{ fontSize: "0.7rem", color: "var(--db-text-faint)", width: "40px", textAlign: "right", flexShrink: 0 }}>{item.points}/{item.maxPoints}</span>
                     </div>
                   ))}
                 </div>
@@ -992,7 +992,7 @@ function ClientSelector({
                   <span className="cs-item-name">{displayName(c)}</span>
                   {c.id === selected?.id && (
                     <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-                      <path d="M2.5 7L5.5 10L11.5 4" stroke="#ff6b35" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"/>
+                      <path d="M2.5 7L5.5 10L11.5 4" stroke="var(--db-brand)" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"/>
                     </svg>
                   )}
                 </button>
@@ -1838,9 +1838,9 @@ export default function Dashboard() {
   const pipelineBands = useMemo(() => {
     const rows = filteredLeads
     const bands = [
-      { key: 'hot',  label: 'Hot',  color: '#ef4444', min: 70, max: 101 },
-      { key: 'warm', label: 'Warm', color: '#f59e0b', min: 50, max: 70 },
-      { key: 'cold', label: 'Cold', color: '#9c9ca4', min: 0,  max: 50 },
+      { key: 'hot',  label: 'Hot',  color: 'var(--db-danger)', min: 70, max: 101 },
+      { key: 'warm', label: 'Warm', color: 'var(--db-warn)', min: 50, max: 70 },
+      { key: 'cold', label: 'Cold', color: 'var(--db-text-muted)', min: 0,  max: 50 },
     ]
     const total = rows.reduce((sum, l) => sum + (l.estimated_value ?? 0), 0)
 
@@ -2005,8 +2005,8 @@ export default function Dashboard() {
   // ── Auth spinner ───────────────────────────────────────────────────────────
   if (authed === null) {
     return (
-      <div style={{ minHeight: '100vh', background: '#0a0a0a', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'Inter, sans-serif' }}>
-        <div style={{ color: '#85858d', fontSize: '0.875rem', letterSpacing: '0.05em' }}>Authenticating…</div>
+      <div style={{ minHeight: '100vh', background: 'var(--db-on-brand)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'Inter, sans-serif' }}>
+        <div style={{ color: 'var(--db-text-faint)', fontSize: '0.875rem', letterSpacing: '0.05em' }}>Authenticating…</div>
       </div>
     )
   }
@@ -2253,7 +2253,7 @@ export default function Dashboard() {
         >
           <div className="stat-header">
             <div className="stat-label"><span className="live-pulse-dot"></span>Live Visitors</div>
-            <div className="stat-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff6b35" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></div>
+            <div className="stat-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--db-brand)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></div>
           </div>
           <div className="stat-value">{liveVisitors}</div>
         </button>
@@ -2266,7 +2266,7 @@ export default function Dashboard() {
         >
           <div className="stat-header">
             <div className="stat-label">Leads Captured</div>
-            <div className="stat-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff6b35" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
+            <div className="stat-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--db-brand)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
           </div>
           <div className="stat-value">{isLoading ? '…' : stats.total_leads}</div>
         </button>
@@ -2279,7 +2279,7 @@ export default function Dashboard() {
         >
           <div className="stat-header">
             <div className="stat-label">Completion Rate</div>
-            <div className="stat-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff6b35" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+            <div className="stat-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--db-brand)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
           </div>
           <div className="stat-value">{isLoading ? '…' : `${stats.avg_completion_rate}%`}</div>
         </button>
@@ -2287,7 +2287,7 @@ export default function Dashboard() {
         <div className="stat-card">
           <div className="stat-header">
             <div className="stat-label">Avg. Time on Form</div>
-            <div className="stat-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff6b35" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+            <div className="stat-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--db-brand)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
           </div>
           <div className="stat-value">{isLoading ? '…' : formatDuration(stats.avg_time_on_form)}</div>
         </div>
@@ -2300,7 +2300,7 @@ export default function Dashboard() {
         >
           <div className="stat-header">
             <div className="stat-label">Peak Inquiry Hour</div>
-            <div className="stat-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff6b35" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+            <div className="stat-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--db-brand)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
           </div>
           <div className="stat-value">{isLoading ? '…' : (behavior.peakHour ?? '…')}</div>
           {behavior.peakCount > 0 && (
@@ -2317,7 +2317,7 @@ export default function Dashboard() {
         >
           <div className="stat-header">
             <div className="stat-label">Pipeline at Risk</div>
-            <div className="stat-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff6b35" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+            <div className="stat-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--db-brand)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
           </div>
           <div className="stat-value">{isLoading ? '…' : formatCurrency(stats.total_revenue_lost)}</div>
         </button>
@@ -2330,7 +2330,7 @@ export default function Dashboard() {
         >
           <div className="stat-header">
             <div className="stat-label">Recovery Rate</div>
-            <div className="stat-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff6b35" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
+            <div className="stat-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--db-brand)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
           </div>
           <div className="stat-value">{isLoading ? '…' : monthCompare.conversionRate + '%'}</div>
         </button>
@@ -2338,7 +2338,7 @@ export default function Dashboard() {
         <div className="stat-card">
           <div className="stat-header">
             <div className="stat-label">After Hours</div>
-            <div className="stat-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff6b35" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></div>
+            <div className="stat-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--db-brand)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></div>
           </div>
           <div className="stat-value">{isLoading ? '…' : behavior.afterHoursPct + '%'}</div>
           <div className="stat-sub">before 8am or after 6pm</div>
@@ -2352,7 +2352,7 @@ export default function Dashboard() {
         >
           <div className="stat-header">
             <div className="stat-label">On Mobile</div>
-            <div className="stat-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff6b35" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12" y2="18"/></svg></div>
+            <div className="stat-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--db-brand)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12" y2="18"/></svg></div>
           </div>
           <div className="stat-value">{isLoading ? '…' : behavior.mobilePct + '%'}</div>
           <div className="stat-sub">of captured inquiries</div>
@@ -2576,11 +2576,11 @@ export default function Dashboard() {
       <div className="status-chips">
         {([
           { v: 'all', label: 'All Leads' },
-          { v: 'hot', label: 'Hot', dot: '#ef4444' },
-          { v: 'warm', label: 'Warm', dot: '#f59e0b' },
-          { v: 'cold', label: 'Cold', dot: '#6b7280' },
-          { v: 'contacted', label: 'Contacted', dot: '#f59e0b' },
-          { v: 'converted', label: 'Converted', dot: '#3fa96b' },
+          { v: 'hot', label: 'Hot', dot: 'var(--db-danger)' },
+          { v: 'warm', label: 'Warm', dot: 'var(--db-warn)' },
+          { v: 'cold', label: 'Cold', dot: 'var(--db-text-faint)' },
+          { v: 'contacted', label: 'Contacted', dot: 'var(--db-warn)' },
+          { v: 'converted', label: 'Converted', dot: 'var(--db-good-deep)' },
         ] as const).map(c => (
           <button
             key={c.v}
@@ -2703,7 +2703,7 @@ export default function Dashboard() {
           }}
         >
           {isLoading && <div className="state-row">Loading leads…</div>}
-          {leadsError && <div className="state-row" style={{ color: '#f87171' }}>Error: {leadsError}</div>}
+          {leadsError && <div className="state-row" style={{ color: 'var(--db-danger-light)' }}>Error: {leadsError}</div>}
           {!isLoading && !leadsError && filteredLeads.length === 0 && (
             search ? (
               <div className="state-row">No leads match your search.</div>
@@ -2786,9 +2786,9 @@ export default function Dashboard() {
                   {(lead as unknown as { form_data?: Record<string, unknown> | null }).form_data?._finished_by_text === true && (
                     <div
                       title="This person answered the last question by text after leaving the form"
-                      style={{ display: "inline-flex", alignItems: "center", gap: "5px", padding: "2px 8px", borderRadius: "9999px", fontSize: "0.7rem", fontWeight: 700, border: "1px solid rgba(255,107,53,0.4)", background: "rgba(255,107,53,0.1)", color: "#ff6b35", marginTop: "4px" }}
+                      style={{ display: "inline-flex", alignItems: "center", gap: "5px", padding: "2px 8px", borderRadius: "9999px", fontSize: "0.7rem", fontWeight: 700, border: "1px solid rgba(var(--db-brand-rgb), 0.4)", background: "rgba(var(--db-brand-rgb), 0.1)", color: "var(--db-brand)", marginTop: "4px" }}
                     >
-                      <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#ff6b35", display: "inline-block" }} />
+                      <span style={{ width: 6, height: 6, borderRadius: "50%", background: "var(--db-brand)", display: "inline-block" }} />
                       Finished by text
                     </div>
                   )}
@@ -2854,9 +2854,9 @@ export default function Dashboard() {
                   <p className="drop-intro">The device someone uses tells you when and how they are reaching out, and how much of the form they are likely to finish.</p>
                   <div className="band-list">
                     {[
-                      { label: 'Mobile', count: deviceBreak.mobile, color: '#ff6b35' },
-                      { label: 'Desktop', count: deviceBreak.desktop, color: '#6366f1' },
-                      { label: 'Tablet', count: deviceBreak.tablet, color: '#9c9ca4' },
+                      { label: 'Mobile', count: deviceBreak.mobile, color: 'var(--db-brand)' },
+                      { label: 'Desktop', count: deviceBreak.desktop, color: 'var(--db-accent-2)' },
+                      { label: 'Tablet', count: deviceBreak.tablet, color: 'var(--db-text-muted)' },
                     ].filter(d => d.count > 0).map(d => {
                       const pct = Math.round((d.count / deviceBreak.total) * 100)
                       return (
@@ -2873,7 +2873,7 @@ export default function Dashboard() {
                     })}
                   </div>
                   {deviceBreak.mobile > 0 && (
-                    <div className="hours-summary" style={{ marginTop: '1.75rem', paddingTop: '1.5rem', borderTop: '1px solid rgba(255,255,255,0.06)', paddingBottom: 0, borderBottom: 'none' }}>
+                    <div className="hours-summary" style={{ marginTop: '1.75rem', paddingTop: '1.5rem', borderTop: '1px solid rgba(var(--db-ink), 0.06)', paddingBottom: 0, borderBottom: 'none' }}>
                       <div className="hours-summary-item">
                         <div className="hours-summary-value">{deviceBreak.mobileAfterHoursPct}%</div>
                         <div className="hours-summary-label">Of mobile inquiries arrive after hours</div>
@@ -2934,7 +2934,7 @@ export default function Dashboard() {
                       </div>
                     ))}
                   </div>
-                  <div className="hours-summary" style={{ marginTop: '1.75rem', paddingTop: '1.5rem', borderTop: '1px solid rgba(255,255,255,0.06)', paddingBottom: 0, borderBottom: 'none' }}>
+                  <div className="hours-summary" style={{ marginTop: '1.75rem', paddingTop: '1.5rem', borderTop: '1px solid rgba(var(--db-ink), 0.06)', paddingBottom: 0, borderBottom: 'none' }}>
                     <div className="hours-summary-item">
                       <div className="hours-summary-value">{recoveryFunnel.open}</div>
                       <div className="hours-summary-label">Still open</div>
@@ -3327,7 +3327,7 @@ export default function Dashboard() {
                     const lastSeenSec = Math.round((Date.now() - new Date(v.last_ping_at).getTime()) / 1000)
                     const lastSeenLabel = lastSeenSec < 15 ? 'active now' : lastSeenSec < 60 ? `${lastSeenSec}s ago` : `${Math.round(lastSeenSec/60)}m ago`
                     const pageViews = v.journey.filter(e => e.event_type === 'page_view')
-                    const activityColor = v.is_active && lastSeenSec < 20 ? '#22c55e' : lastSeenSec < 45 ? '#f59e0b' : '#6b7280'
+                    const activityColor = v.is_active && lastSeenSec < 20 ? 'var(--db-good)' : lastSeenSec < 45 ? 'var(--db-warn)' : 'var(--db-text-faint)'
 
                     return (
                       <div key={v.id} className={`live-visitor-card intent-${v.intent_label}`}>
@@ -3344,7 +3344,7 @@ export default function Dashboard() {
                           </div>
                           <div className="live-visitor-top-right">
                             <div className={`live-visitor-intent-pill intent-${v.intent_label}`}>
-                              <span className="intent-pulse" style={{ background: v.intent_label === 'hot' ? '#ef4444' : v.intent_label === 'warm' ? '#f59e0b' : '#6b7280' }}></span>
+                              <span className="intent-pulse" style={{ background: v.intent_label === 'hot' ? 'var(--db-danger)' : v.intent_label === 'warm' ? 'var(--db-warn)' : 'var(--db-text-faint)' }}></span>
                               {v.intent_label === 'hot' ? 'Hot' : v.intent_label === 'warm' ? 'Warm' : 'Browsing'} · {v.intent_score}
                             </div>
                             <div className="live-visitor-last-seen" style={{ color: activityColor }}>
