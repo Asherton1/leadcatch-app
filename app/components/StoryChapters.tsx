@@ -32,6 +32,10 @@ type Chapter = {
      like one block repeated, which is what made the section read as
      undesigned however the type was set. */
   fig: React.ReactNode
+  /* The caption sits in HTML, not in the SVG. Inside the SVG it was
+     scaled down with the artwork: a 10px label in a 120-unit viewBox
+     rendered at about 5px on a phone. */
+  figNote: string
   /* Short enough to sit in the index beside the prose. The eyebrows run
      to five words and could not. */
   label: string
@@ -43,6 +47,7 @@ type Chapter = {
 const CHAPTERS: Chapter[] = [
   {
     id: 'problem',
+    figNote: 'The people in between',
     fig: (
       <svg className="sc-fig-svg" viewBox="0 0 600 120" preserveAspectRatio="xMinYMid meet" role="img" aria-label="Most of the people who start a form fall away before it is submitted">
         <path className="f-area" d="M0 14 C 148 22 206 62 316 82 C 418 100 486 106 560 108 L560 108 L0 108 Z" />
@@ -50,7 +55,6 @@ const CHAPTERS: Chapter[] = [
         <path className="f-curve" d="M0 14 C 148 22 206 62 316 82 C 418 100 486 106 560 108" />
         <circle className="f-node" cx="0" cy="14" r="3.5" />
         <circle className="f-node is-end" cx="560" cy="108" r="3.5" />
-        <text className="f-lab" x="14" y="98">the people in between</text>
       </svg>
     ),
     label: 'The problem',
@@ -67,13 +71,13 @@ const CHAPTERS: Chapter[] = [
   },
   {
     id: 'turning',
+    figNote: 'Nobody tracks during',
     fig: (
       <svg className="sc-fig-svg" viewBox="0 0 600 120" preserveAspectRatio="xMinYMid meet" role="img" aria-label="Before and after the form are tracked, the form itself is not">
         <path className="f-seg" d="M0 60 H196" />
         <path className="f-seg" d="M364 60 H560" />
         <path className="f-break" d="M196 60 H364" />
         <path className="f-tick" d="M196 46 V74 M364 46 V74" />
-        <text className="f-lab is-mid" x="280" y="96" textAnchor="middle">during</text>
       </svg>
     ),
     label: 'The turning point',
@@ -90,6 +94,7 @@ const CHAPTERS: Chapter[] = [
   },
   {
     id: 'why',
+    figNote: 'Captured before submit',
     fig: (
       <svg className="sc-fig-svg" viewBox="0 0 600 120" preserveAspectRatio="xMinYMid meet" role="img" aria-label="Contact details leave the form as they are typed, before submit">
         <rect className="f-field" x="0" y="16" width="268" height="24" rx="3" />
@@ -98,7 +103,6 @@ const CHAPTERS: Chapter[] = [
         <rect className="f-fill" x="12" y="58" width="152" height="8" rx="4" />
         <path className="f-wire" d="M284 62 H548" />
         <circle className="f-pulse" cx="284" cy="62" r="4.5" />
-        <text className="f-lab" x="560" y="46" textAnchor="end">before submit</text>
       </svg>
     ),
     label: 'The fix',
@@ -115,6 +119,7 @@ const CHAPTERS: Chapter[] = [
   },
   {
     id: 'compliance',
+    figNote: 'Contact fields only',
     fig: (
       <svg className="sc-fig-svg" viewBox="0 0 600 120" preserveAspectRatio="xMinYMid meet" role="img" aria-label="Contact fields are captured, keystrokes and free text never are">
         <path className="f-base" d="M0 92 H560" />
@@ -126,7 +131,6 @@ const CHAPTERS: Chapter[] = [
         <rect className="f-void" x="280" y="48" width="36" height="36" rx="4" />
         <rect className="f-void" x="332" y="48" width="36" height="36" rx="4" />
         <rect className="f-void" x="384" y="48" width="36" height="36" rx="4" />
-        <text className="f-lab" x="0" y="30">contact fields only</text>
       </svg>
     ),
     label: 'The guardrails',
@@ -143,12 +147,11 @@ const CHAPTERS: Chapter[] = [
   },
   {
     id: 'data',
+    figNote: 'A fraction of real demand',
     fig: (
       <svg className="sc-fig-svg" viewBox="0 0 600 120" preserveAspectRatio="xMinYMid meet" role="img" aria-label="The platforms learned from a fraction of the people who wanted something">
         <circle className="f-ring" cx="60" cy="60" r="44" />
         <circle className="f-arc" cx="60" cy="60" r="44" />
-        <text className="f-lab is-mid" x="134" y="54">what the platforms learned from</text>
-        <text className="f-lab" x="134" y="78">everyone else</text>
       </svg>
     ),
     label: 'What it became',
@@ -286,7 +289,10 @@ export default function StoryChapters() {
                 <article className="sc-block" id={c.id} key={c.id}>
                   <p className="sc-block-eyebrow">{c.eyebrow}</p>
                   <h3 className="sc-block-title">{c.title}</h3>
-                  <div className="sc-fig">{c.fig}</div>
+                  <div className="sc-fig">
+                    {c.fig}
+                    <p className="sc-fig-note">{c.figNote}</p>
+                  </div>
                   <div className="sc-block-body">{c.body}</div>
                 </article>
               ))}

@@ -98,7 +98,7 @@
   display: block;
   width: 100%;
   max-width: 33rem;
-  height: clamp(58px, 10.5vh, 100px);
+  height: clamp(50px, 8vh, 78px);
   overflow: visible;
 }
 
@@ -156,14 +156,18 @@
   transform-box: view-box;
 }
 
-.f-lab {
+/* The caption is HTML, so it keeps its size no matter how far the
+   drawing beside it has been scaled down, and it is white because grey
+   at this size on this background cannot be read. The orange that used
+   to mark the key label is in the drawing itself, where it belongs. */
+.sc-fig-note {
+  margin: 0.75rem 0 0;
   font-family: var(--font-geist-mono), ui-monospace, monospace;
-  font-size: 10px;
-  letter-spacing: 0.14em;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  fill: #8a8a93;
+  color: #fff;
 }
-.f-lab.is-mid { fill: #ff6b35; }
 
 /* ---------- the one moment ----------
    Everything rests until the playhead marks its chapter live, then the
@@ -179,7 +183,7 @@
 .sc-block .f-fill { transform: scaleX(0); transform-origin: left center; }
 .sc-block .f-pulse { opacity: 0; }
 .sc-block .f-mark { opacity: 0; transform: translateY(5px); }
-.sc-block .f-lab { opacity: 0; }
+.sc-block .sc-fig-note { opacity: 0; }
 
 .sc-block.is-live .f-area { animation: f-in .7s ease .35s both; }
 .sc-block.is-live .f-fill { animation: f-grow .8s cubic-bezier(.22,.7,.3,1) .2s both; }
@@ -187,7 +191,7 @@
 .sc-block.is-live .f-mark { animation: f-rise .5s cubic-bezier(.22,.7,.3,1) both; }
 .sc-block.is-live .f-mark:nth-of-type(2) { animation-delay: .09s; }
 .sc-block.is-live .f-mark:nth-of-type(3) { animation-delay: .18s; }
-.sc-block.is-live .f-lab { animation: f-in .6s ease .55s both; }
+.sc-block.is-live .sc-fig-note { animation: f-in .6s ease .5s both; }
 
 @keyframes f-in { from { opacity: 0 } to { opacity: 1 } }
 @keyframes f-grow { from { transform: scaleX(0) } to { transform: scaleX(1) } }
@@ -206,7 +210,7 @@
    in its finished state. */
 @media (prefers-reduced-motion: reduce) {
   .sc-block .f-area,
-  .sc-block .f-lab,
+  .sc-block .sc-fig-note,
   .sc-block .f-mark { opacity: 1; transform: none; }
   .sc-block .f-fill { transform: scaleX(1); }
   .sc-block .f-pulse { opacity: 1; }
@@ -214,7 +218,7 @@
   .sc-block.is-live .f-fill,
   .sc-block.is-live .f-pulse,
   .sc-block.is-live .f-mark,
-  .sc-block.is-live .f-lab { animation: none; }
+  .sc-block.is-live .sc-fig-note { animation: none; }
 }
 
 .sc-block-eyebrow {
@@ -418,8 +422,9 @@
   /* A phone has the least room of anything and the figure is the only
      element here that can give some back without losing a word. */
   .sc-fig { margin-bottom: 1rem; }
-  .sc-fig-svg { max-width: 100%; height: clamp(50px, 7.4vh, 62px); }
-  .sc-block-title { font-size: 1.6rem; max-width: 100%; margin-bottom: 1rem; }
+  .sc-fig-svg { max-width: 100%; height: clamp(40px, 5.4vh, 46px); }
+  .sc-fig-note { margin-top: 0.5rem; font-size: 0.6875rem; letter-spacing: 0.1em; }
+  .sc-block-title { font-size: 1.6rem; max-width: 100%; margin-bottom: 0.85rem; }
   .sc-block-body { max-width: 100%; }
   .sc-block-body p { font-size: 0.9375rem; line-height: 1.68; margin-bottom: 0.75rem; }
   /* No size step on a phone. The stage is a fixed height inside a
