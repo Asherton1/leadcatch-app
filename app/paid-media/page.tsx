@@ -70,8 +70,12 @@ export default function PaidMediaPage() {
         <SignalField />
         <div className="pm2-wrap">
           <p className="pm2-eyebrow">Consulting</p>
+          {/* The grey used to be on the punchline, so the three words
+              carrying the whole argument were the dim ones and the setup
+              was the loud one. Reversed: the setup recedes, the claim
+              lands. */}
           <h1 className="pm2-headline">
-            Somebody has to actually <span className="pm2-muted">be in the account.</span>
+            <span className="pm2-muted">Somebody has to actually</span> be in the account.
           </h1>
           <p className="pm2-sub">
             We run Google and Meta for businesses where a single client is worth
