@@ -1040,12 +1040,8 @@ test('no solid orange button uses white text', () => {
  * oversight.
  */
 test('no oversized asset ships in public/', () => {
-  const ALLOW = {
-    // Only reachable at /hero-preview, which is noindex, disallowed in
-    // robots.txt and linked from nowhere. Open question: delete the
-    // preview page and this file, or keep both.
-    'public/dallas-hero-loop.mp4': 'unreleased hero, /hero-preview only',
-  }
+  // Empty on purpose. Anything added here needs the reason written down.
+  const ALLOW = {}
   const CAPS = [
     [/\.(jpg|jpeg|png|webp|gif|avif|svg)$/i, 1 * 1024 * 1024, 'image'],
     [/\.(mp4|webm|mov|m4v)$/i, 4 * 1024 * 1024, 'video'],
