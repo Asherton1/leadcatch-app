@@ -949,3 +949,45 @@ test('every stylesheet a component imports actually exists', () => {
     'a stylesheet import that resolves to nothing fails the build, not the tests:\n  ' +
     missing.join('\n  '))
 })
+
+/**
+ * The wordmark moved for months because the nav's size was set in six
+ * places across four stylesheets: a base rule in globals, another in
+ * landing.css, another in blog.css, two breakpoint one-liners, and a
+ * gutter in a file only the homepage imports. Fixing one exposed the
+ * next, and the first attempt at this made the homepage worse.
+ *
+ * The size now lives in exactly one rule, written `body .lc-nav.lc-nav`
+ * so a two-class page selector cannot outrank it. This keeps it that
+ * way: any other rule that sizes the nav fails here.
+ */
+test('only one selector sets the nav bar size', () => {
+  const ALLOWED = 'body .lc-nav.lc-nav'
+  const SIZES = /(^|;|\{)\s*(padding|padding-(top|right|bottom|left)|height|min-height|max-height)\s*:/
+  const offenders = []
+
+  for (const f of sources(['.css'])) {
+    // crude but sufficient: selector { declarations }
+    const re = /([^{}]+)\{([^{}]*)\}/g
+    let m
+    while ((m = re.exec(f.text))) {
+      const sel = m[1].trim().replace(/\s+/g, ' ')
+      const body = m[2]
+      if (sel.includes(ALLOWED)) continue
+      if (!SIZES.test(body)) continue
+      // Only rules aimed at the bar itself. `.lc-nav > a::after` sizes a
+      // tap target on the wordmark and is none of this test's business.
+      const targetsBar = sel
+        .split(',')
+        .some(part => /\.lc-nav[^\s>+~]*$/.test(part.trim()))
+      if (!targetsBar) continue
+      const line = f.text.slice(0, m.index).split('\n').length
+      offenders.push(`${f.path}:${line}  ${sel.slice(0, 64)}`)
+    }
+  }
+
+  assert.deepEqual(offenders, [],
+    'these size the nav bar, which only `body .lc-nav.lc-nav` in\n' +
+    'globals.css may do. A second rule is how the wordmark started\n' +
+    'moving between pages:\n  ' + offenders.join('\n  '))
+})

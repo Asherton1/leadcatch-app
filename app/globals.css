@@ -183,7 +183,8 @@ input, textarea, select, button {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 1.5rem 6rem;
+  /* padding removed: the nav's size lives at the foot of globals.css */
+
   position: fixed;
   top: 0;
   left: 0;
@@ -211,7 +212,6 @@ input, textarea, select, button {
 }
 
 @media (max-width: 768px) {
-  .lc-nav { padding: 1.25rem 1.5rem; }
 }
 
 /* Logo image sizing */
@@ -1042,10 +1042,7 @@ body .footer-trust-item { color: #8f8f97; }
      44px for the hamburger, which is the tap-target floor and cannot
      shrink, plus 12px around it. 68px costs 17px less of a phone
      screen than the old resting bar and never moves. */
-  body .lc-nav {
-    padding-top: 0.75rem;
-    padding-bottom: 0.75rem;
-  }
+  /* Height is set once, at the foot of this file. */
 
   /* While the menu is open the nav cannot be sticky, because the
      scroll lock sets overflow:hidden on the root and that switches
@@ -1129,7 +1126,6 @@ body .footer-trust-item { color: #8f8f97; }
    ------------------------------------------------------------------ */
 
 @media (max-width: 1440px) and (min-width: 1160px) {
-  body .lc-nav { padding-left: 2rem; padding-right: 2rem; }
   body .nav-desktop { gap: 1.25rem; }
   body .nav-desktop > * { flex: 0 0 auto; }
   body .nav-desktop .nav-link { white-space: nowrap; }
@@ -1162,5 +1158,53 @@ body .footer-trust-item { color: #8f8f97; }
   body .fc-head-r,
   body .fc-dock-label {
     font-size: 0.6875rem;
+  }
+}
+
+
+/* ------------------------------------------------------------------
+   THE NAV'S GEOMETRY, SET ONCE
+   The wordmark was moving in four different ways. The bar shrank from
+   85px to 61px on scroll. The homepage sat 48px in from the edge while
+   every other page sat at 32 on desktop and 24 on a phone, because a
+   stylesheet only the homepage imports set its own gutter. And the bar
+   measured 87px on some pages and 91px on others, because its height
+   came from whatever happened to be inside it.
+
+   Chasing those one at a time is how the first fix made the homepage
+   worse: removing one page's override only exposed the override
+   underneath it. So the geometry is fixed here instead, with enough
+   specificity that a page stylesheet cannot move it, and every other
+   rule that set it has been deleted. The bar is a known height with a
+   known gutter, the wordmark is centred in it, and there is one place
+   to change it.
+   ------------------------------------------------------------------ */
+
+/* The class is repeated on purpose. A page stylesheet reaching the nav
+   does it with a two-class selector like `.landing .lc-nav`, and two
+   classes outrank the one class and one element in `body .lc-nav`, so
+   the obvious version of this rule loses. Doubling the class takes it
+   to two classes and an element, which wins, and means a page cannot
+   quietly move the wordmark again. */
+body .lc-nav.lc-nav {
+  box-sizing: border-box;
+  height: 88px;
+  /* Pixels, not rems. Every rule this replaces was written in rem, and
+     rem is one more thing that has to be the same everywhere for the
+     wordmark to land in the same place. The bar is chrome at a fixed
+     size; it does not scale with body text. */
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-left: 32px;
+  padding-right: 32px;
+}
+
+/* 68px: the 44px hamburger, which is the tap-target floor, plus 12px
+   around it. --nav-h above matches, so the menu panel is exact. */
+@media (max-width: 900px) {
+  body .lc-nav.lc-nav {
+    height: 68px;
+    padding-left: 24px;
+    padding-right: 24px;
   }
 }

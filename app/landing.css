@@ -81,7 +81,8 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 1.5rem 6rem;
+  /* padding removed: the nav's size lives at the foot of globals.css */
+
   position: fixed;
   top: 0;
   left: 0;
@@ -1039,7 +1040,6 @@
 }
 
 @media (max-width: 768px) {
-  .lc-nav          { padding: 1.25rem 1.5rem; }
   .hero            { padding: 6rem 1.5rem 3rem; }
   .stats-bridge    { padding: 1rem 1.25rem 0; margin: 0 auto 1.5rem; }
   .lc-section      { padding: 0 1.25rem; margin: 2rem auto; }

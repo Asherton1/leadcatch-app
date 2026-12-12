@@ -260,11 +260,11 @@
    trial button. Every removed item still lives in the footer.
    ------------------------------------------------------------ */
 
-.landing .lc-nav,
-.lc-nav {
-  padding-left: 3rem;
-  padding-right: 3rem;
-}
+/* The nav's gutter used to be set here, at 3rem. This file is imported
+   by the homepage and nothing else, so the homepage alone sat 48px in
+   from the edge while every other page sat at 32px on desktop and 24px
+   on a phone. That is the wordmark jumping sideways on navigation. The
+   nav's geometry now lives in one place, at the foot of globals.css. */
 
 /* Matches landing.css: solid at rest, hollow with an orange outline on
    hover. Both states carry the border so the size does not shift. */

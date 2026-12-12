@@ -510,7 +510,8 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 1.5rem 6rem;
+  /* padding removed: the nav's size lives at the foot of globals.css */
+
   position: fixed;
   top: 0;
   left: 0;
@@ -577,7 +578,6 @@
 .about-page .about-hero { padding-top: 8rem; }
 
 @media (max-width: 768px) {
-  .lc-nav { padding: 1.25rem 1.5rem; }
   .lc-footer { padding: 2.5rem 1.5rem; }
 }
 @media (max-width: 480px) {
