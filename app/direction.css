@@ -648,6 +648,20 @@
      homepage. It was written against a 48px gutter that no longer
      applies here. */
 
+  /* The two lines under the demo link are centred as a block, not line
+     by line. Centring each one leaves two ragged edges and no shared
+     axis; sizing the block to its widest line and centring that keeps
+     the pair flush with each other and under the link above them. */
+  .dir .dir-legend {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.45rem;
+    width: max-content;
+    max-width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
   /* 56px tall buttons read as slabs on a phone. Full width is right for
      thumbs, the height was not. */
   .dir .dir-actions {
@@ -729,17 +743,12 @@
     gap: 0.9rem;
   }
 
-  /* Left, like everything else in this hero. Centring it put a kink in
-     the middle of a column that is otherwise one straight edge: eyebrow,
-     headline, paragraph and the two lines underneath all start at the
-     same x, and this did not. The two lines below were not misplaced,
-     this was. */
   .dir .dir-ghost {
     border: none;
     background: none;
     padding: 0;
     width: auto;
-    align-self: start;
+    align-self: center;
     color: #a0a0a0;
     font-weight: 500;
     font-size: 0.9375rem;
