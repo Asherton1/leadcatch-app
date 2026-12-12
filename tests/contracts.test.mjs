@@ -1194,6 +1194,17 @@ test('the dashboard stylesheet holds no colour outside its token block', () => {
     }
   })
 
+  // The dashboard also used landing.css's tokens, which the marketing site
+  // shares and which are hard-wired dark. Light mode shipped broken the
+  // first time because 79 of those slipped through a hex-only sweep.
+  body.split('\n').forEach((t, i) => {
+    const n = before + i + 1
+    for (const m of t.matchAll(/var\(\s*--(?!db-)[a-zA-Z0-9-]+/g)) {
+      if (/--nav-h|--section-/.test(m[0])) continue  // layout, not colour
+      offenders.push(`app/dashboard/dashboard.css:${n}  ${m[0]})`)
+    }
+  })
+
   assert.deepEqual(offenders, [],
     'these will be wrong in one of the two themes. Route them through a\n' +
     '--db-* token:\n  ' + offenders.join('\n  '))
