@@ -28,6 +28,10 @@ ScrollTrigger.config({ ignoreMobileResize: true })
 type Chapter = {
   id: string
   num: string
+  /* Each chapter draws its own point. Five text blocks in a row looked
+     like one block repeated, which is what made the section read as
+     undesigned however the type was set. */
+  fig: React.ReactNode
   /* Short enough to sit in the index beside the prose. The eyebrows run
      to five words and could not. */
   label: string
@@ -39,6 +43,17 @@ type Chapter = {
 const CHAPTERS: Chapter[] = [
   {
     id: 'problem',
+    fig: (
+      <svg className="sc-fig-svg" viewBox="0 0 600 120" preserveAspectRatio="xMinYMid meet" role="img" aria-label="Traffic measured, submissions measured, the people between them not">
+        <text className="sc-fig-cap" x="0" y="14">Traffic</text>
+        <rect className="sc-fig-bar" x="0" y="26" width="560" height="14" rx="1" />
+        <text className="sc-fig-cap" x="0" y="72">Submissions</text>
+        <rect className="sc-fig-bar" x="0" y="84" width="96" height="14" rx="1" />
+        <path className="sc-fig-brace" d="M104 91 H552" />
+        <path className="sc-fig-brace" d="M104 84 V98 M552 84 V98" />
+        <text className="sc-fig-key" x="328" y="118" textAnchor="middle">measured by nothing</text>
+      </svg>
+    ),
     label: 'The problem',
     num: '01',
     eyebrow: 'The problem',
@@ -53,6 +68,19 @@ const CHAPTERS: Chapter[] = [
   },
   {
     id: 'turning',
+    fig: (
+      <svg className="sc-fig-svg" viewBox="0 0 600 120" preserveAspectRatio="xMinYMid meet" role="img" aria-label="Before and after the form are tracked, during is not">
+        <rect className="sc-fig-bar" x="0" y="44" width="168" height="18" rx="1" />
+        <rect className="sc-fig-gap" x="188" y="44" width="184" height="18" rx="1" />
+        <rect className="sc-fig-bar" x="392" y="44" width="168" height="18" rx="1" />
+        <text className="sc-fig-cap" x="84" y="30" textAnchor="middle">Before</text>
+        <text className="sc-fig-key" x="280" y="30" textAnchor="middle">During</text>
+        <text className="sc-fig-cap" x="476" y="30" textAnchor="middle">After</text>
+        <text className="sc-fig-cap" x="84" y="86" textAnchor="middle">tracked</text>
+        <text className="sc-fig-key" x="280" y="86" textAnchor="middle">the blind spot</text>
+        <text className="sc-fig-cap" x="476" y="86" textAnchor="middle">tracked</text>
+      </svg>
+    ),
     label: 'The turning point',
     num: '02',
     eyebrow: 'The turning point',
@@ -67,6 +95,17 @@ const CHAPTERS: Chapter[] = [
   },
   {
     id: 'why',
+    fig: (
+      <svg className="sc-fig-svg" viewBox="0 0 600 120" preserveAspectRatio="xMinYMid meet" role="img" aria-label="Contact details captured as they are typed, before submit">
+        <rect className="sc-fig-hollow" x="0" y="14" width="300" height="22" rx="2" />
+        <rect className="sc-fig-hollow" x="0" y="48" width="300" height="22" rx="2" />
+        <rect className="sc-fig-hollow" x="0" y="82" width="300" height="22" rx="2" />
+        <rect className="sc-fig-solid" x="6" y="52" width="104" height="14" rx="1" />
+        <path className="sc-fig-arrow" d="M312 60 H548" />
+        <path className="sc-fig-arrow" d="M536 50 L548 60 L536 70" />
+        <text className="sc-fig-key" x="406" y="44" textAnchor="middle">captured</text>
+      </svg>
+    ),
     label: 'The fix',
     num: '03',
     eyebrow: 'Why ReCapture',
@@ -81,6 +120,23 @@ const CHAPTERS: Chapter[] = [
   },
   {
     id: 'compliance',
+    fig: (
+      <svg className="sc-fig-svg" viewBox="0 0 600 120" preserveAspectRatio="xMinYMid meet" role="img" aria-label="Contact fields captured, keystrokes and free text never">
+        <rect className="sc-fig-solid" x="0" y="40" width="108" height="16" rx="1" />
+        <rect className="sc-fig-solid" x="124" y="40" width="108" height="16" rx="1" />
+        <rect className="sc-fig-solid" x="248" y="40" width="108" height="16" rx="1" />
+        <text className="sc-fig-cap" x="0" y="26">Name</text>
+        <text className="sc-fig-cap" x="124" y="26">Email</text>
+        <text className="sc-fig-cap" x="248" y="26">Phone</text>
+        <rect className="sc-fig-hollow" x="392" y="40" width="80" height="16" rx="1" />
+        <rect className="sc-fig-hollow" x="488" y="40" width="80" height="16" rx="1" />
+        <path className="sc-fig-strike" d="M392 56 L472 40 M488 56 L568 40" />
+        <text className="sc-fig-cap" x="392" y="26">Keystrokes</text>
+        <text className="sc-fig-cap" x="488" y="26">Free text</text>
+        <text className="sc-fig-key" x="0" y="82">captured</text>
+        <text className="sc-fig-cap" x="392" y="82">never</text>
+      </svg>
+    ),
     label: 'The guardrails',
     num: '04',
     eyebrow: 'Why I built it differently',
@@ -95,6 +151,15 @@ const CHAPTERS: Chapter[] = [
   },
   {
     id: 'data',
+    fig: (
+      <svg className="sc-fig-svg" viewBox="0 0 600 120" preserveAspectRatio="xMinYMid meet" role="img" aria-label="The platforms learned from a fraction of real demand">
+        <text className="sc-fig-cap" x="0" y="20">What the platforms learned from</text>
+        <rect className="sc-fig-solid" x="0" y="30" width="186" height="16" rx="1" />
+        <text className="sc-fig-key" x="0" y="80">Who actually wanted something</text>
+        <rect className="sc-fig-hollow" x="0" y="90" width="560" height="16" rx="1" />
+        <rect className="sc-fig-solid" x="0" y="90" width="186" height="16" rx="1" />
+      </svg>
+    ),
     label: 'What it became',
     num: '05',
     eyebrow: 'The part I did not expect',
@@ -128,7 +193,6 @@ export default function StoryChapters() {
     if (!section || !pin || !wrap) return
 
     const blocks = Array.from(wrap.querySelectorAll<HTMLElement>('.sc-block'))
-    const ghosts = Array.from(wrap.querySelectorAll<HTMLElement>('.sc-ghost'))
     const count = section.querySelector<HTMLElement>('.sc-count b')
     const rows = indexRef.current
       ? Array.from(indexRef.current.querySelectorAll<HTMLElement>('.sc-ix-row'))
@@ -157,14 +221,6 @@ export default function StoryChapters() {
         b.style.visibility = op < 0.004 ? 'hidden' : 'visible'
         b.style.pointerEvents = op > 0.5 ? 'auto' : 'none'
 
-        // The numeral is part of the chapter now rather than a watermark
-        // behind it, so it carries the chapter's own opacity and travels
-        // with the text instead of drifting at its own speed.
-        if (ghosts[i]) {
-          ghosts[i].style.opacity = op.toFixed(4)
-          ghosts[i].style.transform = `translate3d(0, ${travel.toFixed(2)}px, 0)`
-          ghosts[i].style.visibility = op < 0.004 ? 'hidden' : 'visible'
-        }
       }
 
       const n = Math.min(LAST, Math.round(s))
@@ -183,7 +239,7 @@ export default function StoryChapters() {
     }
 
     const clearInline = () => {
-      ;[...blocks, ...ghosts].forEach(el => el.removeAttribute('style'))
+      blocks.forEach(el => el.removeAttribute('style'))
     }
 
     const mm = gsap.matchMedia()
@@ -231,9 +287,9 @@ export default function StoryChapters() {
             <div className="sc-blocks" ref={blocksRef}>
               {CHAPTERS.map(c => (
                 <article className="sc-block" id={c.id} key={c.id}>
-                  <span className="sc-ghost" aria-hidden="true">{c.num}</span>
                   <p className="sc-block-eyebrow">{c.eyebrow}</p>
                   <h3 className="sc-block-title">{c.title}</h3>
+                  <div className="sc-fig">{c.fig}</div>
                   <div className="sc-block-body">{c.body}</div>
                 </article>
               ))}
