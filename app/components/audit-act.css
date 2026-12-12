@@ -1,0 +1,231 @@
+/* ---------- act one: the account taken apart ----------
+
+   Desktop and phone are deliberately different shapes rather than one
+   layout squeezed. On a wide screen the figures hold the left half at full
+   height and the findings travel up the right, so the numbers and the
+   reason for them are in the eye at the same time. A phone has no left
+   half to give away, so the figures become a band pinned under the nav and
+   the findings run full width beneath it. */
+
+.aa {
+  position: relative;
+  padding: 0 2.5rem;
+  background: #0a0a0a;
+}
+
+.aa-wrap {
+  max-width: 1240px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: 4.5rem;
+  align-items: start;
+}
+
+/* ---------- the pinned figures ---------- */
+
+.aa-stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+}
+
+.aa-stage-in { width: 100%; }
+
+.aa-eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.9rem;
+  margin: 0 0 2.5rem;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #ff6b35;
+}
+
+.aa-spend {
+  color: #91919a;
+  letter-spacing: 0.06em;
+  text-transform: none;
+}
+
+.aa-figs { display: grid; gap: 2.75rem; }
+
+.aa-num {
+  margin: 0;
+  font-size: clamp(3.5rem, 7vw, 6rem);
+  font-weight: 700;
+  line-height: 0.92;
+  letter-spacing: -0.045em;
+  color: #f4f4f5;
+  font-variant-numeric: tabular-nums;
+  animation: aa-roll 0.5s cubic-bezier(.22, 1, .36, 1) both;
+}
+
+/* The currency mark is not part of the figure and should not compete with
+   it, or every dollar number on the page reads a size larger than it is. */
+.aa-cur {
+  font-size: 0.46em;
+  vertical-align: 0.42em;
+  margin-right: 0.08em;
+  color: #9a9aa2;
+  letter-spacing: 0;
+}
+
+@keyframes aa-roll {
+  from { opacity: 0; transform: translateY(0.14em); }
+  to   { opacity: 1; transform: none; }
+}
+
+.aa-fig-label {
+  margin: 0.85rem 0 0;
+  font-size: 0.9375rem;
+  color: #c8c8ce;
+  letter-spacing: -0.005em;
+}
+
+.aa-meter { margin-top: 3.25rem; max-width: 20rem; }
+
+.aa-meter-track {
+  height: 2px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.aa-meter-track i {
+  display: block;
+  height: 100%;
+  background: #ff6b35;
+  transition: width 0.55s cubic-bezier(.22, 1, .36, 1);
+}
+
+.aa-meter-text {
+  margin: 0.75rem 0 0;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #91919a;
+}
+
+.aa-meter-text b { color: #ff6b35; font-weight: 700; }
+
+/* ---------- the findings ---------- */
+
+.aa-finds {
+  list-style: none;
+  margin: 0;
+  padding: 24vh 0 20vh;
+  display: grid;
+  gap: 16vh;
+}
+
+.aa-find {
+  display: grid;
+  grid-template-columns: 3.25rem minmax(0, 1fr);
+  gap: 1rem;
+  opacity: 0.22;
+  transform: translateY(14px);
+  transition: opacity 0.5s ease, transform 0.5s cubic-bezier(.22, 1, .36, 1);
+}
+
+.aa-find.is-on { opacity: 1; transform: none; }
+
+.aa-find-n {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  color: #ff6b35;
+  padding-top: 0.45rem;
+}
+
+.aa-find-title {
+  margin: 0;
+  font-size: clamp(1.3rem, 2.1vw, 1.75rem);
+  font-weight: 700;
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+  color: #f4f4f5;
+}
+
+.aa-find-text {
+  margin: 0.9rem 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.7;
+  color: #a1a1aa;
+  max-width: 34rem;
+}
+
+.aa-find-effect {
+  margin: 1.1rem 0 0;
+  padding-top: 0.9rem;
+  border-top: 1px solid rgba(255, 107, 53, 0.22);
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  color: #ff6b35;
+}
+
+.aa-close { padding-top: 2vh; }
+
+.aa-close-text {
+  margin: 0;
+  padding-left: 4.25rem;
+  font-size: clamp(1.1rem, 1.6vw, 1.35rem);
+  line-height: 1.5;
+  color: #c8c8ce;
+  max-width: 32rem;
+}
+
+/* ---------- phone ---------- */
+
+@media (max-width: 900px) {
+  .aa { padding: 0 1.25rem; }
+
+  .aa-wrap { grid-template-columns: 1fr; gap: 0; }
+
+  /* A band under the nav rather than half the screen. The figures sit
+     side by side at a size that still carries, and the findings get the
+     full width underneath. */
+  .aa-stage {
+    height: auto;
+    top: 0;
+    padding: 1.1rem 0 1rem;
+    background: rgba(10, 10, 11, 0.92);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    backdrop-filter: blur(16px) saturate(140%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+    z-index: 30;
+  }
+
+  .aa-eyebrow { margin-bottom: 0.9rem; font-size: 0.625rem; gap: 0.6rem; }
+  .aa-spend { display: none; }
+
+  /* Align the figures, not the cells. The right-hand label runs to two
+     lines and the left one does not, so aligning cell ends pushed the two
+     numbers to different heights. */
+  .aa-figs { grid-template-columns: 1fr 1fr; gap: 1rem; align-items: start; }
+
+  .aa-num { font-size: clamp(2.1rem, 11vw, 2.9rem); }
+  .aa-fig-label { margin-top: 0.4rem; font-size: 0.75rem; line-height: 1.35; color: #9a9aa2; }
+
+  .aa-meter { margin-top: 1rem; max-width: none; }
+  .aa-meter-text { margin-top: 0.5rem; font-size: 0.625rem; }
+
+  .aa-finds { padding: 12vh 0 14vh; gap: 13vh; }
+  .aa-find { grid-template-columns: 2.25rem minmax(0, 1fr); gap: 0.65rem; }
+  .aa-find-n { font-size: 0.6875rem; padding-top: 0.3rem; }
+  .aa-find-title { font-size: 1.25rem; }
+  .aa-find-text { font-size: 0.9rem; }
+  .aa-close-text { padding-left: 2.9rem; font-size: 1.05rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aa-num { animation: none; }
+  .aa-find { opacity: 1; transform: none; transition: none; }
+  .aa-meter-track i { transition: none; }
+}

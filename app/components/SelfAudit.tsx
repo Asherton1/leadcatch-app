@@ -114,7 +114,18 @@ function AuditBar() {
       const atVerdict = verdict
         ? verdict.getBoundingClientRect().top < innerHeight * 0.85
         : false
-      setShow(pastHero && !atVerdict)
+
+      // Act one pins the same figures at full size. Two readouts of the same
+      // account on screen at once is the duplication this page already had
+      // too much of, so the bar waits until the act has gone by.
+      const act = document.querySelector('.aa')
+      let inAct = false
+      if (act) {
+        const r = act.getBoundingClientRect()
+        inAct = r.top < innerHeight * 0.5 && r.bottom > innerHeight * 0.5
+      }
+
+      setShow(pastHero && !atVerdict && !inAct)
     }
     onScroll()
     addEventListener('scroll', onScroll, { passive: true })

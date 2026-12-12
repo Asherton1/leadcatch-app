@@ -4,8 +4,8 @@ import Footer from '../components/Footer'
 import MediaPanel from '../components/MediaPanel'
 import PhaseFlow from '../components/PhaseFlow'
 import AuditPreview from '../components/AuditPreview'
-import CostCorrection from '../components/CostCorrection'
-import { SelfAudit, Fix, AuditTotal, Verdict } from '../components/SelfAudit'
+import AuditAct from '../components/AuditAct'
+import { SelfAudit, AuditTotal, Verdict } from '../components/SelfAudit'
 import SignalField from '../components/SignalField'
 import FitSlats from '../components/FitSlats'
 import './paid-media.css'
@@ -86,11 +86,10 @@ export default function PaidMediaPage() {
         </span>
       </section>
 
-      <section className="pm2-correct">
-        <div className="pm2-wrap">
-          <CostCorrection />
-        </div>
-      </section>
+      {/* The argument used to be made three times over: a pair of figures
+          correcting themselves on a timer, a bar counting findings, and two
+          paragraphs saying it again. One act now, and it is the main event. */}
+      <AuditAct />
 
       <section className="pm2-record">
         <div className="pm2-wrap">
@@ -111,25 +110,14 @@ export default function PaidMediaPage() {
           <p>
             Almost every account I open has the same problem, and it is never the
             creative. The dashboard says{' '}
-            <Fix
-              id="f1"
-              wrong="performance is healthy"
-              right="performance is unmeasured"
-              finding="Conversion tag fires on page load, not on submit"
-            />
-            , because the tracking is incomplete and the reporting is confident
-            about it.
+            performance is unmeasured, because the tracking is incomplete and the
+            reporting is confident about it.
           </p>
           <p>
             Spend is going out. The number that should tell you whether any of it
             worked is{' '}
-            <Fix
-              id="f2"
-              wrong="your cost per lead"
-              right="a count of button clicks"
-              finding="Two tags counting the same lead twice"
-            />
-            , and nobody has checked it since the day it was installed.
+            a count of button clicks, and nobody has checked it since the day it
+            was installed.
           </p>
         </div>
 
@@ -167,13 +155,7 @@ export default function PaidMediaPage() {
             Before anything gets restructured, the measurement gets fixed. Conversion
             tracking that fires on the actions that matter, values attached to them,
             and reporting that separates{' '}
-            <Fix
-              id="f3"
-              wrong="cost per lead"
-              right="cost per client"
-              finding="No value attached to any conversion"
-            />
-            {' '}from what a signed client actually costs.{' '}
+            cost per client from what a signed client actually costs.{' '}
             <strong>
               Those two numbers frequently point in opposite directions, and the gap
               between them is where budgets quietly disappear.
@@ -193,13 +175,8 @@ export default function PaidMediaPage() {
           <p>
             The common thread is that volume is the wrong goal. Most accounts are
             optimised to produce{' '}
-            <Fix
-              id="f4"
-              wrong="a hundred of the wrong people"
-              right="four of the right ones"
-              finding="Budget running to a campaign with no recorded outcome"
-            />
-            , because the first number is the one the reporting rewards.
+            four of the right ones, because the first number is the one the
+            reporting rewards.
           </p>
         </div>
       </Section>
@@ -237,13 +214,7 @@ export default function PaidMediaPage() {
         <div className="pm2-prose">
           <p>
             Most of the work is small and continuous. Accounts get looked at{' '}
-            <Fix
-              id="f5"
-              wrong="once a month before the report"
-              right="several times a week"
-              finding="Phone calls from ads not tracked at all"
-            />
-            : search terms, bids, creative fatigue, budget that stopped earning its
+            several times a week: search terms, bids, creative fatigue, budget that stopped earning its
             place. None of it is dramatic on any given day, and all of it compounds
             over a quarter.
           </p>
@@ -325,13 +296,7 @@ export default function PaidMediaPage() {
             number an ad platform learns from starts at the moment somebody presses
             submit. The people who filled in half a form and left were invisible to
             every system, the CRM and the analytics and{' '}
-            <Fix
-              id="f6"
-              wrong="the platforms doing the optimising"
-              right="the algorithm you are paying to learn"
-              finding="Platforms optimising against a fraction of real demand"
-            />
-            . So the campaigns were being optimised against a fraction of
+            the algorithm you are paying to learn. So the campaigns were being optimised against a fraction of
             real demand, and there was no way to fix that from inside an ad account.
             It had to be built.
           </p>
