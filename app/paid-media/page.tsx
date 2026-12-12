@@ -79,6 +79,14 @@ export default function PaidMediaPage() {
             report every month, and the person making the changes is the person
             you email.
           </p>
+          {/* The hero had no action at all, and the page's only button sat at
+              92% scroll depth. On a phone that is sixteen screens before a
+              visitor is offered anything to do. */}
+          <p className="pm2-hero-cta">
+            <Link href="/audit" className="pm2-cta-btn">
+              Request the audit <span aria-hidden="true">&rarr;</span>
+            </Link>
+          </p>
         </div>
         <span className="sf-cue">
           <span className="sf-cue-line" />
@@ -193,6 +201,13 @@ export default function PaidMediaPage() {
         </div>
         <div className="pm2-exhibit"><AuditPreview /></div>
         <Verdict />
+        {/* The strongest offer on the page was made here and then dropped:
+            no charge, no obligation, and nothing to press. */}
+        <p className="pm2-audit-cta">
+          <Link href="/audit" className="pm2-cta-btn">
+            Request the audit <span aria-hidden="true">&rarr;</span>
+          </Link>
+        </p>
       </Section>
 
       <Section label="The cadence">
