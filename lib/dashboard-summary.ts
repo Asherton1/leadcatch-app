@@ -36,7 +36,7 @@ export type Tone = 'plain' | 'money' | 'alarm'
 
 /** A line is text split into runs so the figures can carry the emphasis. */
 export interface Run { t: string; em?: boolean; tone?: Tone }
-export interface Line { id: string; runs: Run[] }
+export interface Line { id: string; runs: Run[]; kind?: FillerKind; label?: string }
 
 const money = (n: number) =>
   '$' + Math.round(n).toLocaleString('en-US')
@@ -194,6 +194,74 @@ const CANDIDATES: Candidate[] = [
   },
 ]
 
+/* ─────────────────────────────────────────────────────────────────────────
+   WHEN THERE IS LITTLE TO SAY
+
+   A quiet week genuinely has two true sentences in it, and padding that out
+   with a third invented metric would be worse than saying less. So the empty
+   slot takes something worth reading instead.
+
+   Three rules hold this to a trustworthy line:
+
+   1. Never while something is wrong. If the snippet is down, or somebody is
+      sitting uncalled, the panel is not the place for a joke.
+   2. Never in place of a fact. Filler only ever occupies a slot that had
+      nothing true to put in it.
+   3. Never dressed as data. These carry their own kind and the panel sets
+      them in a different style, so a quip can never be mistaken for a
+      figure.
+
+   Picked from the day, not at random, so the panel does not reshuffle itself
+   every time a number refreshes.
+   ───────────────────────────────────────────────────────────────────────── */
+
+export type FillerKind = 'tip' | 'fact' | 'aside'
+
+interface Filler { kind: FillerKind; label: string; text: string }
+
+const FILLERS: Filler[] = [
+  // things worth knowing, about the thing they are paying you for
+  { kind: 'tip', label: 'Worth knowing', text: 'A lead called back within five minutes answers far more often than one called an hour later. The gap is not small.' },
+  { kind: 'tip', label: 'Worth knowing', text: 'The phone field is where most people stop. Asking for it last usually costs you fewer of them.' },
+  { kind: 'tip', label: 'Worth knowing', text: 'Every field past the sixth is another place for somebody to change their mind.' },
+  { kind: 'tip', label: 'Worth knowing', text: 'Replies from a real name get opened. Replies from no-reply@ get deleted.' },
+  { kind: 'tip', label: 'Worth knowing', text: 'A lead from nine days ago is still worth a call. Almost nobody makes it.' },
+  { kind: 'tip', label: 'Worth knowing', text: 'Most abandoned forms happen on a phone, one-handed, somewhere noisy. Design for that reader.' },
+  { kind: 'tip', label: 'Worth knowing', text: 'Dropdowns with fifty states in them lose more people than any other single field.' },
+  { kind: 'tip', label: 'Worth knowing', text: 'If two people a week start your form at midnight, your after-hours plan is a business decision, not a technical one.' },
+
+  // context, so the dashboard occasionally teaches rather than reports
+  { kind: 'fact', label: 'For context', text: 'The web form turned thirty this year. Nobody has enjoyed filling one in yet.' },
+  { kind: 'fact', label: 'For context', text: 'Your analytics only ever counted the people who pressed submit. Everyone else was invisible until now.' },
+  { kind: 'fact', label: 'For context', text: 'The average contact page is read for less time than it takes to boil a kettle.' },
+
+  // light, dry, and never at anyone's expense
+  { kind: 'aside', label: 'Meanwhile', text: 'A quiet week. Either your forms are behaving or everyone is on holiday.' },
+  { kind: 'aside', label: 'Meanwhile', text: 'Nothing to report, which in this business is usually the good kind of nothing.' },
+  { kind: 'aside', label: 'Meanwhile', text: 'No abandoned forms. Somewhere a contact page is quietly doing its job.' },
+  { kind: 'aside', label: 'Meanwhile', text: 'Still here, still watching. That is most of the work.' },
+  { kind: 'aside', label: 'Meanwhile', text: 'Slow days are when the follow-ups you have been putting off actually get made.' },
+]
+
+/** Stable through a day, different the next, and never the same twice in one read. */
+function pickFillers(d: SummaryInput, howMany: number): Line[] {
+  if (howMany <= 0) return []
+  // Nothing light while something is wrong.
+  if (!d.capturing || d.hotUncontacted > 0) return []
+
+  const day = Math.floor(Date.now() / 86400000)
+  const out: Line[] = []
+  const used = new Set<number>()
+  for (let i = 0; i < howMany; i++) {
+    let n = (day * 7 + i * 5) % FILLERS.length
+    while (used.has(n)) n = (n + 1) % FILLERS.length
+    used.add(n)
+    const f = FILLERS[n]
+    out.push({ id: 'filler-' + n, kind: f.kind, label: f.label, runs: [{ t: f.text }] })
+  }
+  return out
+}
+
 /**
  * Three lines at most: what happened, what it is worth, where it stands.
  * A slot with nothing true to say is left out rather than filled, so the
@@ -207,7 +275,8 @@ export function summarise(d: SummaryInput): Line[] {
       .sort((a, b) => b.rank(d) - a.rank(d))[0]
     if (best) out.push({ id: best.id, runs: best.runs(d) })
   }
-  return out
+  // Only ever fills a slot that had nothing true to put in it.
+  return out.concat(pickFillers(d, 3 - out.length))
 }
 
 /** The quieter line underneath, for context that is not headline material. */

@@ -89,9 +89,10 @@ export default function DashboardRead({
         {lines.map((line, n) => (
           <p
             key={line.id}
-            className={'read-line' + (n === i ? ' is-on' : '')}
+            className={'read-line' + (n === i ? ' is-on' : '') + (line.kind ? ' read-aside read-' + line.kind : '')}
             aria-hidden={n === i ? undefined : true}
           >
+            {line.label && <span className="read-label">{line.label}</span>}
             {renderRuns(line.runs)}
           </p>
         ))}

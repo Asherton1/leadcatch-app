@@ -89,3 +89,37 @@ test('never more than three lines, and never an empty one', () => {
     for (const l of r.text) assert.ok(l.s.trim().length > 0, 'no empty line')
   }
 })
+
+/**
+ * Filler. Only ever in a slot that had nothing true to put in it, never
+ * while something is wrong, and always carrying its own kind so the panel
+ * can set it apart from a figure.
+ */
+test('a quiet week gets something worth reading instead of an invented metric', () => {
+  const r = run({ ...base, periodLabel: 'Last 7 days', captured: 0 })
+  assert.equal(r.text.length, 3)
+  assert.equal(r.text[0].s, 'Nobody abandoned a form in the last 7 days.')
+  assert.ok(r.text.slice(1).every(l => /^filler-/.test(l.id)), JSON.stringify(r.text))
+})
+
+test('nothing light while the snippet is down', () => {
+  const r = run({ ...base, capturing: false, captured: 4, pipeline: 4700, emailed: 2, daysSinceLastCapture: 15 })
+  assert.ok(!r.text.some(l => /^filler-/.test(l.id)), 'no filler during a fault')
+})
+
+test('nothing light while somebody is sitting uncalled', () => {
+  const r = run({ ...base, captured: 2, pipeline: 30000, emailed: 2, hotUncontacted: 2, hotValue: 30000 })
+  assert.ok(!r.text.some(l => /^filler-/.test(l.id)), 'no filler while leads are waiting')
+})
+
+test('filler never displaces a fact', () => {
+  const r = run({ ...base, captured: 9, prevCaptured: 4, pipeline: 11000, emailed: 9, converted: 2, recovered: 8000 })
+  assert.equal(r.text.length, 3)
+  assert.ok(!r.text.some(l => /^filler-/.test(l.id)), 'three real sentences leave no room')
+})
+
+test('filler lines are never repeated within one read', () => {
+  const r = run({ ...base, captured: 0 })
+  const ids = r.text.filter(l => /^filler-/.test(l.id)).map(l => l.id)
+  assert.equal(new Set(ids).size, ids.length)
+})
