@@ -1117,3 +1117,47 @@ test('no video the CSS hides on mobile ships its source in the markup', () => {
     'these download in full on phones that never see them. Set the src from\n' +
     'an effect behind the same breakpoint check instead:\n  ' + offenders.join('\n  '))
 })
+
+/**
+ * The dashboard showed Leads Captured as 4 and 46, and Recovered Revenue as
+ * $0 and $5.0k, on one screen. Two causes, both of them a second copy of
+ * something that should exist once.
+ *
+ * Three date scopes fed the page: a dropdown at the top, a chip row at the
+ * bottom that silently drove the stat cards and the attribution table, and a
+ * hard-coded calendar month inside the hero. And "recovered" was valued two
+ * ways, estimated_value in one place and converted_value in another, so a
+ * single converted lead showed as two different amounts.
+ *
+ * Both now have one home: windowFor() and recoveredValue(). This fails if a
+ * second one grows back.
+ */
+test('the dashboard computes its date window and its recovered value in one place each', () => {
+  const src = read('app/dashboard/page.tsx')
+  const lines = linesOf(src)
+  const offenders = []
+
+  // A month boundary built by hand is a date window that bypasses windowFor().
+  const inlineWindow = /new Date\(\s*now\.getFullYear\(\)\s*,\s*now\.getMonth\(\)/
+  for (const { n, t } of lines) {
+    if (!inlineWindow.test(t)) continue
+    if (n < 200) continue // windowFor and previousWindowFor live at the top
+    offenders.push(`app/dashboard/page.tsx:${n}  date window built inline`)
+  }
+
+  // Reaching for either money field directly means a second definition of
+  // what a recovered lead is worth.
+  const inlineValue = /converted_value\s*\?\?|\.converted_value\b/
+  for (const { n, t } of lines) {
+    if (!inlineValue.test(t)) continue
+    if (/^\s*(\/\/|\*)/.test(t)) continue
+    if (/converted_value\?:/.test(t)) continue       // the interface field
+    if (/function recoveredValue/.test(t)) continue
+    if (n > 150 && n < 170) continue                  // inside recoveredValue
+    offenders.push(`app/dashboard/page.tsx:${n}  recovered value read directly`)
+  }
+
+  assert.deepEqual(offenders, [],
+    'route these through windowFor() and recoveredValue() so the page cannot\n' +
+    'contradict itself again:\n  ' + offenders.join('\n  '))
+})

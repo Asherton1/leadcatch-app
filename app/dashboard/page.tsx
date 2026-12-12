@@ -15,7 +15,7 @@ import Logo from '../components/Logo'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
-type Filter = 'today' | 'week' | 'month' | 'all'
+type Period = '7d' | '14d' | '30d' | '90d' | 'month' | 'all'
 type LeadStatus = 'open' | 'contacted' | 'converted' | 'lost'
 
 interface Client {
@@ -108,25 +108,63 @@ function deviceLabel(type: string | null) {
   return 'Desktop'
 }
 
-function filterByDate(leads: Lead[], filter: Filter): Lead[] {
-  if (filter === 'all') return leads
+const DAY_MS = 24 * 60 * 60 * 1000
+
+const PERIOD_LABELS: Record<Period, string> = {
+  '7d': 'Last 7 days',
+  '14d': 'Last 14 days',
+  '30d': 'Last 30 days',
+  '90d': 'Last 90 days',
+  'month': 'This month',
+  'all': 'All time',
+}
+
+/**
+ * The page used to carry three separate date scopes: a dropdown at the top,
+ * a chip row near the bottom, and a hard-coded calendar month inside the
+ * hero. Two of them were invisible, so changing the one you could see moved
+ * half the numbers and left the rest alone. Leads Captured read 4 and 46 on
+ * the same screen for that reason.
+ *
+ * Every number on the dashboard now takes its window from here.
+ */
+function windowFor(period: Period): { from: number; to: number } {
   const now = new Date()
-  let cutoff: number
+  const to = now.getTime() + 1
+  if (period === 'all') return { from: 0, to }
+  if (period === 'month') return { from: new Date(now.getFullYear(), now.getMonth(), 1).getTime(), to }
+  const days = period === '7d' ? 7 : period === '14d' ? 14 : period === '90d' ? 90 : 30
+  return { from: to - days * DAY_MS, to }
+}
 
-  if (filter === 'today') {
-    // Since midnight today, not a rolling 24 hours
-    cutoff = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()
-  } else if (filter === 'week') {
-    // Since Sunday of the current week
-    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate())
-    d.setDate(d.getDate() - d.getDay())
-    cutoff = d.getTime()
-  } else {
-    // Since the 1st of the current month, matches the month-over-month band
-    cutoff = new Date(now.getFullYear(), now.getMonth(), 1).getTime()
+/** The matching earlier window, for the comparison band. All time has none. */
+function previousWindowFor(period: Period): { from: number; to: number } | null {
+  if (period === 'all') return null
+  const now = new Date()
+  const cur = windowFor(period)
+  if (period === 'month') {
+    return { from: new Date(now.getFullYear(), now.getMonth() - 1, 1).getTime(), to: cur.from }
   }
+  return { from: cur.from - (cur.to - cur.from), to: cur.from }
+}
 
-  return leads.filter(l => new Date(l.created_at).getTime() >= cutoff)
+function withinWindow(leads: Lead[], period: Period): Lead[] {
+  if (period === 'all') return leads
+  const { from, to } = windowFor(period)
+  return leads.filter(l => {
+    const t = new Date(l.created_at).getTime()
+    return t >= from && t < to
+  })
+}
+
+/**
+ * What a recovered lead is worth. The closed figure when it was recorded,
+ * the estimate otherwise. The hero used to read estimated_value while the
+ * attribution table read converted_value, which is how one converted lead
+ * showed as $0 in one place and $5.0k in another.
+ */
+function recoveredValue(l: Lead): number {
+  return l.converted_value ?? l.estimated_value ?? 0
 }
 
 const STATUS_OPTIONS: { value: LeadStatus; label: string; color: string }[] = [
@@ -246,6 +284,45 @@ function scoreLead(lead: Lead, returnCount = 1): LeadScore {
   return { ...base, label: 'Cold', color: '#9c9ca4', bg: 'rgba(107,114,128,0.12)' }
 }
 
+
+/**
+ * The API key used to be printed in full in the dashboard header. Any
+ * screenshot, screen share or demo of the dashboard handed it out. It is
+ * masked now, with reveal and copy as deliberate acts.
+ */
+function ApiKeyField({ value }: { value: string }) {
+  const [shown, setShown] = useState(false)
+  const [copied, setCopied] = useState(false)
+  const masked = '\u2022'.repeat(8) + value.slice(-4)
+
+  return (
+    <span className="cs-key">
+      <span className="cs-key-label">api key</span>
+      <code className="cs-key-value">{shown ? value : masked}</code>
+      <button
+        type="button"
+        className="cs-key-btn"
+        onClick={() => setShown(v => !v)}
+        aria-label={shown ? 'Hide API key' : 'Reveal API key'}
+      >
+        {shown ? 'Hide' : 'Reveal'}
+      </button>
+      <button
+        type="button"
+        className="cs-key-btn"
+        onClick={() => {
+          navigator.clipboard.writeText(value).then(() => {
+            setCopied(true)
+            setTimeout(() => setCopied(false), 1400)
+          }).catch(() => {})
+        }}
+        aria-label="Copy API key"
+      >
+        {copied ? 'Copied' : 'Copy'}
+      </button>
+    </span>
+  )
+}
 
 function CopyContact({ value }: { value: string }) {
   const [done, setDone] = useState(false)
@@ -925,7 +1002,7 @@ function ClientSelector({
       </div>
 
       {selected && (
-        <span className="cs-meta">api key: <code>{selected.api_key}</code></span>
+        <ApiKeyField value={selected.api_key} />
       )}
     </div>
   )
@@ -971,13 +1048,10 @@ export default function Dashboard() {
   const [allClients, setAllClients]             = useState<Client[]>([])
   const [statusFilter, setStatusFilter]         = useState<'all' | 'hot' | 'warm' | 'cold' | 'contacted' | 'converted'>('all')
   const [cardFilter, setCardFilter]             = useState<'none' | 'completion-desc' | 'value-desc' | 'emails-only'>('none')
-  const [recoveredRevenue, setRecoveredRevenue] = useState<number>(0)
-  const [recoveredCount, setRecoveredCount]     = useState<number>(0)
-  const [recoveredWindow, setRecoveredWindow]   = useState<'month' | '30days' | 'all'>('month')
   const [selectedClient, setSelectedClient]     = useState<Client | null>(null)
   const [liveVisitors, setLiveVisitors] = useState<number>(0)
   const pausePollUntil = useRef<number>(0)
-  const [momPeriod, setMomPeriod] = useState<'7d' | '14d' | '30d' | '90d' | 'month'>('30d')
+  const [momPeriod, setMomPeriod] = useState<Period>('30d')
   const [liveDrawerOpen, setLiveDrawerOpen] = useState(false)
   const [hoursDrawerOpen, setHoursDrawerOpen] = useState(false)
   const [returningDrawerOpen, setReturningDrawerOpen] = useState(false)
@@ -1098,7 +1172,6 @@ export default function Dashboard() {
   const [leads, setLeads]                       = useState<Lead[]>([])
   const [leadsLoading, setLeadsLoading]         = useState(false)
   const [leadsError, setLeadsError]             = useState<string | null>(null)
-  const [filter, setFilter]                     = useState<Filter>('all')
   const [search, setSearch]                     = useState('')
   const [modalLead, setModalLead]               = useState<Lead | null>(null)
   const [selectMode, setSelectMode]             = useState(false)
@@ -1218,40 +1291,6 @@ export default function Dashboard() {
     })()
   }, [authed])
 
-  // ── Fetch recovered revenue (Recovered = email_sent + status in [contacted, converted]) ──
-  useEffect(() => {
-    if (!selectedClient) return
-
-    const now = new Date()
-    let startDate: string | null = null
-    if (recoveredWindow === 'month') {
-      startDate = new Date(now.getFullYear(), now.getMonth(), 1).toISOString()
-    } else if (recoveredWindow === '30days') {
-      startDate = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000).toISOString()
-    }
-    // 'all' → no date filter
-
-    let query = supabase
-      .from('leads')
-      .select('estimated_value', { count: 'exact' })
-      .eq('client_id', selectedClient.id)
-      .eq('email_sent', true)
-      .in('status', ['contacted', 'converted'])
-
-    if (startDate) query = query.gte('created_at', startDate)
-
-    query.then(({ data, error, count }) => {
-      if (error) {
-        setRecoveredRevenue(0)
-        setRecoveredCount(0)
-        return
-      }
-      const total = (data || []).reduce((sum, l) => sum + (Number(l.estimated_value) || 0), 0)
-      setRecoveredRevenue(total)
-      setRecoveredCount(count || 0)
-    })
-  }, [selectedClient, recoveredWindow])
-
   // ── Silent poll so new captures appear without a manual refresh ──────────
   useEffect(() => {
     if (!selectedClient) return
@@ -1338,10 +1377,16 @@ export default function Dashboard() {
   // ── Derived ────────────────────────────────────────────────────────────────
   const botCount = useMemo(() => leads.filter(l => l.suspected_bot).length, [leads])
 
+  // Automated submissions are hidden unless explicitly requested. The
+  // comparison band reads this too, so it can no longer count bots that the
+  // cards below it leave out.
+  const realLeads = useMemo(
+    () => (showBots ? leads : leads.filter(l => !l.suspected_bot)),
+    [leads, showBots],
+  )
+
   const filteredLeads = useMemo(() => {
-    let rows = filterByDate(leads, filter)
-    // Automated submissions are hidden unless explicitly requested.
-    if (!showBots) rows = rows.filter(l => !l.suspected_bot)
+    let rows = withinWindow(realLeads, momPeriod)
     if (search.trim()) {
       const q = search.toLowerCase()
       rows = rows.filter(l =>
@@ -1375,7 +1420,7 @@ export default function Dashboard() {
       rows = rows.filter(l => l.email_sent === true)
     }
     return rows
-  }, [leads, filter, search, statusFilter, cardFilter, showBots])
+  }, [realLeads, momPeriod, search, statusFilter, cardFilter, showBots])
 
   const stats = useMemo(() => {
     const total_leads        = filteredLeads.length
@@ -1535,7 +1580,7 @@ export default function Dashboard() {
       return {
         count: leadsIn.length,
         avgScore: leadsIn.length ? Math.round(leadsIn.reduce((a, l) => a + scoreLead(l, rcFor(l)).score, 0) / leadsIn.length) : 0,
-        recovered: converted.reduce((a, l) => a + (l.converted_value ?? l.estimated_value ?? 0), 0),
+        recovered: converted.reduce((a, l) => a + recoveredValue(l), 0),
         pipeline: leadsIn.reduce((a, l) => a + (l.estimated_value ?? 0), 0),
       }
     }
@@ -1598,38 +1643,18 @@ export default function Dashboard() {
 
 
   // ── Period comparison ─────────────────────────────────────────────────────
-  const PERIOD_LABELS: Record<string, string> = {
-    '7d': 'Last 7 days',
-    '14d': 'Last 14 days',
-    '30d': 'Last 30 days',
-    '90d': 'Last 90 days',
-    'month': 'This month',
-  }
-
   const monthCompare = useMemo(() => {
-    const now = new Date()
-    const DAY = 24 * 60 * 60 * 1000
+    const DAY = DAY_MS
+    const cur = windowFor(momPeriod)
+    const prev = previousWindowFor(momPeriod)
 
-    let currentFrom: number
-    let currentTo: number
-    let previousFrom: number
-    let previousTo: number
-
-    if (momPeriod === 'month') {
-      currentFrom = new Date(now.getFullYear(), now.getMonth(), 1).getTime()
-      currentTo = now.getTime() + 1
-      previousFrom = new Date(now.getFullYear(), now.getMonth() - 1, 1).getTime()
-      previousTo = currentFrom
-    } else {
-      const days = momPeriod === '7d' ? 7 : momPeriod === '14d' ? 14 : momPeriod === '90d' ? 90 : 30
-      currentTo = now.getTime() + 1
-      currentFrom = currentTo - days * DAY
-      previousTo = currentFrom
-      previousFrom = previousTo - days * DAY
-    }
+    const currentFrom = momPeriod === 'all'
+      ? (realLeads.reduce((min, l) => Math.min(min, new Date(l.created_at).getTime()), cur.to) || cur.to)
+      : cur.from
+    const currentTo = cur.to
 
     const bucket = (from: number, to: number) => {
-      const rows = leads.filter(l => {
+      const rows = realLeads.filter(l => {
         const t = new Date(l.created_at).getTime()
         return t >= from && t < to
       })
@@ -1641,8 +1666,8 @@ export default function Dashboard() {
       }
     }
 
-    const current = bucket(currentFrom, currentTo)
-    const previous = bucket(previousFrom, previousTo)
+    const current = bucket(cur.from, cur.to)
+    const previous = prev ? bucket(prev.from, prev.to) : { count: 0, value: 0, recovered: 0, emailed: 0 }
 
     const delta = (a: number, b: number) => {
       if (b === 0) return a > 0 ? 100 : 0
@@ -1685,32 +1710,20 @@ export default function Dashboard() {
       recoveredDelta: delta(current.recovered, previous.recovered),
       emailedDelta: delta(current.emailed, previous.emailed),
       periodLabel: PERIOD_LABELS[momPeriod],
-      currentRange: fmtRange(currentFrom, currentTo),
-      previousRange: fmtRange(previousFrom, previousTo),
-      hasPrevious: previous.count > 0,
+      currentRange: current.count > 0 ? fmtRange(currentFrom, currentTo) : '',
+      previousRange: prev ? fmtRange(prev.from, prev.to) : '',
+      hasPrevious: prev !== null && previous.count > 0,
+      comparable: prev !== null,
     }
-  }, [leads, momPeriod])
+  }, [realLeads, momPeriod])
 
   const periodRecovered = useMemo(() => {
-    const now = new Date()
-    const DAY = 24 * 60 * 60 * 1000
-    let from: number
-    const to = now.getTime() + 1
-    if (momPeriod === 'month') {
-      from = new Date(now.getFullYear(), now.getMonth(), 1).getTime()
-    } else {
-      const days = momPeriod === '7d' ? 7 : momPeriod === '14d' ? 14 : momPeriod === '90d' ? 90 : 30
-      from = to - days * DAY
-    }
-    const rows = leads.filter(l => {
-      const t = new Date(l.created_at).getTime()
-      return t >= from && t < to && l.status === 'converted'
-    })
+    const rows = withinWindow(realLeads, momPeriod).filter(l => l.status === 'converted')
     return {
       count: rows.length,
-      value: rows.reduce((sum, l) => sum + (l.estimated_value ?? 0), 0),
+      value: rows.reduce((sum, l) => sum + recoveredValue(l), 0),
     }
-  }, [leads, momPeriod])
+  }, [realLeads, momPeriod])
 
   // ── Behavior metrics from captured leads ─────────────────────────────────
   const behavior = useMemo(() => {
@@ -2011,7 +2024,7 @@ export default function Dashboard() {
         <ClientSelector
           clients={allClients}
           selected={selectedClient}
-          onSelect={c => { setSelectedClient(c); setFilter('all') }}
+          onSelect={c => setSelectedClient(c)}
           loading={clientsLoading}
         />
       )}
@@ -2121,13 +2134,16 @@ export default function Dashboard() {
                 <option value="30d">Last 30 days</option>
                 <option value="90d">Last 90 days</option>
                 <option value="month">This month</option>
+                <option value="all">All time</option>
               </select>
               <span className="mom-range">{monthCompare.currentRange}</span>
             </div>
             <div className="mom-sub">
-              {monthCompare.hasPrevious
-                ? 'Compared against ' + monthCompare.previousRange
-                : 'No activity in the prior period (' + monthCompare.previousRange + ')'}
+              {!monthCompare.comparable
+                ? 'Every lead on the account'
+                : monthCompare.hasPrevious
+                  ? 'Compared against ' + monthCompare.previousRange
+                  : 'No activity in the prior period (' + monthCompare.previousRange + ')'}
             </div>
           </div>
           <button className="mom-export" onClick={exportCSV} type="button" title="Download the leads currently shown as CSV">
@@ -2295,21 +2311,6 @@ export default function Dashboard() {
             <div className="stat-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff6b35" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
           </div>
           <div className="stat-value">{isLoading ? '…' : formatCurrency(stats.total_revenue_lost)}</div>
-        </button>
-
-        <button
-          className={`stat-card stat-card-clickable${statusFilter === 'converted' ? ' active' : ''}`}
-          onClick={() => setStatusFilter(statusFilter === 'converted' ? 'all' : 'converted')}
-          type="button"
-          aria-label="Filter to converted leads"
-        >
-          <div className="stat-header">
-            <div className="stat-label">Recovered Revenue</div>
-            <div className="stat-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#22c55e" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5"/></svg></div>
-          </div>
-          <div className="stat-value" style={{ color: periodRecovered.value > 0 ? '#22c55e' : undefined }}>
-            {isLoading ? '…' : formatCurrency(periodRecovered.value)}
-          </div>
         </button>
 
         <button
@@ -2486,7 +2487,7 @@ export default function Dashboard() {
             <span className="camp-eyebrow">Where Your Inquiries Come From</span>
             <h2 className="camp-title">Including the ones that never submitted</h2>
             <p className="camp-sub">
-              Every inquiry captured, attributed back to the channel that produced it , 
+              Every inquiry captured, attributed back to the channel that produced it: 
               paid search, paid social, organic, referral, or direct. Your ad platforms only
               ever see the people who pressed submit. This is all of them.
             </p>
@@ -2585,13 +2586,15 @@ export default function Dashboard() {
       </div>
 
       {/* ── Controls ────────────────────────────────────────────────────────── */}
+      {/* The date chips that used to live here were a second, hidden control:
+          they drove the stat cards and the attribution table from the bottom
+          of the page while the dropdown at the top drove everything else.
+          One control now governs the whole page. */}
       <div className="controls">
         <div className="filters">
-          {(['today', 'week', 'month', 'all'] as Filter[]).map(f => (
-            <button key={f} className={`filter-btn${filter === f ? ' active' : ''}`} onClick={() => setFilter(f)}>
-              {f === 'today' ? 'Today' : f === 'week' ? 'This Week' : f === 'month' ? 'This Month' : 'All Time'}
-            </button>
-          ))}
+          <span className="filter-scope">
+            Showing {PERIOD_LABELS[momPeriod].toLowerCase()}
+          </span>
         </div>
         <div className="search-box">
           <span className="search-icon">
