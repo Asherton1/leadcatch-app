@@ -1274,3 +1274,16 @@ test('no dashboard class selector is silently overridden by landing.css', () => 
     'landing.css is imported after dashboard.css, so these lose every tie.\n' +
     'Scope them, for example body[data-db-shell="on"] .name:\n  ' + clashes.join('\n  '))
 })
+
+/**
+ * The dashboard opens dark unless the person has chosen light, rather than
+ * following the operating system. Somebody opening this on a phone at night
+ * should not be flashed white because their laptop is set to light.
+ */
+test('the dashboard defaults to dark rather than the system theme', () => {
+  const layout = read('app/dashboard/layout.tsx')
+  assert.ok(!/prefers-color-scheme/.test(layout),
+    'layout.tsx should not consult the system theme; dark is the default')
+  assert.match(layout, /saved === 'light' \? 'light' : 'dark'/,
+    'only an explicit stored choice of light turns the dashboard light')
+})

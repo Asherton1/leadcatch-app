@@ -56,7 +56,15 @@ function when(iso: string | null): string {
   return `${days} day${days === 1 ? '' : 's'} ago`
 }
 
-export default function MeasurementIntegrity({ apiKey }: { apiKey: string | null }) {
+export interface CaptureHealth {
+  capturing: boolean
+  daysSinceLastCapture: number | null
+  realLeads30d: number
+}
+
+export default function MeasurementIntegrity(
+  { apiKey, onHealth }: { apiKey: string | null; onHealth?: (h: CaptureHealth) => void },
+) {
   const [data, setData] = useState<Health | null>(null)
   const [loading, setLoading] = useState(true)
   const [failed, setFailed] = useState(false)
@@ -70,13 +78,21 @@ export default function MeasurementIntegrity({ apiKey }: { apiKey: string | null
         headers: { 'x-recapture-key': apiKey },
       })
       if (!res.ok) throw new Error(String(res.status))
-      setData(await res.json())
+      const json: Health = await res.json()
+      setData(json)
+      onHealth?.({
+        capturing: json.severity === 'healthy' || json.severity === 'at_risk',
+        daysSinceLastCapture: json.last_capture_at
+          ? Math.max(0, Math.round((Date.now() - new Date(json.last_capture_at).getTime()) / 86400000))
+          : null,
+        realLeads30d: json.real_leads_30d,
+      })
     } catch {
       setFailed(true)
     } finally {
       setLoading(false)
     }
-  }, [apiKey])
+  }, [apiKey, onHealth])
 
   useEffect(() => { load(false) }, [load])
 

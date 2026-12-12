@@ -10,7 +10,8 @@ import '../landing.css'
 import AdminNav from '../components/AdminNav'
 import BreakpointPanel from '../components/BreakpointPanel'
 import InterceptPanel from '@/app/components/InterceptPanel'
-import MeasurementIntegrity from '../components/MeasurementIntegrity'
+import MeasurementIntegrity, { type CaptureHealth } from '../components/MeasurementIntegrity'
+import { summarise, footnote, type SummaryInput } from '@/lib/dashboard-summary'
 import Logo from '../components/Logo'
 import ThemeToggle from '../components/ThemeToggle'
 
@@ -1052,6 +1053,7 @@ export default function Dashboard() {
   const [cardFilter, setCardFilter]             = useState<'none' | 'completion-desc' | 'value-desc' | 'emails-only'>('none')
   const [selectedClient, setSelectedClient]     = useState<Client | null>(null)
   const [liveVisitors, setLiveVisitors] = useState<number>(0)
+  const [capture, setCapture] = useState<CaptureHealth | null>(null)
   const pausePollUntil = useRef<number>(0)
   const [momPeriod, setMomPeriod] = useState<Period>('30d')
 
@@ -1891,6 +1893,32 @@ export default function Dashboard() {
   }, [leads])
 
   // ── Device + after-hours crossover ───────────────────────────────────────
+  /**
+   * The opening read. Every figure in it comes from the same memos that feed
+   * the rest of the page, so the sentences cannot disagree with the numbers
+   * underneath them.
+   */
+  const readLines = useMemo(() => {
+    const input: SummaryInput = {
+      periodLabel: monthCompare.periodLabel,
+      comparable: monthCompare.comparable,
+      captured: monthCompare.current.count,
+      prevCaptured: monthCompare.previous.count,
+      pipeline: monthCompare.current.value,
+      emailed: monthCompare.current.emailed,
+      converted: monthCompare.current.recovered,
+      recovered: periodRecovered.value,
+      liveNow: liveVisitors,
+      hotUncontacted: needsAttention.count,
+      hotValue: needsAttention.value,
+      daysSinceLastCapture: capture?.daysSinceLastCapture ?? null,
+      capturing: capture?.capturing ?? true,
+      botsHidden: showBots ? 0 : botCount,
+      returning: returningDetail.length,
+    }
+    return { lines: summarise(input), foot: footnote(input) }
+  }, [monthCompare, periodRecovered, liveVisitors, needsAttention, capture, showBots, botCount, returningDetail])
+
   const deviceBreak = useMemo(() => {
     const rows = filteredLeads
     if (rows.length === 0) return { total: 0, mobile: 0, desktop: 0, tablet: 0, mobilePct: 0, mobileAfterHours: 0, mobileAfterHoursPct: 0, avgMobileFields: 0, avgDesktopFields: 0 }
@@ -2038,28 +2066,39 @@ export default function Dashboard() {
         />
       )}
 
-      {/* ── Recovered Revenue Hero Block ────────────────────────────────────── */}
-      <div className="roi-hero">
-        <div className="roi-hero-inner">
-          <div className="roi-hero-left">
-            <div className="roi-eyebrow">RECOVERED REVENUE</div>
-            <div className="roi-amount">
-              ${periodRecovered.value.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
-            </div>
-            <div className="roi-subtitle">
-              {periodRecovered.count > 0
-                ? 'Across ' + periodRecovered.count + ' recovered lead' + (periodRecovered.count === 1 ? '' : 's') + ' \u00b7 ' + monthCompare.conversionRate + '% of captured'
-                : 'Mark a lead Converted and its value lands here'}
-            </div>
-          </div>
-          <div className="roi-hero-right">
-            <div className="roi-period-note">
-              <div className="roi-period-label">{monthCompare.periodLabel}</div>
-              <div className="roi-period-range">{monthCompare.currentRange}</div>
-            </div>
-          </div>
+      {/* ── The read ─────────────────────────────────────────────────────────
+          This was a hero whose whole job was to render a number that is
+          usually zero. It is three sentences now, written from the account's
+          own figures by lib/dashboard-summary.ts. */}
+      <section className="read" aria-label="Summary">
+        <div className="read-meta">
+          <span className="read-rule" aria-hidden="true" />
+          <span className="read-period">{monthCompare.periodLabel}</span>
+          {monthCompare.currentRange && (
+            <span className="read-range">{monthCompare.currentRange}</span>
+          )}
         </div>
-      </div>
+
+        <p className="read-say">
+          {readLines.lines.map(line => (
+            <span className="read-line" key={line.id}>
+              {line.runs.map((r, i) =>
+                r.em
+                  ? <em key={i} className={r.tone ? 'tone-' + r.tone : undefined}>{r.t}</em>
+                  : <span key={i}>{r.t}</span>,
+              )}
+            </span>
+          ))}
+        </p>
+
+        {readLines.foot && (
+          <p className="read-foot">
+            {readLines.foot.map((r, i) =>
+              r.em ? <b key={i}>{r.t}</b> : <span key={i}>{r.t}</span>,
+            )}
+          </p>
+        )}
+      </section>
 
       {needsAttention.count > 0 && (
         <div className={'attn-wrap' + (attnOpen ? ' open' : '')}>
@@ -2559,7 +2598,7 @@ export default function Dashboard() {
       )}
 
       {/* ── Measurement integrity ───────────────────────────────────────────── */}
-      <MeasurementIntegrity apiKey={selectedClient?.api_key ?? null} />
+      <MeasurementIntegrity apiKey={selectedClient?.api_key ?? null} onHealth={setCapture} />
 
       <BreakpointPanel clientId={selectedClient?.id ?? null} />
 

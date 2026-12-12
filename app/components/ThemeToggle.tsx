@@ -10,7 +10,7 @@ type Theme = 'dark' | 'light'
  *
  * The choice is stored per browser and applied before first paint by the
  * script in the dashboard layout, so the page never flashes the wrong
- * theme. Until somebody chooses, the operating system decides.
+ * theme. Dark until somebody chooses otherwise.
  */
 export default function ThemeToggle() {
   const [theme, setTheme] = useState<Theme>('dark')

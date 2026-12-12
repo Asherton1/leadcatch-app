@@ -1392,124 +1392,34 @@ body[data-db-shell="on"] .stat-label {
 /* ROI Hero — Recovered Revenue                                              */
 /* ═══════════════════════════════════════════════════════════════════════════ */
 
-.roi-hero {
-  margin-bottom: 1.5rem;
-  background: linear-gradient(180deg, var(--db-well) 0%, var(--db-bg) 100%);
-  border: 1px solid var(--db-line-solid);
-  border-radius: 12px;
-  position: relative;
-  overflow: hidden;
-}
 
-.roi-hero::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: linear-gradient(90deg, transparent 0%, rgba(var(--db-brand-rgb), 0.4) 50%, transparent 100%);
-}
 
-.roi-hero-inner {
-  padding: 2rem 2.5rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 2rem;
-}
 
-.roi-hero-left {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
 
-.roi-eyebrow {
-  font-family: 'Inter', sans-serif;
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.2em;
-  color: var(--db-brand-ink);
-  text-transform: uppercase;
-}
 
-.roi-amount {
-  font-family: 'Inter', sans-serif;
-  font-size: 3.5rem;
-  font-weight: 800;
-  letter-spacing: -0.04em;
-  color: var(--db-text-strong);
-  line-height: 1;
-  margin-top: 0.25rem;
-}
 
-.roi-subtitle {
-  font-family: 'Inter', sans-serif;
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--db-text-muted);
-  letter-spacing: 0;
-  margin-top: 0.5rem;
-}
 
-.roi-hero-right {
-  display: flex;
-  align-items: center;
-}
 
-.roi-window-selector {
-  display: flex;
-  gap: 0.25rem;
-  background: var(--db-bg);
-  border: 1px solid var(--db-line-solid);
-  border-radius: 8px;
-  padding: 0.25rem;
-}
 
-.roi-window-btn {
-  font-family: 'Inter', sans-serif;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--db-text-faint);
-  background: transparent;
-  border: none;
-  border-radius: 6px;
-  padding: 0.5rem 0.875rem;
-  cursor: pointer;
-  letter-spacing: 0.02em;
-  transition: all 0.2s ease;
-  white-space: nowrap;
-}
 
-.roi-window-btn:hover {
-  color: var(--db-text-strong);
-}
 
-.roi-window-btn.active {
-  background: rgba(var(--db-brand-rgb), 0.12);
-  color: var(--db-brand-ink);
-}
+
+
+
+
+
+
+
+
+
+
+
 
 /* Mobile */
 @media (max-width: 768px) {
-  .roi-hero-inner {
-    flex-direction: column;
-    align-items: flex-start;
-    padding: 1.5rem;
-    gap: 1.25rem;
-  }
-  .roi-amount {
-    font-size: 2.5rem;
-  }
-  .roi-window-selector {
-    width: 100%;
-    justify-content: space-between;
-  }
-  .roi-window-btn {
-    flex: 1;
-    text-align: center;
-  }
+
+
+
 }
 
 
@@ -2320,21 +2230,11 @@ body:has(.modal-backdrop) {
 }
 
 /* Hero now reflects the period selector instead of its own toggle */
-.roi-period-note { text-align: right; }
 
-.roi-period-label {
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: rgba(var(--db-ink), 0.6);
-  letter-spacing: 0.04em;
-}
 
-.roi-period-range {
-  font-size: 0.6875rem;
-  color: var(--db-text-faint);
-  font-family: 'JetBrains Mono', monospace;
-  margin-top: 0.25rem;
-}
+
+
+
 
 /* Sparkline tooltips */
 .mom-spark { position: relative; }
@@ -4076,8 +3976,7 @@ body[data-db-shell="on"] {
 :root[data-theme="light"] .mom-band,
 :root[data-theme="light"] .intent-signals,
 :root[data-theme="light"] .camp-panel,
-:root[data-theme="light"] .returning-panel,
-:root[data-theme="light"] .roi-hero {
+:root[data-theme="light"] .returning-panel {
   background-image: none;
   background-color: var(--db-surface);
   border: 1px solid var(--db-line);
@@ -4106,4 +4005,107 @@ body[data-db-shell="on"] {
 /* The sparkline track disappeared entirely: it was white ink at 8%. */
 :root[data-theme="light"] .mom-spark-bar {
   background: rgba(var(--db-ink), 0.10);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   THE READ
+
+   Replaces a hero whose entire job was to render a number that is usually
+   zero. The figures are the typography here, set inside sentences a client
+   can read without being taught what a metric is.
+
+   One accent on the screen: the money. Everything else is ink and hairlines.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+.read { padding: 1rem 0 0; }
+
+.read-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 0.9rem;
+  margin-bottom: 2rem;
+}
+
+.read-rule {
+  width: 28px;
+  height: 2px;
+  background: var(--db-brand);
+  flex: none;
+  transform: translateY(-4px);
+}
+
+.read-period {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--db-brand-ink);
+}
+
+.read-range {
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  color: var(--db-text-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.read-say {
+  margin: 0;
+  max-width: 34ch;
+  font-size: clamp(1.75rem, 2.9vw, 2.85rem);
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+  font-weight: 600;
+  color: var(--db-text-muted);
+  text-wrap: pretty;
+}
+
+.read-line { display: block; }
+.read-line + .read-line { margin-top: 0.18em; }
+
+.read-say em {
+  font-style: normal;
+  font-weight: 800;
+  color: var(--db-text-strong);
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+}
+
+.read-say em.tone-money,
+.read-say em.tone-alarm { color: var(--db-brand-ink); }
+
+.read-foot {
+  margin: 2.25rem 0 0;
+  max-width: 52ch;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--db-text-faint);
+}
+
+.read-foot b { color: var(--db-text); font-weight: 600; }
+
+/* Phones get a deliberately different setting: smaller display size, more
+   leading, and the measure released so the sentences use the full width. */
+@media (max-width: 760px) {
+  .read { padding-top: 0.25rem; }
+  .read-meta { flex-wrap: wrap; gap: 0.6rem; margin-bottom: 1.5rem; }
+  .read-say {
+    font-size: 1.75rem;
+    line-height: 1.26;
+    max-width: none;
+  }
+  .read-line + .read-line { margin-top: 0.3em; }
+  .read-foot { margin-top: 1.5rem; font-size: 0.8125rem; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .read-line {
+    animation: readIn 0.5s cubic-bezier(0.22, 0.8, 0.3, 1) both;
+  }
+  .read-line:nth-child(2) { animation-delay: 0.07s; }
+  .read-line:nth-child(3) { animation-delay: 0.14s; }
+  @keyframes readIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: none; }
+  }
 }
