@@ -157,9 +157,12 @@ export default function StoryChapters() {
         b.style.visibility = op < 0.004 ? 'hidden' : 'visible'
         b.style.pointerEvents = op > 0.5 ? 'auto' : 'none'
 
+        // The numeral is part of the chapter now rather than a watermark
+        // behind it, so it carries the chapter's own opacity and travels
+        // with the text instead of drifting at its own speed.
         if (ghosts[i]) {
-          ghosts[i].style.opacity = (op * 0.06).toFixed(4)
-          ghosts[i].style.transform = `translate3d(0, ${(travel * 1.5).toFixed(2)}px, 0)`
+          ghosts[i].style.opacity = op.toFixed(4)
+          ghosts[i].style.transform = `translate3d(0, ${travel.toFixed(2)}px, 0)`
           ghosts[i].style.visibility = op < 0.004 ? 'hidden' : 'visible'
         }
       }
