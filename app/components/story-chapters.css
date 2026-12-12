@@ -102,48 +102,120 @@
   overflow: visible;
 }
 
-.sc-fig-bar { fill: rgba(255, 255, 255, 0.78); }
-.sc-fig-solid { fill: #ff6b35; }
+/* ---------- the marks ----------
+   Hairlines, not blocks. The first version drew everything as filled
+   rectangles with four mono captions scattered around each one, which
+   is a wireframe rather than a drawing. One label per figure at most,
+   one stroke weight, and the glow reserved for the single element that
+   carries the chapter's point. */
 
-.sc-fig-hollow {
+.sc-fig-svg * { transform-box: fill-box; }
+
+/* ordinary structure */
+.f-base,
+.f-seg,
+.f-field,
+.f-void,
+.f-ring {
   fill: none;
-  stroke: rgba(255, 255, 255, 0.24);
-  stroke-width: 1.5;
+  stroke: rgba(255, 255, 255, 0.17);
+  stroke-width: 1.25;
+  stroke-linecap: round;
 }
+.f-void { stroke-dasharray: 3 3.5; }
+.f-field.is-on { stroke: rgba(255, 107, 53, 0.75); }
 
-.sc-fig-gap {
-  fill: none;
-  stroke: #ff6b35;
-  stroke-width: 1.5;
-  stroke-dasharray: 5 4;
-}
-
-.sc-fig-brace,
-.sc-fig-arrow {
+/* the point of the chapter */
+.f-curve,
+.f-break,
+.f-wire,
+.f-arc {
   fill: none;
   stroke: #ff6b35;
   stroke-width: 1.5;
   stroke-linecap: round;
-  stroke-linejoin: round;
+  filter: drop-shadow(0 0 6px rgba(255, 107, 53, 0.4));
+}
+.f-break { stroke-dasharray: 2 7; opacity: 0.75; }
+.f-wire { stroke-width: 1.25; opacity: 0.5; filter: none; }
+
+.f-tick { stroke: rgba(255, 255, 255, 0.3); stroke-width: 1.25; }
+.f-area { fill: rgba(255, 107, 53, 0.09); stroke: none; }
+.f-fill { fill: #ff6b35; stroke: none; }
+.f-mark { fill: #ff6b35; stroke: none; }
+.f-node { fill: #ff6b35; }
+.f-node.is-end { fill: rgba(255, 255, 255, 0.35); }
+.f-pulse { fill: #ff6b35; filter: drop-shadow(0 0 7px rgba(255, 107, 53, 0.65)); }
+
+.f-ring { stroke-width: 7; stroke: rgba(255, 255, 255, 0.13); }
+.f-arc {
+  stroke-width: 7;
+  stroke-dasharray: 91 185;   /* 33% of a 276 circumference */
+  transform: rotate(-90deg);
+  transform-origin: 60px 60px;
+  transform-box: view-box;
 }
 
-.sc-fig-strike {
-  stroke: rgba(255, 255, 255, 0.34);
-  stroke-width: 1.5;
-  stroke-linecap: round;
-}
-
-.sc-fig-dot { fill: #ff6b35; }
-
-.sc-fig-cap,
-.sc-fig-key {
+.f-lab {
   font-family: var(--font-geist-mono), ui-monospace, monospace;
-  font-size: 11px;
-  letter-spacing: 0.09em;
+  font-size: 10px;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
+  fill: #8a8a93;
 }
-.sc-fig-cap { fill: #9a9aa3; }
-.sc-fig-key { fill: #ff6b35; }
+.f-lab.is-mid { fill: #ff6b35; }
+
+/* ---------- the one moment ----------
+   Everything rests until the playhead marks its chapter live, then the
+   figure draws itself once. Nothing loops: a figure animating forever
+   behind body copy is a distraction, not a device. */
+
+.sc-fig-svg .f-curve,
+.sc-fig-svg .f-seg,
+.sc-fig-svg .f-break,
+.sc-fig-svg .f-arc { stroke-dashoffset: 0; }
+
+.sc-block .f-area { opacity: 0; }
+.sc-block .f-fill { transform: scaleX(0); transform-origin: left center; }
+.sc-block .f-pulse { opacity: 0; }
+.sc-block .f-mark { opacity: 0; transform: translateY(5px); }
+.sc-block .f-lab { opacity: 0; }
+
+.sc-block.is-live .f-area { animation: f-in .7s ease .35s both; }
+.sc-block.is-live .f-fill { animation: f-grow .8s cubic-bezier(.22,.7,.3,1) .2s both; }
+.sc-block.is-live .f-pulse { animation: f-travel 1.5s cubic-bezier(.4,0,.3,1) .5s both; }
+.sc-block.is-live .f-mark { animation: f-rise .5s cubic-bezier(.22,.7,.3,1) both; }
+.sc-block.is-live .f-mark:nth-of-type(2) { animation-delay: .09s; }
+.sc-block.is-live .f-mark:nth-of-type(3) { animation-delay: .18s; }
+.sc-block.is-live .f-lab { animation: f-in .6s ease .55s both; }
+
+@keyframes f-in { from { opacity: 0 } to { opacity: 1 } }
+@keyframes f-grow { from { transform: scaleX(0) } to { transform: scaleX(1) } }
+@keyframes f-rise {
+  from { opacity: 0; transform: translateY(5px) }
+  to   { opacity: 1; transform: translateY(0) }
+}
+@keyframes f-travel {
+  from { opacity: 0; transform: translateX(0) }
+  15%  { opacity: 1 }
+  85%  { opacity: 1 }
+  to   { opacity: 0; transform: translateX(264px) }
+}
+
+/* Nothing here is load-bearing, so under reduced motion it simply sits
+   in its finished state. */
+@media (prefers-reduced-motion: reduce) {
+  .sc-block .f-area,
+  .sc-block .f-lab,
+  .sc-block .f-mark { opacity: 1; transform: none; }
+  .sc-block .f-fill { transform: scaleX(1); }
+  .sc-block .f-pulse { opacity: 1; }
+  .sc-block.is-live .f-area,
+  .sc-block.is-live .f-fill,
+  .sc-block.is-live .f-pulse,
+  .sc-block.is-live .f-mark,
+  .sc-block.is-live .f-lab { animation: none; }
+}
 
 .sc-block-eyebrow {
   position: relative;

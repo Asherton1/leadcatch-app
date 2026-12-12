@@ -44,14 +44,13 @@ const CHAPTERS: Chapter[] = [
   {
     id: 'problem',
     fig: (
-      <svg className="sc-fig-svg" viewBox="0 0 600 120" preserveAspectRatio="xMinYMid meet" role="img" aria-label="Traffic measured, submissions measured, the people between them not">
-        <text className="sc-fig-cap" x="0" y="14">Traffic</text>
-        <rect className="sc-fig-bar" x="0" y="26" width="560" height="14" rx="1" />
-        <text className="sc-fig-cap" x="0" y="72">Submissions</text>
-        <rect className="sc-fig-bar" x="0" y="84" width="96" height="14" rx="1" />
-        <path className="sc-fig-brace" d="M104 91 H552" />
-        <path className="sc-fig-brace" d="M104 84 V98 M552 84 V98" />
-        <text className="sc-fig-key" x="328" y="118" textAnchor="middle">measured by nothing</text>
+      <svg className="sc-fig-svg" viewBox="0 0 600 120" preserveAspectRatio="xMinYMid meet" role="img" aria-label="Most of the people who start a form fall away before it is submitted">
+        <path className="f-area" d="M0 14 C 148 22 206 62 316 82 C 418 100 486 106 560 108 L560 108 L0 108 Z" />
+        <path className="f-base" d="M0 108 H560" />
+        <path className="f-curve" d="M0 14 C 148 22 206 62 316 82 C 418 100 486 106 560 108" />
+        <circle className="f-node" cx="0" cy="14" r="3.5" />
+        <circle className="f-node is-end" cx="560" cy="108" r="3.5" />
+        <text className="f-lab" x="14" y="98">the people in between</text>
       </svg>
     ),
     label: 'The problem',
@@ -69,16 +68,12 @@ const CHAPTERS: Chapter[] = [
   {
     id: 'turning',
     fig: (
-      <svg className="sc-fig-svg" viewBox="0 0 600 120" preserveAspectRatio="xMinYMid meet" role="img" aria-label="Before and after the form are tracked, during is not">
-        <rect className="sc-fig-bar" x="0" y="44" width="168" height="18" rx="1" />
-        <rect className="sc-fig-gap" x="188" y="44" width="184" height="18" rx="1" />
-        <rect className="sc-fig-bar" x="392" y="44" width="168" height="18" rx="1" />
-        <text className="sc-fig-cap" x="84" y="30" textAnchor="middle">Before</text>
-        <text className="sc-fig-key" x="280" y="30" textAnchor="middle">During</text>
-        <text className="sc-fig-cap" x="476" y="30" textAnchor="middle">After</text>
-        <text className="sc-fig-cap" x="84" y="86" textAnchor="middle">tracked</text>
-        <text className="sc-fig-key" x="280" y="86" textAnchor="middle">the blind spot</text>
-        <text className="sc-fig-cap" x="476" y="86" textAnchor="middle">tracked</text>
+      <svg className="sc-fig-svg" viewBox="0 0 600 120" preserveAspectRatio="xMinYMid meet" role="img" aria-label="Before and after the form are tracked, the form itself is not">
+        <path className="f-seg" d="M0 60 H196" />
+        <path className="f-seg" d="M364 60 H560" />
+        <path className="f-break" d="M196 60 H364" />
+        <path className="f-tick" d="M196 46 V74 M364 46 V74" />
+        <text className="f-lab is-mid" x="280" y="96" textAnchor="middle">during</text>
       </svg>
     ),
     label: 'The turning point',
@@ -96,14 +91,14 @@ const CHAPTERS: Chapter[] = [
   {
     id: 'why',
     fig: (
-      <svg className="sc-fig-svg" viewBox="0 0 600 120" preserveAspectRatio="xMinYMid meet" role="img" aria-label="Contact details captured as they are typed, before submit">
-        <rect className="sc-fig-hollow" x="0" y="14" width="300" height="22" rx="2" />
-        <rect className="sc-fig-hollow" x="0" y="48" width="300" height="22" rx="2" />
-        <rect className="sc-fig-hollow" x="0" y="82" width="300" height="22" rx="2" />
-        <rect className="sc-fig-solid" x="6" y="52" width="104" height="14" rx="1" />
-        <path className="sc-fig-arrow" d="M312 60 H548" />
-        <path className="sc-fig-arrow" d="M536 50 L548 60 L536 70" />
-        <text className="sc-fig-key" x="406" y="44" textAnchor="middle">captured</text>
+      <svg className="sc-fig-svg" viewBox="0 0 600 120" preserveAspectRatio="xMinYMid meet" role="img" aria-label="Contact details leave the form as they are typed, before submit">
+        <rect className="f-field" x="0" y="16" width="268" height="24" rx="3" />
+        <rect className="f-field is-on" x="0" y="50" width="268" height="24" rx="3" />
+        <rect className="f-field" x="0" y="84" width="268" height="24" rx="3" />
+        <rect className="f-fill" x="12" y="58" width="152" height="8" rx="4" />
+        <path className="f-wire" d="M284 62 H548" />
+        <circle className="f-pulse" cx="284" cy="62" r="4.5" />
+        <text className="f-lab" x="560" y="46" textAnchor="end">before submit</text>
       </svg>
     ),
     label: 'The fix',
@@ -121,20 +116,17 @@ const CHAPTERS: Chapter[] = [
   {
     id: 'compliance',
     fig: (
-      <svg className="sc-fig-svg" viewBox="0 0 600 120" preserveAspectRatio="xMinYMid meet" role="img" aria-label="Contact fields captured, keystrokes and free text never">
-        <rect className="sc-fig-solid" x="0" y="40" width="108" height="16" rx="1" />
-        <rect className="sc-fig-solid" x="124" y="40" width="108" height="16" rx="1" />
-        <rect className="sc-fig-solid" x="248" y="40" width="108" height="16" rx="1" />
-        <text className="sc-fig-cap" x="0" y="26">Name</text>
-        <text className="sc-fig-cap" x="124" y="26">Email</text>
-        <text className="sc-fig-cap" x="248" y="26">Phone</text>
-        <rect className="sc-fig-hollow" x="392" y="40" width="80" height="16" rx="1" />
-        <rect className="sc-fig-hollow" x="488" y="40" width="80" height="16" rx="1" />
-        <path className="sc-fig-strike" d="M392 56 L472 40 M488 56 L568 40" />
-        <text className="sc-fig-cap" x="392" y="26">Keystrokes</text>
-        <text className="sc-fig-cap" x="488" y="26">Free text</text>
-        <text className="sc-fig-key" x="0" y="82">captured</text>
-        <text className="sc-fig-cap" x="392" y="82">never</text>
+      <svg className="sc-fig-svg" viewBox="0 0 600 120" preserveAspectRatio="xMinYMid meet" role="img" aria-label="Contact fields are captured, keystrokes and free text never are">
+        <path className="f-base" d="M0 92 H560" />
+        <rect className="f-mark" x="0" y="48" width="36" height="36" rx="4" />
+        <rect className="f-mark" x="52" y="48" width="36" height="36" rx="4" />
+        <rect className="f-mark" x="104" y="48" width="36" height="36" rx="4" />
+        <rect className="f-void" x="176" y="48" width="36" height="36" rx="4" />
+        <rect className="f-void" x="228" y="48" width="36" height="36" rx="4" />
+        <rect className="f-void" x="280" y="48" width="36" height="36" rx="4" />
+        <rect className="f-void" x="332" y="48" width="36" height="36" rx="4" />
+        <rect className="f-void" x="384" y="48" width="36" height="36" rx="4" />
+        <text className="f-lab" x="0" y="30">contact fields only</text>
       </svg>
     ),
     label: 'The guardrails',
@@ -152,12 +144,11 @@ const CHAPTERS: Chapter[] = [
   {
     id: 'data',
     fig: (
-      <svg className="sc-fig-svg" viewBox="0 0 600 120" preserveAspectRatio="xMinYMid meet" role="img" aria-label="The platforms learned from a fraction of real demand">
-        <text className="sc-fig-cap" x="0" y="20">What the platforms learned from</text>
-        <rect className="sc-fig-solid" x="0" y="30" width="186" height="16" rx="1" />
-        <text className="sc-fig-key" x="0" y="80">Who actually wanted something</text>
-        <rect className="sc-fig-hollow" x="0" y="90" width="560" height="16" rx="1" />
-        <rect className="sc-fig-solid" x="0" y="90" width="186" height="16" rx="1" />
+      <svg className="sc-fig-svg" viewBox="0 0 600 120" preserveAspectRatio="xMinYMid meet" role="img" aria-label="The platforms learned from a fraction of the people who wanted something">
+        <circle className="f-ring" cx="60" cy="60" r="44" />
+        <circle className="f-arc" cx="60" cy="60" r="44" />
+        <text className="f-lab is-mid" x="134" y="54">what the platforms learned from</text>
+        <text className="f-lab" x="134" y="78">everyone else</text>
       </svg>
     ),
     label: 'What it became',
@@ -233,6 +224,12 @@ export default function StoryChapters() {
         for (let i = 0; i < rows.length; i++) {
           rows[i].classList.toggle('is-on', i === n)
           rows[i].classList.toggle('is-read', i < n)
+        }
+        // One orchestrated moment per chapter: the figure draws itself as
+        // the chapter arrives and resets when it leaves, so the motion is
+        // tied to a reader reaching it rather than running on a loop.
+        for (let i = 0; i < blocks.length; i++) {
+          blocks[i].classList.toggle('is-live', i === n)
         }
         lastCount = n
       }
