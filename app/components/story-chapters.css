@@ -355,9 +355,9 @@
      here has to add up to less than the screen or it gets cut top and
      bottom. The chapter rail added 60px, which put it over on a 812px
      phone, so the surrounding space comes back down to pay for it. */
-  .sc-inner { padding: 3.5rem 1.25rem 1.25rem; }
+  .sc-inner { padding: 3.5rem 1.25rem 1rem; }
   .sc-head { margin-bottom: 1rem; }
-  .sc-blocks { min-height: 37rem; margin-bottom: 0.9rem; }
+  .sc-blocks { min-height: 37rem; margin-bottom: 0.7rem; }
 
   /* The right-hand column cannot survive a phone, so the index takes a
      different form rather than a smaller one: five ticks across the top
@@ -375,8 +375,10 @@
     gap: 0.35rem;
     align-items: flex-start;
     border-left: 0;
-    padding: 0 0 0.9rem;
-    margin: 0 0 0.3rem;
+    /* The name hangs off the bottom of this padding, so this is the gap
+       between the ticks and the name. It was sitting on the line. */
+    padding: 0 0 1.45rem;
+    margin: 0 0 0.35rem;
     min-height: 0;
   }
   .sc-ix-row {
@@ -405,11 +407,11 @@
     left: 0;
     bottom: 0;
     white-space: nowrap;
-    font-size: 0.6875rem;
+    font-size: 0.625rem;
     font-weight: 700;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.11em;
     text-transform: uppercase;
-    color: #fff;
+    color: rgba(255, 255, 255, 0.82);
   }
   .sc-ix-row.is-on .sc-ix-t { display: block; }
 
