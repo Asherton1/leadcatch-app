@@ -1239,3 +1239,38 @@ test('the dashboard stylesheet holds no colour outside its token block', () => {
     'these will be wrong in one of the two themes. Route them through a\n' +
     '--db-* token:\n  ' + offenders.join('\n  '))
 })
+
+/**
+ * The dashboard imports landing.css after its own stylesheet, so where a
+ * class name exists in both and the specificity ties, landing.css wins.
+ *
+ * .stat-label was one. landing.css painted it #85858d, which is 3.66:1 on
+ * the light dashboard's paper, and no amount of editing the dashboard's own
+ * rule changed it, because that rule was never the one being applied.
+ *
+ * A bare single-class selector in dashboard.css is a name claimed globally.
+ * Anything that collides has to be scoped so the dashboard's rule wins on
+ * its own page without reaching any other.
+ */
+test('no dashboard class selector is silently overridden by landing.css', () => {
+  const simpleClasses = (text) => {
+    const stripped = text.replace(/\/\*[\s\S]*?\*\//g, '')
+    const out = new Set()
+    for (const m of stripped.matchAll(/([^{}]+)\{/g)) {
+      for (const part of m[1].split(',')) {
+        const sel = part.trim()
+        const c = /^\.([a-zA-Z][\w-]*)$/.exec(sel)
+        if (c) out.add(c[1])
+      }
+    }
+    return out
+  }
+
+  const dash = simpleClasses(read('app/dashboard/dashboard.css'))
+  const landing = simpleClasses(read('app/landing.css'))
+  const clashes = [...dash].filter(c => landing.has(c)).sort()
+
+  assert.deepEqual(clashes, [],
+    'landing.css is imported after dashboard.css, so these lose every tie.\n' +
+    'Scope them, for example body[data-db-shell="on"] .name:\n  ' + clashes.join('\n  '))
+})
