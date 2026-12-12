@@ -1,0 +1,125 @@
+'use client'
+
+import { useEffect, useRef, useState } from 'react'
+import type { Line, Run } from '@/lib/dashboard-summary'
+
+const DWELL_MS = 5200
+
+function renderRuns(runs: Run[]) {
+  return runs.map((r, i) =>
+    r.em
+      ? <em key={i} className={r.tone ? 'tone-' + r.tone : undefined}>{r.t}</em>
+      : <span key={i}>{r.t}</span>,
+  )
+}
+
+/**
+ * The account's read, one sentence at a time.
+ *
+ * Three sentences stacked is a paragraph people skim past. One at a time,
+ * held long enough to actually finish, is something they read. The dots say
+ * how many there are so nobody feels they missed one, and hovering stops the
+ * rotation so a line can be sat with.
+ *
+ * Under reduced motion it does not rotate at all: every line is shown at
+ * once, stacked, which is also what a screen reader gets in both cases.
+ */
+export default function DashboardRead({
+  lines, foot, periodLabel, range,
+}: {
+  lines: Line[]
+  foot: Run[] | null
+  periodLabel: string
+  range: string
+}) {
+  const [i, setI] = useState(0)
+  const [paused, setPaused] = useState(false)
+  const stage = useRef<HTMLDivElement | null>(null)
+  const [floor, setFloor] = useState<number>(0)
+
+  // Reset to the first line whenever the account or the window changes, so a
+  // switch of client never lands you mid-rotation on the previous one.
+  const key = lines.map(l => l.id).join('|')
+  useEffect(() => { setI(0) }, [key])
+
+  // The lines are different lengths. Measure the tallest once and hold the
+  // card at that height so it cannot jump as they cycle.
+  useEffect(() => {
+    const el = stage.current
+    if (!el) return
+    const measure = () => {
+      let tallest = 0
+      el.querySelectorAll('.read-line').forEach(n => {
+        tallest = Math.max(tallest, (n as HTMLElement).offsetHeight)
+      })
+      if (tallest > 0) setFloor(tallest)
+    }
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [key])
+
+  useEffect(() => {
+    if (paused || lines.length < 2) return
+    if (typeof window !== 'undefined' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const t = setTimeout(() => setI(n => (n + 1) % lines.length), DWELL_MS)
+    return () => clearTimeout(t)
+  }, [i, paused, lines.length, key])
+
+  if (lines.length === 0) return null
+
+  return (
+    <section
+      className="read-card"
+      aria-label="Account summary"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocusCapture={() => setPaused(true)}
+      onBlurCapture={() => setPaused(false)}
+    >
+      <div className="read-meta">
+        <span className="read-rule" aria-hidden="true" />
+        <span className="read-period">{periodLabel}</span>
+        {range && <span className="read-range">{range}</span>}
+      </div>
+
+      <div className="read-stage" ref={stage} style={floor ? { minHeight: floor } : undefined}>
+        {lines.map((line, n) => (
+          <p
+            key={line.id}
+            className={'read-line' + (n === i ? ' is-on' : '')}
+            aria-hidden={n === i ? undefined : true}
+          >
+            {renderRuns(line.runs)}
+          </p>
+        ))}
+      </div>
+
+      {lines.length > 1 && (
+        <div className="read-dots" role="tablist" aria-label="Summary lines">
+          {lines.map((line, n) => (
+            <button
+              key={line.id}
+              type="button"
+              role="tab"
+              aria-selected={n === i}
+              aria-label={`Line ${n + 1} of ${lines.length}`}
+              className={'read-dot' + (n === i ? ' is-on' : '')}
+              onClick={() => setI(n)}
+            >
+              <i style={{ animationDuration: `${DWELL_MS}ms`, animationPlayState: paused ? 'paused' : 'running' }} />
+            </button>
+          ))}
+        </div>
+      )}
+
+      {foot && (
+        <p className="read-foot">
+          {foot.map((r, n) => (r.em ? <b key={n}>{r.t}</b> : <span key={n}>{r.t}</span>))}
+        </p>
+      )}
+    </section>
+  )
+}

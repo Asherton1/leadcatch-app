@@ -14,6 +14,7 @@ import MeasurementIntegrity, { type CaptureHealth } from '../components/Measurem
 import { summarise, footnote, type SummaryInput } from '@/lib/dashboard-summary'
 import Logo from '../components/Logo'
 import ThemeToggle from '../components/ThemeToggle'
+import DashboardRead from '../components/DashboardRead'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -2067,38 +2068,16 @@ export default function Dashboard() {
       )}
 
       {/* ── The read ─────────────────────────────────────────────────────────
-          This was a hero whose whole job was to render a number that is
-          usually zero. It is three sentences now, written from the account's
-          own figures by lib/dashboard-summary.ts. */}
-      <section className="read" aria-label="Summary">
-        <div className="read-meta">
-          <span className="read-rule" aria-hidden="true" />
-          <span className="read-period">{monthCompare.periodLabel}</span>
-          {monthCompare.currentRange && (
-            <span className="read-range">{monthCompare.currentRange}</span>
-          )}
-        </div>
-
-        <p className="read-say">
-          {readLines.lines.map(line => (
-            <span className="read-line" key={line.id}>
-              {line.runs.map((r, i) =>
-                r.em
-                  ? <em key={i} className={r.tone ? 'tone-' + r.tone : undefined}>{r.t}</em>
-                  : <span key={i}>{r.t}</span>,
-              )}
-            </span>
-          ))}
-        </p>
-
-        {readLines.foot && (
-          <p className="read-foot">
-            {readLines.foot.map((r, i) =>
-              r.em ? <b key={i}>{r.t}</b> : <span key={i}>{r.t}</span>,
-            )}
-          </p>
-        )}
-      </section>
+          A display panel rather than a hero. One sentence at a time on the
+          readout, cross-fading, with the dots showing how many there are and
+          how long is left on this one. Hovering stops it so a line can be
+          sat with. The sentences come from lib/dashboard-summary.ts. */}
+      <DashboardRead
+        lines={readLines.lines}
+        foot={readLines.foot}
+        periodLabel={monthCompare.periodLabel}
+        range={monthCompare.currentRange}
+      />
 
       {needsAttention.count > 0 && (
         <div className={'attn-wrap' + (attnOpen ? ' open' : '')}>

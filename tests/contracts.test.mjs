@@ -1147,13 +1147,20 @@ test('the dashboard computes its date window and its recovered value in one plac
 
   // Reaching for either money field directly means a second definition of
   // what a recovered lead is worth.
+  // The one place allowed to read either money field is recoveredValue's own
+  // body. Found by reading the function rather than by a line range, which
+  // moved the first time an import was added above it.
   const inlineValue = /converted_value\s*\?\?|\.converted_value\b/
+  const bodyStart = src.indexOf('function recoveredValue')
+  const bodyEnd = bodyStart === -1 ? -1 : src.indexOf('\n}', bodyStart)
+  const firstAllowed = bodyStart === -1 ? -1 : src.slice(0, bodyStart).split('\n').length
+  const lastAllowed = bodyEnd === -1 ? -1 : src.slice(0, bodyEnd).split('\n').length + 1
+
   for (const { n, t } of lines) {
     if (!inlineValue.test(t)) continue
     if (/^\s*(\/\/|\*)/.test(t)) continue
     if (/converted_value\?:/.test(t)) continue       // the interface field
-    if (/function recoveredValue/.test(t)) continue
-    if (n > 150 && n < 170) continue                  // inside recoveredValue
+    if (n >= firstAllowed && n <= lastAllowed) continue
     offenders.push(`app/dashboard/page.tsx:${n}  recovered value read directly`)
   }
 

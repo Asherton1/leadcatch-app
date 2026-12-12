@@ -4010,24 +4010,44 @@ body[data-db-shell="on"] {
 /* ═══════════════════════════════════════════════════════════════════════════
    THE READ
 
-   Replaces a hero whose entire job was to render a number that is usually
-   zero. The figures are the typography here, set inside sentences a client
-   can read without being taught what a metric is.
+   A display panel, not a headline. One sentence at a time on the readout,
+   the dots saying how many there are and how long is left on this one, and
+   the account's standing figures sitting underneath where they can be
+   glanced at without reading anything.
 
-   One accent on the screen: the money. Everything else is ink and hairlines.
+   Three sentences stacked is a paragraph people skim past. One at a time,
+   held long enough to finish, is something they read.
    ═══════════════════════════════════════════════════════════════════════ */
 
-.read { padding: 1rem 0 0; }
+.read-card {
+  position: relative;
+  border: 1px solid var(--db-line);
+  border-radius: 6px;
+  background: var(--db-surface);
+  padding: 1.75rem 2rem 1.6rem;
+  margin: 0 0 1.5rem;
+  overflow: hidden;
+}
+
+/* A hairline of brand along the top edge, so the panel reads as the
+   instrument it is rather than one more card in a stack. */
+.read-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--db-brand), rgba(var(--db-brand-rgb), 0));
+}
 
 .read-meta {
   display: flex;
   align-items: baseline;
-  gap: 0.9rem;
-  margin-bottom: 2rem;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
 }
 
 .read-rule {
-  width: 28px;
+  width: 22px;
   height: 2px;
   background: var(--db-brand);
   flex: none;
@@ -4049,21 +4069,28 @@ body[data-db-shell="on"] {
   font-variant-numeric: tabular-nums;
 }
 
-.read-say {
+/* The lines sit on top of one another so the panel cannot jump as they
+   cycle. The height is measured from the tallest of them. */
+.read-stage { position: relative; }
+
+.read-line {
   margin: 0;
   max-width: 34ch;
-  font-size: clamp(1.75rem, 2.9vw, 2.85rem);
-  line-height: 1.2;
+  font-size: clamp(1.5rem, 2.5vw, 2.35rem);
+  line-height: 1.22;
   letter-spacing: -0.035em;
   font-weight: 600;
   color: var(--db-text-muted);
   text-wrap: pretty;
 }
 
-.read-line { display: block; }
-.read-line + .read-line { margin-top: 0.18em; }
+.read-line {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 100%;
+}
 
-.read-say em {
+.read-line em {
   font-style: normal;
   font-weight: 800;
   color: var(--db-text-strong);
@@ -4071,41 +4098,98 @@ body[data-db-shell="on"] {
   font-variant-numeric: tabular-nums;
 }
 
-.read-say em.tone-money,
-.read-say em.tone-alarm { color: var(--db-brand-ink); }
+.read-line em.tone-money,
+.read-line em.tone-alarm { color: var(--db-brand-ink); }
+
+/* ── the rotation ─────────────────────────────────────────────────────── */
+.read-line {
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 0.8, 0.3, 1);
+  pointer-events: none;
+}
+
+.read-line.is-on {
+  opacity: 1;
+  transform: none;
+}
+
+.read-dots {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 1.5rem;
+}
+
+.read-dot {
+  appearance: none;
+  background: none;
+  border: none;
+  padding: 0.45rem 0;
+  cursor: pointer;
+  flex: 1 1 0;
+  max-width: 54px;
+}
+
+.read-dot i {
+  display: block;
+  height: 2px;
+  background: rgba(var(--db-ink), 0.14);
+  border-radius: 2px;
+  position: relative;
+  overflow: hidden;
+}
+
+.read-dot.is-on i::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 100%;
+  background: var(--db-brand);
+  transform-origin: left;
+  animation-name: readFill;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+@keyframes readFill { from { transform: scaleX(0) } to { transform: scaleX(1) } }
+
+.read-dot:hover i { background: rgba(var(--db-ink), 0.26); }
 
 .read-foot {
-  margin: 2.25rem 0 0;
-  max-width: 52ch;
-  font-size: 0.875rem;
+  margin: 1.4rem 0 0;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--db-line);
+  max-width: 62ch;
+  font-size: 0.8125rem;
   line-height: 1.6;
   color: var(--db-text-faint);
 }
 
 .read-foot b { color: var(--db-text); font-weight: 600; }
 
-/* Phones get a deliberately different setting: smaller display size, more
-   leading, and the measure released so the sentences use the full width. */
+/* Phones: a deliberately different setting. Smaller readout, more leading,
+   the measure released, and the progress bars go full width so they are a
+   real target for a thumb. */
 @media (max-width: 760px) {
-  .read { padding-top: 0.25rem; }
-  .read-meta { flex-wrap: wrap; gap: 0.6rem; margin-bottom: 1.5rem; }
-  .read-say {
-    font-size: 1.75rem;
-    line-height: 1.26;
-    max-width: none;
-  }
-  .read-line + .read-line { margin-top: 0.3em; }
-  .read-foot { margin-top: 1.5rem; font-size: 0.8125rem; }
+  .read-card { padding: 1.25rem 1.1rem 1.1rem; border-radius: 5px; }
+  .read-meta { flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.1rem; }
+  .read-line { font-size: 1.4375rem; line-height: 1.3; max-width: none; }
+  .read-dots { margin-top: 1.1rem; gap: 0.5rem; }
+  .read-dot { max-width: none; padding: 0.55rem 0; }
+  .read-foot { margin-top: 1.1rem; padding-top: 1rem; font-size: 0.78125rem; }
 }
 
-@media (prefers-reduced-motion: no-preference) {
+/* Nothing rotates and nothing moves: every line is shown at once, stacked. */
+@media (prefers-reduced-motion: reduce) {
   .read-line {
-    animation: readIn 0.5s cubic-bezier(0.22, 0.8, 0.3, 1) both;
+    opacity: 1;
+    transform: none;
+    position: relative;
+    inset: auto;
+    width: auto;
   }
-  .read-line:nth-child(2) { animation-delay: 0.07s; }
-  .read-line:nth-child(3) { animation-delay: 0.14s; }
-  @keyframes readIn {
-    from { opacity: 0; transform: translateY(6px); }
-    to   { opacity: 1; transform: none; }
-  }
+  .read-line + .read-line { margin-top: 0.4rem; }
+  .read-stage { min-height: 0 !important; }
+  .read-dots { display: none; }
+  .read-dot.is-on i::after { animation: none; }
 }
