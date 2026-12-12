@@ -198,7 +198,10 @@
   gap: var(--d-s5);
   margin-top: var(--d-s5);
   font-size: 0.8125rem;
-  color: var(--d-muted);
+  /* Was the muted token, which lands at rgb(133,133,141) here. These two
+     lines are the only place the install cost and the privacy promise
+     appear above the fold, so they are worth reading. */
+  color: #a4a4ac;
   flex-wrap: wrap;
 }
 .dir-legend span { display: inline-flex; align-items: center; gap: var(--d-s1); }
@@ -726,12 +729,17 @@
     gap: 0.9rem;
   }
 
+  /* Left, like everything else in this hero. Centring it put a kink in
+     the middle of a column that is otherwise one straight edge: eyebrow,
+     headline, paragraph and the two lines underneath all start at the
+     same x, and this did not. The two lines below were not misplaced,
+     this was. */
   .dir .dir-ghost {
     border: none;
     background: none;
     padding: 0;
     width: auto;
-    align-self: center;
+    align-self: start;
     color: #a0a0a0;
     font-weight: 500;
     font-size: 0.9375rem;
