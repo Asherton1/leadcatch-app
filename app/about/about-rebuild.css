@@ -172,30 +172,33 @@
 }
 
 /* Set, not boxed. Cards would be three more panels on a page whose
-   whole argument is that it does not need them. */
-.ab .ab-principle { position: relative; padding-top: 1.5rem; }
+   whole argument is that it does not need them.
 
-.ab .ab-principle::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 2.25rem;
-  height: 2px;
-  background: #ff6b35;
+   The rule runs the full column rather than sitting as a 36px stub,
+   which is what the credential strip above now does. Two different
+   lengths of orange stub doing the same job on one page read as an
+   accident rather than a system. */
+.ab .ab-principle {
+  position: relative;
+  padding-top: 1.35rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.13);
+  transition: border-color .3s ease;
 }
+.ab .ab-principle:hover { border-top-color: rgba(255, 107, 53, 0.55); }
+
+.ab .ab-principle::before { content: none; }
 
 .ab .ab-principle-num {
   display: block;
   font-family: var(--font-geist-mono), ui-monospace, monospace;
   font-size: 0.6875rem;
-  color: #91919a;
+  color: #ff6b35;
   letter-spacing: 0.1em;
-  margin-bottom: 1rem;
+  margin-bottom: 0.85rem;
 }
 
 .ab .ab-principle-title {
-  font-size: 1.25rem;
+  font-size: 1.4rem;
   font-weight: 700;
   letter-spacing: -0.022em;
   color: #fff;
