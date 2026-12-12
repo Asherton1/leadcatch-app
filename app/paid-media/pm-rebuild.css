@@ -272,12 +272,6 @@
   transition: background .22s ease, color .22s ease,
               box-shadow .22s ease, transform .22s ease;
 }
-/* The hero and the audit section each had no action. These give the two
-   moments a buyer is most likely to act something to press, using the same
-   button and the same words as the one at the foot of the page. */
-.pm2 .pm2-hero-cta { margin: 2.5rem 0 0; }
-.pm2 .pm2-audit-cta { margin: 2.75rem 0 0; }
-
 .pm2 .pm2-cta-btn:hover {
   background: transparent;
   color: #ff6b35;
@@ -302,10 +296,8 @@
      top and the field owns the space underneath them. */
   .pm2 .pm2-hero {
     justify-content: flex-start;
-    padding: 6.75rem 0 5rem;
+    padding: 8.5rem 0 5rem;
   }
-  .pm2 .pm2-hero-cta { margin-top: 2rem; }
-  .pm2 .pm2-audit-cta { margin-top: 2.25rem; }
   .pm2 .pm2-correct { padding: 3rem 0 0; }
   .pm2 .pm2-section { padding: 3.5rem 0; }
   .pm2 .pm2-cta { padding: 4.5rem 0; }
