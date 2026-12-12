@@ -108,7 +108,7 @@ export default function PaidMediaPage() {
         <h2 className="pm2-h2">It usually starts with a number that is wrong.</h2>
         <div className="pm2-prose">
           <p>
-            Almost every account I open has the same problem, and it is never the
+            Almost every account we open has the same problem, and it is never the
             creative. The dashboard says{' '}
             performance is unmeasured, because the tracking is incomplete and the
             reporting is confident about it.
@@ -182,12 +182,12 @@ export default function PaidMediaPage() {
       </Section>
 
       <Section label="The audit">
-        <h2 className="pm2-h2">I will look at the account and tell you what I see.</h2>
+        <h2 className="pm2-h2">We will look at the account and tell you what we see.</h2>
         <div className="pm2-prose">
           <p>
             If you are already spending, send exports for whatever period you are
             comfortable sharing. No charge and no obligation attached to it. If it
-            turns out everything is running well, I will say so. That happens
+            turns out everything is running well, we will say so. That happens
             occasionally and it is a useful thing to know.
           </p>
         </div>

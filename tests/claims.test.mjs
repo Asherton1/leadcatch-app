@@ -146,3 +146,29 @@ test('no page metadata sells the practice as one person', () => {
     'these describe a one-person operation, which the pages themselves no\n' +
     'longer do:\n  ' + offenders.join('\n  '))
 })
+
+/**
+ * The paid media headings are where the positioning is loudest, and they were
+ * written when the page was a one-man show. "I will look at the account and
+ * tell you what I see" survived the rewrite to a practice and sat directly
+ * under a section promising weekly account reviews.
+ *
+ * The founder's own origin story further down still says "I", and should: it
+ * is one person's account of why the software exists. This only holds the
+ * section headings, which are the practice speaking rather than the founder.
+ */
+const FIRST_PERSON = /(^|[^A-Za-z])I($|[^A-Za-z])|\bmy\b/
+
+test('no paid media section heading speaks as one person', () => {
+  const text = read('app/paid-media/page.tsx')
+  const offenders = []
+  for (const { n, t } of linesOf(text)) {
+    const m = t.match(/<h2 className="pm2-h2">([^<]*)<\/h2>/)
+    if (!m) continue
+    if (!FIRST_PERSON.test(m[1])) continue
+    offenders.push(`app/paid-media/page.tsx:${n}  ${m[1].trim()}`)
+  }
+  assert.deepEqual(offenders, [],
+    'these headings speak as a single person on a page that sells a practice\n' +
+    'with a capped roster and weekly account reviews:\n  ' + offenders.join('\n  '))
+})
