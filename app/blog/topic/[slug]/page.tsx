@@ -7,7 +7,7 @@ import BlogRows from '../../BlogRows'
 import { GROUPS, GROUP_SLUG, GROUP_META, postsInGroup, type Group } from '../../posts'
 import '../../blog.css'
 import '../../../landing.css'
-import './topic.css'
+import '../topic.css'
 
 /**
  * A page for everything written about one subject.

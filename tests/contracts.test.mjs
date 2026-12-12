@@ -1,8 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readdirSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
-import { sources, read, linesOf } from './_helpers.mjs'
+import { readdirSync, readFileSync, existsSync } from 'node:fs'
+import { join, dirname, resolve } from 'node:path'
+import { sources, read, linesOf, ROOT } from './_helpers.mjs'
 
 /**
  * Rules the code has to keep. Every one of these is a bug that shipped.
@@ -927,4 +927,25 @@ test('every public endpoint that spends money per call is rate limited', () => {
   }
   assert.deepEqual(offenders, [],
     'anyone can make these spend money in a loop:\n  ' + offenders.join('\n  '))
+})
+
+test('every stylesheet a component imports actually exists', () => {
+  // Twice in one day a deploy failed on this and both times typecheck and
+  // the whole suite passed first, because tsc does not resolve a CSS import
+  // and nothing else was looking. The second one was a route at
+  // app/blog/topic/[slug]/page.tsx importing './topic.css' when the file sat
+  // one directory up, so the path pointed at nothing.
+  const missing = []
+  for (const f of sources()) {
+    for (const m of f.text.matchAll(/^\s*import\s+'(\.[^']+\.css)'/gm)) {
+      const rel = m[1]
+      const dir = dirname(join(ROOT, f.path))
+      if (!existsSync(resolve(dir, rel))) {
+        missing.push(`${f.path}: imports ${rel}, which is not there`)
+      }
+    }
+  }
+  assert.deepEqual(missing, [],
+    'a stylesheet import that resolves to nothing fails the build, not the tests:\n  ' +
+    missing.join('\n  '))
 })
