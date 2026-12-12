@@ -1,20 +1,9 @@
 'use client'
 
 import Link from 'next/link'
-import Image from 'next/image'
 import { useMemo, useState } from 'react'
-import { GROUPS, type Post } from './posts'
-
-const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
-
-/** "2026-09-14" -> "Sep 14, 2026". Built from the string rather than
- *  Date, so it cannot shift by a day depending on the reader's zone. */
-function shortDate(published: string) {
-  const [y, m, d] = published.split('-')
-  const mi = Number(m) - 1
-  if (!MONTHS[mi] || !d) return published
-  return `${MONTHS[mi]} ${Number(d)}, ${y}`
-}
+import BlogRows from './BlogRows'
+import { GROUPS, GROUP_SLUG, type Group, type Post } from './posts'
 
 /**
  * The archive: a filter and a list.
@@ -60,36 +49,21 @@ export default function BlogIndex({ posts }: { posts: Post[] }) {
         </div>
       </div>
 
-      <ul className="blog-list">
-        {shown.map((p) => (
-          <li key={p.slug}>
-            <Link href={`/blog/${p.slug}`} className="blog-row">
-              <span className="blog-row-thumb">
-                <Image src={p.image} alt="" fill sizes="132px" style={{ objectFit: 'cover' }} />
-              </span>
-              <span className="blog-row-body">
-                <span className="blog-row-meta">
-                  <span className="blog-row-cat">{p.category}</span>
-                  {/* The full date does not fit beside the category and
-                      the read time at phone width; it clipped to
-                      "7 min r...". Both are rendered and CSS picks. */}
-                  <span className="blog-row-when is-long">
-                    {p.date} &nbsp;&middot;&nbsp; {p.read}
-                  </span>
-                  <span className="blog-row-when is-short">
-                    {shortDate(p.published)} &nbsp;&middot;&nbsp; {p.read}
-                  </span>
-                </span>
-                <span className="blog-row-title">{p.title}</span>
-                <span className="blog-row-excerpt">{p.excerpt}</span>
-              </span>
-            </Link>
-          </li>
+      {/* The chips filter here, which is right for somebody browsing. They
+          are also the only way to reach a subject, and client state has no
+          address, so a search engine never saw "everything on paid media".
+          These link to the hubs that do. */}
+      <p className="blog-hubs">
+        <span className="blog-hubs-label">Or read a subject end to end</span>
+        {GROUPS.filter(g => counts[g]).map((g) => (
+          <Link key={g} href={`/blog/topic/${GROUP_SLUG[g as Group]}`} className="blog-hub-link">
+            {g}
+          </Link>
         ))}
-      </ul>
+      </p>
 
-      {/* The filter can empty the list, and a list that just vanishes
-          reads as a broken page rather than an answer. */}
+      <BlogRows posts={shown} />
+
       {shown.length === 0 && (
         <p className="blog-empty">Nothing filed under {group} yet.</p>
       )}

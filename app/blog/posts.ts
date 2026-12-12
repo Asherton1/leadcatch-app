@@ -37,6 +37,55 @@ export const GROUPS = [
 
 export type Group = (typeof GROUPS)[number]
 
+/**
+ * Topic hubs.
+ *
+ * The index filters by group in client state, which is good for a reader
+ * already on the page and invisible to a search engine: there was no
+ * address for "everything we have written about paid media", so there was
+ * nothing for Google to rank and nothing for /paid-media to link to.
+ * Each group now has a real page, and these are its words.
+ */
+export const GROUP_SLUG: Record<Group, string> = {
+  'Paid media': 'paid-media',
+  'Recovery': 'lead-recovery',
+  'Industries': 'industries',
+  'Agencies': 'agencies',
+  'Privacy & compliance': 'privacy-and-compliance',
+}
+
+export const GROUP_META: Record<Group, { title: string; blurb: string; description: string }> = {
+  'Paid media': {
+    title: 'Paid media',
+    blurb: 'Measurement, attribution and what the ad platforms can and cannot see. Most accounts are optimised against a number that is wrong, and the gap between cost per lead and cost per client is where budgets quietly disappear.',
+    description: 'Writing on Google Ads and Meta measurement: conversion tracking, attribution, offline conversions, and the difference between cost per lead and cost per client.',
+  },
+  'Recovery': {
+    title: 'Lead recovery',
+    blurb: 'What happens to the people who start a form and never finish it, why nothing in a normal stack records them, and what it is worth to reach them.',
+    description: 'Writing on form abandonment: why visitors leave mid-form, what it costs, and how abandoned inquiries get recovered.',
+  },
+  'Industries': {
+    title: 'Industries',
+    blurb: 'How this plays out in businesses where a single customer is worth four or five figures, from law firms to med spas to luxury property.',
+    description: 'Form abandonment and lead recovery in high-ticket service businesses: legal, med spa, plastic surgery, luxury real estate and property management.',
+  },
+  'Agencies': {
+    title: 'Agencies',
+    blurb: 'Running paid media for other people, at the scale where logins, reporting and attribution stop being somebody else\u2019s problem.',
+    description: 'Writing for agencies on lead recovery, client reporting, attribution and partnership models.',
+  },
+  'Privacy & compliance': {
+    title: 'Privacy and compliance',
+    blurb: 'Consent, TCPA, what counts as capture and what does not. The boring half that decides whether any of the rest is usable.',
+    description: 'Writing on consent, TCPA, data capture and compliance for lead recovery and outbound follow-up.',
+  },
+}
+
+export function postsInGroup(g: Group) {
+  return POSTS.filter(p => p.group === g)
+}
+
 /* Newest first. */
 export const POSTS: Post[] = [
   {

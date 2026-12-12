@@ -1407,3 +1407,47 @@
     margin-bottom: 1.5rem;
   }
 }
+
+/* ---------- topic hub links ----------
+
+   The chips above filter in client state, which has no address, so a
+   subject could not be linked to, shared, or ranked. These are the same
+   subjects as pages. Set as a quiet line rather than a second row of
+   chips, so the filter stays the obvious control and this reads as the
+   way out to the longer read. */
+
+.blog-hubs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 1.1rem;
+  margin: 0 0 2rem;
+  padding: 0 0 1.5rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.blog-hubs-label {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #85858d;
+  margin-right: 0.3rem;
+}
+
+.blog-hub-link {
+  font-size: 0.875rem;
+  color: #c8c8ce;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(255, 107, 53, 0.3);
+  padding-bottom: 1px;
+  transition: color 0.18s ease, border-color 0.18s ease;
+}
+
+.blog-hub-link:hover { color: #fff; border-bottom-color: #ff6b35; }
+
+@media (max-width: 760px) {
+  .blog-hubs { gap: 0.5rem 0.9rem; margin-bottom: 1.5rem; padding-bottom: 1.1rem; }
+  .blog-hubs-label { width: 100%; margin-bottom: 0.1rem; }
+  .blog-hub-link { font-size: 0.8125rem; }
+}

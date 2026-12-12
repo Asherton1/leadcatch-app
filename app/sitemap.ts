@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next'
-import { POSTS } from './blog/posts'
+import { POSTS, GROUPS, GROUP_SLUG, postsInGroup, type Group } from './blog/posts'
 
 /**
  * The sitemap, generated.
@@ -82,5 +82,19 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.6,
   }))
 
-  return [...pages, ...posts]
+  // The topic hubs. A hub with nothing filed under it is a thin page, so
+  // only the ones that actually hold something go in.
+  const topics = (GROUPS as readonly Group[])
+    .filter(g => postsInGroup(g).length > 0)
+    .map(g => ({
+      url: `${BASE}/blog/topic/${GROUP_SLUG[g]}`,
+      lastModified: postsInGroup(g)
+        .map(p => p.published)
+        .sort()
+        .reverse()[0],
+      changeFrequency: 'weekly' as const,
+      priority: 0.65,
+    }))
+
+  return [...pages, ...topics, ...posts]
 }

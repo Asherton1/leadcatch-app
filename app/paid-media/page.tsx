@@ -319,6 +319,13 @@ export default function PaidMediaPage() {
           <Link href="/audit" className="pm2-cta-btn">
             Request the audit <span aria-hidden="true">&rarr;</span>
           </Link>
+          {/* The writing is the same argument at length, and until now there
+              was no address for it: the blog filtered by subject in client
+              state, so "everything on paid media" was not a page. */}
+          <p className="pm2-cta-more">
+            Or read the thinking first:{' '}
+            <Link href="/blog/topic/paid-media">everything we have written about paid media</Link>
+          </p>
         </div>
       </section>
 
