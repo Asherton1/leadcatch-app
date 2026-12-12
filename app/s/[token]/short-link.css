@@ -174,7 +174,7 @@
   transition: all 0.2s;
 }
 .sl-plan-cta:hover { border-color: #ff6b35; color: #ff6b35; }
-.sl-plan-cta-featured { background: #ff6b35; color: #fff; border-color: #ff6b35; }
+.sl-plan-cta-featured { background: #ff6b35; color: #0a0a0a; border-color: #ff6b35; }
 .sl-plan-cta-featured:hover { background: #ff5a1f; border-color: #ff5a1f; color: #fff; }
 
 /* ROI CARDS */
@@ -246,7 +246,7 @@
 .sl-trial-cta {
   display: inline-block;
   background: #ff6b35;
-  color: #fff;
+  color: #0a0a0a;
   text-decoration: none;
   padding: 1rem 2rem;
   border-radius: 0.5rem;
@@ -491,7 +491,7 @@
 .sl-cta-primary {
   display: inline-block;
   background: #ff6b35;
-  color: #fff;
+  color: #0a0a0a;
   text-decoration: none;
   padding: 1rem 2rem;
   border-radius: 0.5rem;
@@ -679,7 +679,7 @@
   display: block;
   width: 100%;
   background: #ff6b35;
-  color: #fff;
+  color: #0a0a0a;
   text-align: center;
   text-decoration: none;
   padding: 0.875rem 1.5rem;

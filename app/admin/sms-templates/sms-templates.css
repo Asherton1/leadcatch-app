@@ -167,7 +167,7 @@
 .smst-btn-primary {
   background: #ff6b35;
   border-color: #ff6b35;
-  color: #fff;
+  color: #0a0a0a;
 }
 .smst-btn-primary:hover:not(:disabled) { background: #ff5a1f; border-color: #ff5a1f; }
 .smst-btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }

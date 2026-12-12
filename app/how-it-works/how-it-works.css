@@ -512,7 +512,7 @@
 
 .hiw-cta-primary {
   background: #ff6b35;
-  color: #fff;
+  color: #0a0a0a;
   font-weight: 700;
   font-size: 0.9375rem;
   padding: 0.875rem 2rem;
@@ -1310,7 +1310,7 @@
 .hiw-step-number-orange {
   background: #ff6b35 !important;
   border-color: #ff6b35 !important;
-  color: #fff !important;
+  color: #0a0a0a !important;
   box-shadow: 0 0 0 5px rgba(255,107,53,0.12), 0 6px 22px rgba(255,107,53,0.3) !important;
 }
 .hiw-step-number-green {

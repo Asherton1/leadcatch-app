@@ -991,3 +991,35 @@ test('only one selector sets the nav bar size', () => {
     'globals.css may do. A second rule is how the wordmark started\n' +
     'moving between pages:\n  ' + offenders.join('\n  '))
 })
+
+/**
+ * White text on the brand orange is 2.84:1. It needs 4.5 at button sizes
+ * and does not come close, which mattered because that was the primary
+ * button in the nav on every page. Near-black on the same orange is
+ * 6.98:1, and /paid-media was already doing it that way, so the site
+ * carried both treatments at once.
+ *
+ * Nothing here stops anyone using the orange; it stops white sitting on
+ * top of it.
+ */
+test('no solid orange button uses white text', () => {
+  const ORANGE_BG = /background(-color)?\s*:\s*(#ff6b35|var\(--d?-?orange\))/i
+  const WHITE_FG = /(^|;|\{)\s*color\s*:\s*(#fff(f{3})?|white|rgb\(\s*255\s*,\s*255\s*,\s*255)/i
+  const offenders = []
+
+  for (const f of sources(['.css'])) {
+    const re = /([^{}]+)\{([^{}]*)\}/g
+    let m
+    while ((m = re.exec(f.text))) {
+      const body = m[2]
+      if (!ORANGE_BG.test(body)) continue
+      if (!WHITE_FG.test(body)) continue
+      const line = f.text.slice(0, m.index).split('\n').length
+      offenders.push(`${f.path}:${line}  ${m[1].trim().replace(/\s+/g,' ').slice(0,56)}`)
+    }
+  }
+
+  assert.deepEqual(offenders, [],
+    'white on #ff6b35 is 2.84:1 and fails at button sizes. Near-black on\n' +
+    'the same orange is 6.98:1:\n  ' + offenders.join('\n  '))
+})

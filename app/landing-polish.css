@@ -156,7 +156,7 @@
 
 .landing .pricing-band-link {
   background: var(--orange);
-  color: #ffffff;
+  color: #0a0a0a;
   font-weight: 700;
   font-size: 0.9375rem;
   padding: 0.95rem 2.25rem;
@@ -271,7 +271,7 @@
 .nav-cta {
   background: var(--orange);
   border: 1px solid var(--orange);
-  color: #ffffff;
+  color: #0a0a0a;
   font-weight: 700;
   font-size: 0.8125rem;
   padding: 0.6rem 1.15rem;
