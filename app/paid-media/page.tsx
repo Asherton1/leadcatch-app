@@ -13,8 +13,8 @@ import '../landing.css'
 import './pm-rebuild.css'
 
 export const metadata = {
-  title: 'Paid Media Management: Google, Meta and the rest, run by one person',
-  description: 'Google Ads, Meta, TikTok, Microsoft and X campaign management for businesses where a single client is worth thousands. A deliberately small client list, and the person you talk to is the person in the account.',
+  title: 'Paid Media Management: Google, Meta and the rest',
+  description: 'Google Ads, Meta, TikTok, Microsoft and X campaign management for businesses where a single client is worth thousands. A capped client list, weekly account reviews, and the measurement fixed before the bidding.',
   alternates: { canonical: '/paid-media' },
   openGraph: {
     title: 'Paid Media Management: Google, Meta and the rest',

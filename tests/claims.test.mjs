@@ -119,3 +119,30 @@ test('no page puts an unhedged clock on the first captured lead', () => {
     'these promise a first-lead arrival time with no hedge, which depends on the\n' +
     'customer traffic rather than on the product:\n  ' + offenders.join('\n  '))
 })
+
+/**
+ * The paid media practice is positioned as a practice with a capped roster,
+ * not as a one-man show. The body copy was rewritten for that, but the page
+ * metadata was missed and kept selling the opposite: the browser tab and the
+ * Google result both read "run by one person", and the description promised
+ * "the person you talk to is the person in the account".
+ *
+ * Metadata is the first thing a buyer reads and the last thing anyone thinks
+ * to check, so this holds the two in agreement.
+ */
+const SOLO = /\brun by one person\b|\bone-person\b|\bone person\b|\bsingle operator\b|\bsolo (operator|consultant|practitioner)\b|\bthe person you talk to is the person\b|\bjust me\b/i
+
+test('no page metadata sells the practice as one person', () => {
+  const offenders = []
+  for (const f of sources()) {
+    for (const { n, t } of linesOf(f.text)) {
+      if (!/^\s*(title|description):/.test(t)) continue
+      if (!SOLO.test(t)) continue
+      offenders.push(`${f.path}:${n}  ${t.trim().slice(0, 120)}`)
+    }
+  }
+  assert.deepEqual(offenders, [],
+    'page titles and descriptions are what a buyer reads in search results.\n' +
+    'these describe a one-person operation, which the pages themselves no\n' +
+    'longer do:\n  ' + offenders.join('\n  '))
+})
