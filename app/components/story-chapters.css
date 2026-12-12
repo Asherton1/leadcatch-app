@@ -304,6 +304,11 @@
   align-content: space-between;
 }
 
+/* Stated colours, not opacity. Dimming a row to 0.28 took #a4a4ac down
+   to roughly #383a3c against this background, which is not quiet, it is
+   gone: three of the five chapter names could not be read at all. The
+   hierarchy is now carried by three colours that are each legible on
+   their own. */
 .sc-ix-row {
   position: relative;
   display: grid;
@@ -311,11 +316,7 @@
   align-items: baseline;
   gap: 0.55rem;
   padding-left: 1.05rem;
-  opacity: 0.28;
-  transition: opacity .35s ease;
 }
-.sc-ix-row.is-read { opacity: 0.55; }
-.sc-ix-row.is-on { opacity: 1; }
 
 .sc-ix-n {
   font-family: var(--font-geist-mono), ui-monospace, monospace;
@@ -323,14 +324,18 @@
   letter-spacing: 0.1em;
   color: #8a8a93;
   font-variant-numeric: tabular-nums;
+  transition: color .35s ease;
 }
+.sc-ix-row.is-read .sc-ix-n { color: #9e9ea7; }
 .sc-ix-row.is-on .sc-ix-n { color: #ff6b35; }
 
 .sc-ix-t {
   font-size: 0.8125rem;
   line-height: 1.35;
-  color: #a4a4ac;
+  color: #8f8f98;
+  transition: color .35s ease;
 }
+.sc-ix-row.is-read .sc-ix-t { color: #b6b6be; }
 .sc-ix-row.is-on .sc-ix-t { color: #fff; font-weight: 600; }
 
 /* Sits on the spine itself, so the active chapter marks the line
@@ -391,7 +396,6 @@
     display: block;
     min-width: 0;
     padding-left: 0;
-    opacity: 1;
   }
   .sc-ix-n { display: none; }
   .sc-ix-rule {
