@@ -4,12 +4,12 @@
    surface, as Breakpoint and Leak Map. No max-width: the dashboard container
    decides the width. */
 .ip {
-  background: linear-gradient(150deg, #1a1a1a 0%, #151515 55%, #121212 100%);
-  border: 1px solid rgba(255,255,255,0.055);
+  background: linear-gradient(150deg, var(--db-line-solid) 0%, var(--db-surface) 55%, var(--db-surface) 100%);
+  border: 1px solid var(--db-line);
   border-radius: 0.75rem;
   overflow: hidden;
   margin: 0 0 1.5rem;
-  box-shadow: 0 1px 0 rgba(255,255,255,0.04) inset, 0 12px 34px rgba(0,0,0,0.22);
+  box-shadow: 0 1px 0 rgba(var(--db-ink), 0.04) inset, 0 12px 34px var(--db-shadow);
   padding: 1rem 1.4rem 1.25rem;
 }
 
@@ -17,50 +17,50 @@
   gap: 1.5rem; margin-bottom: 1.35rem; }
 
 .ip-kicker { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.64rem;
-  font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: #ff6b35; margin: 0 0 0.4rem; }
+  font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--db-brand-ink); margin: 0 0 0.4rem; }
 
-.ip-title { font-size: 1.0625rem; font-weight: 650; color: #fff; letter-spacing: -0.015em; margin: 0 0 0.35rem; }
+.ip-title { font-size: 1.0625rem; font-weight: 650; color: var(--db-text-strong); letter-spacing: -0.015em; margin: 0 0 0.35rem; }
 
-.ip-sub { font-size: 0.8125rem; line-height: 1.6; color: #8a8a90; margin: 0; max-width: 54ch; }
+.ip-sub { font-size: 0.8125rem; line-height: 1.6; color: var(--db-text-faint); margin: 0; max-width: 54ch; }
 
 .ip-filters { display: flex; gap: 0.3rem; flex: none; }
 
-.ip-filter { appearance: none; background: rgba(255,255,255,0.04);
-  border: 1px solid rgba(255,255,255,0.08); border-radius: 7px; padding: 0.3rem 0.65rem;
-  font-family: inherit; font-size: 0.75rem; font-weight: 600; color: #8a8a90; cursor: pointer;
+.ip-filter { appearance: none; background: rgba(var(--db-ink), 0.04);
+  border: 1px solid var(--db-line); border-radius: 7px; padding: 0.3rem 0.65rem;
+  font-family: inherit; font-size: 0.75rem; font-weight: 600; color: var(--db-text-faint); cursor: pointer;
   transition: color .15s ease, border-color .15s ease, background .15s ease; }
 
-.ip-filter:hover { color: #d4d4d8; }
+.ip-filter:hover { color: var(--db-text); }
 
-.ip-filter.is-on { color: #ff6b35; border-color: rgba(255,107,53,0.4); background: rgba(255,107,53,0.09); }
+.ip-filter.is-on { color: var(--db-brand-ink); border-color: rgba(var(--db-brand-rgb), 0.4); background: rgba(var(--db-brand-rgb), 0.09); }
 
 .ip-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.8rem; margin-bottom: 1.35rem; }
 
-.ip-stat { padding: 0.9rem 1rem; background: rgba(255,255,255,0.025);
-  border: 1px solid rgba(255,255,255,0.05); border-radius: 10px; }
+.ip-stat { padding: 0.9rem 1rem; background: rgba(var(--db-ink), 0.025);
+  border: 1px solid var(--db-line); border-radius: 10px; }
 
-.ip-n { font-size: 1.65rem; font-weight: 700; color: #fff; letter-spacing: -0.03em; line-height: 1.1; }
-.ip-n.ip-good { color: #ff6b35; }
+.ip-n { font-size: 1.65rem; font-weight: 700; color: var(--db-text-strong); letter-spacing: -0.03em; line-height: 1.1; }
+.ip-n.ip-good { color: var(--db-brand-ink); }
 
-.ip-l { font-size: 0.75rem; line-height: 1.45; color: #c4c4c8; margin-top: 0.3rem; }
-.ip-sl { font-size: 0.6875rem; color: #9c9ca4; margin-top: 0.2rem; }
+.ip-l { font-size: 0.75rem; line-height: 1.45; color: var(--db-text); margin-top: 0.3rem; }
+.ip-sl { font-size: 0.6875rem; color: var(--db-text-muted); margin-top: 0.2rem; }
 
 .ip-table { width: 100%; border-collapse: collapse; }
 
 .ip-table th { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.6rem;
-  font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #9c9ca4;
-  text-align: left; padding: 0 0 0.5rem; border-bottom: 1px solid rgba(255,255,255,0.07); }
+  font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--db-text-muted);
+  text-align: left; padding: 0 0 0.5rem; border-bottom: 1px solid var(--db-line); }
 
-.ip-table td { font-size: 0.8125rem; color: #8a8a90; padding: 0.65rem 0;
-  border-bottom: 1px solid rgba(255,255,255,0.04); }
+.ip-table td { font-size: 0.8125rem; color: var(--db-text-faint); padding: 0.65rem 0;
+  border-bottom: 1px solid var(--db-line); }
 
 .ip-table tr:last-child td { border-bottom: 0; }
 
-.ip-w { color: #e4e4e7; font-weight: 600; }
-.ip-o { color: #ff6b35; font-weight: 650; }
+.ip-w { color: var(--db-text); font-weight: 600; }
+.ip-o { color: var(--db-brand-ink); font-weight: 650; }
 .ip-r { text-align: right; }
 
-.ip-foot { font-size: 0.75rem; line-height: 1.55; color: #9c9ca4; margin: 1rem 0 0; }
+.ip-foot { font-size: 0.75rem; line-height: 1.55; color: var(--db-text-muted); margin: 1rem 0 0; }
 
 @media (max-width: 860px) {
   .ip { padding: 1rem 1.1rem 1.1rem; }
@@ -72,5 +72,5 @@
 
 /* Nothing-to-report state: same surface, quieter, no stats grid. */
 .ip-empty { padding: 1.15rem 1.4rem 1.25rem; }
-.ip-empty .ip-title { color: #d4d4d8; }
+.ip-empty .ip-title { color: var(--db-text); }
 .ip-empty .ip-sub { max-width: 62ch; }

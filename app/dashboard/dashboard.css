@@ -17,60 +17,6 @@
    by the same black in both themes.
    ═══════════════════════════════════════════════════════════════════════ */
 
-:root,
-:root[data-theme="dark"] {
-  --db-void:          #000000;
-  --db-bg:            #0a0a0a;
-  --db-well:          #0c0c0c;
-  --db-surface:       #111111;
-  --db-surface-2:     #171717;
-  --db-line-solid:    #1e1e1e;
-  --db-line-strong:   #2a2a2a;
-
-  --db-ink:           255, 255, 255;
-
-  --db-text-strong:   #ffffff;
-  --db-text:          #e4e4e7;
-  --db-text-muted:    #9c9ca4;
-  --db-text-faint:    #8f8f98;
-
-  --db-brand:         #ff6b35;
-  --db-brand-ink:     #ff6b35;
-  --db-brand-light:   #ff8659;
-  --db-brand-dark:    #e55a2b;
-  --db-brand-rgb:     255, 107, 53;
-
-  --db-danger:        #ef4444;
-  --db-danger-light:  #f87171;
-  --db-danger-rgb:    239, 68, 68;
-
-  --db-good:          #22c55e;
-  --db-good-deep:     #3fa96b;
-  --db-good-rgb:      34, 197, 94;
-  --db-good-deep-rgb: 63, 169, 107;
-
-  --db-warn:          #f59e0b;
-  --db-warn-rgb:      245, 158, 11;
-
-  --db-info:          #60a5fa;
-  --db-info-rgb:      96, 165, 250;
-
-  --db-neutral-rgb:   107, 114, 128;
-
-  --db-accent-2:          #6366f1;
-  --db-accent-2-light:    #a78bfa;
-  --db-accent-2-rgb:      167, 139, 250;
-  --db-accent-2-deep-rgb: 99, 102, 241;
-
-  --db-on-brand:      #0a0a0a;
-  --db-nav-bg:        rgba(10, 10, 10, 0.86);
-
-  --db-line:          rgba(255, 255, 255, 0.08);
-  --db-shadow:        rgba(0, 0, 0, 0.45);
-  --db-brand-wash:    rgba(255, 107, 53, 0.10);
-
-  color-scheme: dark;
-}
 
 :root[data-theme="light"] {
   --db-void:          #ffffff;
@@ -4061,54 +4007,51 @@ body[data-db-shell="on"] {
 }
 
 /* ── Surfaces that live in other stylesheets ──────────────────────────────
-   The admin nav and the footer are styled in files the marketing pages
-   share, so their colours cannot be tokenised without changing those pages.
-   These overrides only exist where dashboard.css is loaded, which is this
-   route alone. */
+   The footer is styled in landing.css, which every marketing page shares,
+   so its colours cannot be tokenised without changing those pages. These
+   overrides only exist where dashboard.css is loaded, which is this route
+   alone. The admin nav and the four dashboard panels ARE tokenised now, so
+   they need nothing here.
 
-:root[data-theme="light"] body[data-db-shell="on"] .admin-nav,
-:root[data-theme="light"] body[data-db-shell="on"] .lc-nav {
-  background: var(--db-nav-bg) !important;
-  border-bottom: 1px solid var(--db-line-solid) !important;
-}
+   This block is why the footer stayed black under a light dashboard. */
 
-:root[data-theme="light"] body[data-db-shell="on"] .admin-nav a,
-:root[data-theme="light"] body[data-db-shell="on"] .admin-nav-right a,
-:root[data-theme="light"] body[data-db-shell="on"] .admin-nav-pills a {
-  color: var(--db-text-muted);
-}
-
-:root[data-theme="light"] body[data-db-shell="on"] .admin-nav a.active,
-:root[data-theme="light"] body[data-db-shell="on"] .admin-nav a:hover {
-  color: var(--db-text-strong);
-}
-
-:root[data-theme="light"] body[data-db-shell="on"] footer,
-:root[data-theme="light"] body[data-db-shell="on"] .site-footer {
+:root[data-theme="light"] body[data-db-shell="on"] .lc-footer {
   background: var(--db-surface-2);
-  border-top: 1px solid var(--db-line-solid);
+  border-top: 1px solid var(--db-line);
+}
+
+:root[data-theme="light"] body[data-db-shell="on"] .footer-tagline,
+:root[data-theme="light"] body[data-db-shell="on"] .footer-link,
+:root[data-theme="light"] body[data-db-shell="on"] .footer-trust-item,
+:root[data-theme="light"] body[data-db-shell="on"] .footer-trust-link,
+:root[data-theme="light"] body[data-db-shell="on"] .footer-bottom p,
+:root[data-theme="light"] body[data-db-shell="on"] .footer-bottom-link {
   color: var(--db-text-muted);
 }
 
-:root[data-theme="light"] body[data-db-shell="on"] footer a,
-:root[data-theme="light"] body[data-db-shell="on"] footer h4,
-:root[data-theme="light"] body[data-db-shell="on"] footer span {
-  color: var(--db-text-muted);
+:root[data-theme="light"] body[data-db-shell="on"] .footer-col-label {
+  color: var(--db-text-faint);
 }
 
-:root[data-theme="light"] body[data-db-shell="on"] footer a:hover {
+:root[data-theme="light"] body[data-db-shell="on"] .footer-link:hover,
+:root[data-theme="light"] body[data-db-shell="on"] .footer-trust-link:hover,
+:root[data-theme="light"] body[data-db-shell="on"] .footer-bottom-link:hover {
   color: var(--db-text-strong);
 }
 
-/* Form controls do not inherit colour by default, so without this they fall
-   back to the user agent's idea of button text, which follows color-scheme
-   rather than the theme. That is what painted every stat card white on
-   white the first time light mode shipped. */
-body[data-db-shell="on"] button,
-body[data-db-shell="on"] select,
-body[data-db-shell="on"] input,
-body[data-db-shell="on"] textarea {
-  color: inherit;
+:root[data-theme="light"] body[data-db-shell="on"] .footer-divider,
+:root[data-theme="light"] body[data-db-shell="on"] .footer-bottom,
+:root[data-theme="light"] body[data-db-shell="on"] .footer-trust {
+  border-color: var(--db-line);
+  background: none;
+}
+
+:root[data-theme="light"] body[data-db-shell="on"] .footer-divider {
+  background: var(--db-line);
+}
+
+:root[data-theme="light"] body[data-db-shell="on"] .footer-trust-sep {
+  color: var(--db-text-faint);
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════

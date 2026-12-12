@@ -1,8 +1,8 @@
 /* AdminNav — desktop + mobile responsive */
 
 .admin-nav {
-  background: #0a0a0a;
-  border-bottom: 1px solid #1a1a1a;
+  background: var(--db-bg);
+  border-bottom: 1px solid var(--db-line-solid);
   padding: 0.875rem 1.5rem;
   display: flex;
   align-items: center;
@@ -48,9 +48,9 @@
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: rgba(255,255,255,0.45);
+  color: rgba(var(--db-ink), 0.45);
   background: transparent;
-  border: 1px solid rgba(255,255,255,0.12);
+  border: 1px solid var(--db-line);
   border-radius: 6px;
   padding: 6px 12px;
   text-decoration: none;
@@ -60,20 +60,20 @@
 }
 
 .admin-nav-pill:hover {
-  color: rgba(255,255,255,0.8);
-  border-color: rgba(255,255,255,0.25);
+  color: rgba(var(--db-ink), 0.8);
+  border-color: rgba(var(--db-ink), 0.25);
 }
 
 .admin-nav-pill-active {
-  color: #ff6b35;
-  background: rgba(255,107,53,0.08);
-  border-color: rgba(255,107,53,0.35);
+  color: var(--db-brand-ink);
+  background: rgba(var(--db-brand-rgb), 0.08);
+  border-color: rgba(var(--db-brand-rgb), 0.35);
 }
 
 .admin-nav-pill-active:hover {
-  color: #ff6b35;
-  background: rgba(255,107,53,0.12);
-  border-color: rgba(255,107,53,0.45);
+  color: var(--db-brand-ink);
+  background: rgba(var(--db-brand-rgb), 0.12);
+  border-color: rgba(var(--db-brand-rgb), 0.45);
 }
 
 .admin-nav-right {
@@ -85,7 +85,7 @@
 }
 
 .admin-nav-link {
-  color: #888;
+  color: var(--db-text-faint);
   font-size: 0.8125rem;
   font-weight: 500;
   text-decoration: none;
@@ -94,7 +94,7 @@
 }
 
 .admin-nav-link:hover {
-  color: #ff6b35;
+  color: var(--db-brand-ink);
 }
 
 
@@ -107,14 +107,14 @@
   font-family: inherit;
   font-size: 0.8125rem;
   font-weight: 500;
-  color: #888;
+  color: var(--db-text-faint);
   white-space: nowrap;
   transition: color 0.2s;
   line-height: 1;
 }
 
 .admin-nav-link-signout:hover:not(:disabled) {
-  color: #ef4444;
+  color: var(--db-danger);
 }
 
 .admin-nav-link-signout:disabled {

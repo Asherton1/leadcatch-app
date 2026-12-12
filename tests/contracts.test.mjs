@@ -1175,12 +1175,27 @@ test('the dashboard computes its date window and its recovered value in one plac
  * drop shadows are cast by the same black in both themes.
  */
 test('the dashboard stylesheet holds no colour outside its token block', () => {
+  const offenders0 = []
+  // Four component stylesheets paint this page too, and they are the
+  // reason panels stayed black under a light dashboard.
+  for (const f of ['app/components/AdminNav.css', 'app/components/breakpoint-panel.css',
+                   'app/components/intercept-panel.css', 'app/components/measurement-integrity.css']) {
+    const t = read(f)
+    linesOf(t).forEach(({ n, t: line }) => {
+      for (const m of line.matchAll(/#[0-9a-fA-F]{3,8}\b/g)) offenders0.push(`${f}:${n}  ${m[0]}`)
+      for (const m of line.matchAll(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/g)) {
+        if (m[1] === '0' && m[2] === '0' && m[3] === '0') continue
+        offenders0.push(`${f}:${n}  ${m[0]})`)
+      }
+    })
+  }
+
   const css = read('app/dashboard/dashboard.css')
   // The token block is the definitions themselves, which are necessarily literal.
   const end = css.indexOf('\n}', css.lastIndexOf(':root[data-theme="light"] {'))
   assert.ok(end > 0, 'the light token block should be findable')
   const body = css.slice(end)
-  const offenders = []
+  const offenders = offenders0
 
   const before = css.slice(0, end).split('\n').length - 1
   body.split('\n').forEach((t, i) => {
