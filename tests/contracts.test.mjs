@@ -1,7 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readdirSync, readFileSync, existsSync } from 'node:fs'
+import { readdirSync, readFileSync, existsSync, statSync } from 'node:fs'
 import { join, dirname, resolve } from 'node:path'
+import { execFileSync } from 'node:child_process'
 import { sources, read, linesOf, ROOT } from './_helpers.mjs'
 
 /**
@@ -1022,4 +1023,49 @@ test('no solid orange button uses white text', () => {
   assert.deepEqual(offenders, [],
     'white on #ff6b35 is 2.84:1 and fails at button sizes. Near-black on\n' +
     'the same orange is 6.98:1:\n  ' + offenders.join('\n  '))
+})
+
+/**
+ * Everything tracked under public/ is copied into every deployment and
+ * counts against Vercel's storage cap, whether or not a page links to it.
+ * public/ had reached 113 MB that way: a 12 MB hero video nothing
+ * referenced, a 20 MB video behind a component no page imported, and
+ * blog photographs shipped at 8064px when the hero renders at 656px.
+ *
+ * The caps here are generous. An image above 1 MB is almost always a
+ * camera original that was never resized; a video above 4 MB is almost
+ * always an unnecessary resolution or an audio track on a muted loop.
+ * Anything that genuinely needs to be bigger goes in ALLOW with the
+ * reason written down, so the exception is a decision and not an
+ * oversight.
+ */
+test('no oversized asset ships in public/', () => {
+  const ALLOW = {
+    // Only reachable at /hero-preview, which is noindex, disallowed in
+    // robots.txt and linked from nowhere. Open question: delete the
+    // preview page and this file, or keep both.
+    'public/dallas-hero-loop.mp4': 'unreleased hero, /hero-preview only',
+  }
+  const CAPS = [
+    [/\.(jpg|jpeg|png|webp|gif|avif|svg)$/i, 1 * 1024 * 1024, 'image'],
+    [/\.(mp4|webm|mov|m4v)$/i, 4 * 1024 * 1024, 'video'],
+  ]
+
+  const listed = execFileSync('git', ['ls-files', 'public'], { cwd: ROOT, encoding: 'utf8' })
+    .split('\n').filter(Boolean)
+
+  const offenders = []
+  for (const rel of listed) {
+    if (rel in ALLOW) continue
+    const cap = CAPS.find(([re]) => re.test(rel))
+    if (!cap) continue
+    const bytes = statSync(join(ROOT, rel)).size
+    if (bytes > cap[1]) {
+      offenders.push(
+        `${rel}  ${(bytes / 1048576).toFixed(1)} MB  (${cap[2]} cap ${cap[1] / 1048576} MB)`)
+    }
+  }
+
+  assert.deepEqual(offenders, [],
+    'these ship in every deployment at a size no page can use:\n  ' + offenders.join('\n  '))
 })
