@@ -149,7 +149,23 @@ export default function StoryThread() {
     }
   }, [])
 
+  const active = marks.find(m => m.active)
+
   return (
+    <>
+    {/* The phone gets the same information in a different object. The
+        curve needs a margin to wander in and a phone has none, so on a
+        phone the thread is a progress line at the foot of the screen
+        carrying the section name. It sits at the bottom rather than
+        under the nav because the nav changes height on scroll, and
+        because the site already puts a status bar there on /paid-media. */}
+    <div className="thr-bar" aria-hidden="true">
+      <span className="thr-bar-track">
+        <i className="thr-bar-fill" style={{ transform: `scaleX(${inkH})` }} />
+      </span>
+      <span className="thr-bar-label">{active ? active.label : ''}</span>
+    </div>
+
     <div className="thr" aria-hidden="true">
       <svg className="thr-svg" viewBox={`0 0 ${VB_W} ${VB_H}`} preserveAspectRatio="none">
         <defs>
@@ -174,5 +190,6 @@ export default function StoryThread() {
         ))}
       </div>
     </div>
+    </>
   )
 }

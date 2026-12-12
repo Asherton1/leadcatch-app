@@ -28,6 +28,9 @@ ScrollTrigger.config({ ignoreMobileResize: true })
 type Chapter = {
   id: string
   num: string
+  /* Short enough to sit in the index beside the prose. The eyebrows run
+     to five words and could not. */
+  label: string
   eyebrow: string
   title: string
   body: React.ReactNode
@@ -36,6 +39,7 @@ type Chapter = {
 const CHAPTERS: Chapter[] = [
   {
     id: 'problem',
+    label: 'The problem',
     num: '01',
     eyebrow: 'The problem',
     title: 'The thing that kept nagging me.',
@@ -49,6 +53,7 @@ const CHAPTERS: Chapter[] = [
   },
   {
     id: 'turning',
+    label: 'The turning point',
     num: '02',
     eyebrow: 'The turning point',
     title: 'The form was the blind spot.',
@@ -62,6 +67,7 @@ const CHAPTERS: Chapter[] = [
   },
   {
     id: 'why',
+    label: 'The fix',
     num: '03',
     eyebrow: 'Why ReCapture',
     title: 'Capture the intent before it is lost.',
@@ -75,6 +81,7 @@ const CHAPTERS: Chapter[] = [
   },
   {
     id: 'compliance',
+    label: 'The guardrails',
     num: '04',
     eyebrow: 'Why I built it differently',
     title: 'Compliance was the foundation.',
@@ -88,6 +95,7 @@ const CHAPTERS: Chapter[] = [
   },
   {
     id: 'data',
+    label: 'What it became',
     num: '05',
     eyebrow: 'The part I did not expect',
     title: 'It turned out to be a data problem.',
@@ -111,6 +119,7 @@ export default function StoryChapters() {
   const sectionRef = useRef<HTMLDivElement | null>(null)
   const pinRef = useRef<HTMLDivElement | null>(null)
   const blocksRef = useRef<HTMLDivElement | null>(null)
+  const indexRef = useRef<HTMLOListElement | null>(null)
 
   useEffect(() => {
     const section = sectionRef.current
@@ -121,6 +130,9 @@ export default function StoryChapters() {
     const blocks = Array.from(wrap.querySelectorAll<HTMLElement>('.sc-block'))
     const ghosts = Array.from(wrap.querySelectorAll<HTMLElement>('.sc-ghost'))
     const count = section.querySelector<HTMLElement>('.sc-count b')
+    const rows = indexRef.current
+      ? Array.from(indexRef.current.querySelectorAll<HTMLElement>('.sc-ix-row'))
+      : []
 
     let lastCount = -1
 
@@ -153,8 +165,16 @@ export default function StoryChapters() {
       }
 
       const n = Math.min(LAST, Math.round(s))
-      if (n !== lastCount && count) {
-        count.textContent = String(n + 1).padStart(2, '0')
+      if (n !== lastCount) {
+        if (count) count.textContent = String(n + 1).padStart(2, '0')
+        // The index is the one thing a pinned scrub cannot give you by
+        // itself: where this chapter sits in the whole story. Read
+        // chapters stay brighter than unread ones, so the column shows
+        // how far in you are without a progress bar.
+        for (let i = 0; i < rows.length; i++) {
+          rows[i].classList.toggle('is-on', i === n)
+          rows[i].classList.toggle('is-read', i < n)
+        }
         lastCount = n
       }
     }
@@ -204,15 +224,27 @@ export default function StoryChapters() {
             </p>
           </div>
 
-          <div className="sc-blocks" ref={blocksRef}>
-            {CHAPTERS.map(c => (
-              <article className="sc-block" id={c.id} key={c.id}>
-                <span className="sc-ghost" aria-hidden="true">{c.num}</span>
-                <p className="sc-block-eyebrow">{c.eyebrow}</p>
-                <h3 className="sc-block-title">{c.title}</h3>
-                <div className="sc-block-body">{c.body}</div>
-              </article>
-            ))}
+          <div className="sc-stage">
+            <div className="sc-blocks" ref={blocksRef}>
+              {CHAPTERS.map(c => (
+                <article className="sc-block" id={c.id} key={c.id}>
+                  <span className="sc-ghost" aria-hidden="true">{c.num}</span>
+                  <p className="sc-block-eyebrow">{c.eyebrow}</p>
+                  <h3 className="sc-block-title">{c.title}</h3>
+                  <div className="sc-block-body">{c.body}</div>
+                </article>
+              ))}
+            </div>
+
+            <ol className="sc-ix" ref={indexRef} aria-hidden="true">
+              {CHAPTERS.map(c => (
+                <li className="sc-ix-row" key={c.id}>
+                  <span className="sc-ix-n">{c.num}</span>
+                  <span className="sc-ix-t">{c.label}</span>
+                  <span className="sc-ix-rule" />
+                </li>
+              ))}
+            </ol>
           </div>
 
         </div>

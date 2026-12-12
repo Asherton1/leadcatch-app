@@ -94,16 +94,69 @@
   .thr-marks { display: none; }
 }
 
-/* On a phone the thread goes entirely. With the index already hidden it was
-   a bare wandering line in a 20px gutter, decorating nothing and competing
-   with the content for the little width there is. It is fixed-position and
-   pointer-events: none, so nothing reflows when it goes. */
+/* ------------------------------------------------------------------
+   THE THREAD ON A PHONE
+   The curve goes: it needs a margin to wander in and a phone has none,
+   so down there it was a bare line in a 20px gutter decorating nothing.
+   What it was FOR does not go. The same progress and the same section
+   names come back as a line across the foot of the screen, which is
+   where this site already puts a status bar.
+   ------------------------------------------------------------------ */
+
+.thr-bar { display: none; }
+
 @media (max-width: 900px) {
   .thr { display: none; }
+
+  .thr-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.7rem 1.25rem calc(0.7rem + env(safe-area-inset-bottom, 0px));
+    background: rgba(10, 10, 11, 0.86);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    backdrop-filter: blur(14px) saturate(140%);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    pointer-events: none;
+  }
+
+  .thr-bar-track {
+    display: block;
+    height: 2px;
+    border-radius: 1px;
+    background: rgba(255, 255, 255, 0.11);
+    overflow: hidden;
+  }
+
+  /* Scaled rather than width-animated: the component writes a transform
+     on every scroll frame and a width would lay out the page each time. */
+  .thr-bar-fill {
+    display: block;
+    height: 100%;
+    background: #ff6b35;
+    transform-origin: left center;
+    transform: scaleX(0);
+  }
+
+  .thr-bar-label {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.82);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .thr-mk-dot,
   .thr-mk-label { transition: none; }
   .thr-draw { filter: none; }
+  /* The component stops reading scroll under reduced motion, so the fill
+     would freeze at whatever it was on load and say something untrue. */
+  .thr-bar { display: none; }
 }

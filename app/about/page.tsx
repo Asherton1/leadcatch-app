@@ -104,8 +104,9 @@ export default function AboutPage() {
 
           <p className="ab-founder-line">
             A decade running paid acquisition for high-ticket businesses, and roughly $1M
-            in managed ad spend across 38+ long-term client relationships. Not an agency.
-            Not a freelancer. A partner who stays.
+            in managed ad spend across 38+ long-term client relationships. A deliberately
+            short client list, and whoever is in your account today is still in it a year
+            from now.
           </p>
         </div>
       </section>

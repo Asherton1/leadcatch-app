@@ -76,7 +76,7 @@
   top: -3.5rem;
   right: 0;
   font-family: var(--font-geist-mono), ui-monospace, monospace;
-  font-size: clamp(8rem, 16vw, 15rem);
+  font-size: clamp(8rem, 13vw, 12rem);
   font-weight: 700;
   line-height: 1;
   color: #fff;
@@ -128,6 +128,80 @@
 }
 .sc-link:hover { border-bottom-color: #ff6b35; }
 
+/* ------------------------------------------------------------------
+   THE INDEX
+   A pinned scrub tells you what the current chapter says and nothing
+   about where it sits in the whole. The right column holds the five
+   chapters at once: read ones stay brighter than unread ones, so the
+   shape of the story and your place in it are both visible without a
+   progress bar. It is driven off the same playhead as the prose, so
+   there is no second scroll listener.
+   ------------------------------------------------------------------ */
+
+.sc-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 13.5rem;
+  gap: 4rem;
+  align-items: start;
+}
+
+.sc-ix {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0.35rem 0;
+  display: grid;
+  gap: 1.15rem;
+  border-left: 1px solid rgba(255, 255, 255, 0.07);
+  /* Matched to the block column so the spine runs the full height of
+     the stage. Bunched at the top it read as a leftover scrap beside a
+     half-empty column rather than a part of the composition. */
+  min-height: 33rem;
+  align-content: space-between;
+}
+
+.sc-ix-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.9rem minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0.55rem;
+  padding-left: 1.05rem;
+  opacity: 0.28;
+  transition: opacity .35s ease;
+}
+.sc-ix-row.is-read { opacity: 0.55; }
+.sc-ix-row.is-on { opacity: 1; }
+
+.sc-ix-n {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+  color: #8a8a93;
+  font-variant-numeric: tabular-nums;
+}
+.sc-ix-row.is-on .sc-ix-n { color: #ff6b35; }
+
+.sc-ix-t {
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  color: #a4a4ac;
+}
+.sc-ix-row.is-on .sc-ix-t { color: #fff; font-weight: 600; }
+
+/* Sits on the spine itself, so the active chapter marks the line
+   rather than floating beside it. */
+.sc-ix-rule {
+  position: absolute;
+  left: -1px;
+  top: 0.1rem;
+  bottom: 0.1rem;
+  width: 2px;
+  background: transparent;
+  transition: background .35s ease;
+}
+.sc-ix-row.is-on .sc-ix-rule { background: #ff6b35; }
+
 /* The rail that used to sit here is gone. The thread in the page
    margin is the one progress indicator now; a second bar at the foot of
    this section was a third one, and on a phone it read as a stray
@@ -140,6 +214,60 @@
   .sc-inner { padding: 5rem 1.25rem 2.25rem; }
   .sc-head { margin-bottom: 1.5rem; }
   .sc-blocks { min-height: 35rem; margin-bottom: 2rem; }
+
+  /* The right-hand column cannot survive a phone, so the index takes a
+     different form rather than a smaller one: five ticks across the top
+     with only the active chapter named. The label is positioned against
+     the whole rail, not its own tick, so the last chapter's name cannot
+     run off the right edge. */
+  /* Flex, not block, so the rail can be ordered above the prose: it is
+     navigation and belongs with the 03/05 counter, not stranded under
+     the last paragraph where a short phone never shows it. */
+  .sc-stage { display: flex; flex-direction: column; align-items: stretch; }
+  .sc-ix { order: -1; }
+
+  .sc-ix {
+    display: flex;
+    gap: 0.35rem;
+    align-items: flex-start;
+    border-left: 0;
+    padding: 0 0 1.6rem;
+    margin: 0 0 0.5rem;
+    min-height: 0;
+  }
+  .sc-ix-row {
+    position: static;
+    flex: 1 1 0;
+    display: block;
+    min-width: 0;
+    padding-left: 0;
+    opacity: 1;
+  }
+  .sc-ix-n { display: none; }
+  .sc-ix-rule {
+    position: static;
+    display: block;
+    width: 100%;
+    height: 2px;
+    border-radius: 1px;
+    background: rgba(255, 255, 255, 0.13);
+  }
+  .sc-ix-row.is-read .sc-ix-rule { background: rgba(255, 107, 53, 0.45); }
+  .sc-ix-row.is-on .sc-ix-rule { background: #ff6b35; }
+
+  .sc-ix-t {
+    display: none;
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    white-space: nowrap;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #fff;
+  }
+  .sc-ix-row.is-on .sc-ix-t { display: block; }
 
   .sc-ghost { font-size: 7rem; top: -2.25rem; opacity: 0; }
   .sc-block-title { font-size: 1.6rem; max-width: 100%; margin-bottom: 1rem; }
@@ -170,6 +298,10 @@
     visibility: visible !important;
   }
   .sc-ghost { display: none; }
+  .sc-stage { display: block; }
+  /* Every chapter is on screen and readable, so an index saying which
+     one you are on has nothing to report. */
+  .sc-ix { display: none; }
   .sc-link { transition: none; }
 }
 
@@ -184,4 +316,6 @@
   .sc-block-title { font-size: 1.9rem; margin-bottom: 1rem; }
   .sc-block-body p { font-size: 1rem; line-height: 1.68; margin-bottom: 0.8rem; }
   .sc-ghost { font-size: 9rem; top: -2rem; }
+  .sc-stage { grid-template-columns: minmax(0, 1fr) 12rem; gap: 3rem; }
+  .sc-ix { gap: 0.9rem; min-height: 29rem; }
 }

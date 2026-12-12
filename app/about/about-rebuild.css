@@ -287,3 +287,69 @@
    here and is untouched everywhere else.
    ------------------------------------------------------------------ */
 body:has(.ab) .scroll-progress { display: none; }
+
+/* ------------------------------------------------------------------
+   THE CREDENTIALS
+   Four numbers in a rounded box with equal cells, a radial hover wash
+   and gradient-clipped numerals that rendered peach rather than the
+   brand orange. That is the card kit, and /paid-media sets the same
+   kind of material as type on a rule instead. Same four facts, same
+   count-up on scroll, no box.
+   ------------------------------------------------------------------ */
+
+.about-page .about-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2.5rem;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+  margin: 0 0 1rem;
+}
+
+.about-page .about-stat-cell {
+  background: none;
+  padding: 1.15rem 0 0;
+  text-align: left;
+  border-top: 1px solid rgba(255, 255, 255, 0.13);
+  transition: border-color .3s ease;
+}
+.about-page .about-stat-cell::before { display: none; }
+.about-page .about-stat-cell:hover {
+  background: none;
+  border-top-color: rgba(255, 107, 53, 0.55);
+}
+
+.about-page .about-stat-num {
+  font-size: clamp(2.3rem, 4.6vw, 3.5rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: #fff;
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  -webkit-text-fill-color: #fff;
+  margin-bottom: 0.7rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.about-page .about-stat-label {
+  font-size: 0.875rem;
+  line-height: 1.45;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #9a9aa3;
+}
+
+/* Two up on a phone, which keeps every number at a size that still
+   carries rather than four hairlines of nothing. */
+@media (max-width: 900px) {
+  .about-page .about-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.9rem 1.5rem;
+  }
+  .about-page .about-stat-num { font-size: 2.05rem; }
+  .about-page .about-stat-label { font-size: 0.8125rem; }
+}
