@@ -121,6 +121,10 @@ export default function FamilyLawROI() {
     let dir = 1
     let raf: number | null = null
 
+    // The src lives here, not in the JSX. With it in the markup the browser
+    // downloads the file even where the CSS sets display:none, so every
+    // phone paid for a video it was never shown.
+    v.src = '/family-law-bg.mp4'
     v.playbackRate = 0.55
 
     const onEnd = () => {
@@ -154,11 +158,9 @@ export default function FamilyLawROI() {
         <video
           ref={videoRef}
           className="flr-video"
-          src="/family-law-bg.mp4"
-          autoPlay
           muted
           playsInline
-          preload="auto"
+          preload="none"
         />
         <div className="flr-video-scrim" />
       </div>

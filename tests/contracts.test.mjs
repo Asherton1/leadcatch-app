@@ -1069,3 +1069,55 @@ test('no oversized asset ships in public/', () => {
   assert.deepEqual(offenders, [],
     'these ship in every deployment at a size no page can use:\n  ' + offenders.join('\n  '))
 })
+
+/**
+ * /family-law-roi hides its background video under 820px, with a comment
+ * saying it was too heavy for mobile data and battery. It was not hidden
+ * in any sense a phone cares about: the src sat in the markup with
+ * preload="auto", so every phone downloaded the whole file and then
+ * rendered display:none over it. Measured on a 375px viewport, the page
+ * pulled the video down in full.
+ *
+ * A video the CSS hides at a breakpoint has to get its source from
+ * JavaScript, behind the same condition, or the saving is imaginary.
+ */
+test('no video the CSS hides on mobile ships its source in the markup', () => {
+  const hiddenOnMobile = new Set()
+  for (const f of sources(['.css'])) {
+    const mq = /@media[^{]*max-width[^{]*\{/g
+    let m
+    while ((m = mq.exec(f.text))) {
+      // walk to the matching close brace of the media block
+      let depth = 1, i = mq.lastIndex
+      while (i < f.text.length && depth > 0) {
+        if (f.text[i] === '{') depth++
+        else if (f.text[i] === '}') depth--
+        i++
+      }
+      const block = f.text.slice(mq.lastIndex, i)
+      const rule = /([^{}]+)\{([^{}]*)\}/g
+      let r
+      while ((r = rule.exec(block))) {
+        if (!/display\s*:\s*none/i.test(r[2])) continue
+        for (const cls of r[1].matchAll(/\.([A-Za-z0-9_-]+)/g)) hiddenOnMobile.add(cls[1])
+      }
+    }
+  }
+
+  const offenders = []
+  for (const f of sources(['.tsx', '.jsx'])) {
+    for (const tag of f.text.matchAll(/<video\b[\s\S]*?(?:\/>|<\/video>)/g)) {
+      const el = tag[0]
+      const cls = /className\s*=\s*["']([^"']+)["']/.exec(el)
+      if (!cls) continue
+      if (!cls[1].split(/\s+/).some(c => hiddenOnMobile.has(c))) continue
+      if (!/\bsrc\s*=/.test(el) && !/<source\b/.test(el)) continue
+      const line = f.text.slice(0, tag.index).split('\n').length
+      offenders.push(`${f.path}:${line}  .${cls[1]}`)
+    }
+  }
+
+  assert.deepEqual(offenders, [],
+    'these download in full on phones that never see them. Set the src from\n' +
+    'an effect behind the same breakpoint check instead:\n  ' + offenders.join('\n  '))
+})
