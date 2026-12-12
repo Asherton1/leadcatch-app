@@ -12,6 +12,7 @@ import BreakpointPanel from '../components/BreakpointPanel'
 import InterceptPanel from '@/app/components/InterceptPanel'
 import MeasurementIntegrity from '../components/MeasurementIntegrity'
 import Logo from '../components/Logo'
+import ThemeToggle from '../components/ThemeToggle'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -1001,9 +1002,10 @@ function ClientSelector({
         )}
       </div>
 
-      {selected && (
-        <ApiKeyField value={selected.api_key} />
-      )}
+      <div className="client-bar-right">
+        {selected && <ApiKeyField value={selected.api_key} />}
+        <ThemeToggle />
+      </div>
     </div>
   )
 }
@@ -1052,6 +1054,13 @@ export default function Dashboard() {
   const [liveVisitors, setLiveVisitors] = useState<number>(0)
   const pausePollUntil = useRef<number>(0)
   const [momPeriod, setMomPeriod] = useState<Period>('30d')
+
+  // dashboard.css only exists on this route, so the theme tokens and the
+  // light-mode overrides cannot leak onto the marketing pages.
+  useEffect(() => {
+    document.body.dataset.dbShell = 'on'
+    return () => { delete document.body.dataset.dbShell }
+  }, [])
   const [liveDrawerOpen, setLiveDrawerOpen] = useState(false)
   const [hoursDrawerOpen, setHoursDrawerOpen] = useState(false)
   const [returningDrawerOpen, setReturningDrawerOpen] = useState(false)

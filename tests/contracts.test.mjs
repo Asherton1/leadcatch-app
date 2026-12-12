@@ -1161,3 +1161,40 @@ test('the dashboard computes its date window and its recovered value in one plac
     'route these through windowFor() and recoveredValue() so the page cannot\n' +
     'contradict itself again:\n  ' + offenders.join('\n  '))
 })
+
+/**
+ * dashboard.css carried 257 literal hex values and 311 literal rgba values.
+ * That is why the dashboard had no light mode: there was no single place to
+ * change a colour, so a second theme meant editing 568 of them.
+ *
+ * Every colour now resolves through a --db-* token defined once per theme.
+ * A literal that creeps back in is a colour that will look correct in
+ * whichever theme its author had open and wrong in the other one.
+ *
+ * rgba(0, 0, 0, …) is the one exception and is allowed anywhere: scrims and
+ * drop shadows are cast by the same black in both themes.
+ */
+test('the dashboard stylesheet holds no colour outside its token block', () => {
+  const css = read('app/dashboard/dashboard.css')
+  // The token block is the definitions themselves, which are necessarily literal.
+  const end = css.indexOf('\n}', css.lastIndexOf(':root[data-theme="light"] {'))
+  assert.ok(end > 0, 'the light token block should be findable')
+  const body = css.slice(end)
+  const offenders = []
+
+  const before = css.slice(0, end).split('\n').length - 1
+  body.split('\n').forEach((t, i) => {
+    const n = before + i + 1
+    for (const m of t.matchAll(/#[0-9a-fA-F]{3,8}\b/g)) {
+      offenders.push(`app/dashboard/dashboard.css:${n}  ${m[0]}`)
+    }
+    for (const m of t.matchAll(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/g)) {
+      if (m[1] === '0' && m[2] === '0' && m[3] === '0') continue
+      offenders.push(`app/dashboard/dashboard.css:${n}  ${m[0]})`)
+    }
+  })
+
+  assert.deepEqual(offenders, [],
+    'these will be wrong in one of the two themes. Route them through a\n' +
+    '--db-* token:\n  ' + offenders.join('\n  '))
+})
