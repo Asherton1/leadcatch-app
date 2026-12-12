@@ -43,7 +43,10 @@ export default function Logo({ size = 'md', className = '' }: LogoProps) {
         />
       </svg>
       <span style={{ fontSize: s.text, letterSpacing: '-0.015em' }}>
-        <span style={{ color: '#fff' }}>Re</span>
+        {/* Inline, so no stylesheet could reach it: on the light dashboard
+            the wordmark rendered as "Capture" with the Re invisible. The
+            fallback keeps every other page exactly as it was. */}
+        <span style={{ color: 'var(--logo-ink, #fff)' }}>Re</span>
         <span style={{ color: '#ff6b35' }}>Capture</span>
       </span>
     </span>
