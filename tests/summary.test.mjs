@@ -105,9 +105,28 @@ test('a quiet week gets something worth reading instead of an invented metric', 
   assert.ok(r.text.slice(1).every(l => /^filler-/.test(l.id)), JSON.stringify(r.text))
 })
 
-test('nothing light while the snippet is down', () => {
+test('nothing light when a working snippet breaks', () => {
   const r = run({ ...base, capturing: false, captured: 4, pipeline: 4700, emailed: 2, daysSinceLastCapture: 15 })
-  assert.ok(!r.text.some(l => /^filler-/.test(l.id)), 'no filler during a fault')
+  assert.ok(!r.text.some(l => /^filler-/.test(l.id)), 'no filler during a regression')
+})
+
+/**
+ * A new account and a broken one are two different silences. Muting the tips
+ * on both left a brand new customer staring at two sentences, which is the
+ * opposite of what the tips are for.
+ */
+test('a new account gets tips, and still no jokes', () => {
+  const r = run({ ...base, capturing: false, captured: 0 })
+  assert.equal(r.text.length, 5)
+  const filler = r.text.filter(l => /^filler-/.test(l.id))
+  assert.ok(filler.length === 3, `expected 3 filler lines, got ${filler.length}`)
+  assert.ok(!filler.some(l => /^filler-aside/.test(l.id)),
+    'nothing jokey while the snippet is not answering')
+})
+
+test('a healthy quiet week is allowed the lighter ones', () => {
+  const r = run({ ...base, captured: 0, prevCaptured: 3 })
+  assert.ok(r.text.some(l => /^filler-aside/.test(l.id)))
 })
 
 test('nothing light while somebody is sitting uncalled', () => {

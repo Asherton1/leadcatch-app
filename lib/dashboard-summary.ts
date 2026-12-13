@@ -354,26 +354,51 @@ const FILLERS: Filler[] = [
   { kind: 'aside', label: 'Meanwhile', text: 'Slow days are when the follow-ups you have been putting off actually get made.' },
 ]
 
-/** Stable through a day, different the next, and never the same twice in one read. */
+/**
+ * Stable through a day, different the next, never the same twice in one read.
+ *
+ * Two different silences, and the first version of this treated them as one.
+ *
+ * An account with somebody sitting uncalled, or a snippet that broke after
+ * it had been working, is in trouble. Nothing light belongs on that panel.
+ *
+ * An account with nothing installed and nothing captured is not in trouble,
+ * it is new, and a tip is the most useful thing the panel can hold. Muting
+ * it there left a brand new customer staring at two sentences, which is the
+ * opposite of what this was for.
+ *
+ * So the jokes go quiet whenever anything is off. The tips and the context
+ * only go quiet when there is something at stake.
+ */
 function pickFillers(d: SummaryInput, howMany: number): Line[] {
   if (howMany <= 0) return []
-  // Nothing light while something is wrong.
-  //
+
   // captureKnown matters as much as capturing. The install check is its own
   // fetch and lands a second or two after the page. Treating "not answered
   // yet" as healthy meant a read opened with five slides and then collapsed
   // to two the moment the check came back saying the snippet was down.
-  if (!d.captureKnown || !d.capturing || d.hotUncontacted > 0) return []
+  if (!d.captureKnown) return []
+
+  // People waiting with money on them. Nothing else belongs here.
+  if (d.hotUncontacted > 0) return []
+
+  // A fault on an account that had been working is a bad moment to be funny.
+  const regression = !d.capturing && d.captured > 0
+  if (regression) return []
+
+  const allowAsides = d.capturing
+  const pool = FILLERS.filter(f => allowAsides || f.kind !== 'aside')
+  if (pool.length === 0) return []
 
   const day = Math.floor(Date.now() / 86400000)
   const out: Line[] = []
   const used = new Set<number>()
   for (let i = 0; i < howMany; i++) {
-    let n = (day * 7 + i * 5) % FILLERS.length
-    while (used.has(n)) n = (n + 1) % FILLERS.length
+    let n = (day * 7 + i * 5) % pool.length
+    while (used.has(n)) n = (n + 1) % pool.length
     used.add(n)
-    const f = FILLERS[n]
-    out.push({ id: 'filler-' + n, kind: f.kind, label: f.label, runs: [{ t: f.text }] })
+    const f = pool[n]
+    out.push({ id: 'filler-' + f.kind + '-' + n, kind: f.kind, label: f.label, runs: [{ t: f.text }] })
   }
   return out
 }
