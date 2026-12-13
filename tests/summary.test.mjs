@@ -27,7 +27,7 @@ const base = {
   periodLabel: 'Last 30 days', comparable: true,
   captured: 0, prevCaptured: 0, pipeline: 0, emailed: 0, converted: 0, recovered: 0,
   liveNow: 0, hotUncontacted: 0, hotValue: 0, daysSinceLastCapture: null,
-  capturing: true, botsHidden: 0, returning: 0,
+  capturing: true, captureKnown: true, botsHidden: 0, returning: 0,
   completionPct: 0, avgSeconds: 0, peakHour: null, peakCount: 0,
   afterHoursPct: 0, mobilePct: 0, topChannel: null, topChannelPct: 0,
   worstField: null, worstFieldPct: 0,
@@ -150,4 +150,19 @@ test('a busy account fills five to seven slides from its own behaviour', () => {
 test('the effort slide reads minutes and seconds, not raw seconds', () => {
   const r = run({ ...base, captured: 5, pipeline: 6000, emailed: 5, completionPct: 46, avgSeconds: 403 })
   assert.match(r.text.map(l => l.s).join(' '), /They spent 6m 43s on the form and filled in 46% of it/)
+})
+
+/**
+ * The install check is its own fetch and lands a second or two after the
+ * page. Before it answers, nothing light is offered at all, because the
+ * alternative is a read that opens with five slides and collapses to two
+ * the moment the check comes back saying the snippet is down.
+ */
+test('no filler is offered until the install check has answered', () => {
+  const before = run({ ...base, periodLabel: 'Last 7 days', captured: 0, captureKnown: false })
+  assert.ok(!before.text.some(l => /^filler-/.test(l.id)),
+    'an unanswered check is not the same as a healthy one')
+
+  const after = run({ ...base, periodLabel: 'Last 7 days', captured: 0, captureKnown: true })
+  assert.ok(after.text.some(l => /^filler-/.test(l.id)))
 })

@@ -25,7 +25,7 @@ function renderRuns(runs: Run[]) {
  * once, stacked, which is also what a screen reader gets in both cases.
  */
 export default function DashboardRead({
-  lines, foot, periodLabel, range, resetKey,
+  lines, foot, periodLabel, range, resetKey, settled,
 }: {
   lines: Line[]
   foot: Run[] | null
@@ -33,9 +33,38 @@ export default function DashboardRead({
   range: string
   /** Changes only when the account or the window changes. */
   resetKey: string
+  /** False until every input has arrived. Nothing rotates before then. */
+  settled: boolean
 }) {
   const [i, setI] = useState(0)
   const [paused, setPaused] = useState(false)
+
+  /**
+   * The set the panel is actually rotating over.
+   *
+   * Once it starts, the shape is held for the life of this account and
+   * window. The silent poll refreshes the leads every few seconds, and a
+   * single new lead can cross a threshold and add or drop a slide. Watching
+   * the dots change count underneath you while you are reading is the bug
+   * this exists to prevent.
+   *
+   * Fresh numbers for the same set of slides are adopted immediately, so the
+   * figures stay live. Only a change of shape waits.
+   */
+  const [held, setHeld] = useState<Line[] | null>(null)
+  const shapeOf = (ls: Line[]) => ls.map(l => l.id).join('|')
+
+  useEffect(() => { setHeld(null) }, [resetKey])
+
+  useEffect(() => {
+    if (!settled) return
+    setHeld(prev => {
+      if (!prev) return lines
+      return shapeOf(prev) === shapeOf(lines) ? lines : prev
+    })
+  }, [settled, lines])
+
+  const view = held ?? lines
   const stage = useRef<HTMLDivElement | null>(null)
   const [floor, setFloor] = useState<number>(0)
 
@@ -50,12 +79,12 @@ export default function DashboardRead({
 
   // If the set shrinks, do not sit on an index that no longer exists.
   useEffect(() => {
-    setI(n => (n < lines.length ? n : 0))
-  }, [lines.length])
+    setI(n => (n < view.length ? n : 0))
+  }, [view.length])
 
   // The lines are different lengths. Measure the tallest and hold the card at
   // that height so it cannot jump as they cycle.
-  const shape = lines.map(l => l.id).join('|')
+  const shape = shapeOf(view)
   useEffect(() => {
     const el = stage.current
     if (!el) return
@@ -73,14 +102,14 @@ export default function DashboardRead({
   }, [shape])
 
   useEffect(() => {
-    if (paused || lines.length < 2) return
+    if (!settled || paused || view.length < 2) return
     if (typeof window !== 'undefined' &&
         window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const t = setTimeout(() => setI(n => (n + 1) % lines.length), DWELL_MS)
+    const t = setTimeout(() => setI(n => (n + 1) % view.length), DWELL_MS)
     return () => clearTimeout(t)
-  }, [i, paused, lines.length])
+  }, [i, paused, view.length, settled])
 
-  if (lines.length === 0) return null
+  if (view.length === 0) return null
 
   return (
     <section
@@ -98,7 +127,7 @@ export default function DashboardRead({
       </div>
 
       <div className="read-stage" ref={stage} style={floor ? { minHeight: floor } : undefined}>
-        {lines.map((line, n) => (
+        {view.map((line, n) => (
           <p
             key={line.id}
             className={'read-line' + (n === i ? ' is-on' : '') + (line.kind ? ' read-aside read-' + line.kind : '')}
@@ -110,15 +139,15 @@ export default function DashboardRead({
         ))}
       </div>
 
-      {lines.length > 1 && (
+      {settled && view.length > 1 && (
         <div className="read-dots" role="tablist" aria-label="Summary lines">
-          {lines.map((line, n) => (
+          {view.map((line, n) => (
             <button
               key={line.id}
               type="button"
               role="tab"
               aria-selected={n === i}
-              aria-label={`Line ${n + 1} of ${lines.length}`}
+              aria-label={`Line ${n + 1} of ${view.length}`}
               className={'read-dot' + (n === i ? ' is-on' : '')}
               onClick={() => setI(n)}
             >

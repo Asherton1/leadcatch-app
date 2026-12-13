@@ -28,6 +28,7 @@ export interface SummaryInput {
   hotValue: number
   daysSinceLastCapture: number | null
   capturing: boolean           // the snippet is answering
+  captureKnown: boolean        // ...and we have actually heard back about it
   botsHidden: number
   returning: number            // people who came back and started again
 
@@ -357,7 +358,12 @@ const FILLERS: Filler[] = [
 function pickFillers(d: SummaryInput, howMany: number): Line[] {
   if (howMany <= 0) return []
   // Nothing light while something is wrong.
-  if (!d.capturing || d.hotUncontacted > 0) return []
+  //
+  // captureKnown matters as much as capturing. The install check is its own
+  // fetch and lands a second or two after the page. Treating "not answered
+  // yet" as healthy meant a read opened with five slides and then collapsed
+  // to two the moment the check came back saying the snippet was down.
+  if (!d.captureKnown || !d.capturing || d.hotUncontacted > 0) return []
 
   const day = Math.floor(Date.now() / 86400000)
   const out: Line[] = []

@@ -1055,6 +1055,18 @@ export default function Dashboard() {
   const [selectedClient, setSelectedClient]     = useState<Client | null>(null)
   const [liveVisitors, setLiveVisitors] = useState<number>(0)
   const [capture, setCapture] = useState<CaptureHealth | null>(null)
+  /**
+   * The read must not start rotating over a set of slides that is still
+   * changing shape underneath it. The install check is a separate fetch, so
+   * the panel waits for it, and gives up waiting after three seconds in case
+   * that check never answers at all.
+   */
+  const [readSettled, setReadSettled] = useState(false)
+  useEffect(() => { if (capture) setReadSettled(true) }, [capture])
+  useEffect(() => {
+    const t = setTimeout(() => setReadSettled(true), 3000)
+    return () => clearTimeout(t)
+  }, [])
   const pausePollUntil = useRef<number>(0)
   const [momPeriod, setMomPeriod] = useState<Period>('7d')
 
@@ -1944,6 +1956,7 @@ export default function Dashboard() {
       hotValue: needsAttention.value,
       daysSinceLastCapture: capture?.daysSinceLastCapture ?? null,
       capturing: capture?.capturing ?? true,
+      captureKnown: capture !== null,
       botsHidden: showBots ? 0 : botCount,
       returning: returningDetail.length,
 
@@ -2093,6 +2106,7 @@ export default function Dashboard() {
         periodLabel={monthCompare.periodLabel}
         range={monthCompare.currentRange}
         resetKey={(selectedClient?.id ?? 'none') + '|' + momPeriod}
+        settled={readSettled}
       />
 
       {needsAttention.count > 0 && (
