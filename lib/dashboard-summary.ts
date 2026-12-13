@@ -30,6 +30,18 @@ export interface SummaryInput {
   capturing: boolean           // the snippet is answering
   botsHidden: number
   returning: number            // people who came back and started again
+
+  // how they behaved, for the slides past the headline
+  completionPct: number        // share of the fields they reached
+  avgSeconds: number           // time on the form before leaving
+  peakHour: string | null      // "12 PM"
+  peakCount: number
+  afterHoursPct: number
+  mobilePct: number
+  topChannel: string | null    // "Paid search", "Direct"
+  topChannelPct: number
+  worstField: string | null    // where most of them stop
+  worstFieldPct: number
 }
 
 export type Tone = 'plain' | 'money' | 'alarm'
@@ -43,10 +55,20 @@ const money = (n: number) =>
 
 const plural = (n: number, one: string, many: string) => (n === 1 ? one : many)
 
+const minutes = (s: number) => {
+  const m = Math.floor(s / 60)
+  const r = Math.round(s % 60)
+  if (m === 0) return `${r} seconds`
+  if (r === 0) return `${m} ${plural(m, 'minute', 'minutes')}`
+  return `${m}m ${r}s`
+}
+
 /** Candidate sentences, most important first within each slot. */
+type Slot = 'what' | 'worth' | 'state' | 'effort' | 'timing' | 'device' | 'source'
+
 interface Candidate {
   id: string
-  slot: 'what' | 'worth' | 'state'
+  slot: Slot
   when: (d: SummaryInput) => boolean
   rank: (d: SummaryInput) => number
   runs: (d: SummaryInput) => Run[]
@@ -192,6 +214,94 @@ const CANDIDATES: Candidate[] = [
     rank: () => 60,
     runs: () => [{ t: 'Add the snippet to your site and the first inquiries appear here within a day.' }],
   },
+
+  // ── how hard they tried ────────────────────────────────────────────────
+  {
+    id: 'worst-field',
+    slot: 'effort',
+    when: d => !!d.worstField && d.worstFieldPct >= 30 && d.captured > 2,
+    rank: () => 90,
+    runs: d => [
+      { t: 'Most of them stop at ' },
+      { t: d.worstField as string, em: true },
+      { t: '. ' },
+      { t: `${d.worstFieldPct}%`, em: true },
+      { t: ' of the people who reach it go no further.' },
+    ],
+  },
+  {
+    id: 'effort',
+    slot: 'effort',
+    when: d => d.captured > 0 && d.avgSeconds >= 20,
+    rank: () => 70,
+    runs: d => [
+      { t: 'They spent ' },
+      { t: minutes(d.avgSeconds), em: true },
+      { t: ' on the form and filled in ' },
+      { t: `${d.completionPct}%`, em: true },
+      { t: ' of it before leaving.' },
+    ],
+  },
+
+  // ── when it happens ────────────────────────────────────────────────────
+  {
+    id: 'after-hours',
+    slot: 'timing',
+    when: d => d.afterHoursPct >= 25 && d.captured > 2,
+    rank: () => 85,
+    runs: d => [
+      { t: `${d.afterHoursPct}%`, em: true },
+      { t: ' of them arrived before 8am or after 6pm, when nobody is at the desk.' },
+    ],
+  },
+  {
+    id: 'peak-hour',
+    slot: 'timing',
+    when: d => !!d.peakHour && d.peakCount > 1,
+    rank: () => 60,
+    runs: d => [
+      { t: 'Most inquiries start around ' },
+      { t: d.peakHour as string, em: true },
+      { t: '.' },
+    ],
+  },
+
+  // ── what they were holding ─────────────────────────────────────────────
+  {
+    id: 'mobile-heavy',
+    slot: 'device',
+    when: d => d.mobilePct >= 55 && d.captured > 2,
+    rank: () => 80,
+    runs: d => [
+      { t: `${d.mobilePct}%`, em: true },
+      { t: ' of them were on a phone, one-handed, somewhere else.' },
+    ],
+  },
+  {
+    id: 'desktop-heavy',
+    slot: 'device',
+    when: d => d.mobilePct > 0 && d.mobilePct <= 30 && d.captured > 2,
+    rank: () => 60,
+    runs: d => [
+      { t: 'Nearly all of them were at a desk, which is unusual. ' },
+      { t: `${d.mobilePct}%`, em: true },
+      { t: ' came from a phone.' },
+    ],
+  },
+
+  // ── where they came from ───────────────────────────────────────────────
+  {
+    id: 'channel',
+    slot: 'source',
+    when: d => !!d.topChannel && d.captured > 2 && d.topChannelPct >= 40,
+    rank: () => 70,
+    runs: d => [
+      { t: `${d.topChannelPct}%`, em: true },
+      { t: ' of them came from ' },
+      { t: (d.topChannel as string).toLowerCase(), em: true },
+      { t: ', and none of it showed up in your ad reporting.' },
+    ],
+  },
 ]
 
 /* ─────────────────────────────────────────────────────────────────────────
@@ -263,20 +373,25 @@ function pickFillers(d: SummaryInput, howMany: number): Line[] {
 }
 
 /**
- * Three lines at most: what happened, what it is worth, where it stands.
- * A slot with nothing true to say is left out rather than filled, so the
- * read is always shorter than the facts rather than longer.
+ * Seven slots: what happened, what it is worth, where it stands, how hard
+ * they tried, when it happened, what they were holding, and where they came
+ * from. A slot with nothing true to say is left out rather than filled.
+ *
+ * An account with real traffic fills most of them. A quiet one is topped up
+ * to MIN_SLIDES with something worth reading rather than an invented metric.
  */
+const MIN_SLIDES = 5
 export function summarise(d: SummaryInput): Line[] {
   const out: Line[] = []
-  for (const slot of ['what', 'worth', 'state'] as const) {
+  for (const slot of ['what', 'worth', 'state', 'effort', 'timing', 'device', 'source'] as const) {
     const best = CANDIDATES
       .filter(c => c.slot === slot && c.when(d))
       .sort((a, b) => b.rank(d) - a.rank(d))[0]
     if (best) out.push({ id: best.id, runs: best.runs(d) })
   }
-  // Only ever fills a slot that had nothing true to put in it.
-  return out.concat(pickFillers(d, 3 - out.length))
+  // Filler only ever tops up to the floor; it never displaces a fact and it
+  // never pads a read that already has plenty to say.
+  return out.concat(pickFillers(d, MIN_SLIDES - out.length))
 }
 
 /** The quieter line underneath, for context that is not headline material. */

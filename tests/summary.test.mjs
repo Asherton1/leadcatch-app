@@ -28,6 +28,9 @@ const base = {
   captured: 0, prevCaptured: 0, pipeline: 0, emailed: 0, converted: 0, recovered: 0,
   liveNow: 0, hotUncontacted: 0, hotValue: 0, daysSinceLastCapture: null,
   capturing: true, botsHidden: 0, returning: 0,
+  completionPct: 0, avgSeconds: 0, peakHour: null, peakCount: 0,
+  afterHoursPct: 0, mobilePct: 0, topChannel: null, topChannelPct: 0,
+  worstField: null, worstFieldPct: 0,
 }
 
 test('a brand new account is told what to do, not shown four zeroes', () => {
@@ -78,14 +81,14 @@ test('All time does not claim a comparison it does not have', () => {
   assert.match(r.footnote, /no earlier period to compare/)
 })
 
-test('never more than three lines, and never an empty one', () => {
+test('never more than seven slides, and never an empty one', () => {
   for (const d of [
     { ...base },
     { ...base, capturing: false },
     { ...base, captured: 46, pipeline: 53600, emailed: 2, converted: 1, recovered: 5000, liveNow: 2, botsHidden: 42, returning: 3 },
   ]) {
     const r = run(d)
-    assert.ok(r.text.length <= 3, 'at most three lines')
+    assert.ok(r.text.length <= 7, 'at most seven slides')
     for (const l of r.text) assert.ok(l.s.trim().length > 0, 'no empty line')
   }
 })
@@ -97,7 +100,7 @@ test('never more than three lines, and never an empty one', () => {
  */
 test('a quiet week gets something worth reading instead of an invented metric', () => {
   const r = run({ ...base, periodLabel: 'Last 7 days', captured: 0 })
-  assert.equal(r.text.length, 3)
+  assert.equal(r.text.length, 5)
   assert.equal(r.text[0].s, 'Nobody abandoned a form in the last 7 days.')
   assert.ok(r.text.slice(1).every(l => /^filler-/.test(l.id)), JSON.stringify(r.text))
 })
@@ -113,13 +116,38 @@ test('nothing light while somebody is sitting uncalled', () => {
 })
 
 test('filler never displaces a fact', () => {
-  const r = run({ ...base, captured: 9, prevCaptured: 4, pipeline: 11000, emailed: 9, converted: 2, recovered: 8000 })
-  assert.equal(r.text.length, 3)
-  assert.ok(!r.text.some(l => /^filler-/.test(l.id)), 'three real sentences leave no room')
+  const r = run({
+    ...base, captured: 24, prevCaptured: 14, pipeline: 41000, emailed: 24, converted: 3, recovered: 9000,
+    completionPct: 52, avgSeconds: 390, peakHour: '12 PM', peakCount: 6,
+    afterHoursPct: 38, mobilePct: 71, topChannel: 'Paid search', topChannelPct: 62,
+    worstField: 'Phone', worstFieldPct: 61,
+  })
+  assert.ok(r.text.length >= 5, 'a busy account fills the slides on its own')
+  assert.ok(!r.text.some(l => /^filler-/.test(l.id)), 'real sentences leave no room')
 })
 
 test('filler lines are never repeated within one read', () => {
   const r = run({ ...base, captured: 0 })
   const ids = r.text.filter(l => /^filler-/.test(l.id)).map(l => l.id)
   assert.equal(new Set(ids).size, ids.length)
+})
+
+test('a busy account fills five to seven slides from its own behaviour', () => {
+  const r = run({
+    ...base, captured: 31, prevCaptured: 18, pipeline: 88000, emailed: 31, converted: 4, recovered: 21000,
+    completionPct: 48, avgSeconds: 403, peakHour: '12 PM', peakCount: 9,
+    afterHoursPct: 41, mobilePct: 68, topChannel: 'Paid search', topChannelPct: 57,
+    worstField: 'Phone', worstFieldPct: 64, liveNow: 2,
+  })
+  assert.ok(r.text.length >= 5 && r.text.length <= 7, `got ${r.text.length}`)
+  const all = r.text.map(l => l.s).join(' ')
+  assert.match(all, /stop at Phone/)
+  assert.match(all, /before 8am or after 6pm/)
+  assert.match(all, /on a phone, one-handed/)
+  assert.match(all, /came from paid search/)
+})
+
+test('the effort slide reads minutes and seconds, not raw seconds', () => {
+  const r = run({ ...base, captured: 5, pipeline: 6000, emailed: 5, completionPct: 46, avgSeconds: 403 })
+  assert.match(r.text.map(l => l.s).join(' '), /They spent 6m 43s on the form and filled in 46% of it/)
 })

@@ -25,25 +25,37 @@ function renderRuns(runs: Run[]) {
  * once, stacked, which is also what a screen reader gets in both cases.
  */
 export default function DashboardRead({
-  lines, foot, periodLabel, range,
+  lines, foot, periodLabel, range, resetKey,
 }: {
   lines: Line[]
   foot: Run[] | null
   periodLabel: string
   range: string
+  /** Changes only when the account or the window changes. */
+  resetKey: string
 }) {
   const [i, setI] = useState(0)
   const [paused, setPaused] = useState(false)
   const stage = useRef<HTMLDivElement | null>(null)
   const [floor, setFloor] = useState<number>(0)
 
-  // Reset to the first line whenever the account or the window changes, so a
-  // switch of client never lands you mid-rotation on the previous one.
-  const key = lines.map(l => l.id).join('|')
-  useEffect(() => { setI(0) }, [key])
+  // Reset only when the account or the window changes.
+  //
+  // This used to key off the line ids, which looked equivalent and was not.
+  // The capture health arrives from its own fetch a second or two after the
+  // page does, and the silent poll refreshes the leads underneath. Either one
+  // can change which sentences qualify, so the rotation kept snapping back to
+  // the first slide just as it was about to show you the third.
+  useEffect(() => { setI(0) }, [resetKey])
 
-  // The lines are different lengths. Measure the tallest once and hold the
-  // card at that height so it cannot jump as they cycle.
+  // If the set shrinks, do not sit on an index that no longer exists.
+  useEffect(() => {
+    setI(n => (n < lines.length ? n : 0))
+  }, [lines.length])
+
+  // The lines are different lengths. Measure the tallest and hold the card at
+  // that height so it cannot jump as they cycle.
+  const shape = lines.map(l => l.id).join('|')
   useEffect(() => {
     const el = stage.current
     if (!el) return
@@ -58,7 +70,7 @@ export default function DashboardRead({
     const ro = new ResizeObserver(measure)
     ro.observe(el)
     return () => ro.disconnect()
-  }, [key])
+  }, [shape])
 
   useEffect(() => {
     if (paused || lines.length < 2) return
@@ -66,7 +78,7 @@ export default function DashboardRead({
         window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const t = setTimeout(() => setI(n => (n + 1) % lines.length), DWELL_MS)
     return () => clearTimeout(t)
-  }, [i, paused, lines.length, key])
+  }, [i, paused, lines.length])
 
   if (lines.length === 0) return null
 

@@ -1056,7 +1056,7 @@ export default function Dashboard() {
   const [liveVisitors, setLiveVisitors] = useState<number>(0)
   const [capture, setCapture] = useState<CaptureHealth | null>(null)
   const pausePollUntil = useRef<number>(0)
-  const [momPeriod, setMomPeriod] = useState<Period>('30d')
+  const [momPeriod, setMomPeriod] = useState<Period>('7d')
 
   // dashboard.css only exists on this route, so the theme tokens and the
   // light-mode overrides cannot leak onto the marketing pages.
@@ -1894,32 +1894,6 @@ export default function Dashboard() {
   }, [leads])
 
   // ── Device + after-hours crossover ───────────────────────────────────────
-  /**
-   * The opening read. Every figure in it comes from the same memos that feed
-   * the rest of the page, so the sentences cannot disagree with the numbers
-   * underneath them.
-   */
-  const readLines = useMemo(() => {
-    const input: SummaryInput = {
-      periodLabel: monthCompare.periodLabel,
-      comparable: monthCompare.comparable,
-      captured: monthCompare.current.count,
-      prevCaptured: monthCompare.previous.count,
-      pipeline: monthCompare.current.value,
-      emailed: monthCompare.current.emailed,
-      converted: monthCompare.current.recovered,
-      recovered: periodRecovered.value,
-      liveNow: liveVisitors,
-      hotUncontacted: needsAttention.count,
-      hotValue: needsAttention.value,
-      daysSinceLastCapture: capture?.daysSinceLastCapture ?? null,
-      capturing: capture?.capturing ?? true,
-      botsHidden: showBots ? 0 : botCount,
-      returning: returningDetail.length,
-    }
-    return { lines: summarise(input), foot: footnote(input) }
-  }, [monthCompare, periodRecovered, liveVisitors, needsAttention, capture, showBots, botCount, returningDetail])
-
   const deviceBreak = useMemo(() => {
     const rows = filteredLeads
     if (rows.length === 0) return { total: 0, mobile: 0, desktop: 0, tablet: 0, mobilePct: 0, mobileAfterHours: 0, mobileAfterHoursPct: 0, avgMobileFields: 0, avgDesktopFields: 0 }
@@ -1949,6 +1923,47 @@ export default function Dashboard() {
       avgDesktopFields: avg(desktopRows),
     }
   }, [filteredLeads])
+
+  /**
+   * The opening read. Every figure in it comes from the same memos that feed
+   * the rest of the page, so the sentences cannot disagree with the numbers
+   * underneath them.
+   */
+  const readLines = useMemo(() => {
+    const input: SummaryInput = {
+      periodLabel: monthCompare.periodLabel,
+      comparable: monthCompare.comparable,
+      captured: monthCompare.current.count,
+      prevCaptured: monthCompare.previous.count,
+      pipeline: monthCompare.current.value,
+      emailed: monthCompare.current.emailed,
+      converted: monthCompare.current.recovered,
+      recovered: periodRecovered.value,
+      liveNow: liveVisitors,
+      hotUncontacted: needsAttention.count,
+      hotValue: needsAttention.value,
+      daysSinceLastCapture: capture?.daysSinceLastCapture ?? null,
+      capturing: capture?.capturing ?? true,
+      botsHidden: showBots ? 0 : botCount,
+      returning: returningDetail.length,
+
+      completionPct: stats.avg_completion_rate,
+      avgSeconds: stats.avg_time_on_form,
+      peakHour: behavior.peakHour,
+      peakCount: behavior.peakCount,
+      afterHoursPct: behavior.afterHoursPct,
+      mobilePct: deviceBreak.mobilePct,
+      topChannel: attribution.channels[0]?.name ?? null,
+      topChannelPct: attribution.total > 0 && attribution.channels[0]
+        ? Math.round((attribution.channels[0].count / attribution.total) * 100)
+        : 0,
+      worstField: fieldDropoff.fields[0]?.name ?? null,
+      worstFieldPct: fieldDropoff.fields[0]?.pct ?? 0,
+    }
+    return { lines: summarise(input), foot: footnote(input) }
+  }, [monthCompare, periodRecovered, liveVisitors, needsAttention, capture, showBots, botCount,
+      returningDetail, stats, behavior, deviceBreak, attribution, fieldDropoff])
+
 
   // ── Recovery funnel ──────────────────────────────────────────────────────
   const recoveryFunnel = useMemo(() => {
@@ -2077,6 +2092,7 @@ export default function Dashboard() {
         foot={readLines.foot}
         periodLabel={monthCompare.periodLabel}
         range={monthCompare.currentRange}
+        resetKey={(selectedClient?.id ?? 'none') + '|' + momPeriod}
       />
 
       {needsAttention.count > 0 && (
