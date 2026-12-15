@@ -1,7 +1,6 @@
 'use client'
 import { useState, useEffect, useRef, type CSSProperties } from 'react'
 import Link from 'next/link'
-import { useAudit } from '../components/SelfAudit'
 
 const delay = (i: number) => ({ '--i': i }) as CSSProperties
 function useSequence(length: number, ms: number, initial = 0) {
@@ -629,13 +628,128 @@ const topics = [
     'Test in isolation',
   ],
 ]
+const fixes = [
+  [
+    '−5',
+    'Page views counted as leads',
+    'Fire the conversion tag only after the form confirms a submission.',
+  ],
+  [
+    '−4',
+    'Duplicate leads',
+    'Remove the second tag and count each submission once.',
+  ],
+  [
+    'Value',
+    'Every lead had the same weight',
+    'Give inquiries and signed clients separate values so bidding reflects what they’re worth.',
+  ],
+  [
+    '+5',
+    'Missing campaign results',
+    'Connect the campaign to the five outcomes missing from its report.',
+  ],
+  [
+    '+19',
+    'Calls missing from the report',
+    'Attribute calls to the ads that prompted them.',
+  ],
+  [
+    '+21',
+    'Unfinished inquiries',
+    'Record eligible form starts separately so they stay distinct from completed forms.',
+  ],
+]
+function Recap() {
+  const [expanded, toggle] = useState(false)
+  const [ready, activate] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          activate(true)
+          observer.disconnect()
+        }
+      },
+      { threshold: 0.15 },
+    )
+    observer.observe(ref.current!)
+    return () => observer.disconnect()
+  }, [])
+  return (
+    <div
+      className={'sa-verdict rc-ledger' + (ready ? ' rc-ready' : '')}
+      ref={ref}
+    >
+      <div className="rc-balance">
+        <div>
+          <p className="rcm-k">Sample audit · $13,690 in ad spend</p>
+          <h3>What the report missed.</h3>
+          <p>
+            We removed nine false or duplicate conversions and found 45 actions
+            the account missed. The same spend told a different story.
+          </p>
+        </div>
+        <div className="rc-meter">
+          {[
+            'Reported conversions',
+            'After removing errors',
+            'Including missed actions',
+          ].map((s, k) => (
+            <div key={s}>
+              <div>
+                {s}
+                <b>
+                  <Count value={ready ? [18, 9, 54][k] : 0} />
+                </b>
+              </div>
+              <div className="rc-bars" aria-hidden="true">
+                {Array.from({ length: 54 }, (_, j) => (
+                  <i
+                    key={j}
+                    className={j < [18, 9, 54][k] ? 'lit' : ''}
+                    style={delay(j + k * 14)}
+                  />
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <button
+        type="button"
+        className="rc-fix"
+        aria-expanded={expanded}
+        aria-controls="sample-fixes"
+        onClick={() => toggle((v) => !v)}
+      >
+        {expanded ? 'Hide the six fixes' : 'See all six fixes'}
+        <i aria-hidden="true" />
+      </button>
+      <div className="rc-repairs" id="sample-fixes" aria-hidden={!expanded}>
+        <div>
+          <ol>
+            {fixes.map(([n, t, d]) => (
+              <li key={t}>
+                <b>{n}</b>
+                <div>
+                  <strong>{t}</strong>
+                  <p>{d}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export function Audit() {
   const seq = useSequence(10, 8500)
-  const { found } = useAudit()
   const i = seq.index,
-    plan = i >= 6,
-    page = topics[i]
-  const [start, end] = plan ? [6, 10] : [0, 6]
+    plan = i >= 6
   return (
     <section className="rcm rcm-audit">
       <div className="pm2-wrap">
@@ -668,60 +782,92 @@ export function Audit() {
                 </button>
               ))}
             </div>
-            <div className="rcm-index">
-              {topics.slice(start, end).map(([x], k) => (
-                <button
-                  type="button"
-                  key={x}
-                  aria-pressed={i === start + k}
-                  onClick={() => seq.choose(start + k)}
+            <div className="rcm-indices">
+              {[
+                [0, 6],
+                [6, 10],
+              ].map(([start, end], part) => (
+                <div
+                  className="rcm-index"
+                  key={start}
+                  aria-hidden={plan !== !!part}
                 >
-                  <small>{String(start + k + 1).padStart(2, '0')}</small>
-                  {x}
-                  <span>↗</span>
-                </button>
-              ))}
+                  {topics.slice(start, end).map(([x], k) => (
+                    <button
+                      type="button"
+                      key={x}
+                      aria-pressed={i === start + k}
+                      onClick={() => seq.choose(start + k)}
+                    >
+                      <small>{String(start + k + 1).padStart(2, '0')}</small>
+                      {x}
+                      <span>↗</span>
+                    </button>
+                  ))}
+                </div>
+              ))}{' '}
             </div>
           </div>
           <div className="rcm-files">
-            <article key={i} className="rcm-report">
-              <div className="rcm-folio">
-                <span>
-                  <b>+</b> ReCapture
-                </span>
-                <span>
-                  Sample audit &nbsp; / &nbsp; {String(i + 1).padStart(2, '0')}
-                </span>
-              </div>
-              <h3>{page[1]}</h3>
-              <p>{page[2]}</p>
-              <div className="rcm-extract">
-                {[0, 1, 2, 3].map((k) => (
-                  <div key={k} style={delay(k)}>
-                    <span>{page[3 + 2 * k]}</span>
-                    {i === 0 ? (
-                      <i>
-                        <em
-                          style={{ width: [100, 49.53, 45.79, 17.91][k] + '%' }}
-                        />
-                      </i>
-                    ) : (
-                      <i className="rcm-dotline" />
-                    )}
-                    <b>{page[4 + 2 * k]}</b>
+            <div className="rcm-sheets">
+              {topics.map((page, num) => (
+                <article
+                  key={num}
+                  aria-hidden={num !== i}
+                  className="rcm-report"
+                >
+                  <div className="rcm-folio">
+                    <span>
+                      <b>+</b> ReCapture
+                    </span>
+                    <span>
+                      Sample audit &nbsp; / &nbsp;{' '}
+                      {String(num + 1).padStart(2, '0')}
+                    </span>
                   </div>
-                ))}
-              </div>
-            </article>
-            <div className="rcm-pages">
+                  <h3>{page[1]}</h3>
+                  <p>{page[2]}</p>
+                  <div className="rcm-extract">
+                    {[0, 1, 2, 3].map((k) => (
+                      <div key={k} style={delay(k)}>
+                        <span>{page[3 + 2 * k]}</span>
+                        {num === 0 ? (
+                          <i>
+                            <em
+                              style={{
+                                width: [100, 49.53, 45.79, 17.91][k] + '%',
+                              }}
+                            />
+                          </i>
+                        ) : (
+                          <i className="rcm-dotline" />
+                        )}
+                        <b>{page[4 + 2 * k]}</b>
+                      </div>
+                    ))}
+                  </div>
+                </article>
+              ))}
+            </div>
+            <div className="rcm-pages" role="group" aria-label="Audit pages">
               <button
                 type="button"
                 aria-label="Previous audit page"
                 onClick={() => seq.choose((i + 9) % 10)}
               >
-                ←
+                <svg
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.85"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M20 12H4m7 -7 -7 7 7 7" />
+                </svg>
               </button>
-              <div>
+              <div role="img" aria-label={`Page ${i + 1} of ${topics.length}`}>
                 {topics.map(([s], k) => (
                   <i key={s} className={k === i ? 'rcm-lit' : ''} />
                 ))}
@@ -731,26 +877,22 @@ export function Audit() {
                 aria-label="Next audit page"
                 onClick={() => seq.choose((i + 1) % 10)}
               >
-                →
+                <svg
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.85"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M4 12H20m-7 -7 7 7 -7 7" />
+                </svg>
               </button>
             </div>
           </div>
         </div>
-        <details className="sa-verdict rcm-verdict">
-          <summary>
-            <span>Sample account findings</span>
-            <b>{found.length} / 6</b>
-          </summary>
-          {found.length ? (
-            <ol>
-              {found.map((f) => (
-                <li key={f.id}>{f.label}</li>
-              ))}
-            </ol>
-          ) : (
-            <p>See the six findings in the sample above.</p>
-          )}
-        </details>
+        <Recap />
         <div className="rcm-request">
           <p>Want the same review for your business?</p>
           <Link href="/audit" className="pm2-cta-btn">
@@ -930,8 +1072,6 @@ function Surface() {
 .rcm button:hover{color:white;background:#ffffff0c}
 .rcm :is(button,summary):focus-visible{outline:2px solid #ff9358;outline-offset:3px}
 .rcm button[aria-pressed=true]{background:#2c2928;color:white;box-shadow:inset 0 1px 1px #ffffff29,0 3px 9px #0004}
-.rcm-pages button{display:grid;place-items:center;width:44px;height:44px;border:1px solid #ffffff24;border-radius:50%;flex:none;color:white}
-.rcm-pages button:hover{border-color:#ff874b}
 .rcm-lab,.rcm-engine{border-radius:32px;border:1px solid #ffffff20;background:radial-gradient(ellipse at center,#431c0b77,transparent 58%),linear-gradient(120deg,#1b1919,#101012 48%,#151313);box-shadow:inset 0 1px #ffffff0b,0 20px 55px #0005}
 .rcm-rail,.rcm-rail>div,.rcm-softnav,.rcm-tabs,.rcm-networks,.rcm-pages,.rcm-request,.rcm-scenefoot{display:flex;align-items:center;justify-content:center;gap:6px}
 .rcm-rail{padding:26px 4% 0;gap:20px}
@@ -1013,18 +1153,6 @@ function Surface() {
 @keyframes rcm-fill{from{transform:scaleX(0)}}
 .rcm-extract .rcm-dotline{background:none;height:1px;border-bottom:1px dotted #ffffff30}
 .rcm-extract b{font-weight:530;text-align:right;color:#ffab72}
-.rcm-pages{margin-top:23px;gap:13px}
-.rcm-pages>div{display:flex;gap:5px;padding-inline:5px}
-.rcm-pages i{width:6px;height:6px;border-radius:5px;background:#49494d;transition:width .35s}
-.rcm-pages i.rcm-lit{background:#ff8346;width:21px}
-.rcm .rcm-verdict{margin:44px 0 0;background:#121214;border-radius:18px}
-.rcm-verdict summary{display:flex;justify-content:space-between;align-items:center;cursor:pointer;gap:12px;padding:22px 26px;list-style:none}
-.rcm-verdict summary::-webkit-details-marker{display:none}
-.rcm-verdict summary:after{content:'+';font:22px/1 sans-serif}
-.rcm-verdict[open] summary:after{content:'−'}
-.rcm-verdict summary b{margin-left:auto;color:#ff975f;font-size:15px}
-.rcm-verdict ol{display:grid;grid-template-columns:1fr 1fr;gap:12px 36px;color:#ceced4;font-size:15px;padding:0 28px 26px 53px;animation:rcm-appear .45s}
-.rcm-verdict li::marker{color:#ff8b4d}
 .rcm-request{margin-top:35px;gap:28px;flex-wrap:wrap}
 .pmc .rcm-soft{text-align:center;background:radial-gradient(ellipse at 50% 70%,#251309,transparent 65%),#0c0c0d}
 .rcm-soft .pm2-wrap>p:not(.rcm-k){max-width:62ch;margin:22px auto 0}
@@ -1111,12 +1239,6 @@ function Surface() {
 .rcm-extract{margin-top:15px}
 .rcm-extract>div{font-size:13px;height:40px;gap:9px}
 .rcm-extract span{min-width:auto}
-.rcm-pages{gap:8px}
-.rcm-pages i{width:5px}
-.rcm-pages i.rcm-lit{width:13px}
-.rcm .rcm-verdict{margin-top:25px}
-.rcm-verdict summary{padding:16px;font-size:14px}
-.rcm-verdict ol{grid-template-columns:1fr;font-size:14px}
 .rcm-request{text-align:center;gap:14px}
 .rcm-engine,.rcm-lab{border-radius:22px}
 .rcm-engine{padding:24px 14px;margin-top:26px}
@@ -1158,14 +1280,55 @@ function Surface() {
 .rcm-engine .rcm-softnav button[aria-pressed]{padding-inline:7px;font-size:12px}
 }
 @media(max-width:370px){
-.rcm-pages{gap:4px}
-.rcm-pages>div{gap:3px}
 .rcm-softnav{flex-wrap:wrap}
 .rcm .rcm-folio span:last-child{font-size:9px}
 .rcm-rail>div button{font-size:11px}
 .rcm-side p,.rcm-side small{font-size:11px}
 }
-@media(prefers-reduced-motion:reduce){.pmc .rcm *{animation:none!important;transition:none!important}}
+.rcm .rc-ledger{margin-top:clamp(36px,5vw,78px);background:radial-gradient(ellipse at 95% 5%,#ff70200e,transparent 48%),linear-gradient(145deg,#19191c,#0f0f11);border:1px solid #ffffff1c;border-radius:26px;box-shadow:inset 0 1px #ffffff08;--pad:clamp(20px,3.4vw,52px)}
+.rc-balance{display:grid;align-items:center;grid-template-columns:1fr 1fr;gap:8%;padding:var(--pad)}
+.rc-balance h3{font-size:clamp(29px,3vw,44px);letter-spacing:-.052em;line-height:1.04;margin-bottom:16px}
+.rc-balance .rcm-k{margin-bottom:14px}
+.rc-meter{display:grid;gap:17px}
+.rc-meter>div>div:first-child{display:flex;justify-content:space-between;align-items:baseline;color:#d4d4d8;font-size:clamp(13px,1.15vw,16px);letter-spacing:-.018em}
+.rc-meter b{font-size:24px;letter-spacing:-.045em;font-weight:590;color:white;font-variant-numeric:tabular-nums}
+.rc-bars{display:grid;grid-template-columns:repeat(54,1fr);gap:clamp(1px,.23vw,4px);margin-top:7px}
+.rc-bars i{height:18px;border-radius:2px;background:#ffffff13}
+.rc-ready .rc-bars i.lit{background:#a6a6ae;animation:rc-lit .48s calc(.014s * var(--i)) backwards}
+.rc-ready .rc-meter>div:last-child .lit{background:linear-gradient(#ffad67,#ff6224);box-shadow:0 0 10px #ff6a243f}
+.rc-meter>div:last-child b,.rc-repairs li>b{color:#ff9357}
+@keyframes rc-lit{from{opacity:.2;transform:scaleY(.2)}}
+.rcm button.rc-fix{border-top:1px solid var(--edge);display:flex;align-items:center;justify-content:space-between;width:100%;padding:20px var(--pad);color:white;font-size:16px;font-weight:540;letter-spacing:-.025em}
+.rc-fix i,.rc-fix i:before{display:block;width:17px;height:2px;background:#ff9058;border-radius:2px}
+.rc-fix i:before{content:'';transform:rotate(90deg);transition:transform .42s}
+.rc-fix[aria-expanded=true] i:before{transform:none}
+.rc-repairs{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .52s cubic-bezier(.22,1,.36,1),opacity .4s}
+.rc-repairs[aria-hidden=false]{grid-template-rows:1fr;opacity:1}
+.rc-repairs>div{min-height:0;overflow:hidden}
+.rc-repairs ol{display:grid;grid-template-columns:1fr 1fr;column-gap:6%;padding:0 var(--pad) 16px;list-style:none}
+.rc-repairs li{display:grid;grid-template-columns:46px 1fr;gap:9px;border-top:1px solid var(--edge);padding:20px 0;font-size:16px}
+.rc-repairs p{margin-top:6px;font-size:15px;line-height:1.48}
+.rc-repairs li>b{font-weight:550}
+@media(max-width:840px){.rc-balance,.rc-repairs ol{grid-template-columns:1fr}.rc-balance{gap:24px}.rc-bars i{height:14px}.rc-balance .rcm-k{font-size:10px;letter-spacing:.09em}.rc-repairs li{grid-template-columns:41px 1fr}}
+.rcm-indices,.rcm-sheets{display:grid;grid-template-columns:minmax(0,1fr)}
+.rcm-indices>.rcm-index,.rcm-sheets>.rcm-report{grid-area:1/1}
+.rcm-index[aria-hidden=true],.rcm-report[aria-hidden=true]{visibility:hidden;pointer-events:none}
+.rcm-report[aria-hidden=true],.rcm-report[aria-hidden=true] *{animation:none}
+.rcm-files{min-width:0}
+.rcm .rcm-pages{position:relative;margin:24px auto 0;width:fit-content;max-width:100%;box-sizing:border-box;border:1px solid #ffffff1f;border-radius:40px;gap:clamp(6px,1.2vw,16px);padding:5px;background:linear-gradient(170deg,#1e1e21,#101011);box-shadow:0 10px 32px #0006,inset 0 1px #ffffff08}
+.rcm .rcm-pages button{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid #ffffff1f;flex:none;color:#fafafa;background:linear-gradient(160deg,#323234,#19191b);transition:background .25s,border-color .25s,transform .25s}
+.rcm .rcm-pages button:hover{background:#43251a;border-color:#ff854991;color:#ffae79}
+.rcm .rcm-pages button:active{transform:scale(.93)}
+.rcm-pages button svg{width:20px;height:20px;transition:translate .28s}
+.rcm-pages button:first-child:hover svg{translate:-2px 0}
+.rcm-pages button:last-child:hover svg{translate:2px 0}
+.rcm .rcm-pages>div{display:flex;align-items:center;gap:clamp(4px,1.45vw,8px);padding:0 3px}
+.rcm .rcm-pages i{display:block;position:relative;width:6px;height:6px;border-radius:9px;background:#626267;transition:width .46s cubic-bezier(.2,.75,.2,1),background .4s}
+.rcm .rcm-pages i.rcm-lit{width:clamp(20px,6.8vw,32px);background:#894225;overflow:hidden;box-shadow:0 0 12px #ff682548}
+.rcm-lit:after{content:'';position:absolute;inset:0;border-radius:9px;background:linear-gradient(90deg,#ff6322,#ffb36a);transform-origin:left;animation:rcm-time 8.5s linear both}
+.rcm-book.rest .rcm-lit:after{animation-play-state:paused}
+@keyframes rcm-time{from{transform:scaleX(.2)}to{transform:scaleX(1)}}
+@media(prefers-reduced-motion:reduce){.rcm-lit:after{animation:none}.pmc .rcm *{animation:none!important;transition:none!important}}
 `}</style>
   )
 }
