@@ -1,11 +1,9 @@
 import Link from 'next/link'
 import BlogNav from '../components/BlogNav'
 import Footer from '../components/Footer'
-import MediaPanel from '../components/MediaPanel'
-import PhaseFlow from '../components/PhaseFlow'
-import AuditPreview from '../components/AuditPreview'
 import AuditAct from '../components/AuditAct'
-import { SelfAudit, AuditTotal, Verdict } from '../components/SelfAudit'
+import { Problem, Work, Audit, Software } from './ConsultingStudio'
+import { SelfAudit, AuditTotal } from '../components/SelfAudit'
 
 import FitSlats from '../components/FitSlats'
 import './paid-media.css'
@@ -233,22 +231,15 @@ export default function PaidMediaPage() {
 .pmc .pm2-label:before,.pmc .pm2-band-label:before{display:none}
 .pmc .pm2-col{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:start;column-gap:7%;grid-template-rows:auto 1fr}
 .pmc .pm2-col>*{grid-column:1}
-.pmc .pm2-col :is(.pm2-exhibit,.fit,.pm2-stack,.pm2-standards){grid-column:2;grid-row:1/4;margin:0;align-self:center}
+.pmc .pm2-col :is(.fit,.pm2-standards){grid-column:2;grid-row:1/4;margin:0;align-self:center}
 .pmc .pm2-col .pm2-caption{grid-column:2;grid-row:4;font-size:14px;max-width:60ch;margin:18px 0 0}
 .pmc .pm2-col .pm2-cadence,.pmc .pm2-col .sa-verdict{grid-column:1/-1;margin-top:48px}
 .pmc .pm2-col .pm2-cadence{grid-template-columns:.85fr 1.15fr;gap:7%}
 .pmc .pm2-col .pm2-cadence .pm2-month{margin:0}
 .pmc .pm2-h2,.pmc .pm2-band-h,.pmc .pm2-cta-h,.pmc .pm2-say{font-size:clamp(36px,4vw,56px);letter-spacing:-.055em;font-weight:610;line-height:1.055;text-wrap:balance}
-.pmc .pm2-stack{border:1px solid #ffffff18;border-radius:22px;padding:32px;gap:20px;background:radial-gradient(ellipse at bottom right,#391d10,transparent 66%),#171719;grid-template-columns:1fr;align-items:start}
-.pmc .pm2-stack-label{font-size:11px;color:#ee955e}
-.pmc .pm2-stack-names{font-size:clamp(30px,3.3vw,46px);font-weight:580;letter-spacing:-.05em}
-.pmc .pm2-stack-rest{border-top:1px solid #ffffff1c;padding-top:22px}
-.pmc .pm2-stack-minor{font-size:18px;color:#dadade}
 .pmc .fit-row{transition:background .35s}
 .pmc .fit-row.is-open{background:linear-gradient(90deg,#ff76200e,transparent)}
 .pmc .fit-name{letter-spacing:-.028em;font-weight:550}
-.pmc .pm2-exhibit :is(.mp,.ap,.pf){margin:0 auto;max-width:100%}
-.pmc :is(.mp,.ap-panel,.pf-phase,.sa-verdict){border-color:#ffffff1f;border-radius:20px;background:linear-gradient(140deg,#1e1d1e,#111113);box-shadow:0 23px 50px #0004}
 .pmc .pm2-standard-k{font-family:inherit;text-transform:none;letter-spacing:-.022em;font-size:18px;font-weight:580;color:#ff915c}
 .pmc .pm2-month-run{position:relative;overflow:hidden}
 .pmc .pm2-month-run:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,#ff8a3538,transparent);animation:cost-week 5s linear infinite}
@@ -290,10 +281,9 @@ export default function PaidMediaPage() {
 .pmc .pm2-figures{grid-template-columns:repeat(2,minmax(0,1fr));gap:25px 15px}
 .pmc .pm2-col,.pmc .pm2-col .pm2-cadence{display:flex;flex-direction:column;gap:0}
 .pmc .pm2-col>*{width:100%;min-width:0}
-.pmc .pm2-col :is(.pm2-exhibit,.fit,.pm2-stack,.pm2-standards){margin:18px 0}
+.pmc .pm2-col :is(.fit,.pm2-standards){margin:18px 0}
 .pmc .pm2-col .pm2-cadence,.pmc .pm2-col .sa-verdict,.pmc .pm2-col .pm2-cadence .pm2-month{margin-top:26px}
 .pmc .pm2-prose p{font-size:16px}
-.pmc .pm2-stack{padding:24px}
 .pmc .pm2-h2{font-size:clamp(32px,8.7vw,46px);margin-bottom:17px}
 .pmc .pm2-label{margin:0}
 .pmc .pm2-record{padding:40px 0}
@@ -305,13 +295,6 @@ export default function PaidMediaPage() {
 .pmc .pm2-grid{grid-template-columns:minmax(0,1fr)}
 .pmc .pm2-col{min-width:0}
 @media(max-width:490px){
-.pmc .mp-summary{padding:16px 12px;display:grid;grid-template-columns:1fr 1.08fr 1fr;gap:7px;align-items:start}
-.pmc .mp-divider{display:none}
-.pmc .mp-head{padding:14px 12px;gap:6px}
-.pmc .mp-stat-label,.pmc .mp-state,.pmc .mp-title{font-size:9px;letter-spacing:.025em}
-.pmc .mp-stat-num{font-size:16px}
-.pmc .mp-row{grid-template-columns:78px 53px minmax(0,1fr) 20px;gap:6px}
-.pmc .mp-platforms,.pmc .mp-rows{padding-inline:12px}
 }
 `}</style>
         <BlogNav />
@@ -361,59 +344,9 @@ export default function PaidMediaPage() {
           </div>
         </section>
 
-        <Section label="The problem">
-          <h2 className="pm2-h2">Same spend. A different picture.</h2>
-          <div className="pm2-prose">
-            <p>
-              The sample account spent $13,690. Its report counted some visitors
-              twice and missed phone calls and unfinished inquiries. Correcting
-              those errors changes which campaigns look worth funding.
-            </p>
-            <p>
-              A recorded conversion can be a call, an inquiry or a form
-              submission. To measure the cost of a signed client, we match those
-              actions to sales outcomes.
-            </p>
-          </div>
-          <div className="pm2-exhibit">
-            <MediaPanel />
-          </div>
-          <p className="pm2-caption">
-            Illustrative account. The audit changes what gets counted for the
-            same month of advertising.
-          </p>
-        </Section>
+        <Problem />
 
-        <Section label="The work">
-          <h2 className="pm2-h2">Where we put your budget.</h2>
-
-          <div className="pm2-stack">
-            <div className="pm2-stack-main">
-              <p className="pm2-stack-label">Core platforms</p>
-              <p className="pm2-stack-names">
-                Google Ads<span>Meta</span>
-              </p>
-            </div>
-            <div className="pm2-stack-rest">
-              <p className="pm2-stack-label">When the audience fits</p>
-              <p className="pm2-stack-minor">TikTok, Microsoft, X</p>
-            </div>
-          </div>
-
-          <div className="pm2-prose">
-            <p>
-              We start with the decisions your customers make. What do they
-              search for? Where do they first see you? Which inquiries become
-              appointments and signed clients?
-            </p>
-            <p>
-              We check conversion tracking, assign values to the actions that
-              matter, then rebuild campaigns around what actually produces
-              revenue. A cheap lead can turn out to be your most expensive
-              client.
-            </p>
-          </div>
-        </Section>
+        <Work />
 
         <Section label="The fit">
           <h2 className="pm2-h2">
@@ -429,24 +362,7 @@ export default function PaidMediaPage() {
           </div>
         </Section>
 
-        <Section label="The audit">
-          <h2 className="pm2-h2">What’s in your free audit?</h2>
-          <div className="pm2-prose">
-            <p>
-              Send account exports for a period you’re comfortable sharing.
-              We’ll show you where the budget went, which numbers to trust and
-              what we’d change first. If everything looks good, we’ll tell you
-              that too.
-            </p>
-            <Link href="/audit" className="pm2-cta-btn">
-              Request an audit <span aria-hidden="true">→</span>
-            </Link>
-          </div>
-          <div className="pm2-exhibit">
-            <AuditPreview />
-          </div>
-          <Verdict />
-        </Section>
+        <Audit />
 
         <Section label="The cadence">
           <h2 className="pm2-h2">What happens each week.</h2>
@@ -534,28 +450,7 @@ export default function PaidMediaPage() {
           </div>
         </section>
 
-        <Section label="The software">
-          <h2 className="pm2-h2">Why we built ReCapture.</h2>
-          <div className="pm2-prose">
-            <p>
-              After a decade of buying ads, I kept seeing the same gap. People
-              started forms, entered contact details and left. The platforms
-              learned from the people who finished. The rest of that demand
-              disappeared.
-            </p>
-            <p>
-              We fix the measurement first. Then, if unfinished forms are
-              costing you business, ReCapture can help you follow up and feed
-              those signals back into your campaigns.
-            </p>
-          </div>
-          <div className="pm2-exhibit">
-            <PhaseFlow />
-          </div>
-          <p className="pm2-caption">
-            Consulting stands on its own. ReCapture is optional.
-          </p>
-        </Section>
+        <Software />
 
         <section className="pm2-cta">
           <div className="pm2-wrap">
