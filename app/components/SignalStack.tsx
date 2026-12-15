@@ -620,13 +620,6 @@ export default function SignalStack() {
         <span>{chapters[stage][1]}</span>
         <strong>{chapters[stage][2]}</strong>
       </div>
-      <button
-        type="button"
-        aria-label={paused ? 'Play animation' : 'Pause animation'}
-        onClick={() => pause(!paused)}
-      >
-        {paused ? '▷' : 'Ⅱ'}
-      </button>
       <div
         className="sv-track"
         role="group"
