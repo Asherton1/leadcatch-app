@@ -279,7 +279,7 @@ function Plate({ n, stage }: { n: number; stage: number }) {
                 stroke="#ffa869"
                 strokeWidth="2"
               />
-              <g fill="white" transform="rotate(-45 -98 -97)">
+              <g fill="white">
                 <circle cx="-98" cy="-104" r="6" />
                 <path d="M-110 -87q12-18 24 0z" />
               </g>
@@ -370,8 +370,7 @@ function Plate({ n, stage }: { n: number; stage: number }) {
               />
               <path
                 className="hero-check"
-                transform="rotate(-45) scale(.92 1.16)"
-                d="M-30 0l21 21 41-47"
+                d="M-36 5L-12 24 18-29"
                 stroke="white"
                 strokeWidth="14"
                 strokeLinecap="round"
