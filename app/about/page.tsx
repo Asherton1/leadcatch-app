@@ -5,7 +5,7 @@ import ScrollReveal from '../components/ScrollReveal'
 import Footer from '../components/Footer'
 import RelatedPages from '../components/RelatedPages'
 import StatCounter from '../components/StatCounter'
-import StoryChapters from '../components/StoryChapters'
+import StoryChapters, { Principles } from './AboutStudio'
 import '../blog/blog.css'
 import '../landing.css'
 import './about.css'
@@ -42,24 +42,6 @@ export const metadata = {
     ],
   },
 }
-
-const PRINCIPLES = [
-  {
-    n: '01',
-    title: 'Every lead matters',
-    desc: 'You paid for the click. You should know when someone starts your form, even if they never reach Submit.',
-  },
-  {
-    n: '02',
-    title: 'Simple beats complicated',
-    desc: 'One script should work with the forms you already use. Your team should be able to keep its workflow.',
-  },
-  {
-    n: '03',
-    title: 'Built for real businesses',
-    desc: 'I build for teams where one recovered inquiry can pay for a year of ReCapture.',
-  },
-]
 
 function Portrait() {
   return (
@@ -296,18 +278,10 @@ body:has(.ab.ash) .scroll-progress{display:block}
 .ash .about-stat-num{font-size:clamp(42px,5vw,68px);letter-spacing:-.06em;font-weight:580;color:#ff783e;-webkit-text-fill-color:currentColor}
 .ash .about-stat-label{color:#c3c3c8}
 .ash .ab-story{background:radial-gradient(ellipse at 30% 40%,#21150e,transparent 61%);scroll-margin-top:72px}
-.ash .sc-block-title{letter-spacing:-.05em;font-weight:620}
-.ash .sc-fig-svg{filter:drop-shadow(0 0 9px #ff743547)}
 .ash .ab-person{background:linear-gradient(144deg,#080809,#141213)}
 .ash-city{width:100%;display:block;mask-image:linear-gradient(90deg,transparent,#000 9% 90%,transparent)}
 .ash-car{stroke-dasharray:7 93;animation:ash-road 4.6s linear infinite}
 .ash-beacon{animation:ash-light 3s ease-in-out alternate infinite}
-.ash .ab-principles-grid{gap:18px}
-.ash .ab-principle{padding:30px;border:1px solid #ffffff17;border-radius:23px;background:linear-gradient(135deg,#1d1b1a,#101011 80%);transition:transform .4s,border-color .4s}
-.ash .ab-principle:hover{transform:translateY(-5px);border-color:#ff753f77}
-.ash .ab-principle-num{color:#ff995d}
-.ash .ab-principle-desc{color:#b9b9c0;font-size:16px;line-height:1.55}
-.ash .ab-principle-title{font-weight:590;letter-spacing:-.038em}
 .ash .ash-glyph{display:block;width:100%;height:99px;margin:0 auto 26px;overflow:visible;filter:drop-shadow(0 0 6px #ff5a1244)}
 .ash-glyph g{animation:ash-glint 2.2s ease-in-out alternate infinite}
 .ash .ab-cta{text-align:center;background:radial-gradient(ellipse at 50% 115%,#5d260f,#140f0d 51%,transparent 73%)}
@@ -335,12 +309,10 @@ body:has(.ab.ash) .scroll-progress{display:block}
 .ash .ash-hero-copy .ab-eyebrow{display:none}
 .ash .about-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 14px;margin-top:35px}
 .ash .ab-proof-headline{margin:0;max-width:16ch}
-.ash .ab-principles-grid{grid-template-columns:1fr}
-.ash .ab-principle{padding:23px}
 .ash .ash-glyph{height:76px;margin-bottom:22px}
 .ash .ash-city{max-width:500px;margin:auto}
 }
-@media(prefers-reduced-motion:reduce){.ash :is(.ash-turn,.ash-orbit,.ash-car,.ash-beacon,.ash-glyph g,.ash-hero-copy,.ash-portrait){animation:none}.ash .ab-principle:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){.ash :is(.ash-turn,.ash-orbit,.ash-car,.ash-beacon,.ash-glyph g,.ash-hero-copy,.ash-portrait){animation:none}}
 `}</style>
       <BlogNav />
       <ScrollReveal />
@@ -414,64 +386,7 @@ body:has(.ab.ash) .scroll-progress{display:block}
           </div>
         </div>
       </section>
-      {/* 5. PRINCIPLES. */}
-      <section className="ab-principles reveal">
-        <div className="ab-wrap">
-          <p className="ab-eyebrow">The principles</p>
-          <h2 className="ab-principles-headline">What I believe.</h2>
-          <div className="ab-principles-grid">
-            {PRINCIPLES.map((p) => (
-              <div className="ab-principle" key={p.n}>
-                <span className="ab-principle-num" aria-hidden="true">
-                  {p.n}
-                </span>
-                <svg
-                  className="ash-glyph"
-                  viewBox="0 0 200 104"
-                  fill="none"
-                  stroke="#ff814b"
-                  strokeWidth="1.6"
-                  aria-hidden="true"
-                >
-                  {Array.from({ length: 7 }, (_, i) => (
-                    <g key={i} style={{ animationDelay: -i * 0.31 + 's' }}>
-                      {p.n === '01' ? (
-                        <ellipse
-                          cx="100"
-                          cy="52"
-                          rx={12 + i * 12}
-                          ry={7 + i * 6}
-                        />
-                      ) : p.n === '02' ? (
-                        <path
-                          d={
-                            'M34 ' +
-                            (15 + i * 12) +
-                            'Q73 ' +
-                            (15 + i * 12) +
-                            ' 91 50T166 52'
-                          }
-                        />
-                      ) : (
-                        <rect
-                          x={25 + i * 22}
-                          y={73 - i * 9}
-                          width="13"
-                          height={20 + i * 9}
-                          rx="4"
-                          fill="#ff6b353b"
-                        />
-                      )}
-                    </g>
-                  ))}
-                </svg>
-                <h3 className="ab-principle-title">{p.title}</h3>
-                <p className="ab-principle-desc">{p.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      <Principles />
 
       {/* 6. CTA. */}
       <section className="ab-cta reveal">
