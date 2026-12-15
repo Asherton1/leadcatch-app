@@ -37,28 +37,28 @@ const FINDINGS: { id: string; n: string; title: string; body: string; effect: st
     n: '03',
     title: 'No value attached to any conversion',
     body: 'Every lead was worth exactly one, so the platforms optimised toward whichever campaign produced the most of them rather than the most valuable ones.',
-    effect: 'Cost per lead is not cost per client',
+    effect: 'Separate inquiries from signed clients',
   },
   {
     id: 'f4',
     n: '04',
     title: 'Budget running to a campaign with no recorded outcome',
     body: 'Spending every month, reporting nothing, and nobody had asked it to justify itself since launch.',
-    effect: 'Five clients it had actually produced',
+    effect: 'Five previously untracked conversions',
   },
   {
     id: 'f5',
     n: '05',
     title: 'Phone calls from ads never tracked at all',
     body: 'The highest-intent action on the site, somebody picking up the phone, was invisible to every platform buying the traffic.',
-    effect: 'Nineteen more, none of them counted',
+    effect: 'Nineteen calls added to the count',
   },
   {
     id: 'f6',
     n: '06',
     title: 'Optimising against a fraction of real demand',
     body: 'Half-completed forms left no trace, so the algorithms learned from the people who finished and ignored everybody who nearly did.',
-    effect: 'Twenty-one the account never knew about',
+    effect: 'Twenty-one unfinished inquiries identified',
   },
 ]
 
@@ -70,19 +70,27 @@ function FindingCard({ f, i }: { f: (typeof FINDINGS)[number]; i: number }) {
   useEffect(() => {
     const el = ref.current
     if (!el || on) return
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    // A jump can move a finding past the viewport without intersecting it.
+    function reveal() {
       setOn(true)
       report({ id: f.id, label: f.title })
+      window.removeEventListener('scroll', check)
+      window.removeEventListener('resize', check)
+    }
+    function check() {
+      if (el && el.getBoundingClientRect().top <= window.innerHeight * 0.55) reveal()
+    }
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      reveal()
       return
     }
-    const io = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return
-      io.disconnect()
-      setOn(true)
-      report({ id: f.id, label: f.title })
-    }, { rootMargin: '0px 0px -45% 0px' })
-    io.observe(el)
-    return () => io.disconnect()
+    window.addEventListener('scroll', check, { passive: true })
+    window.addEventListener('resize', check)
+    check()
+    return () => {
+      window.removeEventListener('scroll', check)
+      window.removeEventListener('resize', check)
+    }
   }, [on, f.id, f.title, report])
 
   return (
@@ -98,7 +106,7 @@ function FindingCard({ f, i }: { f: (typeof FINDINGS)[number]; i: number }) {
 }
 
 export default function AuditAct() {
-  const { found, total, conversions, costPer, valued } = useAudit()
+  const { found, total, conversions, costPer } = useAudit()
   const n = found.length
   const pct = total > 0 ? (n / total) * 100 : 0
 
@@ -117,11 +125,11 @@ export default function AuditAct() {
                 <p className="aa-num" key={costPer}>
                   <span className="aa-cur">$</span>{costPer.toLocaleString()}
                 </p>
-                <p className="aa-fig-label">{valued ? 'Cost per client' : 'Cost per conversion'}</p>
+                <p className="aa-fig-label">Cost per conversion</p>
               </div>
               <div className="aa-fig">
                 <p className="aa-num" key={conversions}>{conversions}</p>
-                <p className="aa-fig-label">Clients the platforms could see</p>
+                <p className="aa-fig-label">Recorded conversions</p>
               </div>
             </div>
 
