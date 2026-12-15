@@ -25,7 +25,7 @@ export default function MediaPanel() {
   // status bar can never disagree. They did on the first pass: the bar read
   // 13 clients while the panel read 24, twenty pixels apart, because the
   // panel was interpolating its rows while the bar followed the ledger.
-  const { found, total: totalFindings, conversions, costPer, valued } = useAudit()
+  const { found, total: totalFindings, conversions, costPer } = useAudit()
   const fixed = totalFindings > 0 && found.length >= totalFindings
 
   useEffect(() => {
@@ -80,13 +80,7 @@ export default function MediaPanel() {
         <span className="mp-divider" aria-hidden="true" />
         <div className="mp-stat">
           <span className="mp-stat-num">${conv > 0 ? costPer.toLocaleString() : 'None'}</span>
-          {/* Finding three attaches value to the conversions, which does not
-              change the count, so without this the panel sat still for a
-              whole step. It changes what the number is called instead, which
-              is the distinction the copy beside it is already making. */}
-          <span className="mp-stat-label">
-            {valued ? 'Cost per client' : 'Cost per conversion'}
-          </span>
+          <span className="mp-stat-label">Cost per conversion</span>
         </div>
       </div>
 
