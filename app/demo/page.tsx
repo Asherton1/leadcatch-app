@@ -610,7 +610,7 @@ export default function TestForm() {
                     <div key={key} className={data[key] ? 'filled' : ''}>
                       <small>{labels[i]}</small>
                       <div>
-                        <span key={data[key]}>{present(key) || '—'}</span>
+                        <span key={data[key]}>{present(key) || 'Waiting'}</span>
                         {data[key] && <Check4 />}
                       </div>
                     </div>
@@ -780,7 +780,7 @@ export default function TestForm() {
                   .map((key, i) => (
                     <div key={key}>
                       <dt>{labels[i + 1]}</dt>
-                      <dd key={String(!!data[key])}>{present(key) || '—'}</dd>
+                      <dd key={String(!!data[key])}>{present(key) || 'Waiting'}</dd>
                     </div>
                   ))}
               </dl>
