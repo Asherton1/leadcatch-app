@@ -262,6 +262,13 @@ function Demo({
   if (index === 4)
     return (
       <div className="st-live">
+        <style>{`
+          .st-stage .st-live{display:grid;grid-template-columns:36% 44%;column-gap:9%;max-width:700px;justify-content:center;container-type:inline-size}
+          .st-live .st-radar{width:100%}
+          .st-stage .st-live .st-radar + div{max-width:none;min-width:0}
+          .st-stage .st-live strong{font-size:clamp(18px,6.45cqw,42px);white-space:nowrap}
+          @media(max-width:860px){.st-stage .st-live{grid-template-columns:41% 53%;column-gap:6%}.st-stage .st-live strong{font-size:clamp(17px,7.4cqw,32px)}}
+        `}</style>
         <div className="st-radar">
           {[0, 1, 2, 3, 4, 5, 6].map((i) => (
             <i
@@ -303,32 +310,151 @@ function Demo({
         </div>
       </div>
     )
+  return <IntegrityDemo beat={beat} />
+}
+function IntegrityDemo({ beat }: { beat: number }) {
+  const blocked = beat > 0
   return (
-    <div className="st-check">
-      <b>/consultation</b>
-      {[
-        'Script installed',
-        'Domain matched',
-        'Account key',
-        'Script loading',
-        'Capture activity',
-      ].map((v, i) => (
-        <div key={v}>
-          <span>{v}</span>
-          <i className={i >= 3 && beat >= i - 2 ? 'warn' : ''}>
-            {i < 3
-              ? '✓ Passed'
-              : beat < i - 2
-                ? 'Checking…'
-                : i === 3
-                  ? 'Blocked by consent banner'
-                  : 'No captures'}
-          </i>
-        </div>
-      ))}
+    <div className={'rc-health rc-step-' + beat}>
+      <style>{`
+    .rc-health{width:min(100%,570px);margin:auto;min-width:0;color:#f7f6f5;font-size:14px;font-weight:500;letter-spacing:-.02em}
+    .rc-health header,.rc-status,.rc-tests,.rc-tests span,.rc-trace>div{display:flex;align-items:center}
+    .rc-health header,.rc-tests,.rc-trace>div{justify-content:space-between}
+    .rc-health header{font-size:16px;letter-spacing:-.03em}
+    .rc-status{font-size:12px;gap:7px;color:#ffac7c;letter-spacing:0}
+    .rc-status:before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 10px #ff7839}
+    .rc-traces{border-block:1px solid #ffffff19;margin:12px 0;padding:8px 0;background:linear-gradient(90deg,#ffffff09 1px,transparent 1px) center/10% 100%,linear-gradient(#ffffff06 1px,transparent 1px) center/100% 25%}
+    .rc-trace{color:#a3edcf;position:relative}
+    .rc-trace+ .rc-trace{color:#ff884b;margin-top:5px}
+    .rc-trace>div{font-size:13px;line-height:20px}
+    .rc-trace span:first-child{color:#e0dee0}
+    .rc-graph{position:relative;height:43px;margin:0 5px;clip-path:inset(-12px calc(48% - 4px) -12px -12px);transition:clip-path 1.25s cubic-bezier(.3,.65,.35,1);animation:rc-reveal 1.7s ease-out}
+    .rc-step-1 .rc-traffic,.rc-step-2 .rc-graph{clip-path:inset(-12px)}
+    .rc-graph svg{stroke:none;width:100%;height:100%;display:block;overflow:visible}
+    .rc-graph path{vector-effect:non-scaling-stroke}
+    .rc-light{stroke-dasharray:6 94;animation:rc-pass 2.8s linear infinite;filter:drop-shadow(0 0 3px currentColor)}
+    .rc-end{position:absolute;left:52%;top:59%;width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 9px currentColor;transform:translate(-50%,-50%);transition:opacity .3s}
+    .rc-end:after{content:'';position:absolute;inset:-5px;border:1px solid;border-radius:50%;animation:rc-echo 1.8s ease-out infinite}
+    .rc-end:last-child,.rc-step-1 .rc-traffic .rc-end,.rc-step-2 .rc-graph .rc-end{opacity:0}
+    .rc-graph .rc-end:last-child{left:100%;top:25%}
+    .rc-capture .rc-end:last-child{top:85%}
+    .rc-step-1 .rc-traffic .rc-end:last-child,.rc-step-2 .rc-graph .rc-end:last-child{opacity:1;transition-delay:1.15s}
+    .rc-tests{gap:4px;color:#d5d5da;font-size:13px}
+    .rc-tests span{gap:6px;animation:rc-test .45s both}
+    .rc-tests svg{width:16px;height:16px;flex:none}
+    .rc-message{display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;min-height:37px;margin-top:12px;padding:6px 4px;border-radius:10px;color:#cbcbd0;border:1px solid #ffffff14;background:#ffffff05}
+    .rc-message.rc-alert{color:#ffb88e;border-color:#ff874442;background:linear-gradient(100deg,#ff7c3510,#ff6a2327,#ff7c3510);animation:rc-test .45s both}
+    .rc-message svg{flex:none}
+    @keyframes rc-pass{to{stroke-dashoffset:-100}}
+    @keyframes rc-test{from{opacity:0;transform:translateY(4px)}}
+    @keyframes rc-reveal{from{clip-path:inset(-12px 100% -12px -12px)}to{clip-path:inset(-12px calc(48% - 4px) -12px -12px)}}
+    @keyframes rc-echo{from{transform:scale(.45);opacity:1}to{transform:scale(1.5);opacity:0}}
+    @media(max-width:600px){.rc-health header{font-size:14px}.rc-tests,.rc-status{font-size:11px}.rc-tests span{gap:3px}.rc-tests svg{width:13px}.rc-message{font-size:12px;gap:5px}.rc-graph{height:36px}}
+    `}</style>
+      <header>
+        /consultation
+        <span className="rc-status">
+          {blocked ? 'Issue detected' : 'Running checks'}
+        </span>
+      </header>
+      <div className="rc-traces">
+        {['Traffic', 'Captures'].map((name, i) => {
+          const d = i
+            ? 'M0 34H20Q24 34 28 22T36 10C42 10 40 34 50 34H80C89 34 86 16 95 16S101 34 110 34H136C145 34 141 6 151 6S157 34 167 34H188C195 34 195 23.6 208 23.6S216 34 228 34H400'
+            : 'M0 30C14 30 15 13 30 15S48 29 60 22S76 3 87 5S104 27 119 25S136 11 150 15S164 28 177 22S193 15 208 23.6S228 5 244 7S260 26 278 20S296 3 309 6S331 29 344 21S357 8 369 15S386 10 400 10'
+          const id = 'rc-fill-' + i
+          return (
+            <div key={name} className="rc-trace">
+              <div>
+                <span>{name}</span>
+                <span>
+                  {i ? (beat === 2 ? 'No captures' : 'Checking…') : 'Active'}
+                </span>
+              </div>
+              <div className={'rc-graph ' + (i ? 'rc-capture' : 'rc-traffic')}>
+                <svg
+                  viewBox="0 0 400 40"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                >
+                  <defs>
+                    <linearGradient id={id} x2="0" y2="1">
+                      <stop stopColor="currentColor" stopOpacity=".32" />
+                      <stop
+                        offset="1"
+                        stopColor="currentColor"
+                        stopOpacity="0"
+                      />
+                    </linearGradient>
+                  </defs>
+                  <path
+                    stroke="none"
+                    d={d + 'V40H0Z'}
+                    fill={'url(#' + id + ')'}
+                  />
+                  <path
+                    d={d}
+                    stroke="currentColor"
+                    fill="none"
+                    strokeWidth="1.8"
+                  />
+                  <path
+                    className="rc-light"
+                    d={d}
+                    pathLength="100"
+                    stroke="#fff"
+                    strokeOpacity=".83"
+                    fill="none"
+                    strokeWidth="2"
+                  />
+                </svg>
+                <i className="rc-end" />
+                <i className="rc-end" />
+              </div>
+            </div>
+          )
+        })}
+      </div>
+      <div className="rc-tests">
+        {['Script installed', 'Domain', 'Account key'].map((s, i) => (
+          <span key={s} style={{ animationDelay: 0.2 + 0.55 * i + 's' }}>
+            <svg viewBox="0 0 18 18" role="img" aria-label="Passed">
+              <circle cx="9" cy="9" r="8" fill="#88ffd51c" stroke="#97edce88" />
+              <path
+                d="m5.5 9 2.4 2.5 4.7-5"
+                stroke="#a3edcf"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                fill="none"
+              />
+            </svg>
+            {s}
+          </span>
+        ))}
+      </div>
+      <div className={'rc-message' + (blocked ? ' rc-alert' : '')}>
+        {blocked && (
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.4"
+            aria-hidden="true"
+          >
+            <circle cx="8" cy="8" r="6.6" />
+            <path d="M8 4v5m0 1.5V12" />
+          </svg>
+        )}
+        {blocked
+          ? 'Consent banner blocked the script'
+          : 'Checking script loading…'}
+      </div>
     </div>
   )
 }
+
 export default function FeatureStudio() {
   const [index, pick] = useState(0),
     [beat, setBeat] = useState(0),
