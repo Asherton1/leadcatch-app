@@ -1332,3 +1332,133 @@ function Surface() {
 `}</style>
   )
 }
+
+const weeks = [
+  [
+    'Search terms & bids',
+    'Which clicks are worth paying for?',
+    'We check the searches behind your clicks, exclude irrelevant terms and adjust bids around the inquiries your team wants.',
+    'Search terms reviewed',
+  ],
+  [
+    'Creative fatigue',
+    'Is the audience tuning out?',
+    'We compare how often people see each ad with the inquiries it generates. If response drops, we test a new angle.',
+    'Creative checked',
+  ],
+  [
+    'Budget allocation',
+    'Where should the next dollar go?',
+    'We compare campaigns by the quality of the leads they bring in and move spend toward the ones earning their budget.',
+    'Spend reviewed',
+  ],
+  [
+    'Written report',
+    'What changed this month?',
+    'You get a written breakdown of spend, results, the changes we made and what we’ll test next.',
+    'Monthly report delivered',
+  ],
+]
+export function Cadence() {
+  const seq = useSequence(4, 6500)
+  const i = seq.index
+  return (
+    <section className="rcm rc-week">
+      <style>{`
+.rc-week{overflow:clip}
+.rc-week .rcm-intro{align-items:center}
+.rc-desk{display:grid;grid-template-columns:46% 54%;background:radial-gradient(ellipse at 22% 54%,#53231070,transparent 45%),linear-gradient(130deg,#191719,#101012 68%);border:1px solid #ffffff20;border-radius:32px;box-shadow:inset 0 1px #ffffff0c;overflow:hidden;position:relative}
+.rc-calendar{display:grid;place-items:center;align-content:center;min-height:435px;position:relative;perspective:1200px;isolation:isolate}
+.rc-calendar:before{position:absolute;content:'';inset:0;background:radial-gradient(#ffba8a40 1px,transparent 1px) 0 0 / 15px 15px;mask-image:radial-gradient(ellipse,black,transparent 72%);z-index:-1}
+.rc-clock{width:min(72%,318px);aspect-ratio:1.18;position:relative;transform:rotateY(14deg) rotateX(7deg) rotate(-5deg);transform-style:preserve-3d;box-shadow:-2px 3px #77533c,-4px 5px #281d19,-6px 7px #e99a63,-9px 10px #392119,-12px 13px #120e0c,-16px 26px 45px #000c,0 5px 70px #f65a1738;border-radius:9%;background:#1c1818}
+.rc-clock:before,.rc-clock:after{content:'';position:absolute;top:-6%;height:17%;width:6%;border-radius:40%;background:linear-gradient(90deg,#422115,#f5934d 20%,#ffdfb2 39%,#ce6f37 58%,#522014 88%,#ffc188);box-shadow:0 6px 6px #0008,0 3px #190e0a;left:18%;z-index:2}
+.rc-clock:after{left:auto;right:18%}
+.rc-leaf{position:absolute;inset:0;display:grid;grid-template-rows:25% 55% 20%;justify-items:center;align-items:center;border-radius:9%;border:1px solid #f7b687a8;background:linear-gradient(148deg,#464143,#242327 48%,#151418);box-shadow:inset 0 1px 1px #ffffff73,inset 0 -3px #0a0808;overflow:hidden;transform-origin:50% 0;animation:rc-flip .78s cubic-bezier(.19,.8,.24,1);container-type:inline-size}
+.rc-leaf small{align-self:stretch;display:grid;place-items:center;width:100%;background:linear-gradient(115deg,#ffb077,#ff6124 56%,#d74210);color:#29130a;font-weight:700;font-size:4.2cqw;letter-spacing:.2em;box-shadow:0 2px #110b09}
+.rc-leaf b{font:620 49cqw/.94 var(--font-geist-sans),sans-serif;letter-spacing:-.079em;padding-right:.07em;background:linear-gradient(#fff,#e6e2dd 55%,#afa9a6);background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
+.rc-leaf div{height:100%;display:flex;align-items:center;justify-content:center;gap:2.5cqw;border-top:1px solid #ffffff17;width:85%}
+.rc-leaf i{width:1.9cqw;height:1.9cqw;background:#585657;border-radius:50%}
+.rc-leaf i.lit{background:#ff8a4e;box-shadow:0 0 8px #ff692b}
+@keyframes rc-flip{from{transform:perspective(800px) rotateX(-77deg);filter:brightness(.42)}}
+.rc-weekcopy{padding:clamp(30px,4vw,58px) 10% clamp(30px,4vw,58px) 4%;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.rc-weekcopy nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:32px}
+.rc-week .rc-weekcopy button{position:relative;font-size:14px;padding:12px 0;border-radius:7px 7px 0 0;white-space:nowrap;border-bottom:2px solid #ffffff20;color:#b4b4bd;font-weight:540}
+.rc-week .rc-weekcopy button[aria-pressed=true]{color:#ffa66d;background:linear-gradient(#ff6a2600,#ff6a2619);box-shadow:none;border-color:#ff713648}
+.rc-weekcopy button[aria-pressed=true]:after{content:'';position:absolute;inset:auto 0 -2px;height:2px;background:#ff8a46;box-shadow:0 0 10px #ff7227;transform-origin:left;animation:rc-weekly 6.5s linear both}
+@keyframes rc-weekly{from{transform:scaleX(0)}}
+.rc-weektext{display:grid}
+.rc-weektext>div{grid-area:1/1}
+.rc-weektext>div[aria-hidden=true]{visibility:hidden}
+.rc-weektext>div[aria-hidden=false]{animation:rcm-appear .54s ease-out}
+.rc-weektext h3{margin:0 0 14px;text-wrap:balance}
+.rc-weektext .rcm-k{margin-bottom:12px}
+.rc-weektext span{display:flex;align-items:center;gap:9px;font-size:14px;color:#ffaf79;margin-top:24px}
+.rc-weektext span:before{content:'';height:7px;width:7px;border-radius:50%;background:#ff7a38;box-shadow:0 0 10px #ff762e}
+.rc-week .rest button:after,.rc-week .rest .rc-leaf{animation-play-state:paused}
+.rc-week .rcm-note{font-size:16px;max-width:68ch;margin:32px auto 0;text-wrap:balance}
+@media(max-width:840px){.rc-desk{grid-template-columns:1fr;border-radius:23px}.rc-calendar{min-height:0;padding:40px 0 25px}.rc-clock{width:min(51%,222px)}.rc-weekcopy{padding:0 6% 28px}.rc-weekcopy nav{margin-bottom:23px}.rc-week .rc-weekcopy button{font-size:13px}.rc-weektext p:not(.rcm-k){font-size:15px}.rc-week .rcm-note{font-size:15px}}
+@media(prefers-reduced-motion:reduce){.rc-weekcopy button:after{animation:none!important}}
+`}</style>
+      <div className="pm2-wrap">
+        <div className="rcm-intro">
+          <div>
+            <p className="rcm-k">The cadence</p>
+            <h2>
+              What happens <span>each week.</span>
+            </h2>
+          </div>
+          <p>
+            We check bids, creative and spend several times a week. Here’s how
+            those decisions might play out over a month.
+          </p>
+        </div>
+        <div ref={seq.ref} className={'rc-desk ' + seq.state}>
+          <div className="rc-calendar" aria-hidden="true">
+            <div className="rc-clock">
+              <div key={i} className="rc-leaf">
+                <small>WEEK</small>
+                <b>0{i + 1}</b>
+                <div>
+                  {Array.from({ length: 16 }, (_, j) => (
+                    <i
+                      key={j}
+                      className={Math.floor(j / 4) === i ? 'lit' : ''}
+                    />
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className="rc-weekcopy">
+            <nav aria-label="Sample month">
+              {weeks.map(([name], k) => (
+                <button
+                  key={name}
+                  type="button"
+                  onClick={() => seq.choose(k)}
+                  aria-pressed={k === i}
+                >
+                  Week {k + 1}
+                </button>
+              ))}
+            </nav>
+            <div className="rc-weektext">
+              {weeks.map(([name, question, body, note], k) => (
+                <div key={name} aria-hidden={k !== i}>
+                  <p className="rcm-k">{name}</p>
+                  <h3>{question}</h3>
+                  <p>{body}</p>
+                  <span>{note}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+        <p className="rcm-note">
+          If something important changes, we tell you right away. When you email
+          us, you reach the person managing your account.
+        </p>
+      </div>
+    </section>
+  )
+}
