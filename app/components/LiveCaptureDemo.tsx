@@ -46,8 +46,12 @@ export default function LiveCaptureDemo() {
 
   const band = score >= 70 ? 'Hot' : score >= 40 ? 'Warm' : 'Cold'
 
+  const canRecover = emailLooksReal || phone.replace(/\D/g, '').length >= 10
+  const eligible = useRef(false)
+  useEffect(() => { eligible.current = canRecover }, [canRecover])
+
   const capture = useCallback(() => {
-    if (statusRef.current !== 'watching') return
+    if (statusRef.current !== 'watching' || !eligible.current) return
     setStatus('captured')
   }, [])
 
@@ -108,7 +112,7 @@ export default function LiveCaptureDemo() {
       <div className="lcd-form-card" data-recapture="ignore">
         <p className="lcd-form-title">Request a consultation</p>
         <p className="lcd-form-note">
-          A normal enquiry form. Fill in a line or two, then try to leave the page.
+          Try a valid email address or phone number. Nothing is sent.
         </p>
 
         <div className="lcd-field">
@@ -141,6 +145,25 @@ export default function LiveCaptureDemo() {
           />
         </div>
 
+        {status !== 'captured' && (
+          <div className="signal-demo-controls">
+            <button type="button" onClick={() => {
+              setName('Sarah Mitchell')
+              setEmail('sarah@example.com')
+              setPhone('(214) 555-0188')
+              touch()
+            }}>Use sample</button>
+            <button type="button"
+              disabled={!canRecover}
+              onClick={event => {
+                const panel = event.currentTarget.closest('.lcd-grid')?.querySelector('.lcd-panel')
+                capture()
+                if (window.matchMedia('(max-width: 900px)').matches) {
+                  panel?.scrollIntoView({ block: 'center', behavior: 'instant' })
+                }
+              }}>Leave form</button>
+          </div>
+        )}
         <button className="lcd-submit" type="button" disabled>
           Submit (disabled on purpose)
         </button>
@@ -148,8 +171,9 @@ export default function LiveCaptureDemo() {
         {status === 'watching' && (
           <p className="lcd-hint">
             <i />
-            Now move your cursor to the top of the window as though you were
-            closing the tab, or just stop typing.
+            {canRecover
+              ? 'Choose Leave form, switch tabs or stop typing to see the result.'
+              : 'Add a valid email or phone number to simulate a lead.'}
           </p>
         )}
       </div>
@@ -205,7 +229,7 @@ export default function LiveCaptureDemo() {
         <div className="lcd-actions">
           <div className="lcd-action">
             <span className="tick" />
-            Recovery email queued to {emailLooksReal ? email.trim() : 'their address'}, from your sender name
+            {emailLooksReal ? 'Recovery email queued to ' + email.trim() + ', from your sender name' : 'No email provided. Email recovery skipped.'}
           </div>
           <div className="lcd-action">
             <span className="tick" />

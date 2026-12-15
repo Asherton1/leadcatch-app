@@ -1,16 +1,16 @@
 import Link from 'next/link'
-import PlusField from './components/PlusField'
-import SubmitErode from './components/SubmitErode'
+import SignalStack from './components/SignalStack'
+import EveningReplay from './components/EveningReplay'
+import {Benchmark,BreakEven,Threads} from './components/SignalDetails'
 import Logo from './components/Logo'
 import MobileNav from './components/MobileNav'
 import ScrollReveal from './components/ScrollReveal'
 import Spotlight from './components/Spotlight'
-import Magnetic from './components/Magnetic'
 import RecoverySequence from './components/RecoverySequence'
 import LiveCaptureDemo from './components/LiveCaptureDemo'
 import LedgerFeed from './components/LedgerFeed'
 import LeakRows from './components/LeakRows'
-import FeatureShowcase from './components/FeatureShowcase'
+import FeatureStudio from './components/FeatureStudio'
 import StepsFlow from './components/StepsFlow'
 import IndustryDrawers from './components/IndustryDrawers'
 import IntegrationMarquee from './components/IntegrationMarquee'
@@ -20,11 +20,7 @@ import './landing.css'
 import './landing-polish.css'
 import './direction.css'
 import './direction-components.css'
-
-// PlusField is a client component whose markup is an empty div, so it
-// server renders harmlessly and the WebGL context is only ever created
-// inside its effect. ssr:false is not permitted from a server component
-// in the app router, and is not needed here.
+import './signal-home.css'
 
 export const metadata = {
   title: 'ReCapture | Catch the Inquiries That Never Get Submitted',
@@ -36,7 +32,6 @@ export default function LandingPage() {
     <div className="landing dir">
       <ScrollReveal />
       <Spotlight />
-      <Magnetic />
 
       <nav className="lc-nav">
         <Link href="/" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none' }}>
@@ -45,55 +40,70 @@ export default function LandingPage() {
         <MobileNav />
       </nav>
 
-      <SubmitErode />
-
-      <div className="dir-stage" data-field-drive>
-        <div className="dir-stage-canvas"><PlusField /></div>
+      <div className="dir-stage signal-home">
 
       {/* ---------- Hero ---------- */}
       <section className="dir-hero">
+        <SignalStack />
         <div className="dir-hero-inner">
-          <p className="dir-eyebrow dir-fade">The measurement layer</p>
+          <p className="dir-eyebrow dir-fade">Form recovery &amp; ad attribution</p>
           <h1 className="dir-h1">
             <span className="ln"><span>Most of your demand</span></span>
             <span className="ln"><span>is <em>invisible.</em></span></span>
           </h1>
           <p className="dir-sub dir-fade d1">
-            Meta and Google only count the people who finish. We send them everyone who
-            showed real intent, weighted by how far they got, and tell them which leads
-            were junk.
+            ReCapture saves leads from unfinished forms, connects them to the ads you paid for, and sends conversion signals back to Meta and Google.
           </p>
           <div className="dir-actions dir-fade d2">
-            <Link href="/start-trial" className="dir-primary" data-magnetic>Start your 7-day free trial</Link>
+            <Link href="/start-trial" className="dir-primary">Start your 7-day free trial</Link>
             <Link href="/demo" className="dir-ghost">See the live demo</Link>
           </div>
           <div className="dir-legend dir-fade d3">
-            <span><i className="kept" /> One script tag, 60 second install</span>
+            <span><i className="kept" /> One script · 60-second setup</span>
             <span><i className="kept" /> Contact fields only, never keystrokes</span>
           </div>
+        </div>
+      </section>
+
+      <RecoverySequence />
+
+      {/* ---------- What it does ---------- */}
+      <section className="dir-sec alt fs-sec">
+        <div className="dir-wrap">
+          <div className="dir-head">
+            <p className="dir-eyebrow">The part nobody else does</p>
+            <h2 className="dir-h2">
+              <span className="q">What your CRM misses,</span><br />
+              ReCapture puts to work.
+            </h2>
+          </div>
+          <FeatureStudio />
         </div>
       </section>
 
       {/* ---------- The ledger ---------- */}
       <section className="dir-sec alt">
         <div className="dir-wrap">
+          <div className="bench-pair">
           <div className="dir-head">
             <p className="dir-eyebrow">The proof</p>
             <h2 className="dir-h2">
-              The demand your platforms never saw.<br />
-              <span className="q">Named, valued, and sent back to them.</span>
+              What happens before submit?<br />
+              <span className="q">Nearly half walk away.</span>
             </h2>
             <p className="dir-lede">
-              Zuko's 2025 form benchmarks, across 93 million sessions, show 48 percent of people who start a form never finish it, and 52 percent on mobile. Every one of
-              those people was a buying signal your campaigns never received.
+              Zuko’s 2025 form benchmarks cover 93 million sessions. Across all devices, 48% of people who start a form leave it unfinished. On mobile, that rises to 52%.
             </p>
           </div>
 
+          <Benchmark />
+          </div>
           <div className="dir-window">
             <div className="dir-window-bar">
               <i /><i /><i />
               <span className="dir-window-label">Your dashboard, tonight</span>
             </div>
+            <EveningReplay />
             <LedgerFeed />
           </div>
         </div>
@@ -130,39 +140,21 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ---------- The sequence ---------- */}
-      <RecoverySequence />
-
-
       {/* ---------- Prove it on the reader ---------- */}
       <section className="dir-sec lcd">
         <div className="dir-wrap">
           <div className="dir-head center">
             <p className="dir-eyebrow">Try it on yourself</p>
             <h2 className="dir-h2">
-              <span className="q">Reading about it proves nothing.</span><br />
-              So run it on you.
+              <span className="q">Start the form.</span><br />
+              Leave before you hit submit.
             </h2>
             <p className="dir-lede">
-              Start filling in the form. Then try to leave, the way a real prospect
-              would. Watch what your team would have received.
+              Use sample details or fill in a contact field. Leave the form to see
+              what your team would have received.
             </p>
           </div>
           <LiveCaptureDemo />
-        </div>
-      </section>
-
-      {/* ---------- What it does ---------- */}
-      <section className="dir-sec alt fs-sec">
-        <div className="dir-wrap">
-          <div className="dir-head">
-            <p className="dir-eyebrow">The part nobody else does</p>
-            <h2 className="dir-h2">
-              <span className="q">Most tools start at the submission.</span><br />
-              This is everything around it.
-            </h2>
-          </div>
-          <FeatureShowcase />
         </div>
       </section>
 
@@ -171,8 +163,8 @@ export default function LandingPage() {
         <div className="dir-wrap">
           <div className="dir-head center">
             <p className="dir-eyebrow">Setup</p>
-            <h2 className="dir-h2">Three steps to measurement you can trust.</h2>
-            <p className="dir-lede">No complex setup. No dev team required.</p>
+            <h2 className="dir-h2">From install to first capture.</h2>
+            <p className="dir-lede">Three steps. No development team required.</p>
           </div>
           <StepsFlow />
         </div>
@@ -185,7 +177,7 @@ export default function LandingPage() {
         <div className="dir-wrap">
           <div className="dir-head">
             <p className="dir-eyebrow">Who it is for</p>
-            <h2 className="dir-h2">Built for businesses where one recovered lead pays for the year.</h2>
+            <h2 className="dir-h2">What’s one more client worth to you?</h2>
             <p className="dir-lede">
               ReCapture is not a generic form tool. Every feature was designed around
               high-ticket enquiries.
@@ -218,7 +210,7 @@ export default function LandingPage() {
         <div className="dir-wrap">
           <div className="dir-head center">
             <p className="dir-eyebrow">Proof</p>
-            <h2 className="dir-h2">What the people using it say.</h2>
+            <h2 className="dir-h2">In our customers’ words.</h2>
           </div>
           <TestimonialSpotlight />
         </div>
@@ -227,15 +219,18 @@ export default function LandingPage() {
       {/* ---------- Pricing ---------- */}
       <section className="dir-sec dir-pricing">
         <div className="dir-wrap">
+          <div>
           <p className="dir-eyebrow">Simple, transparent pricing</p>
           <p className="dir-price">$397<small> / month</small></p>
           <p className="dir-price-note">
             One website, every page and form included. 7-day free trial. Cancel anytime.
           </p>
           <div className="dir-actions" style={{ justifyContent: 'center' }}>
-            <Link href="/start-trial" className="dir-primary" data-magnetic>Start your 7-day free trial</Link>
+            <Link href="/start-trial" className="dir-primary">Start your 7-day free trial</Link>
             <Link href="/pricing" className="dir-ghost">See all plans</Link>
           </div>
+          </div>
+          <BreakEven />
         </div>
       </section>
 
@@ -262,11 +257,12 @@ export default function LandingPage() {
 
       {/* ---------- Final ---------- */}
       <section className="dir-sec dir-final">
+        <Threads />
         <div className="dir-wrap">
           <h2>Stop losing revenue.<br />Start recovering leads.</h2>
           <p>7-day free trial. If you&apos;re losing leads, you&apos;ll know within 48 hours.</p>
           <div className="dir-actions" style={{ justifyContent: 'center' }}>
-            <Link href="/start-trial" className="dir-primary" data-magnetic>Start your 7-day free trial</Link>
+            <Link href="/start-trial" className="dir-primary">Start your 7-day free trial</Link>
           </div>
           <div className="dir-sublinks">
             <Link href="/demo">Try the live demo</Link>
@@ -275,7 +271,6 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
-
 
       <Footer />
       </div>{/* /dir-stage */}
