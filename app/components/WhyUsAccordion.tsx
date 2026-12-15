@@ -199,54 +199,43 @@ const features: FeatureItem[] = [
 ]
 
 export default function WhyUsAccordion() {
-  /* Thirteen rows used to own their own open state, which meant any
-     number could be open at once. In two columns that pulled the two
-     sides out of step: open one on the left and the right column kept
-     its old rhythm with a hole punched in it.
-
-     One at a time now, and on a desktop the detail does not live in
-     the list at all. The list is the left column and the open item
-     fills a panel beside it, so nothing below the row you pressed
-     ever moves. On a phone there is no room for a panel, so it stays
-     an accordion and the detail drops under its own row. */
-  const [open, setOpen] = useState<number | null>(0)
-  const current = open === null ? null : features[open]
-
-  // A phone shows this as an accordion, so tapping the open row has to
-  // shut it. A desktop shows the list beside a detail panel, and
-  // closing the last row would leave that half of the screen empty, so
-  // there one row stays open.
-  const onRow = (i: number) => {
-    const phone = window.matchMedia('(max-width: 980px)').matches
-    setOpen((prev) => (phone && prev === i ? null : i))
-  }
-
+  const [open, setOpen] = useState<number | null>(null)
+  const [last, setLast] = useState(0)
+  const current = features[last]
   return (
     <div className="wu-index">
+      <style>{`
+      .wu-index .wu-preview{display:grid;isolation:isolate}
+      .wu-index .wu-preview>div{grid-area:1/1;align-self:center;min-width:0;transition:opacity .35s ease,transform .46s cubic-bezier(.22,1,.36,1)}
+      .wu-index .wu-preview>div[aria-hidden=true]{opacity:0;transform:translateY(12px);pointer-events:none}
+      .wu-index .wu-start{text-align:center;padding:48px 16px;color:#ccc;font-size:16px}
+      .wu-start svg{display:block;width:72%;margin:0 auto 24px;filter:drop-shadow(0 0 15px #ff773639)}
+      .wu-start circle{transform-origin:100px 100px;animation:wu-pulse 4s ease-in-out infinite alternate}
+      @keyframes wu-pulse{to{transform:scale(.88);opacity:.38}}
+      @media(max-width:980px){.wu-index aside.wu-preview{display:none}}
+      @media(prefers-reduced-motion:reduce){.wu-index .wu-preview>div{transition:none}.wu-start circle{animation:none}}
+      `}</style>
       <div className="wu-grid">
-        {features.map((item, i) => (
-          <IndexRow
-            key={i}
-            item={item}
-            open={open === i}
-            onOpen={() => onRow(i)}
-          />
-        ))}
+        {features.map((item,i)=><IndexRow key={i} item={item} open={open===i}
+        onOpen={()=>{setLast(i);setOpen(prev=>prev===i?null:i)}}/>)}
       </div>
-
-      {current && (
-        <aside className="wu-detail" aria-live="polite">
-          {/* Keyed on the open row so React replaces the subtree rather
-              than patching it. That is what lets the CSS entrance run
-              again on every change instead of only on first paint. */}
-          <div className="wu-detail-in" key={open}>
+      <aside className="wu-detail wu-preview" aria-live="polite">
+        <div className="wu-start" aria-hidden={open!==null}>
+          <svg viewBox="0 0 200 200" aria-hidden="true">
+            {Array.from({length:15},(_,i)=><circle key={i} cx="100" cy="100" r={34+i*4.3} fill="none" stroke="#ff8444" strokeOpacity={.95-i*.06} strokeWidth=".75" style={{animationDelay:-i*.22+'s'}}/>)}
+            <path d="M82 100H118M100 82V118" fill="none" stroke="#ff8c49" strokeLinecap="round" strokeWidth="8"/>
+          </svg>
+          Select a feature to see how it works.
+        </div>
+        <div aria-hidden={open===null}>
+          <div className="wu-detail-in" key={last}>
             <h3 className="wu-detail-title">{current.title}</h3>
             {current.badge && <span className="wu-detail-badge">{current.badge}</span>}
             <p className="wu-detail-desc">{current.description}</p>
             {current.visual}
           </div>
-        </aside>
-      )}
+        </div>
+      </aside>
     </div>
   )
 }
