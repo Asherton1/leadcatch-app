@@ -26,25 +26,30 @@ const TESTIMONIALS = [
 
 export default function TestimonialSpotlight() {
   const [i, setI] = useState(0)
-  const [paused, setPaused] = useState(false)
+  const [reduced, setReduced] = useState(false)
+  useEffect(() => {
+    const media = matchMedia('(prefers-reduced-motion: reduce)')
+    const sync = () => setReduced(media.matches)
+    sync()
+    media.addEventListener('change', sync)
+    return () => media.removeEventListener('change', sync)
+  }, [])
 
   const go = useCallback((n: number) => {
     setI((n + TESTIMONIALS.length) % TESTIMONIALS.length)
   }, [])
 
   useEffect(() => {
-    if (paused) return
-    const t = setInterval(() => setI((p) => (p + 1) % TESTIMONIALS.length), 6500)
-    return () => clearInterval(t)
-  }, [paused])
+    if (reduced) return
+    const t = setTimeout(() => setI((p) => (p + 1) % TESTIMONIALS.length), 6500)
+    return () => clearTimeout(t)
+  }, [reduced, i])
 
   const t = TESTIMONIALS[i]
 
   return (
     <div
       className="ts-wrap"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
     >
       <div className="ts-card">
         <div className="ts-mark" aria-hidden="true">&ldquo;</div>
