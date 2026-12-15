@@ -142,102 +142,334 @@ function Portrait() {
   )
 }
 function Dallas() {
-  return (
-    <svg
-      className="ash-city"
-      viewBox="0 0 560 300"
-      fill="none"
-      aria-hidden="true"
-    >
-      <defs>
-        <linearGradient id="dusk" x2="0" y2="1">
-          <stop stopColor="#ff8648" />
-          <stop offset="1" stopColor="#371706" />
-        </linearGradient>
-        <pattern
-          id="ash-windows"
-          width="9"
-          height="11"
-          patternUnits="userSpaceOnUse"
-        >
-          <path
-            d="M1 1h4M1 6h3"
-            stroke="#ff9b66"
-            strokeOpacity=".52"
-            strokeWidth="1.5"
+  const times = (n: number) => Array.from({ length: n }, (_, i) => i)
+  const buildings = [
+    [28, 237, 46, 22],
+    [83, 210, 41, 21],
+    [136, 268, 32, 20],
+    [195, 206, 48, 18],
+    [243, 152, 46, 23],
+    [288, 112, 48, 24],
+    [363, 55, 56, 28],
+    [420, 182, 51, 19],
+    [475, 128, 48, 23],
+    [534, 175, 39, 15],
+    [610, 205, 51, 23],
+    [682, 230, 62, 26],
+  ]
+  function tower(x: number, y: number, w: number, d: number, i: number) {
+    const h = 342 - y,
+      crown = i === 6
+    return (
+      <g key={x} transform={'translate(' + x + ' ' + y + ')'}>
+        <path
+          d={`M${-w} 8L0 0L${d} 6L${d - w} 14Z`}
+          transform={`translate(0 8) scale(1 -1)`}
+          fill="url(#df-roof)"
+          stroke="#ffaf7877"
+          strokeWidth=".8"
+        />
+        <g transform={'matrix(1 ' + -8 / w + ' 0 1 0 8)'}>
+          <rect x={-w} y="-8" width={w} height={h} fill="url(#df-face)" />
+          <rect
+            x={-w}
+            y="-8"
+            width={w}
+            height={h}
+            fill={i % 2 ? 'url(#df-glass)' : 'url(#df-grid)'}
           />
-        </pattern>
-        <radialGradient id="ash-sky">
-          <stop stopColor="#ff642e" stopOpacity=".37" />
-          <stop offset="1" stopColor="#ff642e" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      <ellipse cx="272" cy="176" rx="270" ry="120" fill="url(#ash-sky)" />
-      <g stroke="url(#dusk)" strokeWidth="1.4" fill="#100e0e">
-        {Array.from({ length: 36 }, (_, i) => {
-          const y = 98 + ((i * 73) % 100) + Math.abs(18 - i) * 3
-          return (
-            <rect
-              key={i}
-              x={i * 15}
-              y={y}
-              width={14 + (i % 15)}
-              height={254 - y}
-              opacity=".4"
+          <path
+            d={`M${-w} ${h - 12}V-8H0V${h - 12}`}
+            fill="none"
+            stroke={crown ? '#ffb475' : '#ffd6a555'}
+            strokeWidth={crown ? 2 : 0.8}
+          />
+          {crown && (
+            <path
+              d={'M-51 249V-3H-5V249'}
+              fill="none"
+              stroke="#ff6c2c"
+              strokeWidth="1.5"
             />
-          )
-        })}
-        <path d="M93 246l6-133h15l5 133M96 132h20M106 76V47" />
-        <circle cx="106" cy="99" r="27" stroke="#ffa25f" />
-        <g stroke="#ffad75" fill="none" className="ash-beacon">
-          <ellipse cx="106" cy="99" rx="15" ry="27" />
-          <ellipse cx="106" cy="99" rx="27" ry="13" />
-          <path d="M79 99h54m-27-27v54m-19-46 38 38m0-38-38 38" />
+          )}
         </g>
-        <path d="M156 246V129l27-26v143M184 246V95l28-25v176M228 246V48l10-8h32l8 8v198M238 40v206m32-206v206M310 246V112l25-22 25 22v134M380 246V129l38-48v165M437 246V155h46v91" />
-        <path
-          fill="url(#ash-windows)"
-          stroke="none"
-          d="M240 49h28v196h-28zM319 116h33v130h-33zM388 137h24v106h-24zM194 102h14v140h-14z"
-        />
-        <path
-          d="M241 246V50h26v196M387 240V132l26-35"
-          stroke="#ff9154"
-          className="ash-beacon"
-          fill="none"
-        />
-        {Array.from({ length: 19 }, (_, i) => {
-          const y = 166 + ((i * 23) % 72)
-          return (
-            <rect
-              key={i}
-              x={i * 29}
-              y={y}
-              width={26 + (i % 11)}
-              height={254 - y}
+        <g transform={'skewY(' + (Math.atan(6 / d) * 180) / Math.PI + ')'}>
+          <rect width={d} height={h} fill="#100f18" />
+          <rect width={d} height={h} fill="url(#df-grid)" opacity=".42" />
+          <path
+            d={`M0 0H${d}V${h}`}
+            fill="none"
+            stroke={crown ? '#ff8d48' : '#b4907777'}
+            strokeWidth={crown ? 2 : 0.8}
+          />
+        </g>
+        {crown && (
+          <g>
+            <path
+              d="M-47 6V-10L-6 -16L18 -12V4L-6 -1Z"
+              fill="#2b2021"
+              stroke="#ff9354"
+              strokeWidth="2"
             />
-          )
-        })}
+            <path d="M-6 -16V0M7 -14V2M-37 -11V4" stroke="#ffa463" />
+            <circle
+              className="df-spark"
+              cx="-6"
+              cy="-17"
+              r="2.6"
+              fill="#fff3cd"
+            />
+          </g>
+        )}
       </g>
-      {Array.from({ length: 8 }, (_, i) => (
+    )
+  }
+  return (
+    <figure className="dfw">
+      <style>{`
+.dfw{position:relative;margin:20px -4% 0;isolation:isolate;mask-image:linear-gradient(90deg,transparent,#000 8% 92%,transparent);perspective:950px}
+.dfw svg{display:block;width:100%;mask-image:linear-gradient(transparent,#000 12% 87%,transparent);transition:transform 1.2s cubic-bezier(.2,.8,.25,1)}
+.dfw:hover svg{transform:rotateY(-5deg) rotateX(3deg) scale(1.045)}
+.dfw .df-far{animation:df-pan 19s ease-in-out infinite alternate}
+.dfw .df-near{animation:df-pan 14s ease-in-out infinite alternate-reverse}
+.df-spark{animation:df-pulse 2.8s ease-in-out infinite alternate;filter:drop-shadow(0 0 4px #ff6622)}
+.df-drive{stroke-dasharray:5 95;animation:df-run 4.5s linear infinite;filter:drop-shadow(0 0 3px #ff8233)}
+.df-flight{animation:df-flight 24s linear infinite}
+@keyframes df-run{to{stroke-dashoffset:-100}}
+@keyframes df-pulse{to{opacity:.22}}
+@keyframes df-pan{from{transform:translateX(-7px)}to{transform:translateX(7px)}}
+@keyframes df-flight{from{transform:translate(-70px,155px)}to{transform:translate(810px,12px)}}
+@media(prefers-reduced-motion:reduce){.dfw *{animation:none!important;transition:none!important;transform:none!important}}
+`}</style>
+      <svg
+        viewBox="0 0 740 430"
+        role="img"
+        aria-label="Dallas at dusk with Reunion Tower, downtown glass towers and the Margaret Hunt Hill Bridge"
+      >
+        <defs>
+          <radialGradient id="df-sky" cx=".41" cy=".72" r=".69">
+            <stop stopColor="#ff984a" />
+            <stop offset=".38" stopColor="#a23e1a" />
+            <stop offset=".74" stopColor="#31202a" />
+            <stop offset="1" stopColor="#101014" />
+          </radialGradient>
+          <linearGradient id="df-roof">
+            <stop stopColor="#ffc48a" />
+            <stop offset="1" stopColor="#513734" />
+          </linearGradient>
+          <linearGradient id="df-face" x2="1" y2=".25">
+            <stop stopColor="#a95733" />
+            <stop offset=".11" stopColor="#4e3230" />
+            <stop offset=".7" stopColor="#241e27" />
+            <stop offset="1" stopColor="#443035" />
+          </linearGradient>
+          <linearGradient id="df-rail" x2=".9" y2=".1">
+            <stop stopColor="#fc8850" />
+            <stop offset=".28" stopColor="#fff3cc" />
+            <stop offset=".63" stopColor="#b25d37" />
+            <stop offset="1" stopColor="#44251e" />
+          </linearGradient>
+          <linearGradient id="df-haze" x2="0" y2="1">
+            <stop stopColor="#120f15" stopOpacity="0" />
+            <stop offset=".66" stopColor="#110f14" />
+            <stop offset="1" stopColor="#0b0a0d" />
+          </linearGradient>
+          <radialGradient id="df-ball" cx=".28" cy=".24" r=".74">
+            <stop stopColor="#ffcc88" />
+            <stop offset=".26" stopColor="#a7461f" />
+            <stop offset=".63" stopColor="#412127" />
+            <stop offset="1" stopColor="#171320" />
+          </radialGradient>
+          <pattern
+            id="df-grid"
+            width="24"
+            height="42"
+            patternUnits="userSpaceOnUse"
+          >
+            {times(28).map((n) => (
+              <rect
+                key={n}
+                x={(n % 4) * 6}
+                y={Math.floor(n / 4) * 6}
+                width="3.6"
+                height="3"
+                fill={
+                  n % 7 === 1 ? '#ffbc72' : n % 5 === 4 ? '#ffe5c2' : '#0c0c15'
+                }
+                opacity={n % 5 === 4 ? 0.85 : 0.62}
+              />
+            ))}
+          </pattern>
+          <pattern
+            id="df-glass"
+            width="35"
+            height="32"
+            patternUnits="userSpaceOnUse"
+          >
+            <path
+              d="M0 0H35M0 8H35M0 16H35M0 24H35"
+              stroke="#100e17"
+              strokeWidth="3"
+            />
+            <path
+              d="M0 8H12M20 24H32M12 16H18"
+              stroke="#ffa35d"
+              strokeWidth="1.6"
+            />
+          </pattern>
+          <path
+            id="df-road"
+            d="M-40 361C186 320 424 339 775 363"
+            pathLength="100"
+          />
+        </defs>
+        <rect width="740" height="430" fill="url(#df-sky)" />
+        {times(55).map((i) => (
+          <circle
+            key={i}
+            cx={(i * 131) % 740}
+            cy={(i * i * 17) % 182}
+            r={i % 4 === 1 ? 1 : 0.6}
+            opacity=".55"
+            fill="#ffdebc"
+          />
+        ))}
+        <g className="df-flight">
+          <path d="M-56 9L0 0" stroke="#ffb889" strokeOpacity=".35" />
+          <circle className="df-spark" r="2" fill="white" />
+        </g>
+        <g className="df-far">
+          {times(35).map((n) => (
+            <rect
+              key={n}
+              x={24 * n - 20}
+              y={194 + ((n * n * 27) % 86)}
+              width="32"
+              height="140"
+              fill="#391e24"
+              opacity=".65"
+            />
+          ))}
+        </g>
+        {buildings.map(([x, y, w, d], i) => tower(x, y, w, d, i))}
         <path
-          key={i}
-          d={
-            'M-5 ' +
-            (222 + i * 6) +
-            'Q150 ' +
-            (303 - i * 7) +
-            ' 288 244T565 ' +
-            (208 + i * 8)
-          }
-          pathLength="100"
-          stroke="#ff8549"
-          opacity=".65"
-          className="ash-car"
-          style={{ animationDelay: -i * 1.81 + 's' }}
+          d="M530 304V152L563 80L592 154V303Z"
+          fill="url(#df-face)"
+          stroke="#f29b68"
         />
-      ))}
-    </svg>
+        <path d="M530 152L563 80L549 206Z" fill="#ffa964" />
+        <path d="M563 80L592 154V305L549 206Z" fill="#191824" />
+        <path
+          d="M530 152L563 80L592 154V305H530Z"
+          fill="url(#df-glass)"
+          opacity=".48"
+        />
+        <g transform="translate(133 139)">
+          <path d="M-14 198L-8 17H8L13 198Z" fill="url(#df-rail)" />
+          <path d="M-3 23V198M6 23V198" stroke="#432124" strokeWidth="4" />
+          <ellipse
+            cy="23"
+            rx="26"
+            ry="8"
+            fill="#2a1718"
+            stroke="#ffac68"
+            strokeWidth="3"
+          />
+          <circle
+            r="38"
+            fill="url(#df-ball)"
+            stroke="#ffb873"
+            strokeWidth="1.8"
+          />
+          {times(6).map((i) => (
+            <ellipse
+              key={i}
+              rx="38"
+              ry="15"
+              transform={'rotate(' + i * 30 + ')'}
+              fill="none"
+              stroke="#ffb878"
+              strokeWidth=".85"
+            />
+          ))}
+          {times(7).map((j) => (
+            <g
+              key={j}
+              className="df-spark"
+              style={{ animationDelay: -j * 0.42 + 's' }}
+            >
+              {times(9).map((i) => (
+                <circle
+                  key={i}
+                  cy={j * 10 - 30}
+                  cx={((i - 4) * Math.sqrt(38 ** 2 - (j * 10 - 30) ** 2)) / 4}
+                  r="1.8"
+                  fill="#fff0be"
+                />
+              ))}
+            </g>
+          ))}
+        </g>
+        <rect y="258" width="740" height="172" fill="url(#df-haze)" />
+        <g className="df-near">
+          <path
+            d="M-10 371Q400 327 790 375"
+            stroke="#050507"
+            fill="none"
+            strokeWidth="29"
+          />
+          {times(24).map((i) => (
+            <path
+              key={i}
+              d={`M${198 + i * 3.4} ${307 - 116 * Math.sin((Math.PI * i) / 23)}L${-80 + i * 29} ${352 - 14 * Math.sin((Math.PI * i) / 23)}`}
+              stroke="#ffbe85"
+              strokeWidth="1.1"
+              opacity=".7"
+            />
+          ))}
+          <path
+            d="M192 349C192 146 286 122 286 340"
+            fill="none"
+            stroke="#341f20"
+            strokeWidth="13"
+          />
+          <path
+            d="M189 349C189 146 283 122 283 340"
+            fill="none"
+            stroke="url(#df-rail)"
+            strokeWidth="8"
+          />
+          <use href="#df-road" fill="none" stroke="#392126" strokeWidth="13" />
+          <use href="#df-road" fill="none" stroke="#f97a39" strokeWidth="2" />
+          {times(5).map((i) => (
+            <use
+              key={i}
+              href="#df-road"
+              fill="none"
+              stroke={i % 2 ? '#ff5620' : '#ffeebf'}
+              strokeWidth="3"
+              className="df-drive"
+              y={i % 2 ? 4 : -3}
+              style={{
+                animationDelay: -i * 1.78 + 's',
+                animationDirection: i % 2 ? 'reverse' : 'normal',
+              }}
+            />
+          ))}
+        </g>
+        {times(52).map((i) => (
+          <rect
+            key={i}
+            x={i * 14}
+            y={378 + ((i * i) % 39)}
+            width={(i % 4) * 7 + 2}
+            height="1.8"
+            fill="#ff8d4b"
+            opacity={0.12 + 0.12 * (i % 3)}
+          />
+        ))}
+      </svg>
+    </figure>
   )
 }
 
