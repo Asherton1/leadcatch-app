@@ -468,6 +468,7 @@ export default function StoryChapters() {
 
 export function Principles() {
   const [active, setActive] = useState(0)
+  const [selected, select] = useState<number | null>(null)
   return (
     <section className="rs-values">
       <div className="rs-box">
@@ -476,12 +477,15 @@ export function Principles() {
         <div className="rs-layout">
           <div className="rs-list">
             {PRINCIPLES.map((p, i) => (
-              <div key={p.n} className={active === i ? 'chosen' : ''}>
+              <div key={p.n} className={selected === i ? 'chosen' : ''}>
                 <button
                   type="button"
-                  onClick={() => setActive(i)}
-                  aria-expanded={active === i}
-                  aria-disabled={active === i}
+                  onClick={() => {
+                    setActive(i)
+                    select((prev) => (prev === i ? null : i))
+                  }}
+                  aria-expanded={selected === i}
+
                   aria-controls={'belief' + i}
                 >
                   <span>{p.n}</span>
@@ -491,7 +495,7 @@ export function Principles() {
                 <div
                   id={'belief' + i}
                   className="rs-detail"
-                  aria-hidden={active !== i}
+                  aria-hidden={selected !== i}
                 >
                   <div>
                     <p>{p.desc}</p>
@@ -554,11 +558,11 @@ export function Principles() {
                 </g>
               </svg>
               <strong>
-                {
-                  ['A form started', 'One script', 'One recovered inquiry'][
-                    active
-                  ]
-                }
+                {selected === null
+                  ? 'Choose a principle'
+                  : ['A form started', 'One script', 'One recovered inquiry'][
+                      active
+                    ]}
               </strong>
             </div>
           </div>
