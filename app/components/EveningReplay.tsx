@@ -44,20 +44,24 @@ export default function EveningReplay() {
       { threshold: 0.35 },
     )
     observer.observe(root.current!)
-    setPlaying(!matchMedia('(prefers-reduced-motion: reduce)').matches)
-    return () => observer.disconnect()
+    const media = matchMedia('(prefers-reduced-motion: reduce)')
+    const sync = () => setPlaying(!media.matches)
+    sync()
+    media.addEventListener('change', sync)
+    return () => {
+      observer.disconnect()
+      media.removeEventListener('change', sync)
+    }
   }, [])
   useEffect(() => {
     if (!playing || !seen) return
     const id = setTimeout(() => {
-      if (step < 3) setStep(step + 1)
-      else setPlaying(false)
+      setStep((step + 1) % leads.length)
     }, 2300)
     return () => clearTimeout(id)
   }, [playing, seen, step])
   function pick(i: number) {
     setStep(i)
-    setPlaying(false)
   }
   return (
     <div className="evening" ref={root}>
@@ -69,15 +73,6 @@ export default function EveningReplay() {
             in potential revenue
           </h3>
         </div>
-        <button
-          type="button"
-          onClick={() => {
-            if (!playing && step === 3) setStep(0)
-            setPlaying(!playing)
-          }}
-        >
-          {playing ? 'Pause' : step === 3 ? 'Replay' : 'Play'}
-        </button>
       </div>
       <div className="ev-plot">
         <svg
