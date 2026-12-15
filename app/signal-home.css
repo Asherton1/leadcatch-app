@@ -158,10 +158,10 @@
     flex-direction: column;
     align-items: center;
     min-height: 0;
-    padding: 2.5rem 0 0;
+    padding: clamp(28px, 8vw, 48px) 0 36px;
   }
   .dir .signal-home .dir-hero-inner {
-    order: -1;
+    order: 1;
     max-width: 100%;
     padding: 0 var(--d-gutter);
   }
@@ -714,24 +714,75 @@
 }
 @media (max-width: 900px) {
   .signal-home .prism {
+    --glass-h: min(94vw, 450px);
     width: 100%;
-    height: clamp(382px, 105vw, 510px);
+    height: auto;
     transform: none;
     top: auto;
-    margin-top: 16px;
+    margin: 0 0 34px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 44px;
+    grid-template-rows: var(--glass-h) auto auto;
+    align-items: center;
+    column-gap: 12px;
+    padding: 0 max(5vw, calc((100% - 480px) / 2));
+    background: radial-gradient(ellipse 60% 40% at 50% 36%, #ff631823, transparent);
+    isolation: isolate;
   }
   .prism .stack-art {
-    height: calc(100% - 122px);
+    position: relative;
+    inset: auto;
+    grid-column: 1 / -1;
+    grid-row: 1;
+    justify-self: center;
+    width: min(114vw, 540px);
+    max-width: none;
+    height: 100%;
+    mask-image: linear-gradient(90deg, transparent 3%, black 14% 86%, transparent 97%);
   }
   .prism .signal-label {
-    bottom: 69px;
+    position: static;
+    transform: none;
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin: clamp(28px, 8vw, 40px) 0 15px;
   }
-  .prism > button {
-    right: 4%;
+  .prism > button, .prism .sv-track {
+    position: static;
+    transform: none;
+    grid-row: 3;
   }
-  .prism .sv-track {
-    left: 41%;
-    width: 71%;
+  .prism > button { grid-column: 2; }
+  .prism .sv-track { grid-column: 1; width: 100%; }
+  .prism .outflow { opacity: .95; }
+  .prism #wires path:first-child { stroke-opacity: .48; }
+  .prism #wires .spark { stroke-width: 2.4; stroke-dasharray: 6 44; }
+  /* Light travels down the fine traces behind the two sides of the glass. */
+  .prism::before, .prism::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 50%;
+    height: var(--glass-h);
+    z-index: -1;
+    pointer-events: none;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 360' preserveAspectRatio='none'%3E%3Cg stroke='white' stroke-width='1.1' fill='none'%3E%3Cpath d='M0 48H20L80 108H180M0 62H15L72 119H185M0 83H19L71 135H185M0 170H28L60 151H163M0 185H23L60 163H167M0 202H15L63 177H174M0 277H27L86 218H170M0 295H20L85 230H176M0 310H22L92 240H180'/%3E%3C/g%3E%3C/svg%3E") center/100% 100% no-repeat;
+    background:
+      linear-gradient(90deg, transparent 40%, #ff7228 47%, #ffe0aa 49%, transparent 50%) 0 0 / 180% 39% no-repeat,
+      linear-gradient(90deg, transparent 42%, #ff6b27 48%, #fff1d4 50%, transparent 51%) 0 60% / 140% 30% no-repeat,
+      linear-gradient(90deg, transparent 38%, #ff7432 47%, #ffdbab 49%, transparent 50%) 0 100% / 210% 32% no-repeat,
+      linear-gradient(90deg, #ff7d413d, #ff8d5088 38%, transparent 84%);
+    animation: rc-wire 3.5s linear infinite;
+  }
+  .prism::after { left: 50%; transform: scaleX(-1); animation-delay: -1.4s; }
+  .prism.still::before, .prism.still::after { animation-play-state: paused; }
+  @keyframes rc-wire {
+    from { background-position: 165% 0, 180% 60%, 155% 100%, center; }
+    to { background-position: -55% 0, -110% 60%, -40% 100%, center; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .prism::before, .prism::after { animation: none; }
   }
 }
 .dir .signal-home .rseq {
@@ -2170,7 +2221,7 @@
     font-size: 0.74rem;
   }
   .signal-home .dir-hero:before {
-    mask-image: radial-gradient(ellipse 65% 32% at 50% 75%, black, transparent);
+    mask-image: radial-gradient(ellipse 68% 32% at 50% 24%, black, transparent);
   }
   .signal-home .dir-hero .dir-sub {
     font-size: 1.04rem;
