@@ -301,8 +301,8 @@ export default function StoryChapters() {
 .rcstory .sc-block{display:grid;grid-template-columns:47% 48%;gap:5%;align-items:center;margin:60px auto}
 .pinned .sc-block{grid-area:1/1;margin:0}
 .rs-sculpture{position:relative;display:grid;place-items:center;background:radial-gradient(closest-side,#f9531226,transparent)}
-.rs-sculpture svg{width:100%;max-height:65svh;transform:rotate(calc(var(--phase,0)*49deg))}
-.rs-spin{animation:rs-roll 42s linear infinite;animation-play-state:paused}
+.rs-sculpture svg{width:100%;max-height:65svh}
+.rs-spin{rotate:calc(var(--phase,0)*49deg);animation:rs-roll 42s linear infinite;animation-play-state:paused}
 .is-live .rs-spin{animation-play-state:running}
 @keyframes rs-roll{to{transform:rotate(360deg)}}
 .rs-written h3,.rs-values h2{font-size:clamp(36px,4.1vw,62px);line-height:1.01;letter-spacing:-.058em;font-weight:615;margin:16px 0 24px;text-wrap:balance}
