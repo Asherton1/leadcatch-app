@@ -358,22 +358,6 @@ function Journey() {
                   </div>
                 ))}
               </div>
-              <div className="ps-transport">
-                <button
-                  aria-label="Previous step"
-                  onClick={() => choose(i - 1)}
-                >
-                  ←
-                </button>
-                <div>
-                  {steps.map(([n], k) => (
-                    <i key={n} className={k === i ? 'active' : ''} />
-                  ))}
-                </div>
-                <button aria-label="Next step" onClick={() => choose(i + 1)}>
-                  →
-                </button>
-              </div>
             </div>
           </div>
         </div>
@@ -525,6 +509,129 @@ function Difference() {
     </section>
   )
 }
+function CopperWave() {
+  const ref = useRef<HTMLCanvasElement>(null)
+  useEffect(() => {
+    const canvas = ref.current!
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)')
+    let width = 0,
+      height = 0,
+      raf = 0,
+      inView = false,
+      previous = 0,
+      t = 0
+    const tau = Math.PI * 2
+    function paint(c: CanvasRenderingContext2D) {
+      if (!width || !height) return
+      c.clearRect(0, 0, width, height)
+      const mobile = width < 700
+      const turns = mobile ? 1.06 : Math.min(3.25, 1.42 + width / 2150)
+      const strands = mobile ? 24 : 38
+      const samples = Math.max(80, Math.ceil(width / 5))
+      const gold = c.createLinearGradient(0, 0, width, 0)
+      for (let i = 0; i <= 64; i++) {
+        const x = i / 64
+        const shimmer = Math.pow(
+          0.5 + 0.5 * Math.cos(tau * (x * turns * 1.35 - t * 0.112)),
+          5,
+        )
+        gold.addColorStop(
+          x,
+          'rgba(255,' +
+            Math.round(101 + 98 * shimmer) +
+            ',' +
+            Math.round(39 + 111 * shimmer) +
+            ',' +
+            (0.45 + 0.5 * shimmer) +
+            ')',
+        )
+      }
+      const spine = [],
+        span = [],
+        depth = []
+      for (let j = 0; j <= samples; j++) {
+        const u = j / samples,
+          phase = tau * u * turns
+        spine.push(
+          height *
+            (0.5 +
+              0.205 * Math.sin(phase - t * 0.72) +
+              0.048 * Math.sin(phase * 2.1 + t * 0.41)),
+        )
+        span.push(height * 0.18 * Math.cos(phase * 1.42 - t * 0.51 + 0.23))
+        depth.push(height * 0.068 * Math.sin(phase * 1.7 - t * 0.82))
+      }
+      c.lineJoin = 'round'
+      for (let i = 0; i < strands; i++) {
+        const v = (2 * i) / (strands - 1) - 1
+        c.beginPath()
+        for (let j = 0; j <= samples; j++) {
+          const y = spine[j] + v * span[j] + (1 - v * v) * depth[j]
+          const x = ((width + 4) * j) / samples - 2
+          if (!j) c.moveTo(x, y)
+          else c.lineTo(x, y)
+        }
+        c.strokeStyle = gold
+        c.lineWidth = i === 0 || i === strands - 1 ? 1.18 : 0.73
+        c.globalAlpha = 0.6 + 0.38 * Math.abs(v)
+        c.stroke()
+        if (i % 6 === 1) {
+          c.globalAlpha = 0.9
+          c.setLineDash([width * 0.045, width * 1.6])
+          c.lineDashOffset = (-(t * 0.22 + i * 0.234) % 1.645) * width
+          c.strokeStyle = '#ffd6aa'
+          c.lineWidth = 1.35
+          c.stroke()
+          c.setLineDash([])
+        }
+      }
+      c.globalAlpha = 1
+    }
+    const frame = (now: number) => {
+      if (previous) t += Math.min(60, now - previous) / 1000
+      previous = now
+      paint(ctx)
+      raf = requestAnimationFrame(frame)
+    }
+    const sync = () => {
+      cancelAnimationFrame(raf)
+      previous = 0
+      if (inView && !document.hidden && !reduce.matches)
+        raf = requestAnimationFrame(frame)
+      else paint(ctx)
+    }
+    const resize = () => {
+      width = canvas.clientWidth
+      height = canvas.clientHeight
+      const scale = Math.min(2, window.devicePixelRatio || 1)
+      canvas.width = Math.round(width * scale)
+      canvas.height = Math.round(height * scale)
+      ctx.setTransform(scale, 0, 0, scale, 0, 0)
+      paint(ctx)
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting
+      sync()
+    })
+    const size = new ResizeObserver(resize)
+    resize()
+    size.observe(canvas)
+    observer.observe(canvas)
+    reduce.addEventListener('change', sync)
+    document.addEventListener('visibilitychange', sync)
+    return () => {
+      cancelAnimationFrame(raf)
+      observer.disconnect()
+      size.disconnect()
+      reduce.removeEventListener('change', sync)
+      document.removeEventListener('visibilitychange', sync)
+    }
+  }, [])
+  return <canvas className="ps-wave" ref={ref} aria-hidden="true" />
+}
+
 function Library() {
   const [expanded, set] = useState(-1)
   return (
@@ -532,33 +639,16 @@ function Library() {
       <div className="ps-wrap">
         <p className="ps-eyebrow">Inside ReCapture</p>
         <h2 className="ps-h2">What your team can do.</h2>
+      </div>
+      <CopperWave />
+      <div className="ps-wrap">
         <div className="ps-library">
           {[
             ['Understand demand', 0, 1, 5, 6, 13],
             ['Recover inquiries', 2, 3, 8, 10, 7],
             ['Improve performance', 9, 11, 12, 4, 14],
-          ].map(([title, ...keys], col) => (
+          ].map(([title, ...keys]) => (
             <div key={title}>
-              <div className="ps-scope" aria-hidden="true">
-                <svg viewBox="0 0 320 110">
-                  {range(32).map((n) => (
-                    <path
-                      key={n}
-                      style={time(n)}
-                      d={
-                        col === 0
-                          ? `M0 70Q75 ${n * 3 - 50} 150 60T320 ${n * 3}`
-                          : col === 1
-                            ? `M0 ${n * 3} C120 10 172 ${n * 3 - 5} 320 58`
-                            : `M0 ${88 - n} C140 ${n * 3} 155 90 320 ${n * 1.4}`
-                      }
-                      fill="none"
-                      stroke="#ff8646"
-                      strokeWidth=".85"
-                    />
-                  ))}
-                </svg>
-              </div>
               <h3>{title}</h3>
               {keys.map((v) => {
                 const k = Number(v)
@@ -604,74 +694,153 @@ function Compare({ groups }: { groups: Group[] }) {
   const [alt, change] = useState(1)
   const [cat, pick] = useState(0)
   const names = ['ReCapture', 'Podium', 'GoHighLevel', 'CartStack']
-  const show = (v: boolean | string) =>
-    typeof v === 'string' ? v : v ? 'Yes' : 'No'
+  const labels = [
+    'Capture',
+    'Recovery & alerts',
+    'Intelligence',
+    'Service teams',
+    'Pricing & setup',
+  ]
+  const paths = [
+    'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5M8 12h8m-4-4v8',
+    'M4 11a8 8 0 1 1 2 6M4 5v6h6',
+    'M4 19v-5m5 5V9m6 10V5m5 14v-8',
+    'M3 21V5h11v16M14 10h7v11M7 10h3m-3 5h3M2 21h20',
+    'M4 5h16v14H4zM4 10h16M8 15h3',
+  ]
+  const cell = (v: boolean | string) =>
+    typeof v === 'string' ? (
+      <span>{v}</span>
+    ) : (
+      <span
+        className={v ? 'cm-yes' : 'cm-no'}
+        aria-label={v ? 'Yes' : 'No'}
+        role="img"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d={v ? 'M5 12l4 4L19 6' : 'M6 12h12'} />
+        </svg>
+      </span>
+    )
   return (
-    <section className="ps-section">
+    <section className="ps-section cm-zone">
       <div className="ps-wrap">
-        <p className="ps-eyebrow">Side by side</p>
-        <h2 className="ps-h2">Where does your tool start?</h2>
-        <div className="ps-compare">
+        <div className="cm-header">
           <div>
-            <div className="ps-switch">
-              {names.slice(1).map((n, k) => (
-                <button
-                  key={n}
-                  onClick={() => change(k + 1)}
-                  aria-pressed={k + 1 === alt}
-                >
-                  {n}
-                </button>
-              ))}
-            </div>
-            <p key={alt}>
-              {
-                [
-                  '',
-                  'Podium centers on customer messaging and reviews. Compare what happens when someone leaves before sending a message.',
-                  'GoHighLevel handles CRM and follow-up. Compare how each tool handles partial entries on your existing forms.',
-                  'CartStack focuses on carts and bookings. Compare what you can recover from a consultation form.',
-                ][alt]
-              }
-            </p>
-            <div className="ps-cats">
-              {groups.map(({ category }, k) => (
-                <button
-                  onClick={() => pick(k)}
-                  key={category}
-                  aria-pressed={cat === k}
-                >
-                  {category}
-                  <span>↗</span>
-                </button>
-              ))}
-            </div>
+            <p className="ps-eyebrow">Side by side</p>
+            <h2 className="ps-h2">How we compare.</h2>
           </div>
-          <div key={alt + '-' + cat} className="ps-table">
-            <table>
-              <thead>
-                <tr>
-                  <th>Feature</th>
-                  <th>ReCapture</th>
-                  <th>{names[alt]}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {groups[cat].rows.map(({ label, values }) => (
-                  <tr key={label}>
-                    <th>{label}</th>
-                    <td>{show(values[0])}</td>
-                    <td>{show(values[alt])}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            <small>
-              Based on the published plans reviewed by ReCapture. Features and
-              pricing can change. Confirm current terms with each provider.
-            </small>
+          <div
+            className="ps-switch"
+            role="group"
+            aria-label="Choose a competitor"
+          >
+            {names.slice(1).map((name, k) => (
+              <button
+                key={name}
+                aria-pressed={alt === k + 1}
+                onClick={() => change(k + 1)}
+              >
+                {name}
+              </button>
+            ))}
           </div>
         </div>
+        <div className="cm-bench">
+          <div
+            className="cm-rack"
+            role="group"
+            aria-label="Comparison category"
+          >
+            {groups.map(({ category }, k) => (
+              <button
+                key={category}
+                aria-pressed={cat === k}
+                onClick={() => pick(k)}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d={paths[k]} />
+                </svg>
+                {labels[k]}
+              </button>
+            ))}
+          </div>
+          <div className="cm-stage">
+            <svg
+              className="cm-flow"
+              viewBox="0 0 1000 160"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <defs>
+                <linearGradient id="matchLight">
+                  <stop stopColor="#ff8232" />
+                  <stop offset=".43" stopColor="#ff9856" />
+                  <stop offset=".5" stopColor="#fff3dd" />
+                  <stop offset=".57" stopColor="#a1a2b5" />
+                  <stop offset="1" stopColor="#828498" />
+                </linearGradient>
+              </defs>
+              {range(18).map((n) => (
+                <g key={n} stroke="url(#matchLight)" fill="none">
+                  <path
+                    id={'ps-lead-' + n}
+                    d={`M-6 ${6 + n * 8} C50 ${20 + n * 6} 94 80 155 80 S390 ${20 + n * 7} 500 80 S730 ${15 + n * 8} 845 80 S950 80 1006 ${5 + n * 9}`}
+                    pathLength="100"
+                    opacity=".27"
+                  />
+                  <use
+                    href={'#ps-lead-' + n}
+                    style={time(n)}
+                    strokeDasharray="2 98"
+                    strokeWidth="1.4"
+                  />
+                </g>
+              ))}
+            </svg>
+            <div className="cm-team">
+              <div className="cm-token">
+                <Mark />
+              </div>
+              <strong>
+                Re<span>Capture</span>
+              </strong>
+            </div>
+            <div className="cm-vs">VS</div>
+            <div className="cm-team" key={alt}>
+              <div className="cm-token">{['', 'P', 'GH', 'CS'][alt]}</div>
+              <strong>{names[alt]}</strong>
+            </div>
+          </div>
+          <div
+            className="cm-grid"
+            role="table"
+            aria-label={groups[cat].category + ' comparison'}
+          >
+            <div className="cm-access" role="row">
+              <span role="columnheader">ReCapture</span>
+              <span role="columnheader">Feature</span>
+              <span role="columnheader">{names[alt]}</span>
+            </div>
+            <div key={cat + '-' + alt} role="rowgroup">
+              {groups[cat].rows.map(({ label, values }, k) => (
+                <div role="row" className="cm-row" key={label} style={time(k)}>
+                  <div role="cell">{cell(values[0])}</div>
+                  <div role="rowheader">{label}</div>
+                  <div role="cell">{cell(values[alt])}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="cm-key">
+            <span>✓ Included</span>
+            <span>— Unavailable</span>
+          </div>
+        </div>
+        <p className="cm-note">
+          Based on the plans ReCapture reviewed. Features and pricing can
+          change. Confirm current terms with each provider.
+        </p>
       </div>
     </section>
   )
@@ -793,7 +962,7 @@ export default function ProductStory({ groups }: { groups?: Group[] }) {
 .ps-orbit>svg{width:91%;position:absolute;top:-2%;overflow:visible;filter:drop-shadow(0 0 7px #ff611c66)}
 .ps-turn{animation:ps-rotate 47s linear infinite}
 @keyframes ps-rotate{to{transform:rotate(360deg)}}
-.ps-pass,.ps-glass,.ps-ticket,.ps-code,.ps-trail,.ps-table{border:1px solid #ffffff2b;border-radius:24px;background:var(--panel);box-shadow:inset 0 1px #ffffff20,0 20px 46px #0006}
+.ps-pass,.ps-glass,.ps-ticket,.ps-code,.ps-trail{border:1px solid #ffffff2b;border-radius:24px;background:var(--panel);box-shadow:inset 0 1px #ffffff20,0 20px 46px #0006}
 .ps-pass,.ps-glass{position:relative;width:71%;border-radius:5cqw;padding:5cqw;background:radial-gradient(ellipse at 85% 10%,#49424266,transparent 54%),linear-gradient(140deg,#242326,#0e0e10 77%);border:1px solid #e5c4aa66;box-shadow:inset 0 1px 1px #ffffff52,0 2px #4e3830,0 4px #1d1514,0 5px #b36c46,0 20px 55px #000c;transform:rotateY(-13deg) rotate(5deg);transition:transform 1.25s cubic-bezier(.22,1,.36,1),border-color .8s;overflow:hidden}
 .ps-pass.identified{transform:rotateY(12deg) rotate(-5deg);border-color:#ff995e}
 .ps-laser{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent 18%,#ff702724 48%,#ffad67 50%,transparent 51%);animation:ps-scan 4.9s ease-in-out infinite}
@@ -821,7 +990,7 @@ export default function ProductStory({ groups }: { groups?: Group[] }) {
 .ps-toast.saved{translate:0 -10px;box-shadow:0 8px 40px #ff611a44;border-color:#ff9355}
 .ps-toast small,.ps-toast strong{display:block;font-size:clamp(10px,2.4cqw,14px);color:#ffaf7b}
 .ps-toast strong{font-size:clamp(14px,3.5cqw,21px);color:white;font-weight:580}
-.ps-track,.ps-compare,.ps-library{margin-top:clamp(32px,4vw,65px)}
+.ps-track{margin-top:clamp(32px,4vw,65px)}
 .ps-track{border:1px solid var(--line);border-radius:28px;background:linear-gradient(125deg,#19191b,#0d0d0f);overflow:hidden}
 .ps-chapters{display:grid;grid-template-columns:repeat(8,1fr);background:#0f0f11}
 .ps-chapters button{padding:21px 0;font-weight:550;font-size:15px;border-bottom:1px solid var(--line);position:relative}
@@ -845,14 +1014,9 @@ export default function ProductStory({ groups }: { groups?: Group[] }) {
 .ps-frames{display:grid}
 .ps-frames>div{grid-area:1/1}
 .ps-frames [aria-hidden=true]{visibility:hidden}
-.ps-frames [aria-hidden=false],.ps-table,.ps-compare p{animation:ps-enter .5s ease-out}
+.ps-frames [aria-hidden=false]{animation:ps-enter .5s ease-out}
 @keyframes ps-enter{from{opacity:0;transform:translateY(12px)}}
-.ps-transport,.ps-transport div{display:flex;align-items:center;gap:7px}
-.ps-transport{gap:18px;margin-top:24px}
-.ps-transport button{border-radius:50%;background:linear-gradient(#29292e,#161619);font-size:20px;color:white;width:45px;height:45px;border:1px solid #ffffff26}
-.ps-transport i{background:#55555b;border-radius:8px;width:6px;height:6px;transition:.36s}
-.ps-transport i.active{width:22px;background:var(--hot);box-shadow:0 0 11px #ff672877}
-.ps-code,.ps-trail,.ps-table{padding:clamp(20px,3vw,38px)}
+.ps-code,.ps-trail{padding:clamp(20px,3vw,38px)}
 .ps-code code{display:block;padding:22px 0;border-block:1px solid var(--line);font:14px/1.75 var(--font-geist-mono),monospace;overflow-wrap:anywhere;margin:24px auto;color:#dddde0}
 .ps-compatible,.ps-choices{display:flex;flex-wrap:wrap;gap:8px}
 .ps-compatible span{font-size:13px;line-height:1.5;color:#cbcbd3}
@@ -867,11 +1031,8 @@ export default function ProductStory({ groups }: { groups?: Group[] }) {
 .ps-trail button[aria-pressed=true]{background:linear-gradient(90deg,#ff7a3219,transparent);color:#ff9858}
 .ps-library{display:grid;grid-template-columns:repeat(3,1fr);gap:4%}
 .ps-library h3{font-size:clamp(22px,2.1vw,31px);margin-bottom:24px}
-.ps-scope{mask-image:linear-gradient(90deg,transparent,#000 22% 78%,transparent)}
-.ps-scope svg{display:block;width:100%;margin-bottom:18px}
-.ps-scope path{animation:ps-trace 5s calc(var(--n)*-.06s) linear infinite;stroke-dasharray:75 10 2 13;opacity:.58}
-@keyframes ps-trace{to{stroke-dashoffset:-200}}
-.ps-feature button,.ps-cats button{display:flex;width:100%;align-items:center;justify-content:space-between;text-align:left;min-height:64px;gap:10px;border-top:1px solid var(--line);font-size:16px;font-weight:540;letter-spacing:-.02em}
+.ps-wave{pointer-events:none;display:block;width:100%;height:clamp(152px,13.8vw,246px);margin:clamp(22px,2.6vw,48px) 0 clamp(26px,3vw,54px);background:radial-gradient(ellipse at center,#ff6b230a,transparent 72%)}
+.ps-feature button{display:flex;width:100%;align-items:center;justify-content:space-between;text-align:left;min-height:64px;gap:10px;border-top:1px solid var(--line);font-size:16px;font-weight:540;letter-spacing:-.02em}
 .ps-feature i,.ps-feature i:after{display:block;width:14px;height:1.5px;background:#ff9456;flex:none}
 .ps-feature i:after{content:'';transform:rotate(90deg);transition:.4s}
 .ps-feature button[aria-expanded=true] i:after{transform:none}
@@ -881,18 +1042,58 @@ export default function ProductStory({ groups }: { groups?: Group[] }) {
 .ps-open p{font-size:16px;padding-bottom:24px}
 .ps-open a{display:inline-block;color:#ff965c;margin-bottom:20px}
 .ps-open[aria-hidden=true] a{visibility:hidden}
-.ps-compare{display:grid;grid-template-columns:minmax(0, .85fr) minmax(0, 1.35fr);gap:6%;align-items:start}
-.ps-compare .ps-switch{margin:0 0 24px}
-.ps-compare p{font-size:16px;min-height:106px}
-.ps-cats{margin-top:18px}
-.ps-cats button{min-height:54px}
-.ps-cats button[aria-pressed=true]{color:var(--hot)}
-.ps-table table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:clamp(14px,1.12vw,17px);text-align:center}
-.ps-table th,.ps-table td{padding:18px 5px;border-bottom:1px solid var(--line);font-weight:450;overflow-wrap:anywhere}
-.ps-table tr th:first-child{text-align:left;width:42%}
-.ps-table tr>:nth-child(2){color:#ffa870;background:#ff6b2710}
-.ps-table thead th{font-weight:630}
-.ps-table small{display:block;color:#aeadb5;margin-top:24px;line-height:1.55}
+.cm-zone{background:radial-gradient(ellipse 55% 52% at 20% 58%,#37180b60,transparent),#09090b}
+.cm-header{display:flex;justify-content:space-between;align-items:end;gap:22px;margin-bottom:42px}
+.ps .cm-header .ps-switch{margin:0}
+.cm-bench{border-radius:30px;border:1px solid #ffffff26;background:linear-gradient(125deg,#161313 1%,#101012 54%,#151518);box-shadow:0 20px 60px #0006,inset 0 1px #ffffff10;overflow:hidden}
+.cm-rack{display:flex;align-items:stretch;justify-content:center;background:#0d0d10;padding:10px;gap:4px;border-bottom:1px solid var(--line)}
+.ps .cm-rack button{flex:1;display:flex;gap:9px;align-items:center;justify-content:center;min-height:52px;font-weight:550;font-size:clamp(14px,1.2vw,17px);letter-spacing:-.02em;border-radius:18px}
+.cm-rack svg,.cm-row svg{width:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.ps .cm-rack button[aria-pressed=true]{color:#ffae7e;background:#392117}
+.cm-stage,.cm-row{display:grid;grid-template-columns:31% 38% 31%;align-items:center;text-align:center}
+.cm-stage{position:relative;isolation:isolate;background:radial-gradient(ellipse 31% 94% at 15% 45%,#ff672724,transparent),radial-gradient(ellipse 30% 92% at 84% 42%,#bfc4ff13,transparent);padding:clamp(32px,4vw,55px) 0 26px}
+.cm-flow{position:absolute;inset:0;width:100%;height:87%;z-index:-1}
+.cm-flow use{animation:ps-light 4.2s calc(var(--n)*-.75s) linear infinite}
+.cm-team{display:grid;justify-items:center;gap:19px;perspective:660px;animation:ps-enter .55s ease both}
+.cm-team strong{font-size:clamp(24px,2.3vw,34px);font-weight:610;line-height:1.2;letter-spacing:-.055em}
+.cm-team strong span{color:var(--hot)}
+.cm-token{display:grid;place-items:center;width:clamp(78px,8vw,100px);aspect-ratio:1;border-radius:29%;background:linear-gradient(135deg,#ffa366,#ff6328 47%,#a73008);border:1px solid #ffc397;box-shadow:inset 0 2px 6px #fff7,0 3px #752705,0 5px #f09550,0 10px #351606,0 16px 38px #ff651842;transform:rotateY(22deg) rotateX(15deg) rotate(-8deg);animation:cm-hover 3.6s ease-in-out infinite alternate}
+.cm-token .ps-plus{width:65%;color:white;filter:drop-shadow(0 3px 3px #b13b04)}
+.cm-team:last-child .cm-token{font-size:clamp(32px,3.5vw,45px);font-weight:640;letter-spacing:-.08em;padding-right:.08em;transform:rotateY(-22deg) rotateX(15deg) rotate(8deg);animation-delay:-2.3s;background:linear-gradient(140deg,#767680,#35353e 49%,#202127);border-color:#b1afb7;box-shadow:inset 0 2px 5px #fff4,0 3px #17171c,0 5px #73737b,0 10px #17171b,0 16px 40px #0008}
+@keyframes cm-hover{to{translate:0 -6px}}
+.cm-vs{justify-self:center;margin-bottom:33px;display:grid;place-items:center;width:46px;height:46px;background:#141316;border:1px solid #ffffff3b;box-shadow:0 0 30px #ff854521;border-radius:50%;font-weight:600;font-size:12px;letter-spacing:.05em;color:#ddd}
+.cm-access{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+.cm-row{position:relative;min-height:74px;font-size:clamp(15px,1.38vw,19px);letter-spacing:-.015em;animation:ps-enter .5s cubic-bezier(.22,1,.36,1) calc(var(--n)*.05s) backwards}
+.cm-row:before{position:absolute;content:'';inset:0 3% auto;height:1px;background:linear-gradient(90deg,transparent,#ffffff20 16% 84%,transparent)}
+.cm-row>div{display:grid;place-items:center;padding:14px 6px;line-height:1.34;text-wrap:balance}
+.cm-row>div:first-child{color:#ffb17b;font-weight:570}
+.cm-row>div:last-child{color:#ceced3}
+.cm-row:hover{background:#ffffff04}
+.cm-row [role=img]{display:grid;place-items:center;width:32px;height:32px;border-radius:50%}
+.cm-row .cm-yes{border:1px solid currentColor;background:#ffffff08}
+.cm-row>div:first-child .cm-yes{border-color:#ff883962;background:#ff71261a;box-shadow:0 0 16px #ff732313;color:#ff9a5f}
+.cm-row .cm-no{color:#92929a}
+.cm-row svg{stroke-width:2.25}
+.cm-key{display:flex;justify-content:center;align-items:center;gap:18px;padding:20px;background:#0002;color:#b5b5bf;font-size:13px;border-top:1px solid var(--line)}
+.cm-key span:first-child{color:#ffab77}
+.ps .cm-note{margin:20px auto 0;color:#aaa9b0;text-align:center;font-size:13px;max-width:80ch;text-wrap:balance}
+@media(max-width:900px){.cm-header{align-items:center;flex-direction:column;text-align:center;margin-bottom:25px}.cm-rack{flex-wrap:wrap;gap:4px;padding:8px}.ps .cm-rack button{flex:1 1 28%;font-size:13px;min-height:45px;padding:0 5px}.cm-rack svg{display:none}}
+@media(max-width:600px){
+.cm-bench{border-radius:20px}
+.ps .cm-rack button{font-size:clamp(11px,3vw,13px);min-height:44px;line-height:1.22;border-radius:12px}
+.cm-stage{padding:26px 0 17px;grid-template-columns:36% 28% 36%}
+.cm-row{grid-template-columns:29% 42% 29%;font-size:clamp(12px,3.45vw,15px);min-height:62px}
+.cm-row>div{padding:12px 3px;overflow-wrap:anywhere}
+.cm-row>div[role=cell]{font-size:clamp(11px,3.22vw,14px)}
+.cm-row [role=img]{width:26px;height:26px}
+.cm-row svg{width:16px}
+.cm-team{gap:15px}
+.cm-team strong{font-size:clamp(15px,4.2vw,20px)}
+.cm-token{width:58px}
+.cm-team:last-child .cm-token{font-size:25px}
+.cm-vs{width:34px;height:34px;font-size:10px;margin-bottom:24px}
+.cm-key{font-size:12px;padding:16px}
+}
 .ps-choices{margin-top:28px}
 .ps-choices button{border:1px solid var(--line);padding:0 14px}
 .ps-world,.ps-split{position:relative;display:grid;place-items:center}
@@ -914,10 +1115,10 @@ export default function ProductStory({ groups }: { groups?: Group[] }) {
 .ps-end a span{display:inline-block;transition:transform .3s;margin-left:9px}
 .ps-end a:hover span{transform:translateX(4px)}
 .ps :is(.ps-machine,.ps-track,.ps-twin):not(.playing)>:is(.ps-orbit,.ps-device,.ps-world,.ps-story) *{animation-play-state:paused}
-@media(max-width:970px){.ps-switch button{padding-inline:10px;font-size:13px}.ps-table{padding:14px}.ps-compare{gap:4%}.ps-library{gap:2%}.ps-event{min-height:400px}}
+@media(max-width:970px){.ps-switch button{padding-inline:10px;font-size:13px}.ps-library{gap:2%}.ps-event{min-height:400px}}
 @media(max-width:800px){
 .ps-head{padding:84px 0 56px;text-align:center}
-.ps-twin,.ps-story,.ps-library,.ps-compare{grid-template-columns:minmax(0,1fr);gap:32px}
+.ps-twin,.ps-story,.ps-library{grid-template-columns:minmax(0,1fr);gap:32px}
 .ps-head .ps-machine{grid-row:1;width:min(100%,412px);margin:auto}
 .ps-head .ps-switch{margin-top:20px}
 .ps-head .ps-eyebrow{display:none}
@@ -933,26 +1134,16 @@ export default function ProductStory({ groups }: { groups?: Group[] }) {
 .ps-text{padding:0 7% 28px}
 .ps-text p:not(.ps-eyebrow){font-size:15px;margin-top:14px}
 .ps-text .ps-eyebrow{margin-bottom:10px}
-.ps-transport{justify-content:center;margin-top:20px}
 .ps-library{gap:44px}
-.ps-scope svg{height:92px}
+.ps-wave{height:clamp(112px,29vw,156px);margin:18px 0 25px}
 .ps-feature button{min-height:57px}
-.ps-compare .ps-switch{margin-inline:auto}
-.ps-compare p{min-height:0;font-size:15px}
-.ps-cats{display:flex;gap:5px;flex-wrap:wrap}
-.ps-cats button{min-height:40px;width:auto;padding:0 10px;border-radius:20px;border:1px solid var(--line);font-size:13px}
-.ps-cats span{display:none}
-.ps-table table{font-size:13px}
-.ps-table th,.ps-table td{padding:15px 3px}
-.ps-table tr th:first-child{width:36%}
-.ps-table thead th{font-size:clamp(10px,2.93vw,14px)}
 .ps-choices button{font-size:13px}
 .ps-split span{font-size:13px}
 .ps-split>div{height:110px}
 .ps-split .ps-plus{width:52px;padding:9px}
 .ps-end .ps-wrap>div{flex-direction:column}
 }
-@media(max-width:390px){.ps-switch button{font-size:12px;padding:0 8px}.ps-table{padding:9px}.ps-choices button{padding-inline:10px;font-size:12px}.ps-trail{padding:15px}.ps-trail button{padding-inline:0;font-size:12px}.ps-trail small{font-size:11px}}
+@media(max-width:390px){.ps-switch button{font-size:12px;padding:0 8px}.ps-choices button{padding-inline:10px;font-size:12px}.ps-trail{padding:15px}.ps-trail button{padding-inline:0;font-size:12px}.ps-trail small{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.ps *,.ps *:before,.ps *:after{transition:none!important;animation:none!important}.ps-laser{display:none}}
 `}</style>
       <Head why={why} />
