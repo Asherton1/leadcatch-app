@@ -674,6 +674,197 @@ const trail = [
   ['Form started', '3 fields completed', 'Name, email and phone'],
   ['Ad feedback', 'Intent sent', 'Google Ads and Meta'],
 ]
+// Sample the same number of points in each silhouette so a new selection
+// can start from the exact positions currently on screen.
+const silhouettes = [
+  'M-62 -84 L79 4 Q84 9 77 11 L18 19 L52 72 L24 89 L-9 34 L-44 76 Q-49 81 -50 73 Z',
+  'M-117 0 Q0 -144 117 0 Q0 144 -117 0 Z M-89 0 Q0 101 89 0 Q0 -101 -89 0 Z M34 0 A34 34 0 1 1 -34 0 A34 34 0 1 1 34 0 Z M18 -11 A9 9 0 1 1 0 -11 A9 9 0 1 1 18 -11 Z',
+  'M-67 -43 A82 82 0 1 1 -76 30 L-48 20 A52 52 0 1 0 -42 -29 L-15 -16 L-89 2 L-87 -71 Z',
+  'M39 -44 A39 39 0 1 1 -39 -44 A39 39 0 1 1 39 -44 Z M-79 71 C-72 -9 72 -9 79 71 Q79 81 68 81 H-68 Q-79 81 -79 71Z',
+  'M-103 -5 L96 -83 Q102 -85 100 -77 L56 80 Q54 87 48 84 L-12 39 L-45 72 L-48 23 L64 -56 L-62 11 Z',
+]
+function VisitorLight({ step }: { step: number }) {
+  const screen = useRef<HTMLCanvasElement>(null)
+  const target = useRef(step)
+  const refresh = useRef<() => void>(() => {})
+  useEffect(() => {
+    target.current = step
+    refresh.current()
+  }, [step])
+  useEffect(() => {
+    const el = screen.current!,
+      ctx = el.getContext('2d')
+    if (!ctx) return
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)')
+    const count = el.clientWidth < 410 ? 2600 : 4400
+    let seed = 71
+    const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+    const points = silhouettes.map((d) => {
+      const path = new Path2D(d),
+        arr = new Float32Array(count * 3)
+      ctx.lineWidth = 1.9
+      for (let n = 0; n < count; n++) {
+        let x = 0,
+          y = 0
+        for (let a = 0; a < 200; a++) {
+          x = random() * 242 - 121
+          y = random() * 186 - 93
+          if (
+            n < count * 0.28
+              ? ctx.isPointInStroke(path, x, y)
+              : ctx.isPointInPath(path, x, y, 'evenodd')
+          )
+            break
+        }
+        arr[n * 3] = x
+        arr[n * 3 + 1] = y
+        arr[n * 3 + 2] = random() * 24 - 12
+      }
+      return arr
+    })
+    const pos = points[target.current].slice(),
+      from = pos.slice()
+    const phase = Float32Array.from({ length: count }, () => random() * 6.28)
+    const colors = [
+      '#fa581b',
+      '#ff7624',
+      '#ff9c54',
+      '#ffaf66',
+      '#ffe0b6',
+      '#fff4d7',
+    ]
+    let current = target.current,
+      visible = false,
+      raf = 0,
+      last = 0,
+      clock = 0,
+      progress = 1
+    function draw(now: number) {
+      if (!ctx) return
+      raf = 0
+      const dt = Math.min(0.05, (now - last) / 1000)
+      last = now
+      if (!reduce.matches) clock += dt
+      if (current !== target.current) {
+        from.set(pos)
+        current = target.current
+        progress = 0
+      }
+      progress = reduce.matches ? 1 : Math.min(1, progress + dt / 0.96)
+      const dest = points[current],
+        yaw = 0.29 * Math.sin(clock * 1.07 + 0.7),
+        pitch = 0.12 * Math.cos(clock * 1.45),
+        cs = Math.cos(yaw),
+        sn = Math.sin(yaw)
+      const s = el.width / 460
+      ctx.setTransform(s, 0, 0, s, el.width / 2, el.height / 2)
+      ctx.clearRect(-232, -151, 464, 302)
+      ctx.globalCompositeOperation = 'lighter'
+      for (let j = 0; j < 5; j++) {
+        ctx.beginPath()
+        ctx.ellipse(
+          0,
+          114,
+          85 + j * 20 + Math.sin(clock * 1.5 + j) * 6,
+          8 + j * 2,
+          0,
+          0,
+          Math.PI * 2,
+        )
+        ctx.lineWidth = 0.7
+        ctx.strokeStyle = 'rgba(255,117,52,' + (0.33 - j * 0.058) + ')'
+        ctx.stroke()
+      }
+      for (let k = 0; k < 90; k++) {
+        const a = phase[k] + clock * (0.12 + (k % 5) * 0.025),
+          r = 100 + (k % 11) * 10
+        ctx.fillStyle = '#ff9d65'
+        ctx.globalAlpha = 0.16 + 0.14 * Math.sin(a * 3)
+        ctx.fillRect(Math.cos(a) * r, Math.sin(a) * r * 0.62, 1.6, 1.6)
+      }
+      for (let k = 0; k < count; k++) {
+        const p = k * 3,
+          a = phase[k]
+        if (progress < 1) {
+          const u = Math.min(1, Math.max(0, (progress - a * 0.025) * 1.19)),
+            t = u * u * (3 - 2 * u),
+            swell = 4 * t * (1 - t)
+          pos[p] = from[p] + (dest[p] - from[p]) * t + Math.cos(a) * swell * 43
+          pos[p + 1] =
+            from[p + 1] +
+            (dest[p + 1] - from[p + 1]) * t +
+            Math.sin(a) * swell * 34
+          pos[p + 2] =
+            from[p + 2] +
+            (dest[p + 2] - from[p + 2]) * t +
+            Math.sin(3 * a) * swell * 48
+        } else if (pos[p] !== dest[p]) {
+          pos[p] = dest[p]
+          pos[p + 1] = dest[p + 1]
+          pos[p + 2] = dest[p + 2]
+        }
+        const x = pos[p],
+          y = pos[p + 1],
+          z = pos[p + 2],
+          depth = z * cs - x * sn
+        const perspective = 500 / (500 - depth),
+          glint = Math.sin(x * 0.034 + y * 0.018 - clock * 2.3)
+        const edge = k < count * 0.28
+        const size = (edge ? 1.15 : 1.82) * perspective
+        ctx.fillStyle =
+          colors[
+            Math.max(
+              0,
+              Math.min(
+                5,
+                Math.floor((edge ? 2 : 1) + glint * 1.7 + z * 0.1 + a * 0.14),
+              ),
+            )
+          ]
+        ctx.globalAlpha = 0.55 + 0.21 * Math.sin(a + clock * 2) + glint * 0.13
+        ctx.fillRect(
+          (x * cs + z * sn) * perspective,
+          (y - depth * pitch) * perspective - 8 + Math.sin(clock * 1.55) * 5,
+          size,
+          size,
+        )
+      }
+      ctx.globalAlpha = 1
+      ctx.globalCompositeOperation = 'source-over'
+      if (visible && !document.hidden && !reduce.matches)
+        raf = requestAnimationFrame(draw)
+    }
+    const sync = () => {
+      cancelAnimationFrame(raf)
+      last = performance.now()
+      if (visible && !document.hidden) raf = requestAnimationFrame(draw)
+    }
+    const resize = new ResizeObserver(() => {
+      el.width = Math.round(el.clientWidth * Math.min(devicePixelRatio, 2))
+      el.height = Math.round(el.clientHeight * Math.min(devicePixelRatio, 2))
+      sync()
+    })
+    const io = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      sync()
+    })
+    resize.observe(el)
+    io.observe(el)
+    refresh.current = sync
+    reduce.addEventListener('change', sync)
+    document.addEventListener('visibilitychange', sync)
+    return () => {
+      refresh.current = () => {}
+      cancelAnimationFrame(raf)
+      resize.disconnect()
+      io.disconnect()
+      reduce.removeEventListener('change', sync)
+      document.removeEventListener('visibilitychange', sync)
+    }
+  }, [])
+  return <canvas className="vl-art" aria-hidden="true" ref={screen} />
+}
+
 function Difference() {
   const { ref, i, motion, choose } = useCycle(trail.length, 3900)
   return (
@@ -685,26 +876,39 @@ function Difference() {
             A pageview can’t tell you <span>who came back.</span>
           </h2>
           <p>
-            A visitor can research your services, return three times and start a
-            form without ever entering your CRM. ReCapture connects those
-            moments to an eligible inquiry.
+            Sarah clicked an ad, visited your site three times and started a
+            form. She never hit Submit. ReCapture connects those visits to her
+            inquiry when her contact details are eligible for capture.
           </p>
         </div>
-        <div className="ps-trail">
-          <div className="ps-ident">
-            <Mark />
-            Sample visitor · Sarah W.
+        <div className="vl-view">
+          <VisitorLight step={i} />
+          <div className="vl-result cm-swap">
+            {trail.map(([name, value, detail], k) => (
+              <div key={name} aria-hidden={k !== i}>
+                <small>Sample · Sarah W. · {name}</small>
+                <strong>{value}</strong>
+                <span>{detail}</span>
+              </div>
+            ))}
           </div>
-          {trail.map(([n, v, d], k) => (
-            <button key={n} aria-pressed={k === i} onClick={() => choose(k)}>
-              <i />
-              <span>{n}</span>
-              <strong>
-                {v}
-                <small>{d}</small>
-              </strong>
-            </button>
-          ))}
+          <div
+            className="vl-rail ps-chapters-flat"
+            role="group"
+            aria-label="Sample visitor journey"
+          >
+            {trail.map(([name], k) => (
+              <button
+                key={name}
+                type="button"
+                aria-label={name}
+                aria-pressed={k === i}
+                onClick={() => choose(k)}
+              >
+                {['Campaign', 'Page', 'Return', 'Form', 'Feedback'][k]}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
     </section>
@@ -1207,7 +1411,7 @@ export default function ProductStory({ groups }: { groups?: Group[] }) {
 .ps-orbit>svg{width:91%;position:absolute;top:-2%;overflow:visible;filter:drop-shadow(0 0 7px #ff611c66)}
 .ps-turn{animation:ps-rotate 47s linear infinite}
 @keyframes ps-rotate{to{transform:rotate(360deg)}}
-.ps-pass,.ps-glass,.ps-code,.ps-trail{border:1px solid #ffffff2b;border-radius:24px;background:var(--panel);box-shadow:inset 0 1px #ffffff20,0 20px 46px #0006}
+.ps-pass,.ps-glass,.ps-code{border:1px solid #ffffff2b;border-radius:24px;background:var(--panel);box-shadow:inset 0 1px #ffffff20,0 20px 46px #0006}
 .ps-pass,.ps-glass{position:relative;width:71%;border-radius:5cqw;padding:5cqw;background:radial-gradient(ellipse at 85% 10%,#49424266,transparent 54%),linear-gradient(140deg,#242326,#0e0e10 77%);border:1px solid #e5c4aa66;box-shadow:inset 0 1px 1px #ffffff52,0 2px #4e3830,0 4px #1d1514,0 5px #b36c46,0 20px 55px #000c;transform:rotateY(-13deg) rotate(5deg);transition:transform 1.25s cubic-bezier(.22,1,.36,1),border-color .8s;overflow:hidden}
 .ps-pass.identified{transform:rotateY(12deg) rotate(-5deg);border-color:#ff995e}
 .ps-laser{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent 18%,#ff702724 48%,#ffad67 50%,transparent 51%);animation:ps-scan 4.9s ease-in-out infinite}
@@ -1338,19 +1542,26 @@ export default function ProductStory({ groups }: { groups?: Group[] }) {
 .ps-frames [aria-hidden=true]{visibility:hidden;opacity:0;translate:0 -8px}
 .ps-frames [aria-hidden=false]{transition:none;animation:ps-enter .55s .1s cubic-bezier(.22,.8,.2,1) backwards}
 @keyframes ps-enter{from{opacity:0;transform:translateY(12px)}}
-.ps-code,.ps-trail{padding:clamp(20px,3vw,38px)}
+.ps-code{padding:clamp(20px,3vw,38px)}
 .ps-code code{display:block;padding:22px 0;border-block:1px solid var(--line);font:14px/1.75 var(--font-geist-mono),monospace;overflow-wrap:anywhere;margin:24px auto;color:#dddde0}
 .ps-compatible,.ps-choices{display:flex;flex-wrap:wrap;gap:8px}
 .ps-compatible span{font-size:13px;line-height:1.5;color:#cbcbd3}
 .ps-compatible span:before{content:"✓";color:#ff9252;margin-right:6px;animation:ps-blink 4s calc(var(--n)*.45s) infinite}
 @keyframes ps-blink{50%{opacity:.25}}
-.ps-trail button{display:grid;grid-template-columns:14px 1fr 1.4fr;align-items:center;gap:9px;text-align:left;width:100%;padding:16px 8px;border-bottom:1px solid var(--line);font-size:clamp(13px,1.16vw,16px)}
-.ps-trail .ps-ident{margin-bottom:16px}
-.ps-trail strong{text-align:right;font-weight:560;color:white}
-.ps-trail small{display:block;font-size:12px;margin-top:4px;color:#aaaab1}
-.ps-trail i{display:block;width:8px;height:8px;background:#595961;border-radius:50%}
-.ps-trail button[aria-pressed=true] i{background:#ff8848;box-shadow:0 0 14px 3px #ff733880}
-.ps-trail button[aria-pressed=true]{background:linear-gradient(90deg,#ff7a3219,transparent);color:#ff9858}
+#difference{background:radial-gradient(ellipse 34% 48% at 70% 40%,#ff65100b,transparent)}
+.vl-sample{margin-top:26px;display:flex;align-items:center;gap:11px;color:#c5c2c2;font-size:14px}
+.vl-sample:before{content:"";width:24px;height:1px;background:#ff8344}
+.vl-view{text-align:center;min-width:0;container-type:inline-size}
+.vl-art{display:block;width:100%;aspect-ratio:460/300;height:auto;background:radial-gradient(ellipse closest-side,#fa5f1921,transparent 98%);filter:drop-shadow(0 0 6px #ff601b55)}
+.vl-result{margin-top:2px}
+.vl-result small{font-size:12px;font-weight:520;color:var(--hot)}
+.vl-result strong{display:block;font-size:clamp(28px,7.6cqw,42px);line-height:1.15;letter-spacing:-.055em;font-weight:610;margin:5px 0}
+.vl-result span{font-size:clamp(14px,3.2cqw,17px);color:#bcbac1}
+.vl-rail{display:grid;grid-template-columns:1.28fr .86fr 1fr .8fr 1.23fr;margin-top:26px;border-bottom:1px solid #ffffff25;position:relative}
+.ps .vl-rail button{min-height:48px;font-size:clamp(11px,3.48cqw,15px);letter-spacing:-.025em;font-weight:540}
+.ps .vl-rail button[aria-pressed=true]{color:#ffad7c}
+html body .ps .vl-rail[data-rc-glide]::after{background:linear-gradient(transparent,#fe682513);border-radius:0!important;box-shadow:inset 0 -2px #ff8849}
+@media(max-width:800px){#difference{background:radial-gradient(ellipse 65% 25% at 50% 59%,#ff65100b,transparent)}.vl-view{width:min(100%,460px);margin:auto}.vl-sample{display:none}}
 .ps-library{display:grid;grid-template-columns:repeat(3,1fr);gap:4%}
 .ps-library h3{font-size:clamp(22px,2.1vw,31px);margin-bottom:24px}
 .ps-wave{pointer-events:none;display:block;width:100%;height:clamp(152px,13.8vw,246px);margin:clamp(22px,2.6vw,48px) 0 clamp(26px,3vw,54px);background:radial-gradient(ellipse at center,#ff6b230a,transparent 72%)}
@@ -1480,7 +1691,7 @@ export default function ProductStory({ groups }: { groups?: Group[] }) {
 .ps-split .ps-plus{width:52px;padding:9px}
 .ps-end .ps-wrap>div{flex-direction:column}
 }
-@media(max-width:390px){.ps-switch button{font-size:12px;padding:0 8px}.ps-choices button{padding-inline:10px;font-size:12px}.ps-trail{padding:15px}.ps-trail button{padding-inline:0;font-size:12px}.ps-trail small{font-size:11px}}
+@media(max-width:390px){.ps-switch button{font-size:12px;padding:0 8px}.ps-choices button{padding-inline:10px;font-size:12px}}
 @media(prefers-reduced-motion:reduce){.ps *,.ps *:before,.ps *:after{transition:none!important;animation:none!important}.ps-laser{display:none}}
 `}</style>
       <Head why={why} />
