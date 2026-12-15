@@ -2,7 +2,7 @@ import Link from 'next/link'
 import BlogNav from '../components/BlogNav'
 import Footer from '../components/Footer'
 import AuditAct from '../components/AuditAct'
-import { Problem, Work, Audit, Software } from './ConsultingStudio'
+import { Problem, Work, Audit, Software, Cadence } from './ConsultingStudio'
 import { SelfAudit, AuditTotal } from '../components/SelfAudit'
 
 import FitSlats from '../components/FitSlats'
@@ -46,19 +46,6 @@ const NOT = [
   'Content calendars',
   'Branding',
   'Email marketing',
-]
-
-/* The service standards. Every one of these is a claim the page already made
-   further down in prose, moved to where somebody deciding whether we are
-   serious will actually see it. */
-const STANDARDS: [string, string][] = [
-  ['In the account', 'We check bids, creative and spend several times a week.'],
-  [
-    'Written report',
-    'Every month you see spend, results and the changes we made.',
-  ],
-  ['Between reports', 'We flag meaningful changes as soon as we see them.'],
-  ['When you email', 'You reach the person managing your account.'],
 ]
 
 function Section({
@@ -364,59 +351,7 @@ export default function PaidMediaPage() {
 
         <Audit />
 
-        <Section label="The cadence">
-          <h2 className="pm2-h2">What happens each week.</h2>
-
-          <ul className="pm2-standards">
-            {STANDARDS.map(([k, v]) => (
-              <li className="pm2-standard" key={k}>
-                <span className="pm2-standard-k">{k}</span>
-                <span className="pm2-standard-v">{v}</span>
-              </li>
-            ))}
-          </ul>
-
-          <div className="pm2-cadence">
-            <div className="pm2-prose">
-              <p>
-                We review search terms, bids and creative fatigue throughout the
-                month. When a campaign stops earning its budget, we move spend
-                to opportunities that look stronger. Here’s a sample month.
-              </p>
-            </div>
-
-            <figure className="pm2-month">
-              <figcaption className="pm2-month-cap">A month</figcaption>
-              <div className="pm2-month-run">
-                <span className="pm2-month-run-label">
-                  Account worked, several times a week
-                </span>
-              </div>
-              <ol className="pm2-month-marks">
-                <li>
-                  <b>Wk 1</b>
-                  <span>Search terms, bids</span>
-                </li>
-                <li>
-                  <b>Wk 2</b>
-                  <span>Creative fatigue</span>
-                </li>
-                <li>
-                  <b>Wk 3</b>
-                  <span>Budget reallocation</span>
-                </li>
-                <li className="is-report">
-                  <b>Wk 4</b>
-                  <span>Written report</span>
-                </li>
-              </ol>
-              <p className="pm2-month-note">
-                Anything meaningful in between reaches you then, not four weeks
-                later.
-              </p>
-            </figure>
-          </div>
-        </Section>
+        <Cadence />
 
         <section className="pm2-band">
           <div className="pm2-wrap">
