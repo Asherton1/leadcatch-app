@@ -183,7 +183,7 @@ function AuditReadout() {
         <b className={'sa-read-live' + (moved ? ' is-moved' : '')} key={conversions}>
           {conversions}
         </b>
-        <i>clients</i>
+        <i>conversions</i>
       </span>
       <span className="sa-read-cell">
         <b className={'sa-read-live' + (moved ? ' is-moved' : '')} key={costPer}>
