@@ -465,7 +465,6 @@ export default function FeatureStudio() {
   const [done, contact] = useState(false)
   const [open, expand] = useState(false)
   const trigger = useRef<HTMLButtonElement>(null)
-  const manual = useRef(false)
   const current = chapters[index]
   useEffect(() => {
     const media = matchMedia('(prefers-reduced-motion: reduce)')
@@ -490,7 +489,6 @@ export default function FeatureStudio() {
       trigger.current?.focus({ preventScroll: true })
     }
     contact(false)
-    manual.current = true
     pick((i + 7) % 7)
     restart((v) => v + 1)
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -498,25 +496,25 @@ export default function FeatureStudio() {
     pause(reduced)
   }
   useEffect(() => {
-    if (paused || !seen || open) return
+    if (paused || !seen) return
     const timer = setTimeout(
       () => {
         if (beat < 2) setBeat(beat + 1)
-        else if (manual.current || index === 6) pause(true)
         else {
-          pick(index + 1)
+          contact(false)
+          pick((index + 1) % chapters.length)
           setBeat(0)
         }
       },
       beat === 2 ? 4700 : 2900,
     )
     return () => clearTimeout(timer)
-  }, [paused, seen, beat, index, cycle, open])
+  }, [paused, seen, beat, index, cycle])
   return (
     <div
       className={
         'studio' +
-        (!seen || paused || open ? ' st-paused' : '') +
+        (!seen || paused ? ' st-paused' : '') +
         (open ? ' st-open' : '')
       }
       ref={root}
@@ -585,7 +583,8 @@ export default function FeatureStudio() {
             contact={(v) => {
               if (v) {
                 contact(true)
-                pause(true)
+                setBeat(2)
+                restart((v) => v + 1)
               } else select(5)
             }}
           />
@@ -607,30 +606,6 @@ export default function FeatureStudio() {
               onClick={() => select(index - 1)}
             >
               ←
-            </button>
-            <button
-              aria-label={
-                done
-                  ? 'Replay feature'
-                  : paused
-                    ? beat === 2
-                      ? 'Replay feature'
-                      : 'Play feature'
-                    : 'Pause feature'
-              }
-              onClick={() => {
-                if (done) {
-                  select(5)
-                  return
-                }
-                if (paused && beat === 2) {
-                  setBeat(0)
-                  restart((v) => v + 1)
-                }
-                pause(!paused)
-              }}
-            >
-              {done ? '↻' : paused ? (beat === 2 ? '↻' : '▷') : 'Ⅱ'}
             </button>
             <button aria-label="Next feature" onClick={() => select(index + 1)}>
               →
