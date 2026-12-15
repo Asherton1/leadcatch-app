@@ -3,50 +3,67 @@
 import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import BlogNav from '../components/BlogNav'
-import ScrollReveal from '../components/ScrollReveal'
 import Footer from '../components/Footer'
-import RelatedPages from '../components/RelatedPages'
-import './demo.css'
 import DemoMobileStatusBar from '../components/DemoMobileStatusBar'
 import '../blog/blog.css'
 import '../landing.css'
 
 const TOTAL_FIELDS = 6
-type FormFields = { name: string; email: string; phone: string; service: string; plan_tier: string; message: string; website: string }
-const EMPTY: FormFields = { name: '', email: '', phone: '', service: '', plan_tier: '', message: '', website: '' }
-function countCompleted(f: FormFields) { const { website, ...real } = f; return Object.values(real).filter(v => v.trim().length > 0).length }
+type FormFields = {
+  name: string
+  email: string
+  phone: string
+  service: string
+  plan_tier: string
+  message: string
+  website: string
+}
+const EMPTY: FormFields = {
+  name: '',
+  email: '',
+  phone: '',
+  service: '',
+  plan_tier: '',
+  message: '',
+  website: '',
+}
+function countCompleted(f: FormFields) {
+  const { website, ...real } = f
+  return Object.values(real).filter((v) => v.trim().length > 0).length
+}
 
 const REVENUE_MAP: Record<string, number> = {
-  'medspa': 2800,
-  'dental': 1900,
+  medspa: 2800,
+  dental: 1900,
   'plastic-surgery': 6500,
-  'dermatology': 2200,
-  'wellness': 1600,
+  dermatology: 2200,
+  wellness: 1600,
   'property-mgmt': 3200,
   'luxury-auto': 8500,
   'real-estate': 12000,
   'home-services': 1400,
-  'legal': 4500,
-  'other': 2000,
+  legal: 4500,
+  other: 2000,
 }
 
 const INDUSTRY_LABELS: Record<string, string> = {
-  'medspa': 'Med Spa',
-  'dental': 'Dental Practice',
+  medspa: 'Med Spa',
+  dental: 'Dental Practice',
   'plastic-surgery': 'Plastic Surgery',
-  'dermatology': 'Dermatology',
-  'wellness': 'Wellness Clinic',
+  dermatology: 'Dermatology',
+  wellness: 'Wellness Clinic',
   'property-mgmt': 'Property Management',
   'luxury-auto': 'Luxury Auto',
   'real-estate': 'Real Estate',
   'home-services': 'Home Services',
-  'legal': 'Legal Services',
-  'other': 'Other',
+  legal: 'Legal Services',
+  other: 'Other',
 }
 
 function getInitials(name: string) {
   const parts = name.trim().split(/\s+/)
-  if (parts.length >= 2) return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
+  if (parts.length >= 2)
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
   if (parts[0]?.length > 0) return parts[0][0].toUpperCase()
   return '?'
 }
@@ -59,442 +76,771 @@ function formatTime() {
   return `${h % 12 || 12}:${m} ${ampm}`
 }
 
+const sample: FormFields = {
+  ...EMPTY,
+  name: 'Sarah Whitfield',
+  email: 's.whitfield@example.com',
+  phone: '(214) 555-0182',
+  service: 'medspa',
+}
+const entries = [
+  'name',
+  'email',
+  'phone',
+  'service',
+  'plan_tier',
+  'message',
+] as const
+const labels = [
+  'Full name',
+  'Email address',
+  'Phone number',
+  'Business type',
+  'Plan interest',
+  'Message',
+]
+const placeholders = ['Jane Smith', 'jane@example.com', '(214) 555-0100']
+const plans = [
+  ['pro', 'Pro', '$397/mo', 'HIPAA + AI voice, one website'],
+  [
+    'enterprise',
+    'Enterprise',
+    'From $1,997/mo',
+    'Multi-location groups, franchise systems and high-volume practices',
+  ],
+]
+function Check4() {
+  return (
+    <svg viewBox="0 0 32 32" aria-hidden="true">
+      <path
+        d="m6 16 7 7L26 9"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="3.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        pathLength="1"
+      />
+    </svg>
+  )
+}
+function Threads4({ end = false }: { end?: boolean }) {
+  return (
+    <svg
+      aria-hidden="true"
+      className="dx-lines"
+      viewBox="0 0 800 410"
+      preserveAspectRatio="none"
+    >
+      <defs>
+        <linearGradient id={end ? 'dx-end' : 'dx-wire'}>
+          <stop stopColor="#ff6b20" stopOpacity="0" />
+          <stop offset=".25" stopColor="#ff813f" />
+          <stop offset=".52" stopColor="#ffd1a5" />
+          <stop offset=".79" stopColor="#ff7523" />
+          <stop offset="1" stopColor="#ff8838" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      {Array.from({ length: 28 }, (_, k) => {
+        const id = (end ? 'edge' : 'strand') + k
+        return (
+          <g key={k} fill="none" style={{ animationDelay: -k * 0.16 + 's' }}>
+            <path
+              id={id}
+              stroke={'url(#' + (end ? 'dx-end' : 'dx-wire') + ')'}
+              opacity=".33"
+              strokeWidth=".72"
+              pathLength={100}
+              d={
+                end
+                  ? 'M-10 ' +
+                    (85 + k * 9) +
+                    ' C 180 ' +
+                    (350 - k * 4) +
+                    ' 210 384 412 366 S 690 ' +
+                    (298 + k * 4) +
+                    ' 810 ' +
+                    (48 + k * 10)
+                  : 'M-10 ' +
+                    (94 + k * 10) +
+                    ' C180 ' +
+                    (360 - k * 9) +
+                    ' 205 225 390 215 S615 ' +
+                    (52 + k * 12) +
+                    ' 810 ' +
+                    (360 - k * 12)
+              }
+            />
+            {k % 3 === 0 && (
+              <use
+                href={'#' + id}
+                stroke="#ffb57a"
+                strokeWidth="1.25"
+                strokeDasharray="3 97"
+                style={{ animationDelay: -k * 0.43 + 's' }}
+              />
+            )}
+          </g>
+        )
+      })}
+    </svg>
+  )
+}
+function Mail4() {
+  return (
+    <div className="dx-art" aria-hidden="true">
+      <Threads4 />
+      <div className="dx-float">
+        <div className="dx-back" />
+        <div className="dx-paper">
+          <div>
+            <i>+</i> ReCapture
+          </div>
+          <div className="dx-person">
+            <b>SW</b>
+            <span>
+              Sarah Whitfield<small>s.whitfield@example.com</small>
+            </span>
+          </div>
+          <div className="dx-ink">
+            <i />
+            <i />
+            <i />
+          </div>
+        </div>
+        <svg className="dx-envelope" viewBox="0 0 360 214">
+          <defs>
+            <linearGradient id="dx-sides" x2=".5" y2="1">
+              <stop stopColor="#ffb473" />
+              <stop offset=".21" stopColor="#fa6829" />
+              <stop offset=".68" stopColor="#a73209" />
+              <stop offset="1" stopColor="#ff7229" />
+            </linearGradient>
+            <linearGradient id="dx-lip" x2=".9" y2=".65">
+              <stop stopColor="#ffc88e" />
+              <stop offset=".25" stopColor="#ff8840" />
+              <stop offset=".63" stopColor="#fd5d16" />
+              <stop offset="1" stopColor="#b7390b" />
+            </linearGradient>
+            <linearGradient id="dx-rim">
+              <stop stopColor="#ff9a62" />
+              <stop offset=".42" stopColor="#fff3d2" />
+              <stop offset=".65" stopColor="#ffbc8b" />
+              <stop offset="1" stopColor="#ff813e" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M2 4 Q2 0 8 3 L180 109 352 3 Q358 0 358 5 V184 Q358 212 331 212 H29 Q2 212 2 184Z"
+            fill="url(#dx-sides)"
+            stroke="url(#dx-rim)"
+            strokeWidth="2"
+          />
+          <path
+            d="M5 193 142 86 180 109 218 86 355 193Q349 211 330 211H30Q10 211 5 193"
+            fill="#862800"
+            opacity=".48"
+          />
+          <path
+            d="M6 198 149 96Q180 74 211 96L354 198Q348 212 330 212H30Q12 212 6 198"
+            fill="url(#dx-lip)"
+            stroke="url(#dx-rim)"
+            strokeWidth="1.6"
+          />
+          <path
+            d="M12 9 149 94M349 9 211 94"
+            stroke="#ffd5a6"
+            fill="none"
+            strokeWidth="1.5"
+          />
+        </svg>
+        <div className="dx-seal">
+          <Check4 />
+        </div>
+      </div>
+    </div>
+  )
+}
+function Meter4({ value }: { value: number }) {
+  const [amount, setAmount] = useState(0)
+  const last = useRef(0)
+  useEffect(() => {
+    const start = performance.now(),
+      from = last.current
+    if (matchMedia('(prefers-reduced-motion:reduce)').matches) {
+      setAmount(value)
+      last.current = value
+      return
+    }
+    let id = 0
+    const frame = (t: number) => {
+      const p = Math.min(1, (t - start) / 670)
+      last.current = Math.round(from + (value - from) * (1 - (1 - p) ** 3))
+      setAmount(last.current)
+      if (p < 1) id = requestAnimationFrame(frame)
+    }
+    id = requestAnimationFrame(frame)
+    return () => cancelAnimationFrame(id)
+  }, [value])
+  return <>${amount.toLocaleString('en-US')}</>
+}
 export default function TestForm() {
   const [fields, setFields] = useState<FormFields>(EMPTY)
   const [submitted, setSubmitted] = useState(false)
   const [loading, setLoading] = useState(false)
-  const [hasStarted, setHasStarted] = useState(false)
+  const [error, setError] = useState('')
   const [captureTime, setCaptureTime] = useState('')
-  const [showDashPulse, setShowDashPulse] = useState(false)
-  const [status, setStatus] = useState<'capturing' | 'abandoned'>('capturing')
+  const [idle, setIdle] = useState(false)
+  const [example, setExample] = useState(true)
+  const [phase, setPhase] = useState(1)
   const idleTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const completed = countCompleted(fields)
-  const revenueAtRisk = fields.service ? REVENUE_MAP[fields.service] || 2000 : 0
-  const fieldsCapture = completed
-
-  function handleChange(field: keyof FormFields, value: string) {
-    setFields(prev => ({ ...prev, [field]: value }))
-    if (!hasStarted && value.trim().length > 0) {
-      setHasStarted(true)
-      setCaptureTime(formatTime())
-      setShowDashPulse(true)
-      setTimeout(() => setShowDashPulse(false), 1500)
-    }
-    setStatus('capturing')
-    if (idleTimer.current) clearTimeout(idleTimer.current)
-    idleTimer.current = setTimeout(() => {
-      setStatus('abandoned')
-      setShowDashPulse(true)
-      setTimeout(() => setShowDashPulse(false), 1500)
-    }, 4000)
-  }
-
+  const stage = useRef<HTMLElement>(null)
+  useEffect(
+    () => () => {
+      if (idleTimer.current) clearTimeout(idleTimer.current)
+    },
+    [],
+  )
   useEffect(() => {
-    return () => { if (idleTimer.current) clearTimeout(idleTimer.current) }
-  }, [])
-
+    if (!example) return
+    const media = matchMedia('(prefers-reduced-motion: reduce)')
+    let visible = false,
+      timer: ReturnType<typeof setTimeout> | undefined
+    const sync = () => {
+      clearTimeout(timer)
+      if (media.matches) {
+        setPhase(5)
+        return
+      }
+      if (visible && !document.hidden)
+        timer = setTimeout(
+          () => setPhase((p) => (p === 5 ? 1 : p + 1)),
+          phase === 5 ? 5000 : phase === 4 ? 4000 : 1600,
+        )
+    }
+    const io = new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting
+      sync()
+    })
+    io.observe(stage.current!)
+    document.addEventListener('visibilitychange', sync)
+    media.addEventListener('change', sync)
+    return () => {
+      io.disconnect()
+      clearTimeout(timer)
+      media.removeEventListener('change', sync)
+      document.removeEventListener('visibilitychange', sync)
+    }
+  }, [example, phase])
+  function handleChange(field: keyof FormFields, value: string) {
+    setFields((prev) => ({ ...prev, [field]: value }))
+    if (field === 'website') return
+    if (!captureTime && value.trim()) setCaptureTime(formatTime())
+    setIdle(false)
+    setError('')
+    if (idleTimer.current) clearTimeout(idleTimer.current)
+    idleTimer.current = setTimeout(() => setIdle(true), 4000)
+  }
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    if (fields.website) return
-    if (fields.name.trim().length < 3) return
+    if (fields.website || example || loading) return
+    if (fields.name.trim().length < 3) {
+      setError('Enter at least three characters for your name.')
+      return
+    }
     const digits = fields.phone.replace(/\D/g, '')
-    if (digits.length > 0 && new Set(digits.split('')).size === 1) return
+    if (digits.length > 0 && new Set(digits.split('')).size === 1) {
+      setError('Check your phone number and try again.')
+      return
+    }
     setLoading(true)
-    await fetch('/api/demo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(fields) })
-    setLoading(false)
-    setSubmitted(true)
+    setError('')
+    try {
+      const response = await fetch('/api/demo', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(fields),
+      })
+      if (!response.ok) throw Error()
+      if (idleTimer.current) clearTimeout(idleTimer.current)
+      setSubmitted(true)
+    } catch {
+      setError('We couldn’t confirm your request. Please try again.')
+    } finally {
+      setLoading(false)
+    }
   }
-
-  const dashActive = hasStarted
-
+  const data = example
+    ? {
+        ...sample,
+        email: phase >= 2 ? sample.email : '',
+        phone: phase >= 3 ? sample.phone : '',
+        service: phase >= 4 ? sample.service : '',
+      }
+    : fields
+  const completed = countCompleted(data),
+    active = completed > 0,
+    done = !example && submitted
+  const abandoned = active && !done && (example ? phase === 5 : idle)
+  const revenue = data.service ? REVENUE_MAP[data.service] || 2000 : 0
+  const state = done
+    ? 'Request sent'
+    : !active
+      ? 'Waiting for input'
+      : abandoned
+        ? 'Abandonment detected'
+        : 'Capturing live'
+  const present = (key: (typeof entries)[number]) =>
+    key === 'service'
+      ? INDUSTRY_LABELS[data.service]
+      : key === 'plan_tier'
+        ? plans.find((p) => p[0] === data.plan_tier)?.[1]
+        : data[key]
   return (
-    <>
-      <div className="demo-page-wrap" style={{ minHeight: '100vh', background: '#0a0a0a', fontFamily: "var(--font-geist-sans), -apple-system, BlinkMacSystemFont, sans-serif", overflowX: 'hidden' }}>
-        <BlogNav />
-      <ScrollReveal />
-
-        {/* Hero */}
-        <section className="canon-hero">
-          <div className="canon-hero-inner">
-            <p className="canon-hero-eyebrow">Live Demo</p>
-            <h1 className="canon-hero-headline">See ReCapture live in action.</h1>
-            <p className="canon-hero-sub">Start typing in the form below and watch the dashboard update with your information in real time. This is exactly what happens inside your ReCapture dashboard when someone abandons your form. The difference is, now you see them.</p>
+    <div className="demo-page-wrap">
+      <BlogNav />
+      <main className="dx">
+        <style>{`.demo-page-wrap{background:#080809;color:#f7f7f9;font-family:var(--font-geist-sans),sans-serif}
+.dx{overflow:clip;background:#080809;--ember:#ff8849;--edge:#ffffff1d;--sub:#b6b5bc;color:#fafafa;line-height:1.45;letter-spacing:-.015em}
+.dx *{box-sizing:border-box}
+.dx :is(h1,h2,p,dl,dd){margin:0}
+.dx :is(button,a,select){cursor:pointer}
+.dx a{text-decoration:none;color:inherit}
+.dx :is(input,button,select,textarea){font:inherit;color:inherit}
+.dx button{background:none;border:none}
+.dx :focus-visible{outline:2px solid var(--ember);outline-offset:3px}
+.dx .dx-width{width:min(1160px,89%);margin:auto}
+.dx-top{position:relative;display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:clamp(115px,10vw,162px) 0 clamp(48px,6vw,94px)}
+.dx-top>div:first-child{z-index:1}
+.dx .dx-k,.dx-header>span{text-transform:uppercase;font-size:11px;font-weight:630;letter-spacing:.155em;color:var(--ember)}
+.dx h1,.dx h2{font-size:clamp(44px,5.72vw,78px);line-height:1;letter-spacing:-.068em;font-weight:635;text-wrap:balance}
+.dx h1{margin:20px 0 24px}
+.dx h1 span,.dx h2 span{background:linear-gradient(100deg,#ffa76b,#ff6f31 86%);background-clip:text;color:transparent}
+.dx p:not(.dx-k){color:var(--sub);font-size:clamp(16px,1.32vw,19px);line-height:1.56}
+.dx-top p:not(.dx-k){max-width:445px;margin-bottom:32px;text-wrap:pretty}
+.dx .dx-go,.dx .dx-watch{display:inline-flex;align-items:center;justify-content:center;gap:18px;font-size:15px;letter-spacing:-.02em;font-weight:610;min-height:50px;transition:color .3s,background-color .3s,box-shadow .3s}
+.dx .dx-go{background:#ff7538;color:#1a0b04;padding:0 22px;border-radius:6px;box-shadow:inset 0 1px #ffb38a,0 7px 26px #ff5f1622}
+.dx .dx-go:hover{background:#ff925a;box-shadow:0 9px 30px #ff57153b}
+.dx .dx-watch{margin-left:24px;color:#dddde0;font-weight:510}
+.dx .dx-watch:hover{color:var(--ember)}
+.dx-go span{font-size:20px}
+.dx-art{width:100%;aspect-ratio:1.25;position:relative;display:grid;place-items:center;container-type:inline-size;perspective:1100px}
+.dx-art:before{content:"";position:absolute;inset:-30%;background:radial-gradient(ellipse closest-side,#ff782737,#e24f0d0d 55%,transparent)}
+.dx-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.dx-lines g{transform-origin:center;animation:dx-tide 5.6s ease-in-out infinite alternate}
+.dx-lines use{animation:dx-run 3.8s linear infinite}
+@keyframes dx-tide{0%{transform:scaleY(.68) skewY(-5deg)}100%{transform:scaleY(1.1) skewY(6deg)}}
+@keyframes dx-run{to{stroke-dashoffset:-100}}
+.dx-art .dx-lines{width:156%;left:-21%;opacity:.83}
+.dx-float{position:relative;width:61%;aspect-ratio:1;transform-style:preserve-3d;transform:rotateY(-18deg) rotateX(12deg) rotateZ(9deg);animation:dx-breathe 5.3s ease-in-out infinite alternate}
+@keyframes dx-breathe{to{transform:translateY(-3%) rotateY(-8deg) rotateX(5deg) rotateZ(5deg)}}
+.dx-back{position:absolute;inset:40% 0 0;background:linear-gradient(125deg,#c75117,#481300 62%);border:2px solid #ff974f;border-radius:8%;box-shadow:0 2px #ffba77,0 5px #9b2e08,0 7px #ff9354,0 12px 4px #441600,0 30px 65px #f4460b55}
+.dx-paper{position:absolute;inset:2% 5% 8%;border:1px solid #ffffff70;border-radius:4cqw;padding:4cqw;transform:translateZ(5px);background:linear-gradient(134deg,#504640,#232326 26%,#101013 78%);box-shadow:inset 0 2px #ffebd355,0 3px #7e7772,0 6px #0f0e0c,0 12px 24px #000a;animation:dx-letter 5.6s ease-in-out infinite}
+@keyframes dx-letter{0%,100%{translate:0 2%}44%,72%{translate:0 -9%}}
+.dx-paper>div:first-child{display:flex;align-items:center;gap:.8cqw;font-size:2.55cqw;font-weight:640;letter-spacing:-.05em}
+.dx-paper i{color:var(--ember);font-style:normal;font-size:5cqw;line-height:.8}
+.dx-person{display:flex;gap:2cqw;align-items:center;padding:4cqw 0 3cqw;font-size:3.5cqw;font-weight:550;letter-spacing:-.045em}
+.dx-person b{display:grid;place-items:center;width:8cqw;aspect-ratio:1;font-size:2.8cqw;border:1px solid #ff915678;border-radius:50%;color:#ffb789;background:linear-gradient(120deg,#914121,#361d15)}
+.dx-person small{display:block;font-size:2.15cqw;color:#c9c9cc;letter-spacing:0;font-weight:400}
+.dx-ink i{display:block;width:92%;height:.92cqw;margin-top:1.9cqw;background:linear-gradient(90deg,#ff813c,#ffbe91 25%,#63554d 47%,#484142);border-radius:2px;transform-origin:left;animation:dx-fill 4s ease-in-out infinite}
+.dx-ink i:nth-child(2){width:78%;animation-delay:.22s}.dx-ink i:last-child{width:60%;animation-delay:.44s}
+@keyframes dx-fill{0%,100%{scale:.15 1;opacity:.3}35%,80%{scale:1;opacity:1}}
+.dx-envelope{position:absolute;bottom:0;width:100%;left:0;transform:translateZ(12px);filter:drop-shadow(0 2px 1px #611901)}
+.dx-seal,.dx-chip{display:grid;place-items:center;background:linear-gradient(135deg,#40372f,#171416 57%);color:#ff9a5c;border:1px solid #ffa76f;box-shadow:inset 0 2px 2px #ffffff40,0 3px #471606,0 6px #fa8e45,0 14px 20px #5a180877}
+.dx-seal{position:absolute;width:22%;aspect-ratio:1;left:39%;top:60%;border-radius:50%;transform:translateZ(18px)}
+.dx-seal svg,.dx-chip svg{width:72%;filter:drop-shadow(0 0 6px #ff5908)}
+.dx-seal path{stroke-dasharray:1;animation:dx-tick 5.6s ease infinite}
+@keyframes dx-tick{0%,20%{stroke-dashoffset:1}37%,84%{stroke-dashoffset:0}100%{stroke-dashoffset:-1}}
+.dx-work{scroll-margin-top:95px;padding-top:42px;border-top:1px solid var(--edge)}
+.dx-bar,.dx-header,.dx-unsent,.dx-identity,.dx-switch,.dx-ex>div:not(.dx-unsent)>div,.dx dl>div{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.dx-work h2{font-size:clamp(36px,4vw,55px)}
+.dx-switch{padding:4px;border:1px solid #ffffff26;background:#101012;gap:0}
+.dx-switch button{font-size:14px;padding:0 19px;min-height:42px;font-weight:520;color:#b8b8bd}
+.dx-switch button[aria-pressed=true]{color:white;background:#302b28}
+.dx p.dx-guide{max-width:760px;margin:17px 0 29px;font-size:16px}
+.dx-board{display:grid;grid-template-columns:1fr 1fr;border:1px solid #ffffff26;overflow:hidden;border-radius:22px;background:linear-gradient(127deg,#1a1a1d,#101012 48%);box-shadow:inset 0 1px #ffffff12,0 22px 65px #0003}
+.dx-left,.dx-right{min-width:0;padding:clamp(22px,3vw,42px);position:relative}
+.dx-right{background:radial-gradient(ellipse 82% 43% at 50% 22%,#ff68241a,transparent),#0d0d0f;border-left:1px solid var(--edge)}
+.dx-header{margin-bottom:24px}
+.dx-header>span{font-size:11px;letter-spacing:.1em}
+.dx-header small,.dx-hint,.dx-identity small,.dx-metrics small{color:#aaaab2;font-size:13px}
+.dx-right .dx-header small{color:#ffb383;animation:dx-up .5s both}
+.dx-right .dx-header small:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 10px #ff8049;margin:0 7px 2px 0}
+.dx-ex{display:grid;gap:21px}
+.dx-ex small,.dx form label,.dx-plans>span{display:block;color:#cdccd1;font-size:14px;font-weight:480}
+.dx-ex>div:not(.dx-unsent)>div,.dx form :is(input,textarea,select){padding:13px 15px;min-height:51px;margin-top:8px;background:#09090ba6;color:#fff;border:1px solid var(--edge);border-radius:7px;width:100%;line-height:1.4;transition:border-color .55s;font-size:16px}
+.dx-ex>div.filled>div{border-color:#ff823a50}
+.dx-ex svg,.dx-plans svg{width:21px;color:#ff985b;flex-shrink:0;animation:dx-up .62s both}
+.dx-ex span,.dx-unsent b,.dx dl dd,.dx-metrics strong,.dx-note,.dx form,.dx-thanks{animation:dx-up .56s cubic-bezier(.22,.9,.28,1) both}
+@keyframes dx-up{from{opacity:0;transform:translateY(7px)}}
+.dx-unsent{background:#ffffff05;padding:18px;margin-top:8px;font-size:14px;color:#bcbcc1;border-radius:6px;transition:background .5s}
+.dx-unsent b{font-weight:550;color:#fafafa}
+.dx-lost .dx-unsent{background:#f5752221}.dx-lost .dx-unsent b{color:#ffa36d}
+.dx form{display:grid;gap:18px}
+.dx form :is(input,select,textarea){appearance:auto;font-weight:430;min-width:0;display:block;color-scheme:dark}
+.dx form textarea{resize:vertical}
+.dx form :is(label,select){min-width:0}
+.dx-inputs{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.dx-plans{display:grid;gap:8px}
+.dx .dx-plans button{position:relative;display:block;text-align:left;border:1px solid var(--edge);padding:14px 45px 14px 14px;background:#09090a80;transition:border-color .36s;font-size:15px}
+.dx .dx-plans button[aria-pressed=true]{border-color:#ff803f91}
+.dx-plans em{font-style:normal;color:#ffae81;font-size:13px;margin-left:6px}
+.dx-plans small{display:block;color:var(--sub);margin-top:2px;font-size:13px}
+.dx-plans i{position:absolute;right:12px;top:calc(50% - 11px);border:1px solid #ffffff2e;width:23px;height:23px;display:grid;place-items:center;border-radius:4px}
+.dx form p:not(.dx-k){font-size:14px}.dx form p[role=alert]{color:#ffad86}
+.dx button:disabled{opacity:.6;cursor:wait}
+.dx-thanks{padding:15% 0}.dx-thanks svg{width:64px;color:var(--ember)}.dx-thanks h2{font-size:38px;margin:14px 0}.dx-thanks a{margin:20px 14px 0 0}
+.dx-signal{position:relative;display:grid;place-items:center;height:clamp(96px,10vw,132px);margin:-8px 0 20px}
+.dx-chip{width:68px;height:68px;position:relative;transform:perspective(440px) rotateX(29deg) rotateZ(-40deg);border-radius:18px;font-size:46px;font-weight:570;box-shadow:inset 0 2px #ffffff3b,0 4px #411d0c,0 6px #e5773b,0 10px #381304,0 17px 36px #fc5d193d;transition:transform .85s,background-color .8s}
+.dx-chip span{line-height:1;transform:rotate(40deg);text-shadow:0 0 12px #ff5e00}
+.dx-lost .dx-chip{transform:perspective(440px) rotateX(15deg) rotateZ(0deg);background:linear-gradient(130deg,#ff9a57,#ed5612);color:white}
+.dx-chip svg{animation:dx-up .65s both}
+.dx-metrics{display:grid;grid-template-columns:1fr 1.24fr 1fr;line-height:1.2;text-align:center;margin:10px -8px}
+.dx-metrics>div+div{border-left:1px solid var(--edge)}
+.dx-metrics strong{display:block;font-size:clamp(24px,2.5vw,34px);font-weight:590;letter-spacing:-.055em;margin-top:7px;font-variant-numeric:tabular-nums}
+.dx-metrics div:nth-child(2) strong{color:#ff9758}
+.dx-metrics i{font-size:.59em;color:#96959e;font-style:normal}
+.dx-bars{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:26px 0}
+.dx-bars i{height:4px;background:#ffffff15}.dx-bars i:after{content:"";display:block;height:100%;background:linear-gradient(90deg,#f26019,#ffb56f);scale:0 1;transform-origin:left;transition:scale .75s cubic-bezier(.22,.94,.28,1)}
+.dx-bars .on:after{scale:1;box-shadow:0 0 12px #ff63194f}
+.dx-identity{justify-content:flex-start;margin-bottom:15px;overflow-wrap:anywhere}
+.dx-identity b{display:grid;place-items:center;flex:none;width:44px;height:44px;background:linear-gradient(145deg,#773719,#241610);border:1px solid #ff9a634d;color:#ffac7e;border-radius:50%;font-weight:550}
+.dx-identity strong{display:block;font-size:19px;font-weight:570;letter-spacing:-.035em}
+.dx dl>div{padding:11px 0;border-top:1px solid var(--edge);align-items:baseline;font-size:14px}
+.dx dt{color:var(--sub);flex-shrink:0}.dx dd{text-align:right;overflow-wrap:anywhere;max-height:140px;overflow:auto}
+.dx p.dx-note{margin:18px 0 7px;font-size:15px;min-height:3.12em}
+.dx-hint{font-size:12px}.dx-right .dx-watch{margin-left:0;color:var(--ember)}
+.dx-end{position:relative;text-align:center;margin-top:54px;padding:100px 5% 148px;background:radial-gradient(ellipse at 50% 130%,#fb59152b,transparent 64%)}
+.dx-end div{position:relative}
+.dx-end h2{font-size:clamp(39px,5vw,72px);margin:21px 0}
+.dx-end p:not(.dx-k){max-width:476px;margin:0 auto 30px;text-wrap:balance}
+.dx-end svg{mask-image:linear-gradient(90deg,black,transparent 34% 66%,black),linear-gradient(transparent 68%,black 90%)}
+@media(max-width:980px){.dx-top{grid-template-columns:1.08fr 1fr}.dx-inputs{grid-template-columns:1fr}.dx-metrics small{font-size:11px}.dx .dx-watch{margin-left:14px}.dx .dx-go{padding-inline:15px}.dx-right .dx-watch{margin-left:0}}
+@media(max-width:800px){
+.dx-top{grid-template-columns:1fr;padding:86px 0 49px;text-align:center}
+.dx-art{grid-row:1;width:min(100%,410px);margin:0 auto 18px}
+.dx-top p:not(.dx-k){margin:0 auto 25px;text-wrap:balance}
+.dx h1{font-size:clamp(39px,10.9vw,62px);margin:12px 0 18px}
+.dx-work{padding-top:36px;scroll-margin-top:78px}
+.dx-bar{align-items:stretch;flex-direction:column;gap:20px}
+.dx-switch button{flex:1;padding:0 4px}
+.dx-board{grid-template-columns:1fr;border-radius:16px}
+.dx-right{border:0;border-top:1px solid var(--edge)}
+.dx-sample .dx-ex>div:not(.dx-unsent){display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--edge);min-height:37px}
+.dx-sample .dx-ex>div:not(.dx-unsent)>div{background:none;padding:0;margin:0;min-height:0;width:auto;border:0;font-size:13px;gap:4px;overflow-wrap:anywhere}
+.dx-ex small{font-size:12px;flex:none}
+.dx-ex{gap:0}.dx-ex svg{width:15px}.dx-unsent{padding:11px;font-size:12px;margin-top:12px}
+.dx-header{margin-bottom:12px;gap:4px}.dx-header>span{font-size:10px;letter-spacing:.03em}.dx-header small{font-size:12px}
+.dx-signal{height:70px;margin:2px 0 10px}.dx-chip{width:46px;height:46px;font-size:33px;border-radius:12px}
+.dx p.dx-guide{font-size:14px;margin:14px 0 20px}
+.dx-left,.dx-right{padding:19px 16px}.dx-metrics small{display:block;min-height:2.4em;text-wrap:balance;padding:0 2px}
+.dx-bars{margin:16px 0}.dx dl>div{font-size:13px;padding:8px 0}.dx-sample dl{display:none}
+.dx p.dx-note{font-size:13px;margin-top:10px;min-height:0}.dx-identity{margin-bottom:6px}
+.dx-end{padding:60px 5% 132px;margin-top:18px}.dx-end svg{mask-image:linear-gradient(transparent 70%,black 95%)}
+.dx .dx-go,.dx .dx-watch{font-size:14px}.dx .dx-watch{margin-left:14px}
+}
+@media(max-width:370px){.dx .dx-go,.dx .dx-watch{font-size:13px}.dx .dx-go{gap:8px;padding:0 10px}.dx .dx-watch{margin-left:8px}.dx-header small{font-size:11px}.dx-header>span{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.dx *,.dx *:after{animation:none!important;transition:none!important}}
+`}</style>
+        <section className="dx-top dx-width">
+          <div>
+            <p className="dx-k">Live demo</p>
+            <h1>
+              Skip Submit.
+              <br />
+              <span>See what stays.</span>
+            </h1>
+            <p>
+              Watch an unfinished form become a lead. Then try it yourself and
+              see what your team could follow up on.
+            </p>
+            <a
+              href="#live-demo"
+              onClick={() => setExample(false)}
+              className="dx-go"
+            >
+              Try it yourself <span>↓</span>
+            </a>
+            <a
+              href="#live-demo"
+              className="dx-watch"
+              onClick={() => setExample(true)}
+            >
+              Watch the example
+            </a>
           </div>
+          <Mail4 />
         </section>
-
-        {/* Main Content, Form + Live Dashboard */}
-        <div className="demo-split revealed" style={{ maxWidth: '1140px', margin: '0 auto', padding: '3rem 2rem 2rem' }}>
-
-          {/* LEFT: Form */}
-          <div className="demo-form-col reveal">
-            {!submitted ? (
-              <div style={{ background: '#111', border: '1px solid #1e1e1e', borderRadius: 16, padding: '2.5rem' }}>
-                <h2 style={{ fontSize: '1.375rem', fontWeight: 700, color: '#fff', marginBottom: '0.375rem', letterSpacing: '-0.02em' }}>Try It Yourself</h2>
-                <p style={{ fontSize: '0.85rem', color: '#85858d', marginBottom: '1.75rem' }}>Type anything, real or fake. Watch the dashboard update live.</p>
-
-                {/* Progress bar */}
-                <div style={{ marginBottom: '1.75rem' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem', fontSize: '0.7rem', color: '#85858d', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600 }}>
-                    <span>Fields captured</span>
-                    <span style={{ color: '#ff6b35', fontWeight: 700 }}>{completed} / {TOTAL_FIELDS}</span>
-                  </div>
-                  <div style={{ height: 4, background: '#1e1e1e', borderRadius: 2, overflow: 'hidden' }}>
-                    <div style={{ height: '100%', background: 'linear-gradient(90deg, #ff6b35, #ff8f5e)', borderRadius: 2, transition: 'width 0.3s ease', width: `${(completed / TOTAL_FIELDS) * 100}%` }} />
+        <section ref={stage} className="dx-work dx-width" id="live-demo">
+          <div className="dx-bar">
+            <h2>See both sides.</h2>
+            <div role="group" aria-label="Demo mode" className="dx-switch">
+              {['Sample journey', 'Try it yourself'].map((s, i) => (
+                <button
+                  type="button"
+                  key={s}
+                  aria-pressed={example === (i === 0)}
+                  disabled={loading}
+                  onClick={() => setExample(!i)}
+                >
+                  {s}
+                </button>
+              ))}
+            </div>
+          </div>
+          <p className="dx-guide">
+            {example
+              ? 'Watch Sarah fill in four fields and leave. This example loops without sending a request.'
+              : 'This is a live form. Use fictional details to test it. Pause for four seconds to simulate leaving. Submit only if you want us to contact you.'}
+          </p>
+          <div
+            className={
+              'dx-board' +
+              (example ? ' dx-sample' : '') +
+              (abandoned ? ' dx-lost' : '')
+            }
+          >
+            <div className="dx-left">
+              <div className="dx-header">
+                <span>01　 /　 Visitor</span>
+                <small>{example ? 'Example form' : 'Live form'}</small>
+              </div>
+              {example ? (
+                <div className="dx-ex" key="sample">
+                  {entries.slice(0, 4).map((key, i) => (
+                    <div key={key} className={data[key] ? 'filled' : ''}>
+                      <small>{labels[i]}</small>
+                      <div>
+                        <span key={data[key]}>{present(key) || '—'}</span>
+                        {data[key] && <Check4 />}
+                      </div>
+                    </div>
+                  ))}
+                  <div className="dx-unsent">
+                    <b key={abandoned ? 'left' : 'edit'}>
+                      {abandoned ? 'Tab closed' : 'Filling out the form…'}
+                    </b>
+                    <span>0 submissions</span>
                   </div>
                 </div>
-
-                <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-                  <div className="demo-form-row" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.25rem' }}>
-                    <div>
-                      <label style={{ fontSize: '0.75rem', fontWeight: 600, color: '#888', textTransform: 'uppercase', letterSpacing: '0.05em', display: 'block', marginBottom: '0.375rem' }}>Full Name</label>
-                      <input type="text" name="name" placeholder="Jane Smith" value={fields.name} onChange={e => handleChange('name', e.target.value)} autoComplete="off" style={{ width: '100%', padding: '0.75rem 1rem', background: '#0a0a0a', border: '1px solid #1e1e1e', borderRadius: 8, fontSize: '1rem', color: '#fff', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
-                    </div>
-                    <div>
-                      <label style={{ fontSize: '0.75rem', fontWeight: 600, color: '#888', textTransform: 'uppercase', letterSpacing: '0.05em', display: 'block', marginBottom: '0.375rem' }}>Email Address</label>
-                      <input type="email" name="email" placeholder="jane@example.com" value={fields.email} onChange={e => handleChange('email', e.target.value)} autoComplete="off" style={{ width: '100%', padding: '0.75rem 1rem', background: '#0a0a0a', border: '1px solid #1e1e1e', borderRadius: 8, fontSize: '1rem', color: '#fff', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
-                    </div>
-                  </div>
-                  <div className="demo-form-row" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.25rem' }}>
-                    <div>
-                      <label style={{ fontSize: '0.75rem', fontWeight: 600, color: '#888', textTransform: 'uppercase', letterSpacing: '0.05em', display: 'block', marginBottom: '0.375rem' }}>Phone Number</label>
-                      <input type="tel" name="phone" placeholder="(214) 555-0100" value={fields.phone} onChange={e => handleChange('phone', e.target.value)} autoComplete="off" style={{ width: '100%', padding: '0.75rem 1rem', background: '#0a0a0a', border: '1px solid #1e1e1e', borderRadius: 8, fontSize: '1rem', color: '#fff', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
-                    </div>
-                    <div>
-                      <label style={{ fontSize: '0.75rem', fontWeight: 600, color: '#888', textTransform: 'uppercase', letterSpacing: '0.05em', display: 'block', marginBottom: '0.375rem' }}>Business Type</label>
-                      <select name="service" value={fields.service} onChange={e => handleChange('service', e.target.value)} style={{ width: '100%', padding: '0.75rem 1rem', background: '#0a0a0a', border: '1px solid #1e1e1e', borderRadius: 8, fontSize: '1rem', color: fields.service ? '#fff' : '#85858d', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box', cursor: 'pointer', appearance: 'none' as const }}>
+              ) : done ? (
+                <div className="dx-thanks" role="status">
+                  <Check4 />
+                  <h2>Request received.</h2>
+                  <p>We’ll be in touch within 24 hours.</p>
+                  <Link href="/start-trial" className="dx-go">
+                    Start your 7-day free trial →
+                  </Link>{' '}
+                  <Link href="/">Back to home</Link>
+                </div>
+              ) : (
+                <form onSubmit={handleSubmit}>
+                  <div className="dx-inputs">
+                    {(['name', 'email', 'phone'] as const).map((key, i) => (
+                      <label key={key}>
+                        {labels[i]}
+                        <input
+                          name={key}
+                          type={['text', 'email', 'tel'][i]}
+                          placeholder={placeholders[i]}
+                          value={fields[key]}
+                          autoComplete="off"
+                          onChange={(e) => handleChange(key, e.target.value)}
+                        />
+                      </label>
+                    ))}
+                    <label>
+                      Business type
+                      <select
+                        name="service"
+                        value={fields.service}
+                        onChange={(e) =>
+                          handleChange('service', e.target.value)
+                        }
+                      >
                         <option value="">Select your industry…</option>
-                        <option value="medspa">Med Spa</option>
-                        <option value="dental">Dental Practice</option>
-                        <option value="plastic-surgery">Plastic Surgery</option>
-                        <option value="dermatology">Dermatology</option>
-                        <option value="wellness">Wellness / Health Clinic</option>
-                        <option value="property-mgmt">Property Management</option>
-                        <option value="luxury-auto">Luxury Auto</option>
-                        <option value="real-estate">Real Estate</option>
-                        <option value="home-services">Home Services</option>
-                        <option value="legal">Legal Services</option>
-                        <option value="other">Other</option>
+                        {Object.entries(INDUSTRY_LABELS).map(([v, n]) => (
+                          <option key={v} value={v}>
+                            {n}
+                          </option>
+                        ))}
                       </select>
-                    </div>
+                    </label>
                   </div>
-                  <div>
-                    <label style={{ fontSize: '0.75rem', fontWeight: 600, color: '#888', textTransform: 'uppercase', letterSpacing: '0.05em', display: 'block', marginBottom: '0.5rem' }}>Plan Interest</label>
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '0.625rem' }}>
-                      {[
-                        { value: 'pro', label: 'Pro', price: '$397/mo', desc: 'HIPAA + AI voice, one website' },
-                        { value: 'enterprise', label: 'Enterprise', price: 'From $1,997/mo', desc: 'Multi-location groups, franchise systems, high-volume practices' },
-                      ].map(tier => {
-                        const selected = fields.plan_tier === tier.value
-                        return (
-                          <button
-                            key={tier.value}
-                            type="button"
-                            onClick={() => handleChange('plan_tier', tier.value)}
-                            style={{
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'space-between',
-                              padding: '0.875rem 1rem',
-                              background: selected ? 'rgba(255,107,53,0.06)' : '#0a0a0a',
-                              border: selected ? '1px solid #ff6b35' : '1px solid #1e1e1e',
-                              borderRadius: 8,
-                              cursor: 'pointer',
-                              textAlign: 'left' as const,
-                              fontFamily: 'inherit',
-                              transition: 'all 0.15s',
-                            }}
-                          >
-                            <div>
-                              <div style={{ display: 'flex', alignItems: 'center', gap: '0.625rem', marginBottom: '0.125rem' }}>
-                                <span style={{ fontSize: '0.9375rem', fontWeight: 600, color: '#fff' }}>{tier.label}</span>
-                                <span style={{ fontSize: '0.8125rem', fontWeight: 600, color: '#ff6b35' }}>{tier.price}</span>
-                              </div>
-                              <div style={{ fontSize: '0.75rem', color: '#91919a' }}>{tier.desc}</div>
-                            </div>
-                            <div style={{
-                              width: 18, height: 18, borderRadius: '50%',
-                              border: selected ? '2px solid #ff6b35' : '1px solid #2a2a2a',
-                              background: selected ? '#ff6b35' : 'transparent',
-                              flexShrink: 0,
-                              display: 'flex', alignItems: 'center', justifyContent: 'center',
-                            }}>
-                              {selected && (
-                                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#000" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                                  <polyline points="20 6 9 17 4 12"/>
-                                </svg>
-                              )}
-                            </div>
-                          </button>
-                        )
-                      })}
-                    </div>
+                  <div
+                    className="dx-plans"
+                    role="group"
+                    aria-label="Plan interest"
+                  >
+                    <span>Plan interest</span>
+                    {plans.map(([v, n, price, desc]) => (
+                      <button
+                        type="button"
+                        key={v}
+                        aria-pressed={fields.plan_tier === v}
+                        onClick={() => handleChange('plan_tier', v)}
+                      >
+                        <strong>{n}</strong> <em>{price}</em>
+                        <small>{desc}</small>
+                        <i>{fields.plan_tier === v && <Check4 />}</i>
+                      </button>
+                    ))}
                   </div>
-                  <div>
-                    <label style={{ fontSize: '0.75rem', fontWeight: 600, color: '#888', textTransform: 'uppercase', letterSpacing: '0.05em', display: 'block', marginBottom: '0.375rem' }}>Message <span style={{ fontWeight: 400, color: '#85858d', textTransform: 'none' }}>(optional)</span></label>
-                    <textarea name="message" rows={3} placeholder="Tell us about your business…" value={fields.message} onChange={e => handleChange('message', e.target.value)} style={{ width: '100%', padding: '0.75rem 1rem', background: '#0a0a0a', border: '1px solid #1e1e1e', borderRadius: 8, fontSize: '1rem', color: '#fff', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box', resize: 'vertical' as const, lineHeight: 1.5 }} />
+                  <label>
+                    Message (optional)
+                    <textarea
+                      name="message"
+                      rows={2}
+                      placeholder="Tell us about your business…"
+                      value={fields.message}
+                      onChange={(e) => handleChange('message', e.target.value)}
+                    />
+                  </label>
+                  <div
+                    style={{ position: 'absolute', left: '-9999px' }}
+                    aria-hidden="true"
+                  >
+                    <input
+                      tabIndex={-1}
+                      type="text"
+                      name="website"
+                      autoComplete="off"
+                      value={fields.website}
+                      onChange={(e) => handleChange('website', e.target.value)}
+                    />
                   </div>
-                  {/* Honeypot */}
-                  <div style={{ position: 'absolute', left: '-9999px', opacity: 0, height: 0, overflow: 'hidden' }} aria-hidden="true" tabIndex={-1}>
-                    <input type="text" name="website" autoComplete="off" value={fields.website} onChange={e => handleChange('website', e.target.value)} />
-                  </div>
-                  <p style={{ fontSize: "0.75rem", color: "#91919a", textAlign: "center" as const, margin: "0 0 0.5rem 0", lineHeight: 1.5 }}>This is a live form. Enter your real info and we will reach out within 24 hours.</p>
-                  <button type="submit" disabled={loading} style={{ padding: '0.875rem', background: '#ff6b35', color: '#fff', border: 'none', borderRadius: 8, fontSize: '0.9375rem', fontWeight: 600, cursor: 'pointer', boxShadow: '0 4px 12px rgba(255,107,53,0.25)', fontFamily: 'inherit', opacity: loading ? 0.6 : 1 }}>
-                    {loading ? 'Submitting…' : 'Request a Demo'}
+                  <p>
+                    Want a walkthrough? Use your real contact details and we’ll
+                    reach out within 24 hours.
+                  </p>
+                  {error && <p role="alert">{error}</p>}
+                  <button type="submit" disabled={loading} className="dx-go">
+                    {loading ? 'Submitting…' : 'Request a demo →'}
                   </button>
                 </form>
-              </div>
-            ) : (
-              <div style={{ background: '#111', border: '1px solid #1e1e1e', borderRadius: 16, padding: '3rem 2.5rem', textAlign: 'center' }}>
-                <div style={{ width: 56, height: 56, borderRadius: '50%', background: 'rgba(63,169,107,0.1)', border: '2px solid #3fa96b', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1.5rem' }}>
-                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#3fa96b" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
-                </div>
-                <h2 style={{ fontSize: '1.375rem', fontWeight: 700, color: '#fff', marginBottom: '0.75rem' }}>Demo Request Received</h2>
-                <p style={{ color: '#888', lineHeight: 1.7, marginBottom: '2rem', fontSize: '0.9rem' }}>We&apos;ll be in touch within 24 hours. In the meantime, look at the dashboard to the right: that&apos;s your data, captured before you ever hit submit.</p>
-                <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap' }}>
-                  <Link href="/" style={{ padding: '0.75rem 1.5rem', background: 'transparent', border: '1px solid #1e1e1e', borderRadius: 8, color: '#bbb', textDecoration: 'none', fontSize: '0.875rem' }}>Back to Home</Link>
-                  <Link href="/start-trial" style={{ padding: '0.75rem 1.5rem', background: '#ff6b35', border: 'none', borderRadius: 8, color: '#fff', textDecoration: 'none', fontSize: '0.875rem', fontWeight: 600 }}>Start your 7-day free trial</Link>
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* RIGHT: Live Dashboard */}
-          <div className="demo-dash-col reveal">
-            <div style={{
-              background: '#111',
-              height: '100%',
-              display: 'flex',
-              flexDirection: 'column',
-              border: dashActive ? '1px solid rgba(255,107,53,0.3)' : '1px solid #1e1e1e',
-              borderRadius: 16,
-              overflow: 'hidden',
-              transition: 'border-color 0.6s ease, box-shadow 0.6s ease',
-              boxShadow: dashActive ? '0 0 40px rgba(255,107,53,0.08)' : 'none',
-            }}>
-              {/* Dashboard top bar */}
-              <div style={{ padding: '1rem 1.5rem', borderBottom: '1px solid #1a1a1a', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                  <div style={{ width: 8, height: 8, borderRadius: '50%', background: dashActive ? '#3fa96b' : '#333', transition: 'background 0.4s ease', boxShadow: dashActive ? '0 0 8px rgba(63,169,107,0.5)' : 'none' }} />
-                  <span style={{ fontSize: '0.75rem', fontWeight: 600, color: dashActive ? '#3fa96b' : '#85858d', transition: 'color 0.4s ease', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-                    {dashActive ? 'Live Tracking' : 'Waiting for Input'}
-                  </span>
-                </div>
-                <span style={{ fontSize: '0.7rem', color: '#85858d', fontWeight: 500 }}>ReCapture Dashboard</span>
-              </div>
-
-              {/* Stats row */}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', borderBottom: '1px solid #1a1a1a' }}>
-                <div style={{ padding: '1.25rem 1.5rem', borderRight: '1px solid #1a1a1a' }}>
-                  <div style={{ fontSize: '0.6875rem', color: '#85858d', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600, marginBottom: '0.5rem' }}>{status === 'abandoned' ? 'Abandoned Leads' : 'Active Sessions'}</div>
-                  <div style={{ fontSize: '1.75rem', fontWeight: 800, color: dashActive ? '#fff' : '#85858d', transition: 'color 0.4s ease' }}>{dashActive ? '1' : '0'}</div>
-                </div>
-                <div style={{ padding: '1.25rem 1.5rem', borderRight: '1px solid #1a1a1a' }}>
-                  <div style={{ fontSize: '0.6875rem', color: '#85858d', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600, marginBottom: '0.5rem' }}>Revenue at Risk</div>
-                  <div style={{ fontSize: '1.75rem', fontWeight: 800, color: dashActive && revenueAtRisk > 0 ? '#ff6b35' : '#85858d', transition: 'color 0.4s ease' }}>
-                    {dashActive && revenueAtRisk > 0 ? `$${revenueAtRisk.toLocaleString()}` : '$0'}
-                  </div>
-                </div>
-                <div style={{ padding: '1.25rem 1.5rem' }}>
-                  <div style={{ fontSize: '0.6875rem', color: '#85858d', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600, marginBottom: '0.5rem' }}>Fields Captured</div>
-                  <div style={{ fontSize: '1.75rem', fontWeight: 800, color: dashActive ? '#fff' : '#85858d', transition: 'color 0.4s ease' }}>{dashActive ? fieldsCapture : 0}<span style={{ fontSize: '0.875rem', color: '#85858d', fontWeight: 500 }}> / 6</span></div>
-                </div>
-              </div>
-
-              {/* Lead row */}
-              <div style={{ padding: '1.25rem 1.5rem' }}>
-                <div style={{ fontSize: '0.6875rem', color: '#85858d', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600, marginBottom: '1rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span>Captured Leads</span>
-                  {dashActive && (
-                    <span style={{ background: 'rgba(255,107,53,0.12)', color: '#ff6b35', padding: '0.2rem 0.6rem', borderRadius: 4, fontSize: '0.6rem', fontWeight: 700 }}>{status === 'abandoned' ? '1 NEW' : '1 ACTIVE'}</span>
-                  )}
-                </div>
-
-                {!dashActive ? (
-                  <div style={{ textAlign: 'center', padding: '2.5rem 1rem' }}>
-                    <div style={{ width: 48, height: 48, borderRadius: '50%', background: '#1a1a1a', margin: '0 auto 1rem', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#85858d" strokeWidth="1.5"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M13.8 12H3" /></svg>
-                    </div>
-                    <p style={{ color: '#85858d', fontSize: '0.8rem', margin: 0, lineHeight: 1.5 }}>Start typing in the form to see<br />your data appear here in real time</p>
-                  </div>
-                ) : (
-                  <div style={{
-                    background: '#0d0d0d',
-                    border: '1px solid #1a1a1a',
-                    borderRadius: 12,
-                    padding: '1.25rem',
-                    animation: showDashPulse ? 'dashPulse 1.5s ease' : 'none',
-                  }}>
-                    {/* Lead card header */}
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1rem' }}>
-                      <div style={{
-                        width: 40, height: 40, borderRadius: '50%',
-                        background: 'linear-gradient(135deg, #ff6b35, #e85d2c)',
-                        display: 'flex', alignItems: 'center', justifyContent: 'center',
-                        fontSize: '0.8rem', fontWeight: 700, color: '#fff',
-                      }}>
-                        {fields.name.trim() ? getInitials(fields.name) : '?'}
-                      </div>
-                      <div style={{ flex: 1 }}>
-                        <div style={{ fontSize: '0.9rem', fontWeight: 600, color: '#fff' }}>
-                          {fields.name.trim() || 'Unknown Visitor'}
-                        </div>
-                        <div style={{ fontSize: '0.75rem', color: '#85858d' }}>
-                          Captured at {captureTime}
-                        </div>
-                      </div>
-                      <div style={{
-                        padding: '0.25rem 0.6rem',
-                        background: status === 'abandoned' ? 'rgba(239,68,68,0.1)' : 'rgba(255,107,53,0.12)',
-                        border: status === 'abandoned' ? '1px solid rgba(239,68,68,0.2)' : '1px solid rgba(255,107,53,0.25)',
-                        borderRadius: 6,
-                        fontSize: '0.6875rem',
-                        fontWeight: 700,
-                        color: status === 'abandoned' ? '#ef4444' : '#ff6b35',
-                        textTransform: 'uppercase',
-                        letterSpacing: '0.05em',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '0.35rem',
-                        transition: 'all 0.4s ease',
-                      }}>
-                        <span style={{
-                          width: 6, height: 6, borderRadius: '50%',
-                          background: status === 'abandoned' ? '#ef4444' : '#ff6b35',
-                          animation: status === 'capturing' ? 'badgePulse 1.4s ease-in-out infinite' : 'none',
-                        }} />
-                        {status === 'abandoned' ? 'Abandoned' : 'Capturing'}
-                      </div>
-                    </div>
-
-                    {/* Lead data grid */}
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
-                      <div style={{ background: '#111', borderRadius: 8, padding: '0.75rem' }}>
-                        <div style={{ fontSize: '0.6rem', color: '#85858d', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600, marginBottom: '0.35rem' }}>Email</div>
-                        <div style={{ fontSize: '0.8rem', color: fields.email.trim() ? '#fff' : '#85858d', fontWeight: 500, wordBreak: 'break-all' }}>
-                          {fields.email.trim() || 'None'}
-                        </div>
-                      </div>
-                      <div style={{ background: '#111', borderRadius: 8, padding: '0.75rem' }}>
-                        <div style={{ fontSize: '0.6rem', color: '#85858d', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600, marginBottom: '0.35rem' }}>Phone</div>
-                        <div style={{ fontSize: '0.8rem', color: fields.phone.trim() ? '#fff' : '#85858d', fontWeight: 500 }}>
-                          {fields.phone.trim() || 'None'}
-                        </div>
-                      </div>
-                      <div style={{ background: '#111', borderRadius: 8, padding: '0.75rem' }}>
-                        <div style={{ fontSize: '0.6rem', color: '#85858d', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600, marginBottom: '0.35rem' }}>Industry</div>
-                        <div style={{ fontSize: '0.8rem', color: fields.service ? '#fff' : '#85858d', fontWeight: 500 }}>
-                          {fields.service ? INDUSTRY_LABELS[fields.service] : 'None'}
-                        </div>
-                      </div>
-                      <div style={{ background: '#111', borderRadius: 8, padding: '0.75rem' }}>
-                        <div style={{ fontSize: '0.6rem', color: '#85858d', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600, marginBottom: '0.35rem' }}>Est. Value</div>
-                        <div style={{ fontSize: '0.8rem', color: revenueAtRisk > 0 ? '#ff6b35' : '#85858d', fontWeight: 700 }}>
-                          {revenueAtRisk > 0 ? `$${revenueAtRisk.toLocaleString()}` : 'None'}
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Message if present */}
-                    {fields.message.trim() && (
-                      <div style={{ marginTop: '0.75rem', background: '#111', borderRadius: 8, padding: '0.75rem' }}>
-                        <div style={{ fontSize: '0.6rem', color: '#85858d', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600, marginBottom: '0.35rem' }}>Message</div>
-                        <div style={{ fontSize: '0.8rem', color: '#aaa', fontWeight: 400, lineHeight: 1.5 }}>
-                          {fields.message}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-
-              {/* Dashboard footer */}
-              <div style={{ padding: '1rem 1.5rem', borderTop: '1px solid #1a1a1a', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ fontSize: '0.7rem', color: '#85858d' }}>
-                  {dashActive ? (status === 'abandoned' ? 'This is what your dashboard looks like when a lead abandons your form.' : 'Capturing in real time: they have not abandoned yet.') : ''}
-                </span>
-                <span style={{ fontSize: '0.6875rem', color: '#85858d' }}>userecapture.com</span>
-              </div>
+              )}
             </div>
-
-            {/* CTA below dashboard */}
-            {dashActive && (
-              <div style={{
-                marginTop: '1.25rem',
-                padding: '1.25rem 1.5rem',
-                background: 'rgba(255,107,53,0.04)',
-                border: '1px solid rgba(255,107,53,0.12)',
-                borderRadius: 12,
-                textAlign: 'center',
-              }}>
-                <p style={{ color: '#ff6b35', fontSize: '1rem', fontWeight: 700, margin: '0 0 0.35rem 0' }}>That&apos;s a captured lead.</p>
-                <p style={{ color: '#bbb', fontSize: '0.85rem', lineHeight: 1.6, margin: '0 0 0.75rem 0' }}>Without ReCapture, this person would have vanished without a trace.</p>
-                <Link href="/start-trial" style={{
-                  display: 'inline-block',
-                  padding: '0.625rem 1.5rem',
-                  background: '#ff6b35',
-                  color: '#fff',
-                  borderRadius: 8,
-                  textDecoration: 'none',
-                  fontSize: '0.85rem',
-                  fontWeight: 600,
-                }}>
-                  Start Your 7-Day Trial
+            <div className="dx-right">
+              <div className="dx-header">
+                <span>02　 /　 ReCapture</span>
+                <small key={state}>{state}</small>
+              </div>
+              <div className="dx-signal" aria-hidden="true">
+                <Threads4 />
+                <div className="dx-chip">
+                  {abandoned || done ? <Check4 /> : <span>+</span>}
+                </div>
+              </div>
+              <div className="dx-metrics">
+                <div>
+                  <small>
+                    {done
+                      ? 'Requests'
+                      : abandoned
+                        ? 'Abandoned leads'
+                        : 'Active sessions'}
+                  </small>
+                  <strong key={state}>{active ? 1 : 0}</strong>
+                </div>
+                <div>
+                  <small>Est. value at risk</small>
+                  <strong>
+                    <Meter4 value={revenue} />
+                  </strong>
+                </div>
+                <div>
+                  <small>Fields captured</small>
+                  <strong key={completed}>
+                    {completed}
+                    <i> / 6</i>
+                  </strong>
+                </div>
+              </div>
+              <div className="dx-bars">
+                {entries.map((k) => (
+                  <i key={k} className={data[k].trim() ? 'on' : ''} />
+                ))}
+              </div>
+              <div className="dx-identity">
+                <b>{data.name.trim() ? getInitials(data.name) : '+'}</b>
+                <div>
+                  <strong>{data.name.trim() || 'Your visitor'}</strong>
+                  <small>
+                    {example
+                      ? 'Sample lead'
+                      : active
+                        ? 'First activity · ' + captureTime
+                        : 'Waiting for the first field'}
+                  </small>
+                </div>
+              </div>
+              <dl>
+                {entries
+                  .slice(1)
+                  .filter((k, i) => i < 3 || data[k].trim())
+                  .map((key, i) => (
+                    <div key={key}>
+                      <dt>{labels[i + 1]}</dt>
+                      <dd key={String(!!data[key])}>{present(key) || '—'}</dd>
+                    </div>
+                  ))}
+              </dl>
+              <p className="dx-note" key={state}>
+                {done
+                  ? 'Your demo request was sent.'
+                  : abandoned
+                    ? 'Four seconds of inactivity simulate a visitor leaving. The unfinished inquiry is still here.'
+                    : active
+                      ? 'The details appear here before anyone presses Submit.'
+                      : 'Start typing to see the dashboard update.'}
+              </p>
+              {revenue > 0 && (
+                <small className="dx-hint">
+                  Illustrative value based on the business type.
+                </small>
+              )}
+              {abandoned && !example && (
+                <Link className="dx-watch" href="/start-trial">
+                  Start your 7-day free trial →
                 </Link>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Bottom CTA */}
-        <div className="reveal" style={{ maxWidth: '720px', margin: '0 auto', padding: '2rem 2rem 4rem', textAlign: 'center' }}>
-          <div style={{ background: 'linear-gradient(135deg, #111 0%, #1a1a1a 100%)', border: '1px solid #1e1e1e', borderRadius: 12, padding: '2.5rem' }}>
-            <h3 style={{ color: '#ff6b35', fontSize: '1.5rem', margin: '0 0 0.75rem 0', fontWeight: 700 }}>How many leads are your forms losing?</h3>
-            <p style={{ color: '#888', margin: '0 0 1.5rem 0', fontSize: '0.95rem', lineHeight: 1.7 }}>One script tag. 60-second setup. Most sites see a captured lead within 48 hours.</p>
-            <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap' }}>
-              <Link href="/start-trial" style={{ display: 'inline-block', background: '#ff6b35', color: '#fff', fontWeight: 700, padding: '0.875rem 2rem', borderRadius: 8, textDecoration: 'none', fontSize: '0.95rem' }}>Start your 7-day free trial</Link>
-              <Link href="/why-us" style={{ display: 'inline-block', background: 'transparent', color: '#ff6b35', fontWeight: 700, padding: '0.875rem 2rem', borderRadius: 8, textDecoration: 'none', fontSize: '0.95rem', border: '1px solid rgba(255,107,53,0.4)' }}>Why Us</Link>
+              )}
             </div>
           </div>
-        </div>
-
-        <RelatedPages page="demo" />
+        </section>
+        <section className="dx-end">
+          <Threads4 end />
+          <div>
+            <p className="dx-k">Your turn</p>
+            <h2>
+              What’s slipping through
+              <br />
+              <span>your forms?</span>
+            </h2>
+            <p>
+              Connect ReCapture to your existing forms and see which inquiries
+              you could recover.
+            </p>
+            <Link href="/start-trial" className="dx-go">
+              Start your 7-day free trial →
+            </Link>
+            <Link href="/why-us" className="dx-watch">
+              Why ReCapture?
+            </Link>
+          </div>
+        </section>
+      </main>
       <Footer />
-      <DemoMobileStatusBar hasStarted={hasStarted} status={status} completed={completed} totalFields={TOTAL_FIELDS} revenueAtRisk={revenueAtRisk} fields={fields} industryLabel={fields.service ? INDUSTRY_LABELS[fields.service] : ''} captureTime={captureTime} />
-      </div>
-
-      <style jsx>{`
-        .demo-split {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 2rem;
-          align-items: stretch;
-        }
-        .demo-dash-col {
-          display: flex;
-          flex-direction: column;
-          align-self: stretch;
-        }
-        @keyframes dashPulse {
-          0% { box-shadow: 0 0 0 0 rgba(255,107,53,0.3); }
-          50% { box-shadow: 0 0 20px 4px rgba(255,107,53,0.15); }
-          100% { box-shadow: 0 0 0 0 rgba(255,107,53,0); }
-        }
-        @keyframes badgePulse {
-          0%, 100% { opacity: 1; }
-          50% { opacity: 0.35; }
-        }
-        @media (max-width: 900px) {
-          .demo-split {
-            grid-template-columns: 1fr !important;
-          }
-          .demo-form-row {
-            grid-template-columns: 1fr !important;
-          }
-          .demo-dash-col {
-            position: static !important;
-          }
-        }
-      `}</style>
-    </>
+      {!example && !submitted && (
+        <DemoMobileStatusBar
+          hasStarted={active}
+          status={abandoned ? 'abandoned' : 'capturing'}
+          completed={completed}
+          totalFields={TOTAL_FIELDS}
+          revenueAtRisk={revenue}
+          fields={fields}
+          industryLabel={INDUSTRY_LABELS[fields.service] || ''}
+          captureTime={captureTime}
+        />
+      )}
+    </div>
   )
 }
