@@ -3,7 +3,6 @@ import Image from 'next/image'
 import BlogNav from '../components/BlogNav'
 import ScrollReveal from '../components/ScrollReveal'
 import Footer from '../components/Footer'
-import RelatedPages from '../components/RelatedPages'
 import StatCounter from '../components/StatCounter'
 import StoryChapters, { Principles } from './AboutStudio'
 import '../blog/blog.css'
@@ -473,6 +472,103 @@ function Dallas() {
   )
 }
 
+function FounderClose() {
+  return (
+    <figure className="ash-close" id="founder-note">
+      <style>{`
+.ash-close{position:relative;margin:0;text-align:center;overflow:hidden;padding:clamp(56px,6vw,96px) 0 clamp(72px,8vw,128px);background:radial-gradient(ellipse 42% 30% at 50% 25%,#ff591017,transparent),#080809}
+.ash-close .ash-sparks{width:100%;height:clamp(96px,11vw,166px);display:block;mask-image:linear-gradient(90deg,transparent,#000 28% 72%,transparent)}
+.ash-close .ash-core{position:absolute;width:clamp(40px,4.3vw,68px);left:50%;top:50%;transform:translate(-50%,-50%);filter:drop-shadow(0 0 15px #ff5706)}
+.ash-close blockquote{font-size:clamp(30px,4.45vw,65px);line-height:1.065;font-weight:615;letter-spacing:-.058em;color:#faf9f7;max-width:16.5em;margin:clamp(14px,2vw,36px) auto 0;width:89%;padding:0;text-wrap:balance;border:none}
+.ash-close strong{display:block;margin-top:.54em;line-height:1.15;padding-bottom:.09em;background:linear-gradient(104deg,#ff6323 18%,#ffbb84 49%,#ff6829 78%);background-clip:text;color:transparent;font-weight:645}
+.ash-close figcaption{font-size:15px;line-height:1.5;font-weight:540;letter-spacing:-.015em;color:#fff}
+.ash-close figcaption span{display:block;color:#aaa9af;font-size:13px;font-weight:400}
+.ash-close .ash-ink{width:132px;display:block;margin:32px auto 10px}
+@media(prefers-reduced-motion:no-preference){
+.ash-close .ash-sparks path{animation:ash-inward 5.8s linear infinite}
+.ash-close .revealed .ash-ink path{animation:ash-write 1.45s ease-in-out .88s backwards}
+.ash-close .revealed strong{animation:ash-rise .8s .4s backwards}
+.ash-close .revealed .ash-core path{animation:ash-rise .65s backwards}
+@keyframes ash-write{from{stroke-dasharray:1;stroke-dashoffset:1}to{stroke-dasharray:1;stroke-dashoffset:0}}
+@keyframes ash-rise{from{opacity:0;translate:0 8px;filter:blur(6px)}}
+@keyframes ash-inward{to{stroke-dashoffset:-100}}
+@supports(animation-timeline:view()){
+.ash-close .ash-words{animation:ash-illuminate linear both;animation-timeline:view();animation-range:entry 0% cover 47%}
+@keyframes ash-illuminate{from{color:#76767a}to{color:#faf9f7}}
+}}
+@media(forced-colors:active){.ash-close strong{color:CanvasText}}
+`}</style>
+      <div className="reveal">
+        <div style={{ position: 'relative' }} aria-hidden="true">
+          <svg
+            className="ash-sparks"
+            viewBox="0 0 1200 180"
+            preserveAspectRatio="none"
+            fill="none"
+            strokeLinecap="round"
+          >
+            {[-1, 1].map((side) => (
+              <g
+                key={side}
+                transform={'translate(600 90) scale(' + side + ' 1)'}
+              >
+                {Array.from({ length: 28 }, (_, i) => {
+                  const y = i * 6 - 81
+                  return (
+                    <path
+                      key={i}
+                      d={`M610 ${y} C430 ${-y * 0.9} 200 ${y * 1.3} 38 ${y * 0.035}`}
+                      pathLength="100"
+                      stroke={i % 4 === 0 ? '#ffdfaa' : '#ff782f'}
+                      strokeWidth={i % 4 === 0 ? 2 : 1.3}
+                      strokeDasharray=".1 14 .13 21 .1 24 .1 16 .2 24.37"
+                      opacity={0.28 + (i % 6) * 0.12}
+                      style={{ animationDelay: -i * 0.753 + 's' }}
+                    />
+                  )
+                })}
+              </g>
+            ))}
+          </svg>
+          <svg viewBox="0 0 24 24" className="ash-core">
+            <path
+              d="M12 4v16M4 12h16"
+              stroke="#ff7339"
+              strokeWidth="3.5"
+              strokeLinecap="round"
+            />
+          </svg>
+        </div>
+        <blockquote>
+          <span className="ash-words">
+            I spent a decade watching businesses pay for opportunities they
+            never knew they had.
+          </span>
+          <strong>So I built ReCapture.</strong>
+        </blockquote>
+      </div>
+      <figcaption className="reveal">
+        <svg
+          className="ash-ink"
+          viewBox="0 0 170 74"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            stroke="#ff975f"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            pathLength="1"
+            d="M10 66Q47 26 65 12C75 3 66 30 60 56C58 66 54 59 56 53M12 48Q35 39 88 35C101 33 87 28 78 37C67 47 98 44 79 52C60 61 99 43 112 22C135 -13 106 11 95 50Q115 25 113 41T158 33M33 67Q77 54 150 54"
+          />
+        </svg>
+        Asherton Chraibi<span>Founder, ReCapture</span>
+      </figcaption>
+    </figure>
+  )
+}
+
 export default function AboutPage() {
   return (
     <div className="about-page ab ash">
@@ -623,7 +719,7 @@ body:has(.ab.ash) .scroll-progress{display:block}
       </section>
       <Principles />
 
-      {/* 6. CTA. */}
+      <FounderClose />
       <section className="ab-cta reveal">
         <div className="ab-wrap">
           <h2 className="ab-cta-headline">See it work on your forms.</h2>
@@ -637,7 +733,6 @@ body:has(.ab.ash) .scroll-progress{display:block}
         </div>
       </section>
 
-      <RelatedPages page="about" />
       <Footer />
     </div>
   )
