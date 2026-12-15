@@ -7,6 +7,7 @@ const delay = (i: number) => ({ '--i': i }) as CSSProperties
 function useSequence(length: number, ms: number, initial = 0) {
   const ref = useRef<HTMLDivElement>(null)
   const [index, setIndex] = useState(initial)
+  const [selection, restart] = useState(0)
   const [running, setRunning] = useState(true)
   const [visible, setVisible] = useState(false)
   useEffect(() => {
@@ -15,7 +16,7 @@ function useSequence(length: number, ms: number, initial = 0) {
     let inside = false
     const sync = () => setVisible(inside && !document.hidden)
     const reduce = () => {
-      if (media.matches) setRunning(false)
+      setRunning(!media.matches)
     }
     reduce()
     const io = new IntersectionObserver(
@@ -38,47 +39,17 @@ function useSequence(length: number, ms: number, initial = 0) {
     if (!visible || !running) return
     const timer = setTimeout(() => setIndex((v) => (v + 1) % length), ms)
     return () => clearTimeout(timer)
-  }, [visible, running, index, length, ms])
+  }, [visible, running, index, length, ms, selection])
   const choose = (v: number) => {
-    setRunning(false)
     setIndex(v)
+    restart((n) => n + 1)
   }
   return {
     ref,
     index,
     choose,
-    running,
-    play: () => setRunning((v) => !v),
     state: visible && running ? 'rolling' : 'rest',
   }
-}
-function Play({
-  running,
-  play,
-  name,
-}: {
-  running: boolean
-  play: () => void
-  name: string
-}) {
-  return (
-    <button
-      type="button"
-      className="rcm-play"
-      aria-label={(running ? 'Pause ' : 'Play ') + name}
-      onClick={play}
-    >
-      <svg
-        width="16"
-        height="16"
-        viewBox="0 0 16 16"
-        fill="currentColor"
-        aria-hidden="true"
-      >
-        <path d={running ? 'M4 2h3v12H4zM9 2h3v12H9z' : 'M4 2l10 6-10 6z'} />
-      </svg>
-    </button>
-  )
 }
 function Count({ value }: { value: number }) {
   const [v, set] = useState(value)
@@ -175,11 +146,6 @@ export function Problem() {
                 </button>
               ))}
             </div>
-            <Play
-              running={seq.running}
-              play={seq.play}
-              name="channel comparison"
-            />
           </div>
           <div className="rcm-compare">
             <div className="rcm-side">
@@ -525,11 +491,6 @@ export function Work() {
           </div>
           <div className="rcm-scenefoot">
             <span>Interactive campaign example</span>
-            <Play
-              running={seq.running}
-              play={seq.play}
-              name="campaign example"
-            />
           </div>
         </div>
       </div>
@@ -772,7 +733,6 @@ export function Audit() {
               >
                 →
               </button>
-              <Play running={seq.running} play={seq.play} name="audit pages" />
             </div>
           </div>
         </div>
@@ -939,11 +899,6 @@ export function Software() {
                 {s}
               </button>
             ))}
-            <Play
-              running={seq.running}
-              play={seq.play}
-              name="recovery sequence"
-            />
           </div>
           <div className="rcm-message" key={i}>
             <h3>{steps[i][1]}</h3>
@@ -975,8 +930,8 @@ function Surface() {
 .rcm button:hover{color:white;background:#ffffff0c}
 .rcm :is(button,summary):focus-visible{outline:2px solid #ff9358;outline-offset:3px}
 .rcm button[aria-pressed=true]{background:#2c2928;color:white;box-shadow:inset 0 1px 1px #ffffff29,0 3px 9px #0004}
-.rcm .rcm-play,.rcm-pages button{display:grid;place-items:center;width:44px;height:44px;border:1px solid #ffffff24;border-radius:50%;flex:none;color:white}
-.rcm .rcm-play:hover,.rcm-pages button:hover{border-color:#ff874b}
+.rcm-pages button{display:grid;place-items:center;width:44px;height:44px;border:1px solid #ffffff24;border-radius:50%;flex:none;color:white}
+.rcm-pages button:hover{border-color:#ff874b}
 .rcm-lab,.rcm-engine{border-radius:32px;border:1px solid #ffffff20;background:radial-gradient(ellipse at center,#431c0b77,transparent 58%),linear-gradient(120deg,#1b1919,#101012 48%,#151313);box-shadow:inset 0 1px #ffffff0b,0 20px 55px #0005}
 .rcm-rail,.rcm-rail>div,.rcm-softnav,.rcm-tabs,.rcm-networks,.rcm-pages,.rcm-request,.rcm-scenefoot{display:flex;align-items:center;justify-content:center;gap:6px}
 .rcm-rail{padding:26px 4% 0;gap:20px}
@@ -1181,7 +1136,6 @@ function Surface() {
 .rcm-output .rcm-sent{transform:translateY(-3px)}
 .rcm-softnav{gap:1px;padding:3px;margin:21px auto 18px}
 .rcm-softnav button[aria-pressed]{padding:0 10px;white-space:nowrap;font-size:13px}
-.rcm-softnav .rcm-play{width:39px;height:39px}
 .rcm-message{min-height:122px}
 .rcm-message p{font-size:14px}
 .rcm-message h3{font-size:22px}
@@ -1194,8 +1148,7 @@ function Surface() {
 .rcm-side p{min-height:36px;line-height:1.35}
 .rcm-side{z-index:1}
 .rcm-insight{min-height:133px}
-.rcm-rail{flex-direction:column;position:relative;padding-right:47px}
-.rcm-rail .rcm-play{position:absolute;top:calc(50% - 15px);right:7px;width:38px;height:38px}
+.rcm-rail{flex-direction:column;position:relative;padding-right:12px}
 .rcm-rail>div button{font-size:12px;padding-inline:7px}
 .rcm .rcm-note{font-size:13px}
 .rcm-bookmenu{min-width:0}
