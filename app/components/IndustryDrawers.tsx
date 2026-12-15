@@ -82,11 +82,7 @@ const INDUSTRIES: Industry[] = [
 ]
 
 export default function IndustryDrawers() {
-  // Mobile keeps the accordion. Desktop is a filmstrip where exactly one
-  // panel is open at a time, so it needs its own piece of state: which
-  // panel is expanded, never none.
   const [open, setOpen] = useState<string | null>(null)
-  const [active, setActive] = useState<string>(INDUSTRIES[0].slug)
 
   const gridRef = useRef<HTMLDivElement | null>(null)
 
@@ -106,48 +102,38 @@ export default function IndustryDrawers() {
     return () => io.disconnect()
   }, [])
 
-  // On a phone the six cards are a horizontal rail instead of a 1,362px
-  // vertical stack. The rail used to be driven sideways by the page's
-  // vertical scroll. That was the wrong idea twice over: a card was only
-  // ever whole by accident, so at any moment you were reading one and a
-  // half of them, and a thumb swipe had to fight a loop that pulled the
-  // rail back. It is a snap carousel now. The thumb owns it, every card
-  // lands flush against the left edge, and the next one peeks in by 38px
-  // so nobody has to guess that there are six.
-
-  // A phone shows the same accordion a desktop does now, so the rail is
-  // no longer a scroller. The index it tracked, the numeral rail that
-  // read from it, and the close-on-swipe rule that fed off it all went
-  // with the carousel. Left in, that rule closed any industry whose
-  // position did not match a scroll offset that no longer changes.
-
-  // A phone opens the panel it taps, so one is always showing. Hover
-  // does the same job on a desktop.
-  useEffect(() => {
-    if (!window.matchMedia('(max-width: 900px)').matches) return
-    if (!open) setOpen(INDUSTRIES[0].slug)
-  }, [open])
-
   return (
     <div className="ind-railwrap">
+    <style>{`.ind-grid .ind-trigger{position:relative}
+.ind-grid .ind-trigger:after{content:'+';font:400 22px/1 var(--font-geist-sans),sans-serif;color:#ff955f;display:block;margin-top:auto;transition:transform .4s}
+.ind-grid .ind-active .ind-trigger:after{transform:rotate(45deg);position:absolute;right:12px;top:12px}
+.ind-grid .ind-more{display:none!important}
+.dir .ind-grid .ind-card:not(.ind-active){flex:1 1 0!important;min-width:0}
+.dir .ind-grid:has(.ind-active) .ind-card:not(.ind-active){flex:0 0 clamp(54px,6vw,96px)!important}
+.dir .ind-grid .ind-card.ind-active{flex:1 1 0!important}
+@media(prefers-reduced-motion:no-preference){.dir .ind-grid.ind-in .ind-card{transition:flex .55s cubic-bezier(.22,1,.36,1),opacity .5s,transform .5s,border-color .3s!important}}
+@media(max-width:900px){
+.dir .ind-grid:has(.ind-active) .ind-card:not(.ind-active){flex:0 0 1.6rem!important}
+.dir .ind-grid .ind-active .ind-tag{padding-right:14px}
+}`}</style>
     <div className="ind-rail">
     <div className="ind-grid" ref={gridRef}>
       {INDUSTRIES.map((ind, i) => {
         const isOpen = open === ind.slug
-        const isActive = active === ind.slug
+        const isActive = isOpen
         return (
           <div
             className={'ind-card' + (isOpen ? ' ind-open' : '') + (isActive ? ' ind-active' : '')}
             key={ind.slug}
             style={{ ['--i' as string]: i }}
-            onMouseEnter={() => setActive(ind.slug)}
+
           >
             <button
               className="ind-trigger"
               type="button"
               aria-expanded={isOpen}
-              onFocus={() => setActive(ind.slug)}
-              onClick={() => { setActive(ind.slug); setOpen(isOpen ? null : ind.slug) }}
+
+              onClick={() => { setOpen(isOpen ? null : ind.slug) }}
             >
               <span className="ind-tag">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ff6b35" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{ind.icon}</svg>
@@ -163,11 +149,11 @@ export default function IndustryDrawers() {
               </span>
             </button>
 
-            <div className="ind-drawer">
+            <div className="ind-drawer" aria-hidden={!isOpen}>
               <div className="ind-drawer-inner">
                 <div className="ind-drawer-body">
                   {ind.detail.map((d, i) => <p key={i}>{d}</p>)}
-                  <a href={ind.slug} className="ind-link">
+                  <a tabIndex={isOpen ? 0 : -1} href={ind.slug} className="ind-link">
                     See how it works for {ind.label.toLowerCase()}
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
                   </a>
