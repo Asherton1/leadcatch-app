@@ -37,7 +37,7 @@ const ITEMS = [
 ]
 
 export default function Knowables() {
-  const [open, setOpen] = useState<string | null>('typed')
+  const [open, setOpen] = useState<string | null>(null)
 
   return (
     <div className="kn">
