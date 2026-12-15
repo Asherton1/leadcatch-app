@@ -177,6 +177,74 @@ export default function SmoothScroll() {
     }
   }, [pathname])
   
+  useEffect(() => {
+    if (!document.querySelector('.lc-nav')) return
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)')
+    const selector =
+      '.signal-label, .lcd-status, .rcm-toast, .rcm-network, .rcm-output>div, .rcm-input em, .ps-passbody, .ps-pass .ps-ident b, .ps-toast'
+    const active = new WeakMap<Element, Animation>()
+    const animate = (el: Element, frames: Keyframe[], duration: number) => {
+      active.get(el)?.cancel()
+      active.set(
+        el,
+        el.animate(frames, { duration, easing: 'cubic-bezier(.22,1,.36,1)' }),
+      )
+    }
+    const watch = new MutationObserver((records) => {
+      if (document.hidden || reduce.matches) return
+      const changed = new Set<Element>()
+      for (const record of records) {
+        const target =
+          record.target instanceof Element
+            ? record.target
+            : record.target.parentElement
+        const source = target?.closest(selector)
+        if (source) changed.add(source)
+        for (const node of Array.from(record.addedNodes))
+          if (node instanceof Element && node.matches(selector))
+            changed.add(node)
+      }
+      for (const el of changed) {
+        if (!el.isConnected || !el.getClientRects().length) continue
+        const icon = el.querySelector('i, .ps-plus')
+        if (icon)
+          animate(
+            icon,
+            [
+              { scale: '.68', rotate: '-18deg' },
+              { scale: '1.16', rotate: '4deg', offset: 0.58 },
+              { scale: '1', rotate: '0deg' },
+            ],
+            620,
+          )
+        if (el.matches('.ps-toast')) continue
+        const label =
+          el.querySelector(':scope > div, :scope > span small') ?? el
+        animate(
+          label,
+          [
+            { opacity: 0.12, translate: '0 7px', scale: '.97' },
+            { opacity: 1, translate: '0 -1px', scale: '1.006', offset: 0.68 },
+            { opacity: 1, translate: '0 0', scale: '1' },
+          ],
+          520,
+        )
+      }
+    })
+    document
+      .querySelectorAll(
+        '.signal-art,.lcd-panel-head,.rcm-scene,.rcm-machine,.ps-orbit,.ps-device',
+      )
+      .forEach((el) =>
+        watch.observe(el, {
+          childList: true,
+          characterData: true,
+          subtree: true,
+        }),
+      )
+    return () => watch.disconnect()
+  }, [pathname])
+
   return (
     <style>{`
   [data-rc-local]{position:relative}
