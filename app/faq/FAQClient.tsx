@@ -49,7 +49,7 @@ const TOTAL = faqCategories.reduce((n, c) => n + c.faqs.length, 0)
 
 export default function FAQClient() {
   const [cat, setCat] = useState(0)
-  const [openKey, setOpenKey] = useState<string | null>('0-0')
+  const [openKey, setOpenKey] = useState<string | null>(null)
   const [query, setQuery] = useState('')
   const searchRef = useRef<HTMLInputElement | null>(null)
   const panelRef = useRef<HTMLDivElement | null>(null)
@@ -136,7 +136,7 @@ export default function FAQClient() {
 
   const pick = (i: number) => {
     setCat(i)
-    setOpenKey(`${i}-0`)
+    setOpenKey(null)
     if (matchMedia('(max-width: 860px)').matches) {
       // The list is a sideways strip here, so a chip you tapped at the
       // edge should come into the middle rather than stay half cut off.
@@ -158,7 +158,7 @@ export default function FAQClient() {
     <div className={'fq-row' + (isOpen ? ' is-open' : '')} key={key}>
       {onToggle ? (
         <button className="fq-q" onClick={onToggle} aria-expanded={isOpen}>
-          <span className="fq-q-text">{faq.q}</span>
+          <span className="fq-q-text">{label ? <Highlight text={faq.q} term={query} /> : faq.q}</span>{label && <span className="fq-row-cat">{label}</span>}
           <span className="fq-mark-icon" aria-hidden="true" />
         </button>
       ) : (
@@ -169,7 +169,7 @@ export default function FAQClient() {
       )}
       <div className="fq-a-wrap">
         <div className="fq-a-inner">
-          <p>{onToggle ? faq.a : <Highlight text={faq.a} term={query} />}</p>
+          <p>{!label ? faq.a : <Highlight text={faq.a} term={query} />}</p>
         </div>
       </div>
     </div>
@@ -202,7 +202,7 @@ export default function FAQClient() {
               ref={searchRef}
               type="text"
               value={query}
-              onChange={e => setQuery(e.target.value)}
+              onChange={e => {setQuery(e.target.value); setOpenKey(null)}}
               placeholder={`Search ${TOTAL} questions`}
               aria-label="Search the FAQ"
             />
@@ -281,7 +281,7 @@ export default function FAQClient() {
                   </div>
                 ) : (
                   <div className="fq-list">
-                    {matches.map((f, i) => row(f, 'm' + i, true, null, f.cat))}
+                    {matches.map((f, i) => row(f, 'm' + i, openKey === 'm'+i, () => setOpenKey(openKey === 'm'+i ? null : 'm'+i), f.cat))}
                   </div>
                 )}
               </>
