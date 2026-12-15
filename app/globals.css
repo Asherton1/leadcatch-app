@@ -1275,3 +1275,169 @@ body .lc-nav.lc-nav {
     padding-right: 24px;
   }
 }
+
+/* Public typography. The About page defines the scale. */
+:root {
+  --rc-type: var(--font-geist-sans), sans-serif;
+  --rc-display: clamp(48px, 5.65vw, 79px);
+  --rc-section: clamp(38px, 4.5vw, 65px);
+  --rc-copy: clamp(16px, 1.37vw, 19px);
+}
+@media (max-width: 900px) {
+  :root {
+    --rc-display: clamp(37px, 9.7vw, 66px);
+  }
+}
+html
+  body:has(.lc-nav)
+  :is(
+    h1,
+    h2,
+    h3,
+    h4,
+    p,
+    li,
+    button,
+    input,
+    textarea,
+    select,
+    label,
+    summary,
+    a,
+    blockquote
+  ):not(:where(.lc-nav *, pre *, code *, .ash *)) {
+  font-family: var(--rc-type) !important;
+}
+html body:has(.lc-nav) h1:not(:where(dialog *, [role="dialog"] *)),
+html body:has(.lc-nav) h1.dir-h1 {
+  font: 645 var(--rc-display)/1.015 var(--rc-type) !important;
+  letter-spacing: -0.066em !important;
+}
+html body:has(.lc-nav) h1 :where(span, em, strong):not([class*="badge"]) {
+  font-family: inherit !important;
+  font-weight: inherit !important;
+  letter-spacing: inherit !important;
+}
+html
+  body:has(.lc-nav):not(:has(.ab.ash))
+  :is(
+    h2[class$="-h2"],
+    h2[class*="-h2 "],
+    h2[class$="-headline"],
+    h2[class$="-cta-h"],
+    h2.pm2-band-h,
+    .rcm h2,
+    .dir-cta h2,
+    .dir .dir-h2,
+    section h2:not([class]),
+    section h2[class=""]
+  ) {
+  font: 630 var(--rc-section)/1.04 var(--rc-type) !important;
+  letter-spacing: -0.058em !important;
+  text-wrap: balance;
+}
+html
+  body:has(.lc-nav):not(:has(.ab.ash))
+  :is(p[class*="-eyebrow"], p[class$="-kicker"], .rcm-eyebrow) {
+  font: 620 11px/1.35 var(--rc-type) !important;
+  letter-spacing: 0.16em !important;
+  text-transform: uppercase;
+}
+html
+  body:has(.lc-nav):not(:has(.ab.ash))
+  :is(
+    h1 + p,
+    p[class$="-lede"],
+    p[class*="-hero-sub"],
+    p.dir-sub,
+    p.dir-lede,
+    p.pm2-sub,
+    p.hiw2-sub
+  ) {
+  font: 400 var(--rc-copy)/1.58 var(--rc-type) !important;
+  letter-spacing: -0.015em !important;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html
+    body:has(.lc-nav)
+    :is(
+      .kn-drawer,
+      .fit-body,
+      .wu-card-drawer,
+      .fq-a-wrap,
+      .pricing-faq-answer,
+      .rs-detail,
+      .wu-card-body,
+      .sfl-drawer,
+      .leak-drawer
+    ) {
+    transition:
+      grid-template-rows 0.46s cubic-bezier(0.22, 1, 0.36, 1),
+      max-height 0.46s ease,
+      opacity 0.35s,
+      padding 0.4s,
+      margin 0.4s !important;
+  }
+  @supports selector(details::details-content) and
+    (interpolate-size: allow-keywords) {
+    body:has(.lc-nav) details::details-content {
+      interpolate-size: allow-keywords;
+      overflow: clip;
+      height: 0;
+      opacity: 0;
+      transition:
+        height 0.45s ease,
+        opacity 0.35s,
+        content-visibility 0.45s allow-discrete;
+    }
+    body:has(.lc-nav) details[open]::details-content {
+      height: auto;
+      opacity: 1;
+    }
+  }
+}
+/* Allow the larger display scale to reflow through the original line break. */
+html body .signal-home .dir-h1 .ln {
+  display: inline;
+  overflow: visible;
+}
+html body .signal-home .dir-h1 .ln > span {
+  display: inline;
+  animation: none;
+  transform: none;
+}
+html body .signal-home .dir-h1 .ln + .ln:before {
+  content: " ";
+}
+html body .signal-home .dir-h1 {
+  text-wrap: balance;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html body .signal-home .dir-h1 {
+    animation: rc-arrive 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  @keyframes rc-arrive {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+html body:has(.lc-nav) h2.rseq-title {
+  font-family: var(--rc-type) !important;
+  font-weight: 630 !important;
+  letter-spacing: -0.058em !important;
+  line-height: 1.04 !important;
+}
+html
+  body:has(.lc-nav)
+  :is(.rcm h2, .dir-h2, h2[class$="-h2"], h2[class$="-headline"])
+  :is(span, em, strong):not([class*="badge"]) {
+  font-family: inherit !important;
+  letter-spacing: inherit !important;
+  font-weight: inherit !important;
+}
