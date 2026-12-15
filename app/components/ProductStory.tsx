@@ -184,20 +184,22 @@ function Head({ why }: { why: boolean }) {
               </div>
               <div className={'ps-toast ' + (i === 3 ? 'saved' : '')}>
                 <div>
-                  <Mark />
+                  <Mark key={i} />
                 </div>
                 <div>
                   <small>ReCapture</small>
-                  <strong>
-                    {
-                      [
-                        'Form started',
-                        'Email captured',
-                        'Phone captured',
-                        'Inquiry saved',
-                      ][i]
-                    }
-                  </strong>
+                  <div className="j-copy">
+                    {[
+                      'Form started',
+                      'Email captured',
+                      'Phone captured',
+                      'Inquiry saved',
+                    ].map((v, k) => (
+                      <strong key={v} aria-hidden={k !== i}>
+                        {v}
+                      </strong>
+                    ))}
+                  </div>
                 </div>
               </div>
             </div>
@@ -288,6 +290,231 @@ const steps = [
     'Original source · Google Ads',
   ],
 ]
+function Scene({ i }: { i: number }) {
+  const [, , , source, value, detail] = steps[i]
+  const check = (
+    <svg viewBox="0 0 40 40" className="j-check">
+      <path
+        pathLength="1"
+        d="M7 21l9 9L34 10"
+        stroke="white"
+        fill="none"
+        strokeWidth="5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+  switch (i) {
+    case 0:
+      return (
+        <div className="j-search">
+          <div className="j-query">
+            <svg
+              viewBox="0 0 24 24"
+              width="1.3em"
+              stroke="currentColor"
+              strokeWidth="2"
+              fill="none"
+            >
+              <circle cx="10" cy="10" r="7" />
+              <path d="M15 15l7 7" />
+            </svg>{' '}
+            Consultation in Dallas
+          </div>
+          <div className="j-pane j-hit">
+            <small>Sponsored · {source}</small>
+            <b>Book a consultation</b>
+            <span>{detail}</span>
+          </div>
+          <svg className="j-pointer" viewBox="0 0 50 56">
+            <path
+              d="M4 4L43 29 26 32 17 49Z"
+              fill="#ff813e"
+              stroke="#ffe2cd"
+              strokeWidth="2"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </div>
+      )
+    case 1:
+      return (
+        <div className="j-fields">
+          {[value, detail, '(214) 555-0182'].map((s, k) => (
+            <div className="j-pane" key={s} style={time(k)}>
+              <small>{['Name', 'Email', 'Phone'][k]}</small>
+              <span>{s}</span>
+              {check}
+            </div>
+          ))}
+        </div>
+      )
+    case 2:
+      return (
+        <>
+          <div className="j-pane j-window">
+            <small>●　●　●　　 /consultation</small>
+            <div />
+            <div />
+            <div />
+          </div>
+          <div className="j-pane j-call">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M5 2q-3 0-3 3c0 8 9 17 17 17q3 0 3-3v-3l-6-2-2 3q-5-2-7-7l3-2-2-6Z" />
+            </svg>
+            Incoming call
+          </div>
+          <div className="j-loss">
+            <b>{value}</b>
+            <span>{detail}</span>
+          </div>
+        </>
+      )
+    case 3:
+      return (
+        <div className="j-inbox">
+          <div className="j-pane j-lead">
+            <small>{source}</small>
+            <b>Sarah Whitfield</b>
+            <span>{detail}</span>
+          </div>
+          <div className="j-pocket">
+            <Mark />
+            {value}
+          </div>
+        </div>
+      )
+    case 4:
+      return (
+        <div className="j-score">
+          <svg viewBox="0 0 300 260">
+            {range(61).map((k) => (
+              <path
+                key={k}
+                style={time(k)}
+                className={k < 52 ? 'j-lit' : ''}
+                d={'M150 11v' + (k % 5 ? 14 : 23)}
+                transform={'rotate(' + (k * 4.5 - 135) + ' 150 148)'}
+                stroke={k < 52 ? '#ff914d' : '#ffffff30'}
+                strokeWidth="4"
+                strokeLinecap="round"
+              />
+            ))}
+            <circle cx="150" cy="148" r="104" fill="none" stroke="#ffffff19" />
+          </svg>
+          <div>
+            <small>Intent score</small>
+            <b>86</b>
+            <span>out of 100</span>
+          </div>
+          <strong>{detail}</strong>
+        </div>
+      )
+    case 5:
+      return (
+        <div className="j-letter">
+          <div className="j-pane">
+            <small>{source}</small>
+            <b>{detail}</b>
+            <span>{value}</span>
+          </div>
+          <svg viewBox="0 0 320 132">
+            <defs>
+              <linearGradient id="j-fold" x2=".3" y2="1">
+                <stop stopColor="#ffbd89" />
+                <stop offset="1" stopColor="#d64709" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M1 0 160 80 319 0V110Q319 130 300 130H20Q1 130 1 110Z"
+              fill="url(#j-fold)"
+              stroke="#ffb27b"
+            />
+            <path
+              d="M6 125 128 64 160 80 192 64 314 125Q310 130 298 130H20Q10 130 6 125"
+              fill="url(#j-fold)"
+            />
+          </svg>
+          <div className="j-seal">{check}</div>
+        </div>
+      )
+    case 6:
+      return (
+        <div className="j-net">
+          <svg viewBox="0 0 400 200">
+            {[48, 152].map((y) => (
+              <g key={y}>
+                {[0, 1].map((k) => (
+                  <path
+                    key={k}
+                    pathLength="100"
+                    d={'M72 100C170 100 145 ' + y + ' 252 ' + y}
+                    stroke={k ? '#ff9d5e' : '#f8874944'}
+                    strokeWidth={k ? 3 : 1.5}
+                    fill="none"
+                    className={k ? 'j-send' : ''}
+                  />
+                ))}
+              </g>
+            ))}
+          </svg>
+          <div className="j-node">
+            <Mark />
+          </div>
+          {['Google Ads', 'Meta'].map((n) => (
+            <div key={n} className="j-pane">
+              {n}
+              {check}
+            </div>
+          ))}
+          <span>
+            {source} · {value}
+          </span>
+        </div>
+      )
+    default:
+      return (
+        <div className="j-pane j-date">
+          <small>{source}</small>
+          <div>
+            {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, k) => (
+              <span key={k}>
+                {d}
+                <i>{k === 3 ? check : null}</i>
+              </span>
+            ))}
+          </div>
+          <b>{value}</b>
+          <span>{detail}</span>
+        </div>
+      )
+  }
+}
+function Closing() {
+  return (
+    <section className="ps-close">
+      <p className="ps-eyebrow">Sarah’s journey · Sample outcome</p>
+      <h2 className="ps-h2">
+        She closed the tab.
+        <br />
+        <span>She still booked.</span>
+      </h2>
+      <div className="j-thread" aria-hidden="true">
+        <span>Form closed</span>
+        <i />
+        <Mark />
+        <i />
+        <span>Thu · 10 AM</span>
+      </div>
+      <p>
+        One follow-up email gave Sarah a way back to the form she started. Now
+        she’s on the calendar for Thursday at 10 AM.
+      </p>
+    </section>
+  )
+}
+
 function Journey() {
   const { ref, i, id, choose, motion } = useCycle(8, 6500)
   const row = steps[i]
@@ -311,40 +538,12 @@ function Journey() {
           </div>
           <div className="ps-story">
             <div className="ps-event">
-              <div className="ps-lines" aria-hidden="true">
-                {range(29).map((k) => (
-                  <i key={k} style={time(k)} />
-                ))}
-              </div>
-              <div key={id} className="ps-ticket">
-                <div className="ps-ident">
-                  <Mark /> <span>{row[3]}</span>
+              <div className="j-art" aria-hidden="true">
+                <div className="j-shot" key={id}>
+                  <Scene i={i} />
                 </div>
-                <svg viewBox="0 0 280 86" aria-hidden="true">
-                  {range(36).map((k) => {
-                    const height =
-                      8 +
-                      Math.abs(
-                        Math.sin(k * 0.26 + i) * Math.cos(k * 0.14 - i * 0.2),
-                      ) *
-                        61
-                    return (
-                      <rect
-                        key={k}
-                        x={k * 7.8}
-                        y={(86 - height) / 2}
-                        width="4"
-                        height={height}
-                        rx="2"
-                        style={time(k)}
-                        fill={k < 4.5 * (i + 1) ? '#ff914d' : '#545052'}
-                      />
-                    )
-                  })}
-                </svg>
-                <strong>{row[4]}</strong>
-                <span>{row[5]}</span>
               </div>
+              <span className="j-sr">{row.slice(3).join(' · ')}</span>
             </div>
             <div className="ps-text">
               <div className="ps-frames">
@@ -962,7 +1161,7 @@ export default function ProductStory({ groups }: { groups?: Group[] }) {
 .ps-orbit>svg{width:91%;position:absolute;top:-2%;overflow:visible;filter:drop-shadow(0 0 7px #ff611c66)}
 .ps-turn{animation:ps-rotate 47s linear infinite}
 @keyframes ps-rotate{to{transform:rotate(360deg)}}
-.ps-pass,.ps-glass,.ps-ticket,.ps-code,.ps-trail{border:1px solid #ffffff2b;border-radius:24px;background:var(--panel);box-shadow:inset 0 1px #ffffff20,0 20px 46px #0006}
+.ps-pass,.ps-glass,.ps-code,.ps-trail{border:1px solid #ffffff2b;border-radius:24px;background:var(--panel);box-shadow:inset 0 1px #ffffff20,0 20px 46px #0006}
 .ps-pass,.ps-glass{position:relative;width:71%;border-radius:5cqw;padding:5cqw;background:radial-gradient(ellipse at 85% 10%,#49424266,transparent 54%),linear-gradient(140deg,#242326,#0e0e10 77%);border:1px solid #e5c4aa66;box-shadow:inset 0 1px 1px #ffffff52,0 2px #4e3830,0 4px #1d1514,0 5px #b36c46,0 20px 55px #000c;transform:rotateY(-13deg) rotate(5deg);transition:transform 1.25s cubic-bezier(.22,1,.36,1),border-color .8s;overflow:hidden}
 .ps-pass.identified{transform:rotateY(12deg) rotate(-5deg);border-color:#ff995e}
 .ps-laser{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent 18%,#ff702724 48%,#ffad67 50%,transparent 51%);animation:ps-scan 4.9s ease-in-out infinite}
@@ -1000,16 +1199,92 @@ export default function ProductStory({ groups }: { groups?: Group[] }) {
 @keyframes ps-grow{from{transform:scaleX(0)}}
 .ps-story{gap:1%}
 .ps-event{position:relative;display:grid;place-items:center;min-height:470px;background:radial-gradient(ellipse closest-side,#fb56152e,transparent);overflow:hidden}
-.ps-lines{position:absolute;inset:0;display:grid;align-content:center;gap:11px;transform:rotate(-20deg);mask-image:radial-gradient(ellipse,#000 32%,transparent 70%)}
-.ps-lines i{height:1px;background:linear-gradient(90deg,#fe69262e,#ff9f61,#ff71372b,#ff8e4b33);background-size:200% 100%;animation:ps-drift 3s linear calc(var(--n)*-.17s) infinite}
-@keyframes ps-drift{to{background-position:200%}}
-.ps-ticket{position:relative;width:min(76%,365px);padding:clamp(18px,3vw,36px);animation:ps-enter .6s ease-out;box-shadow:0 15px 40px #0009,0 1px 1px #ff8f49}
-.ps-ticket strong,.ps-ticket>span{display:block;overflow-wrap:anywhere}
-.ps-ticket strong{font-size:clamp(23px,2.3vw,32px);line-height:1.12;letter-spacing:-.05em}
-.ps-ticket>span{font-size:14px;color:#bdbbc3;margin-top:6px}
-.ps-ticket>svg{display:block;width:100%;margin:16px 0}
-.ps-ticket rect{transform-origin:center;animation:ps-pulse 1.4s ease-in-out calc(var(--n)*-.18s) infinite alternate}
-@keyframes ps-pulse{to{transform:scaleY(.47)}}
+.j-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.ps-toast{transition:translate .55s,box-shadow .55s,border-color .55s}
+.ps-toast .j-copy{display:grid;overflow:hidden;padding-block:2px}
+.j-copy strong{grid-area:1/1;transition:opacity .24s,transform .38s,filter .28s;white-space:nowrap}
+.j-copy [aria-hidden=true]{opacity:0;transform:translateY(-85%);filter:blur(3px)}
+.j-copy [aria-hidden=false]{animation:j-reveal .54s cubic-bezier(.2,.85,.26,1) both}
+@keyframes j-reveal{from{opacity:0;transform:translateY(95%);filter:blur(3px)}70%{transform:translateY(-4%)}to{opacity:1;transform:none;filter:none}}
+.ps-toast>div:first-child{display:grid;place-items:center}
+.ps-toast>div:first-child:before{content:'';grid-area:1/1;width:100%;height:100%;border-radius:50%;box-shadow:0 0 22px #ff752d99;background:#ff661c40;animation:j-ring 2.5s ease-out infinite}
+.ps-toast .ps-plus{grid-area:1/1}
+@keyframes j-ring{from{scale:.65;opacity:.9}65%,to{scale:1.65;opacity:0}}
+.ps-event{background:radial-gradient(ellipse closest-side,#fd651521,transparent),radial-gradient(#ffffff12 .7px,transparent 1px) center/17px 17px}
+.j-art{position:relative;width:min(95%,490px);aspect-ratio:1.36;container-type:inline-size;display:grid;place-items:center}
+.j-shot{position:absolute;inset:0;display:grid;place-items:center;font-size:4cqw;line-height:1.2;letter-spacing:-.025em;perspective:190cqw;animation:j-focus .74s cubic-bezier(.17,.89,.24,1) both}
+@keyframes j-focus{from{opacity:0;transform:translateY(5%) scale(.94)}}
+.j-shot small,.j-shot span,.j-shot b{display:block}
+.j-shot small{color:#ffab79;font-size:3.55cqw;font-weight:550}
+.j-shot span{color:#c5c4ca;font-size:3.8cqw}
+.j-shot b{font-size:6.4cqw;font-weight:620;letter-spacing:-.055em;margin:2cqw 0}
+.j-pane{border:1px solid #ffffff30;border-radius:5cqw;background:linear-gradient(145deg,#343337,#17171a 78%);box-shadow:inset 0 1px #ffffff29,0 3cqw 7cqw #0007,0 2px #060607}
+.j-check{width:5cqw;display:block;filter:drop-shadow(0 1px 4px #ff6c20)}
+.j-check path{stroke-dasharray:1;animation:j-tick .58s .62s ease-out both}
+@keyframes j-tick{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.j-search{width:79%;transform:rotateY(-9deg) rotateZ(-4deg)}
+.j-query,.j-call{display:flex;align-items:center;gap:3cqw;border-radius:20cqw;background:#121214;border:1px solid #ffffff38;padding:3cqw 5cqw}
+.j-query svg{color:#ff9353}
+.j-hit{margin-top:3cqw;padding:5cqw;animation:j-hit 3.25s infinite}
+@keyframes j-hit{40%,64%{border-color:#ff984b;box-shadow:0 1cqw 8cqw #ff622533}46%{scale:.97}}
+.j-pointer{position:absolute;width:13cqw;bottom:0;right:5%;filter:drop-shadow(0 4px 8px #120801);animation:j-click 3.25s ease-in-out infinite}
+@keyframes j-click{0%,100%{translate:50% 40%}40%,68%{translate:-25% -55%}46%{scale:.84}}
+.j-fields{width:80%;display:grid;gap:2cqw;transform:rotateY(11deg) rotateZ(-3deg)}
+.j-fields>div{padding:2.7cqw 5cqw;position:relative;border-radius:3cqw;animation:j-arrive .65s calc(var(--n)*.24s) backwards}
+.j-fields span{color:white;font-size:4.4cqw;margin-top:.8cqw}
+.j-fields .j-check{position:absolute;right:4cqw;top:5cqw}
+.j-fields path{animation-delay:calc(.46s + var(--n)*.24s)}
+@keyframes j-arrive{from{opacity:0;translate:0 25%}}
+.j-window{position:absolute;width:61%;top:12%;padding:4cqw;opacity:.55;transform:rotate(-8deg) scale(.89);animation:j-close 1.35s both}
+.j-window>div{height:5cqw;background:#101012;border-radius:1cqw;margin-top:2cqw}
+@keyframes j-close{0%,28%{opacity:1;transform:translateY(18%) scale(1.16)}}
+.j-call{position:absolute;top:30%;background:linear-gradient(135deg,#43271d,#171519);border-color:#ff995b99;font-weight:600;font-size:5cqw;box-shadow:0 3cqw 7cqw #000a;animation:j-arrive .6s .32s backwards}
+.j-call svg{background:#ff7434;border-radius:50%;width:10cqw;padding:2cqw;animation:j-phone 1.9s infinite}
+@keyframes j-phone{10%,30%{rotate:14deg}20%,40%{rotate:-12deg}}
+.j-loss{position:absolute;bottom:10%;text-align:center;animation:j-arrive .7s .7s backwards}
+.j-inbox,.j-letter{position:relative;width:69%;height:54%;margin-top:16%;background:linear-gradient(#61321c,#201611);border:1px solid #fb883a;border-radius:5cqw;box-shadow:0 4cqw 12cqw #0009;transform:rotateY(-12deg) rotateX(7deg) rotateZ(-4deg)}
+.j-inbox .j-lead,.j-letter .j-pane{position:absolute;left:4%;top:-38%;width:92%;height:115%;padding:5cqw;animation:j-drop 3.2s ease-in-out infinite alternate}
+@keyframes j-drop{from{translate:0 -5%}to{translate:0 6%}}
+.j-pocket{position:absolute;bottom:-1px;left:-1%;width:102%;height:63%;background:linear-gradient(150deg,#803915f7,#351e16f0 62%);backdrop-filter:blur(10px);border:1px solid #ff9b53;box-shadow:inset 0 2px #ffb27270,0 1cqw 4cqw #ff641825;border-radius:4cqw;display:flex;justify-content:center;align-items:center;gap:3cqw;font-size:5cqw;font-weight:600}
+.j-score{width:78%;text-align:center;position:relative}
+.j-score svg{width:100%;display:block;filter:drop-shadow(0 0 5px #ff742046)}
+.j-lit{animation:j-lit .45s calc(var(--n)*.021s) backwards}
+@keyframes j-lit{from{opacity:.08}}
+.j-score>div{position:absolute;inset:0;display:grid;align-content:center;top:12%}
+.j-score b{font-size:20cqw;line-height:1;margin:1cqw 0}
+.j-score strong{position:absolute;inset:auto 0 3%;font-weight:500;color:#ffb17d;font-size:3.8cqw}
+.j-letter{transform:rotateY(11deg) rotateZ(6deg)}
+.j-letter>svg{position:absolute;width:101%;bottom:-1%;left:-.5%}
+.j-letter .j-pane{animation:j-mail 3s ease-in-out infinite alternate;top:-42%}
+.j-letter b{font-size:5.2cqw}
+@keyframes j-mail{from{translate:0 9%}to{translate:0 -3%}}
+.j-seal{position:absolute;bottom:12%;right:43%;padding:2.4cqw;background:#ff6c21;border:1px solid #ffbc91;box-shadow:0 1cqw 3cqw #95360077;border-radius:50%}
+.j-net{position:relative;width:94%;aspect-ratio:2}
+.j-net>svg{width:100%}
+.j-send{stroke-dasharray:12 88;animation:j-send 1.8s linear infinite;filter:drop-shadow(0 0 4px #ff783c)}
+@keyframes j-send{to{stroke-dashoffset:-100}}
+.j-node,.j-net .j-pane{position:absolute;display:flex;align-items:center;justify-content:center}
+.j-node{inset:25% auto auto 4%;aspect-ratio:1;height:50%;background:linear-gradient(135deg,#ff9958,#d24606);box-shadow:inset 0 2px 2px #ffcf98,0 1cqw #872907,0 0 8cqw #ff61285c;border-radius:28%;transform:rotate(-9deg)}
+.j-node .ps-plus{color:white;width:55%}
+.j-net .j-pane{right:0;width:42%;height:36%;top:6%;gap:2cqw;font-weight:600}
+.j-net .j-pane:nth-of-type(3){top:58%}
+.j-net>span{text-align:center;margin-top:2cqw}
+.j-date{width:75%;padding:0 0 5cqw;text-align:center;overflow:hidden;transform:rotateY(-10deg) rotateZ(-4deg)}
+.j-date small{padding:3cqw;background:linear-gradient(125deg,#ffaf70,#ff6323);color:#211308;font-weight:650;font-size:4cqw}
+.j-date>div{display:flex;justify-content:space-evenly;margin:5cqw 0}
+.j-date i{display:grid;place-items:center;width:7.5cqw;aspect-ratio:1;border-radius:50%;background:#ffffff0d;margin-top:2cqw}
+.j-date span:nth-child(4) i{background:#ff752b;box-shadow:0 0 5cqw #ff642755;animation:j-book .75s .33s backwards}
+@keyframes j-book{from{scale:.3;opacity:0}70%{scale:1.2}}
+.ps-close{text-align:center;padding:clamp(70px,9vw,150px) 5%;border-top:1px solid var(--line);background:radial-gradient(ellipse 55% 50% at 50% 57%,#ff6d151a,transparent)}
+.ps .ps-close h2 span{background:linear-gradient(110deg,#ffd2aa,#ff7535 72%);color:transparent;background-clip:text}
+.ps-close p:last-child{max-width:510px;margin:auto;text-wrap:balance}
+.j-thread{width:min(100%,680px);margin:36px auto;display:flex;gap:2%;align-items:center;font-size:clamp(12px,2vw,16px);font-weight:550}
+.j-thread span:first-child{color:#aaa9b0}
+.j-thread i{flex:1;height:2px;background:linear-gradient(90deg,#ff863533 30%,#ffb06e,#ff853233 70%) 0 0/250% 100%;animation:j-run 2.4s linear infinite}
+.j-thread i:last-of-type{animation-delay:-1.2s}
+@keyframes j-run{to{background-position:-166.667% 0}}
+.j-thread .ps-plus{filter:drop-shadow(0 0 10px #ff5815)}
+@media(max-width:800px){.ps .ps-event{padding:10px 0 18px}.j-art{max-width:392px}}
 .ps-text{padding:42px 11% 42px 0}
 .ps-frames{display:grid}
 .ps-frames>div{grid-area:1/1}
@@ -1129,8 +1404,7 @@ export default function ProductStory({ groups }: { groups?: Group[] }) {
 .ps-chapters small{margin-bottom:3px;font-size:10px}
 .ps-story{gap:0}
 .ps-event{min-height:0;padding:30px 0}
-.ps-ticket{width:84%;padding:18px}
-.ps-ticket>svg{height:52px;margin:10px 0}
+
 .ps-text{padding:0 7% 28px}
 .ps-text p:not(.ps-eyebrow){font-size:15px;margin-top:14px}
 .ps-text .ps-eyebrow{margin-bottom:10px}
@@ -1159,6 +1433,7 @@ export default function ProductStory({ groups }: { groups?: Group[] }) {
         <>
           <Journey />
           <Setup />
+          <Closing />
         </>
       )}
       <section className="ps-end">
