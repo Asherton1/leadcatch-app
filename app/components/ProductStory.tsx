@@ -516,7 +516,7 @@ function Closing() {
 }
 
 function Journey() {
-  const { ref, i, id, choose, motion } = useCycle(8, 6500)
+  const { ref, i, choose, motion } = useCycle(8, 6500)
   const row = steps[i]
   return (
     <section id="journey" className="ps-section">
@@ -539,9 +539,11 @@ function Journey() {
           <div className="ps-story">
             <div className="ps-event">
               <div className="j-art" aria-hidden="true">
-                <div className="j-shot" key={id}>
-                  <Scene i={i} />
-                </div>
+                {steps.map(([name], k) => (
+                  <div key={name} className="j-shot" hidden={i !== k}>
+                    <Scene i={k} />
+                  </div>
+                ))}
               </div>
               <span className="j-sr">{row.slice(3).join(' · ')}</span>
             </div>
@@ -890,6 +892,18 @@ type Group = {
   rows: { label: string; values: (boolean | string)[] }[]
 }
 function Compare({ groups }: { groups: Group[] }) {
+  const grid = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const table = grid.current
+    if (!table) return
+    const body = table.querySelector<HTMLElement>('[role=rowgroup]')
+    if (!body) return
+    const resize = new ResizeObserver(() => {
+      table.style.height = body.offsetHeight + 'px'
+    })
+    resize.observe(body)
+    return () => resize.disconnect()
+  }, [])
   const [alt, change] = useState(1)
   const [cat, pick] = useState(0)
   const names = ['ReCapture', 'Podium', 'GoHighLevel', 'CartStack']
@@ -981,7 +995,12 @@ function Compare({ groups }: { groups: Group[] }) {
                 </linearGradient>
               </defs>
               {range(18).map((n) => (
-                <g key={n} stroke="url(#matchLight)" fill="none">
+                <g
+                  key={n}
+                  style={time(n)}
+                  stroke="url(#matchLight)"
+                  fill="none"
+                >
                   <path
                     id={'ps-lead-' + n}
                     d={`M-6 ${6 + n * 8} C50 ${20 + n * 6} 94 80 155 80 S390 ${20 + n * 7} 500 80 S730 ${15 + n * 8} 845 80 S950 80 1006 ${5 + n * 9}`}
@@ -1006,12 +1025,25 @@ function Compare({ groups }: { groups: Group[] }) {
               </strong>
             </div>
             <div className="cm-vs">VS</div>
-            <div className="cm-team" key={alt}>
-              <div className="cm-token">{['', 'P', 'GH', 'CS'][alt]}</div>
-              <strong>{names[alt]}</strong>
+            <div className="cm-team">
+              <div className="cm-token cm-swap">
+                {['P', 'GH', 'CS'].map((v, k) => (
+                  <span key={v} aria-hidden={k + 1 !== alt}>
+                    {v}
+                  </span>
+                ))}
+              </div>
+              <strong className="cm-swap">
+                {names.slice(1).map((v, k) => (
+                  <span key={v} aria-hidden={k + 1 !== alt}>
+                    {v}
+                  </span>
+                ))}
+              </strong>
             </div>
           </div>
           <div
+            ref={grid}
             className="cm-grid"
             role="table"
             aria-label={groups[cat].category + ' comparison'}
@@ -1021,12 +1053,18 @@ function Compare({ groups }: { groups: Group[] }) {
               <span role="columnheader">Feature</span>
               <span role="columnheader">{names[alt]}</span>
             </div>
-            <div key={cat + '-' + alt} role="rowgroup">
+            <div role="rowgroup">
               {groups[cat].rows.map(({ label, values }, k) => (
                 <div role="row" className="cm-row" key={label} style={time(k)}>
                   <div role="cell">{cell(values[0])}</div>
                   <div role="rowheader">{label}</div>
-                  <div role="cell">{cell(values[alt])}</div>
+                  <div role="cell" className="cm-swap">
+                    {values.slice(1).map((v, index) => (
+                      <div key={index} aria-hidden={index + 1 !== alt}>
+                        {cell(v)}
+                      </div>
+                    ))}
+                  </div>
                 </div>
               ))}
             </div>
@@ -1086,9 +1124,10 @@ function Clients() {
                 fill="none"
               />
             ))}
-            {range([8, 15, 36, 3][i]).map((k) => (
+            {range(36).map((k) => (
               <circle
-                key={i + '-' + k}
+                key={k}
+                className={k < [8, 15, 36, 3][i] ? 'on' : ''}
                 style={time(k)}
                 r="3"
                 cx={Math.sin(k * 13) * 150}
@@ -1098,8 +1137,15 @@ function Clients() {
             ))}
           </svg>
           <Link href={'/' + segments[i][2]}>
-            <small>Example · {segments[i][0]}</small>
-            <strong>{segments[i][1]}</strong>Explore this industry →
+            <div className="cm-swap">
+              {segments.map(([label, amount], k) => (
+                <div key={label} aria-hidden={i !== k}>
+                  <small>Example · {label}</small>
+                  <strong>{amount}</strong>
+                </div>
+              ))}
+            </div>
+            Explore this industry →
           </Link>
         </div>
       </div>
@@ -1212,7 +1258,8 @@ export default function ProductStory({ groups }: { groups?: Group[] }) {
 @keyframes j-ring{from{scale:.65;opacity:.9}65%,to{scale:1.65;opacity:0}}
 .ps-event{background:radial-gradient(ellipse closest-side,#fd651521,transparent),radial-gradient(#ffffff12 .7px,transparent 1px) center/17px 17px}
 .j-art{position:relative;width:min(95%,490px);aspect-ratio:1.36;container-type:inline-size;display:grid;place-items:center}
-.j-shot{position:absolute;inset:0;display:grid;place-items:center;font-size:4cqw;line-height:1.2;letter-spacing:-.025em;perspective:190cqw;animation:j-focus .74s cubic-bezier(.17,.89,.24,1) both}
+.j-shot{position:absolute;inset:0;display:grid;place-items:center;font-size:4cqw;line-height:1.2;letter-spacing:-.025em;perspective:190cqw;animation:j-focus .64s cubic-bezier(.22,.77,.23,1) both;transition:opacity .33s ease,translate .42s ease,display .42s allow-discrete}
+.j-shot[hidden]{display:none;opacity:0;translate:0 -4%}
 @keyframes j-focus{from{opacity:0;transform:translateY(5%) scale(.94)}}
 .j-shot small,.j-shot span,.j-shot b{display:block}
 .j-shot small{color:#ffab79;font-size:3.55cqw;font-weight:550}
@@ -1252,7 +1299,7 @@ export default function ProductStory({ groups }: { groups?: Group[] }) {
 @keyframes j-lit{from{opacity:.08}}
 .j-score>div{position:absolute;inset:0;display:grid;align-content:center;top:12%}
 .j-score b{font-size:20cqw;line-height:1;margin:1cqw 0}
-.j-score strong{position:absolute;inset:auto 0 3%;font-weight:500;color:#ffb17d;font-size:3.8cqw}
+.j-score strong{position:absolute;inset:auto 0 0%;font-weight:500;color:#ffb17d;font-size:3.8cqw}
 .j-letter{transform:rotateY(11deg) rotateZ(6deg)}
 .j-letter>svg{position:absolute;width:101%;bottom:-1%;left:-.5%}
 .j-letter .j-pane{animation:j-mail 3s ease-in-out infinite alternate;top:-42%}
@@ -1287,9 +1334,9 @@ export default function ProductStory({ groups }: { groups?: Group[] }) {
 @media(max-width:800px){.ps .ps-event{padding:10px 0 18px}.j-art{max-width:392px}}
 .ps-text{padding:42px 11% 42px 0}
 .ps-frames{display:grid}
-.ps-frames>div{grid-area:1/1}
-.ps-frames [aria-hidden=true]{visibility:hidden}
-.ps-frames [aria-hidden=false]{animation:ps-enter .5s ease-out}
+.ps-frames>div{grid-area:1/1;transition:opacity .26s ease,translate .32s,visibility .32s}
+.ps-frames [aria-hidden=true]{visibility:hidden;opacity:0;translate:0 -8px}
+.ps-frames [aria-hidden=false]{transition:none;animation:ps-enter .55s .1s cubic-bezier(.22,.8,.2,1) backwards}
 @keyframes ps-enter{from{opacity:0;transform:translateY(12px)}}
 .ps-code,.ps-trail{padding:clamp(20px,3vw,38px)}
 .ps-code code{display:block;padding:22px 0;border-block:1px solid var(--line);font:14px/1.75 var(--font-geist-mono),monospace;overflow-wrap:anywhere;margin:24px auto;color:#dddde0}
@@ -1328,17 +1375,26 @@ export default function ProductStory({ groups }: { groups?: Group[] }) {
 .cm-stage,.cm-row{display:grid;grid-template-columns:31% 38% 31%;align-items:center;text-align:center}
 .cm-stage{position:relative;isolation:isolate;background:radial-gradient(ellipse 31% 94% at 15% 45%,#ff672724,transparent),radial-gradient(ellipse 30% 92% at 84% 42%,#bfc4ff13,transparent);padding:clamp(32px,4vw,55px) 0 26px}
 .cm-flow{position:absolute;inset:0;width:100%;height:87%;z-index:-1}
+.cm-flow g{transform-origin:50% 50%;animation:cm-current 6.8s ease-in-out calc(var(--n)*-.16s) infinite alternate}
+@keyframes cm-current{0%{transform:translateY(-6px) scaleY(.7) skewY(-1deg)}50%{transform:translateY(5px) scaleY(1.06) skewY(1deg)}100%{transform:translateY(-2px) scaleY(.58) skewY(-1.2deg)}}
+.cm-grid{overflow:hidden;transition:height .59s cubic-bezier(.25,.8,.22,1)}
+.cm-swap{display:grid;place-items:center}
+.cm-swap>[aria-hidden]{grid-area:1/1;transition:opacity .24s,transform .36s ease,visibility .36s}
+.cm-swap>[aria-hidden=true]{visibility:hidden;opacity:0;transform:translateY(-22%) scale(.97)}
+.cm-swap>[aria-hidden=false]{transition:none;animation:cm-in .51s cubic-bezier(.2,.8,.22,1) backwards}
+@keyframes cm-in{from{opacity:0;transform:translateY(32%) scale(.95)}}
+.cm-team strong.cm-swap span{color:inherit}
 .cm-flow use{animation:ps-light 4.2s calc(var(--n)*-.75s) linear infinite}
 .cm-team{display:grid;justify-items:center;gap:19px;perspective:660px;animation:ps-enter .55s ease both}
 .cm-team strong{font-size:clamp(24px,2.3vw,34px);font-weight:610;line-height:1.2;letter-spacing:-.055em}
 .cm-team strong span{color:var(--hot)}
-.cm-token{display:grid;place-items:center;width:clamp(78px,8vw,100px);aspect-ratio:1;border-radius:29%;background:linear-gradient(135deg,#ffa366,#ff6328 47%,#a73008);border:1px solid #ffc397;box-shadow:inset 0 2px 6px #fff7,0 3px #752705,0 5px #f09550,0 10px #351606,0 16px 38px #ff651842;transform:rotateY(22deg) rotateX(15deg) rotate(-8deg);animation:cm-hover 3.6s ease-in-out infinite alternate}
+.cm-token{display:grid;place-items:center;width:clamp(78px,8vw,100px);aspect-ratio:1;border-radius:29%;background:linear-gradient(135deg,#ffa366,#ff6328 47%,#a73008);border:1px solid #ffc397;box-shadow:inset 0 2px 6px #fff7,0 3px #752705,0 5px #f09550,0 10px #351606,0 16px 38px #ff651842;transform:rotateY(22deg) rotateX(15deg) rotate(-8deg);animation:cm-hover 4s ease-in-out infinite alternate}
 .cm-token .ps-plus{width:65%;color:white;filter:drop-shadow(0 3px 3px #b13b04)}
 .cm-team:last-child .cm-token{font-size:clamp(32px,3.5vw,45px);font-weight:640;letter-spacing:-.08em;padding-right:.08em;transform:rotateY(-22deg) rotateX(15deg) rotate(8deg);animation-delay:-2.3s;background:linear-gradient(140deg,#767680,#35353e 49%,#202127);border-color:#b1afb7;box-shadow:inset 0 2px 5px #fff4,0 3px #17171c,0 5px #73737b,0 10px #17171b,0 16px 40px #0008}
-@keyframes cm-hover{to{translate:0 -6px}}
+@keyframes cm-hover{from{rotate:y -4deg}to{translate:0 -7px;rotate:y 5deg}}
 .cm-vs{justify-self:center;margin-bottom:33px;display:grid;place-items:center;width:46px;height:46px;background:#141316;border:1px solid #ffffff3b;box-shadow:0 0 30px #ff854521;border-radius:50%;font-weight:600;font-size:12px;letter-spacing:.05em;color:#ddd}
 .cm-access{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
-.cm-row{position:relative;min-height:74px;font-size:clamp(15px,1.38vw,19px);letter-spacing:-.015em;animation:ps-enter .5s cubic-bezier(.22,1,.36,1) calc(var(--n)*.05s) backwards}
+.cm-row{position:relative;min-height:74px;font-size:clamp(15px,1.38vw,19px);letter-spacing:-.015em;animation:ps-enter .5s cubic-bezier(.22,1,.36,1) calc(var(--n)*.034s) backwards}
 .cm-row:before{position:absolute;content:'';inset:0 3% auto;height:1px;background:linear-gradient(90deg,transparent,#ffffff20 16% 84%,transparent)}
 .cm-row>div{display:grid;place-items:center;padding:14px 6px;line-height:1.34;text-wrap:balance}
 .cm-row>div:first-child{color:#ffb17b;font-weight:570}
@@ -1359,7 +1415,7 @@ export default function ProductStory({ groups }: { groups?: Group[] }) {
 .cm-stage{padding:26px 0 17px;grid-template-columns:36% 28% 36%}
 .cm-row{grid-template-columns:29% 42% 29%;font-size:clamp(12px,3.45vw,15px);min-height:62px}
 .cm-row>div{padding:12px 3px;overflow-wrap:anywhere}
-.cm-row>div[role=cell]{font-size:clamp(11px,3.22vw,14px)}
+.cm-row>div[role=cell]{font-size:clamp(11px,3.22vw,14px)}.cm-row>div[role=cell] span{max-width:100%}
 .cm-row [role=img]{width:26px;height:26px}
 .cm-row svg{width:16px}
 .cm-team{gap:15px}
@@ -1369,7 +1425,14 @@ export default function ProductStory({ groups }: { groups?: Group[] }) {
 .cm-vs{width:34px;height:34px;font-size:10px;margin-bottom:24px}
 .cm-key{font-size:12px;padding:16px}
 }
-.ps-choices{margin-top:28px}
+.ps-choices{margin-top:28px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ps .ps-choices button{padding:0 5px;min-height:45px;font-size:clamp(12px,3.4vw,14px);white-space:normal;line-height:1.15;text-wrap:balance}
+@media(min-width:1240px){.ps-choices{grid-template-columns:1fr 1.34fr 1.29fr 1.22fr;gap:6px}.ps .ps-choices button{font-size:13px;letter-spacing:-.015em}}
+.ps-world strong{display:block}
+.ps-world ellipse{transform-origin:center;animation:ps-tide 6s ease-in-out infinite alternate}
+@keyframes ps-tide{from{rotate:-4deg;scale:1 .94}to{rotate:5deg;scale:1 1.08}}
+.ps-world circle{transition:scale .6s cubic-bezier(.2,.8,.24,1);transform-box:fill-box;transform-origin:center}
+.ps-world circle:not(.on){scale:0}
 .ps-choices button{border:1px solid var(--line);padding:0 14px}
 .ps-world,.ps-split{position:relative;display:grid;place-items:center}
 .ps-world svg{width:100%;overflow:visible}
