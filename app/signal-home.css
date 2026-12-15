@@ -189,7 +189,7 @@
     bottom: 14px;
   }
   .dir .signal-home .dir-sec.lcd {
-    display: block;
+    display: none;
   }
   .signal-home .lcd-grid {
     display: grid;
