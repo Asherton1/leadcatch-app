@@ -32,27 +32,27 @@ const STEPS: Step[] = [
   {
     kicker: 'They arrive',
     title: 'Someone starts filling in your form.',
-    body: 'They came from an ad you paid for. They typed their name, then their email, then their phone number. Nothing has been submitted, so as far as every tool you own is concerned, this person does not exist.',
+    body: 'Sarah clicked your ad and entered her name, email and phone number. Your CRM is still waiting for her to hit submit.',
   },
   {
     kicker: 'They vanish',
     title: 'Then something pulls them away.',
-    body: 'A call, a kid, a meeting. The tab closes. Your CRM stays empty, your pixel never fires, and the money you spent getting them here is gone with them.',
+    body: 'A call interrupts her. She closes the tab. You paid for the click, but the form never sent a lead to your team.',
   },
   {
     kicker: 'We catch it',
-    title: 'ReCapture already has them.',
-    body: 'Contact fields only, captured the moment they were typed, scored by how far they actually got. A half-finished inquiry from a serious buyer outranks a complete one from a tyre-kicker.',
+    title: 'Your team still has her details.',
+    body: 'ReCapture saves the contact fields and scores the inquiry based on how far Sarah got. Your team sees who to call and what the inquiry could be worth.',
   },
   {
     kicker: 'Recovery fires',
-    title: 'They hear from you, as you.',
-    body: 'A branded email from your own sender name on whatever delay you set, and a text to your intake team the second it happens. Your clock starts before your competitor even knows the person existed.',
+    title: 'Sarah hears from your firm.',
+    body: 'You set the delay. Sarah gets an email from your address, and your intake team gets a text with the details they need to follow up.',
   },
   {
     kicker: 'The platforms learn',
-    title: 'Meta and Google find out they were real.',
-    body: 'The recovered inquiry goes back as a server-side conversion, hashed and deduplicated against your existing pixel. Your campaigns stop optimising from a fraction of your demand.',
+    title: 'The signal goes back to your ads.',
+    body: 'ReCapture sends the recovered inquiry to Meta and Google as a server-side conversion. It hashes the contact details and checks for duplicate pixel events.',
   },
 ]
 
@@ -93,7 +93,7 @@ export default function RecoverySequence() {
     const cardRows = cards.map(c => Array.from(c.querySelectorAll<HTMLElement>('[data-row]')))
     const dots = Array.from(rail.querySelectorAll<HTMLElement>('.rseq-dot'))
     const score = section.querySelector<HTMLElement>('[data-score]')
-    const meter = section.querySelector<HTMLElement>('[data-meter]')
+
     const chipLive = section.querySelector<HTMLElement>('[data-chip="live"]')
     const chipGone = section.querySelector<HTMLElement>('[data-chip="gone"]')
     const formCard = cards[0]
@@ -170,7 +170,7 @@ export default function RecoverySequence() {
       }
 
       // The form going cold as they leave.
-      const dead = ease(clamp01(s - 0.45))
+      const dead = smoothstep(0.42, 0.94, s)
       if (formCard) formCard.style.setProperty('--dead', dead.toFixed(3))
       /* The two chips share one grid cell, so a straight cross-fade put
          both at readable opacity at the same moment and rendered as
@@ -183,13 +183,14 @@ export default function RecoverySequence() {
       const leadT = ease(clamp01((s - 2 + 0.9) / 0.9))
       const sv = Math.round(84 * leadT)
       if (sv !== lastScore && score) { score.textContent = String(sv); lastScore = sv }
-      if (meter) meter.style.transform = `scaleX(${(leadT * 0.84).toFixed(4)})`
+      stage.style.setProperty('--score',String(sv))
     }
 
     const clearInline = () => {
       ;[...blocks, ...cards, ...dots].forEach(el => el.removeAttribute('style'))
       cardRows.flat().forEach(el => el.removeAttribute('style'))
-      if (meter) meter.removeAttribute('style')
+      lastScore = -1
+      stage.style.removeProperty('--score')
       if (chipLive) chipLive.removeAttribute('style')
       if (chipGone) chipGone.removeAttribute('style')
       if (formCard) formCard.style.removeProperty('--dead')
@@ -220,7 +221,16 @@ export default function RecoverySequence() {
         invalidateOnRefresh: true,
         onUpdate: self => apply(self.progress * LAST),
       })
-      return () => { st.kill(); clearInline() }
+      const jump = (event: Event) => {
+        const index = dots.indexOf(event.currentTarget as HTMLElement)
+        window.scrollTo({top:st.start+(st.end-st.start)*index/LAST,behavior:'smooth'})
+      }
+      dots.forEach(dot=>dot.addEventListener('click',jump))
+      return () => {
+        dots.forEach(dot=>dot.removeEventListener('click',jump))
+        st.kill()
+        clearInline()
+      }
     })
 
     mm.add('(prefers-reduced-motion: reduce)', () => {
@@ -244,12 +254,12 @@ export default function RecoverySequence() {
                 they are: where you are in five steps. */}
             <div className="rseq-head">
               <p className="rseq-eyebrow">The recovery sequence</p>
-            <div className="rseq-rail" ref={railRef} aria-hidden="true">
+            <div className="rseq-rail" ref={railRef} aria-label="Recovery steps" role="group">
               {STEPS.map((s, i) => (
-                <span className="rseq-dot" key={s.kicker}>
+                <button type="button" className="rseq-dot" key={s.kicker} aria-label={s.kicker}>
                   {String(i + 1).padStart(2, '0')}
                   <span className="rseq-dot-label">{s.kicker}</span>
-                </span>
+                </button>
               ))}
               <span className="rseq-mark">
                 <i />
@@ -269,81 +279,62 @@ export default function RecoverySequence() {
           </div>
 
           <div className="rseq-stage" ref={stageRef} data-recapture="ignore">
-            {/* 01 - 02: the form itself, going cold. */}
-            <div className="rseq-card rseq-form">
-              <div className="rseq-form-head">
-                <span className="rseq-chip-stack">
-                  <span className="rseq-chip" data-chip="live"><i />Visitor active</span>
-                  <span className="rseq-chip gone" data-chip="gone"><i />Visitor left</span>
-                </span>
-                <span className="rseq-time">9:47 PM</span>
+            <div className="rseq-card rseq-form scene">
+              <div className="sc-top">
+                <span className="sc-state"><b data-chip="live">Visitor active</b><b data-chip="gone">Visitor left</b></span>
+                <time>9:47 PM</time>
               </div>
-              <div className="rseq-field" data-row><span className="rseq-field-label">Name</span><span className="rseq-field-value">Sarah Mitchell</span></div>
-              <div className="rseq-field" data-row><span className="rseq-field-label">Email</span><span className="rseq-field-value">sarah.m@gmail.com</span></div>
-              <div className="rseq-field" data-row><span className="rseq-field-label">Phone</span><span className="rseq-field-value">(214) 555-0188</span></div>
-              <div className="rseq-field is-empty" data-row><span className="rseq-field-label">Service needed</span><span className="rseq-field-value empty">&nbsp;</span></div>
-
-              {/* The button nobody pressed. It is the whole point of the
-                  first two steps and the card never showed it. */}
-              <div className="rseq-submit" data-row aria-hidden="true">Request a consultation</div>
+              <h3 data-row>Request a consultation</h3>
+              <div className="sc-fields">
+                {['Sarah Mitchell', 'sarah.m@gmail.com', '(214) 555-0188', ''].map((value,i)=>
+                  <div key={i} data-row><small>{['Name','Email','Phone','Service needed'][i]}</small>
+                    <span>{value || <i/>}</span>
+                  </div>)}
+              </div>
+              <div className="sc-submit" data-row>Request a consultation <span>↗</span></div>
+              <div className="sc-abandon">Never submitted</div>
             </div>
-
-            {/* 03: captured. The same three values, now ours. The card is
-                deliberately the form's own record rather than a summary
-                table: the point of this step is that nothing was retyped
-                and nothing was lost. */}
-            <div className="rseq-card rseq-lead">
-              <div className="rseq-form-head">
-                <span className="rseq-chip hot"><i />Captured</span>
-                <span className="rseq-time">9:47 PM</span>
-              </div>
-
-              <div className="rseq-kept" data-row>
-                <div className="rseq-kept-row"><span>Name</span><b>Sarah Mitchell</b></div>
-                <div className="rseq-kept-row"><span>Email</span><b>sarah.m@gmail.com</b></div>
-                <div className="rseq-kept-row"><span>Phone</span><b>(214) 555-0188</b></div>
-              </div>
-
-              <div className="rseq-scoreline" data-row>
-                <span className="rseq-score-label">Intent score</span>
-                <span className="rseq-score" data-score>0</span>
-              </div>
-              <div className="rseq-meter" data-row><i data-meter /></div>
-              <p className="rseq-scorenote" data-row>
-                3 of 4 fields reached &middot; worth about $4,200 to this firm
-              </p>
-            </div>
-
-            {/* 04: recovery fires. A log, so it is set as one: what
-                happened, when, and that it did. */}
-            <div className="rseq-card rseq-recovery">
-              <div className="rseq-form-head">
-                <span className="rseq-chip hot"><i />Recovery fired</span>
-                <span className="rseq-time">9:49 PM</span>
-              </div>
-              <div className="rseq-log" data-row>
-                <span className="rseq-log-text">Email from <strong>your sender name</strong></span>
-                <span className="rseq-pill">Sent</span>
-              </div>
-              <div className="rseq-log" data-row>
-                <span className="rseq-log-text">Text to <strong>your intake team</strong></span>
-                <span className="rseq-pill">Sent</span>
+            <div className="rseq-card rseq-lead scene">
+              <div className="sc-top"><b>Lead captured</b><time>9:47 PM</time></div>
+              <div className="sc-person" data-row><span>SM</span><div><h3>Sarah Mitchell</h3><p>sarah.m@gmail.com</p><p>(214) 555-0188</p></div></div>
+              <div className="sc-metrics" data-row>
+                <div><small>Estimated value</small><strong>$4,200</strong><p>3 of 4 fields reached</p></div>
+                <div className="sc-dial">
+                  <svg viewBox="0 0 120 120" aria-hidden="true">
+                    <circle cx="60" cy="60" r="54" pathLength="100" stroke="#ffffff21"/>
+                    <circle cx="60" cy="60" r="54" pathLength="100" stroke="url(#sc-heat)" strokeDasharray="var(--score,84) 100" transform="rotate(-90 60 60)"/>
+                    <defs><linearGradient id="sc-heat"><stop stopColor="#ff5d1a"/><stop offset="1" stopColor="#ffc28b"/></linearGradient></defs>
+                  </svg>
+                  <strong data-score>84</strong><small>Intent score</small>
+                </div>
               </div>
             </div>
-
-            {/* 05: the platforms learn. */}
-            <div className="rseq-card rseq-signal">
-              <div className="rseq-form-head">
-                <span className="rseq-chip hot"><i />Conversion signal sent</span>
-                <span className="rseq-time">9:49 PM</span>
+            <div className="rseq-card rseq-recovery scene">
+              <div className="sc-top"><b>Follow-up sent</b><time>9:49 PM</time></div>
+              <h3 data-row>Two minutes later.</h3>
+              <div className="sc-note" data-row>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></svg>
+                <div><small>Email from your firm</small><p>Hi Sarah, still looking for a consultation? Reply here and we’ll find a time.</p></div>
               </div>
-              <div className="rseq-log" data-row>
-                <span className="rseq-log-text">Meta Conversions API</span>
-                <span className="rseq-pill">Received</span>
+              <div className="sc-note" data-row>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14q3 0 3 3v9q0 3-3 3h-9l-6 4v-4q-2 0-2-3V6q0-3 3-3Z"/><path d="M7 9h10M7 13h6"/></svg>
+                <div><small>Text to your intake team</small><p>Sarah Mitchell started a consultation request. Call (214) 555-0188.</p></div>
               </div>
-              <div className="rseq-log" data-row>
-                <span className="rseq-log-text">Google Ads conversion</span>
-                <span className="rseq-pill">Received</span>
+            </div>
+            <div className="rseq-card rseq-signal scene">
+              <div className="sc-top"><b>Conversion signal sent</b><time>9:49 PM</time></div>
+              <h3 data-row>One lead. Two platforms.</h3>
+              <svg data-row className="sc-fork" viewBox="0 0 400 104" aria-hidden="true">
+                {[0,1].map(i=><g key={i} transform={i?'translate(400 0) scale(-1 1)':''}>
+                  <path d="M200 22 C200 77 96 32 96 98" stroke="#5d392c"/>
+                  <path d="M200 22 C200 77 96 32 96 98" pathLength="100" stroke="#ff844b" className="spark"/>
+                  <circle cx="96" cy="98" r="4" fill="#ff9955"/>
+                </g>)}
+                <circle cx="200" cy="22" r="20" fill="#ff6b35"/><path d="M190 22h20M200 12v20" stroke="white" strokeWidth="4"/>
+              </svg>
+              <div className="sc-targets" data-row>
+                <div>Meta Conversions API<small>✓ Received</small></div>
+                <div>Google Ads conversion<small>✓ Received</small></div>
               </div>
             </div>
           </div>
