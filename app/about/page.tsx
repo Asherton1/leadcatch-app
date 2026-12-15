@@ -278,6 +278,9 @@ body:has(.ab.ash) .scroll-progress{display:block}
 .ash .about-stat-num{font-size:clamp(42px,5vw,68px);letter-spacing:-.06em;font-weight:580;color:#ff783e;-webkit-text-fill-color:currentColor}
 .ash .about-stat-label{color:#c3c3c8}
 .ash .ab-story{background:radial-gradient(ellipse at 30% 40%,#21150e,transparent 61%);scroll-margin-top:72px}
+.ash .rcstory{overflow-x:clip}
+.ash .rcstory .pin-spacer,.ash .rcstory .rs-pin{max-width:100%!important}
+.ash .rs-exhibit{overflow:clip}
 .ash .ab-person{background:linear-gradient(144deg,#080809,#141213)}
 .ash-city{width:100%;display:block;mask-image:linear-gradient(90deg,transparent,#000 9% 90%,transparent)}
 .ash-car{stroke-dasharray:7 93;animation:ash-road 4.6s linear infinite}
