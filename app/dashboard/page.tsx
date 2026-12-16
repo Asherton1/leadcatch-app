@@ -1,5 +1,6 @@
 'use client'
 
+import Drop from '../Drop'
 import { useEffect, useState, useMemo, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
@@ -972,7 +973,7 @@ function ClientSelector({
       <div className="cs-wrap" ref={ref}>
         <button
           className={`cs-btn${open ? ' open' : ''}`}
-          onClick={() => setOpen(v => !v)}
+          aria-expanded={open} onClick={() => setOpen(v => !v)}
           type="button"
           disabled={clients.length === 0}
         >
@@ -985,8 +986,8 @@ function ClientSelector({
           </svg>
         </button>
 
-        {open && clients.length > 0 && (
-          <div className="cs-menu">
+        <Drop menu>{open && clients.length > 0 && (<>
+
             <div className="cs-menu-header"><span>{clients.length} client{clients.length !== 1 ? 's' : ''}</span></div>
             <div className="cs-menu-list">
               {clients.map(c => (
@@ -1005,8 +1006,8 @@ function ClientSelector({
                 </button>
               ))}
             </div>
-          </div>
-        )}
+
+        </>)}</Drop>
       </div>
 
       <div className="client-bar-right">
@@ -2120,7 +2121,7 @@ export default function Dashboard() {
 
       {needsAttention.count > 0 && (
         <div className={'attn-wrap' + (attnOpen ? ' open' : '')}>
-          <button className="attn-strip" type="button" onClick={() => setAttnOpen(o => !o)}>
+          <button className="attn-strip" aria-expanded={attnOpen} type="button" onClick={() => setAttnOpen(o => !o)}>
             <span className="attn-pulse" />
             <span className="attn-text">
               <b>{needsAttention.count} hot {needsAttention.count === 1 ? 'inquiry' : 'inquiries'}</b>
@@ -2146,7 +2147,7 @@ export default function Dashboard() {
             </span>
           </button>
 
-          {attnOpen && (
+          <Drop>{attnOpen && (
             <div className="attn-body">
               {needsAttention.rows.map(l => {
                 const sc = scoreLead(l, rcFor(l))
@@ -2180,7 +2181,7 @@ export default function Dashboard() {
                 Oldest waiting {needsAttention.oldestAt ? formatRelativeTime(needsAttention.oldestAt) : ''} &middot; open one to log the outcome
               </div>
             </div>
-          )}
+          )}</Drop>
         </div>
       )}
 
@@ -2894,9 +2895,9 @@ export default function Dashboard() {
       )}
 
       
-      {deviceDrawerOpen && (
-        <div className="live-drawer-backdrop" onClick={e => { if (e.target === e.currentTarget) setDeviceDrawerOpen(false) }}>
-          <div className="live-drawer">
+      <Drop drawer={()=>setDeviceDrawerOpen(false)}>{deviceDrawerOpen && (<>
+
+
             <div className="live-drawer-header">
               <div className="live-drawer-title">Device Breakdown<span className="live-drawer-count">{deviceBreak.total}</span></div>
               <button className="live-drawer-close" onClick={() => setDeviceDrawerOpen(false)} type="button" aria-label="Close">
@@ -2955,13 +2956,13 @@ export default function Dashboard() {
                 </>
               )}
             </div>
-          </div>
-        </div>
-      )}
 
-      {funnelDrawerOpen && (
-        <div className="live-drawer-backdrop" onClick={e => { if (e.target === e.currentTarget) setFunnelDrawerOpen(false) }}>
-          <div className="live-drawer">
+
+      </>)}</Drop>
+
+      <Drop drawer={()=>setFunnelDrawerOpen(false)}>{funnelDrawerOpen && (<>
+
+
             <div className="live-drawer-header">
               <div className="live-drawer-title">Recovery Funnel<span className="live-drawer-count">{recoveryFunnel.convertedPct}%</span></div>
               <button className="live-drawer-close" onClick={() => setFunnelDrawerOpen(false)} type="button" aria-label="Close">
@@ -3011,13 +3012,13 @@ export default function Dashboard() {
                 </>
               )}
             </div>
-          </div>
-        </div>
-      )}
 
-      {fieldsDrawerOpen && (
-        <div className="live-drawer-backdrop" onClick={e => { if (e.target === e.currentTarget) setFieldsDrawerOpen(false) }}>
-          <div className="live-drawer">
+
+      </>)}</Drop>
+
+      <Drop drawer={()=>setFieldsDrawerOpen(false)}>{fieldsDrawerOpen && (<>
+
+
             <div className="live-drawer-header">
               <div className="live-drawer-title">
                 Where People Stop
@@ -3065,13 +3066,13 @@ export default function Dashboard() {
                 </>
               )}
             </div>
-          </div>
-        </div>
-      )}
 
-      {pipelineDrawerOpen && (
-        <div className="live-drawer-backdrop" onClick={e => { if (e.target === e.currentTarget) setPipelineDrawerOpen(false) }}>
-          <div className="live-drawer">
+
+      </>)}</Drop>
+
+      <Drop drawer={()=>setPipelineDrawerOpen(false)}>{pipelineDrawerOpen && (<>
+
+
             <div className="live-drawer-header">
               <div className="live-drawer-title">
                 Pipeline at Risk
@@ -3115,13 +3116,13 @@ export default function Dashboard() {
                 </>
               )}
             </div>
-          </div>
-        </div>
-      )}
 
-      {returningDrawerOpen && (
-        <div className="live-drawer-backdrop" onClick={e => { if (e.target === e.currentTarget) setReturningDrawerOpen(false) }}>
-          <div className="live-drawer">
+
+      </>)}</Drop>
+
+      <Drop drawer={()=>setReturningDrawerOpen(false)}>{returningDrawerOpen && (<>
+
+
             <div className="live-drawer-header">
               <div className="live-drawer-title">
                 Returning Intent
@@ -3226,13 +3227,13 @@ export default function Dashboard() {
                 </>
               )}
             </div>
-          </div>
-        </div>
-      )}
 
-      {hoursDrawerOpen && (
-        <div className="live-drawer-backdrop" onClick={e => { if (e.target === e.currentTarget) setHoursDrawerOpen(false) }}>
-          <div className="live-drawer">
+
+      </>)}</Drop>
+
+      <Drop drawer={()=>setHoursDrawerOpen(false)}>{hoursDrawerOpen && (<>
+
+
             <div className="live-drawer-header">
               <div className="live-drawer-title">
                 When Inquiries Arrive
@@ -3319,13 +3320,13 @@ export default function Dashboard() {
                 </>
               )}
             </div>
-          </div>
-        </div>
-      )}
 
-      {liveDrawerOpen && (
-        <div className="live-drawer-backdrop" onClick={e => { if (e.target === e.currentTarget) setLiveDrawerOpen(false) }}>
-          <div className="live-drawer">
+
+      </>)}</Drop>
+
+      <Drop drawer={()=>setLiveDrawerOpen(false)}>{liveDrawerOpen && (<>
+
+
             <div className="live-drawer-header">
               <div className="live-drawer-title">
                 <span className="live-pulse-dot"></span>
@@ -3463,9 +3464,9 @@ export default function Dashboard() {
                 </div>
               )}
             </div>
-          </div>
-        </div>
-      )}
+
+
+      </>)}</Drop>
 
       <Footer />
     </div>
