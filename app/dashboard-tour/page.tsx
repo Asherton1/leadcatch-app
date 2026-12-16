@@ -1,213 +1,182 @@
-import Link from 'next/link'
-import BreakpointSim from '../components/BreakpointSim'
-import LeakFlow from '../components/LeakFlow'
 import BlogNav from '../components/BlogNav'
-import ScrollReveal from '../components/ScrollReveal'
 import Footer from '../components/Footer'
+import GuidedDashboard from './TourVisuals'
 import '../blog/blog.css'
 import '../landing.css'
-import './dashboard-tour.css'
-import { CardGrid, DropoffChart, TimingChart, AttentionStrip, PipelineBands, RecoveryFunnel, IntentSignals, ReportingWindow, AgencyConsole, ChannelAttribution } from './TourVisuals'
 
 export const metadata = {
-  title: 'What You Actually Look At | ReCapture Dashboard',
-  description: 'Every metric in the ReCapture dashboard, what it measures, and why it matters. Live visitors, field-level drop-off, inquiry timing, recovery funnel, and CSV export.',
+  title: 'Dashboard Tour | ReCapture',
+  description:
+    'Every metric in the ReCapture dashboard, what it measures, and why it matters. Live visitors, field-level drop-off, inquiry timing, recovery funnel, and CSV export.',
   alternates: { canonical: '/dashboard-tour' },
 }
 
-const ACTIVITY = [
-  { name: 'Live Visitors', value: 'People on your site right now', detail: 'What page they are on, where they came from, and an intent score that climbs as they engage. Click through for the full list.' },
-  { name: 'Leads Captured', value: 'Inquiries that started and never submitted', detail: 'The number that would not exist anywhere else. Filters the table when you click it.' },
-  { name: 'Completion Rate', value: 'How much of the form people finish', detail: 'Opens a field-by-field breakdown showing exactly which question people quit at.' },
-  { name: 'Avg. Time on Form', value: 'How long they spent before leaving', detail: 'Long times on an abandoned form usually mean the form is the problem, not the interest.' },
-  { name: 'Peak Inquiry Hour', value: 'When your inquiries actually arrive', detail: 'Opens a 24-hour chart split between business hours and after hours. This is a staffing decision, not a report.' },
-]
-
-const VALUE = [
-  { name: 'Pipeline at Risk', value: 'Estimated value of captured inquiries', detail: 'Broken down by hot, warm, and cool so you can see which money is actually worth chasing today.' },
-  { name: 'Recovered Revenue', value: 'Value of inquiries marked converted', detail: 'The number that justifies the invoice. Set a lead to Converted and its value lands here.' },
-  { name: 'Recovery Rate', value: 'Converted divided by captured', detail: 'Opens the full funnel so it is clear what the percentage measures.' },
-  { name: 'After Hours', value: 'Share arriving outside 8am to 6pm', detail: 'For most high-consideration businesses this is well over half, and nobody is at the desk for any of it.' },
-  { name: 'On Mobile', value: 'Share arriving from a phone', detail: 'Opens a device breakdown including how much less of the form mobile visitors finish.' },
-]
-
-const DRAWERS = [
-  { n: '01', title: 'Where people stop', body: 'A field-by-field drop-off chart. Everyone fills name and email. Fewer fill phone. Almost nobody reaches the open text box at the bottom. The steepest fall is the field costing you the most, and removing or reordering it is usually the fastest win available.' },
-  { n: '02', title: 'When inquiries arrive', body: 'A twenty-four hour distribution, split between business hours and after hours, with your busiest windows ranked underneath. If the peak sits at nine in the evening, that is not a marketing insight. It is a staffing conversation.' },
-  { n: '03', title: 'Pipeline by intent', body: 'The dollar value of captured inquiries, split by how engaged the visitor was before they left. Hot inquiries got furthest into the form and are the most likely to respond, which is where recovery effort returns the most.' },
-  { n: '04', title: 'The recovery funnel', body: 'Captured, then emailed, then contacted, then converted. The gap between contacted and converted is a follow-up question. The gap between captured and contacted is a speed question. Both are worth knowing separately.' },
-]
-
 export default function DashboardTour() {
   return (
-    <div className="dt-page">
+    <>
       <BlogNav />
-      <ScrollReveal />
-
-      <section className="dt-hero">
-        <div className="dt-inner">
-          <p className="dt-eyebrow">The Dashboard</p>
-          <h1 className="dt-h1">What you actually look at every morning.</h1>
-          <p className="dt-lede">
-            Most recovery tools give you a list of leads. This is closer to a read on your intake: who is on the site now, where the form is losing people, when inquiries actually arrive, and what any of it is worth.
-          </p>
-          <div className="dt-cta-row">
-            <Link href="/signup?plan=pro" className="dt-btn">Start your 7-day free trial</Link>
-            <Link href="/demo" className="dt-btn-ghost">Try the live demo</Link>
-          </div>
-        </div>
-      </section>
-
-      <section className="dt-band reveal">
-        <div className="dt-inner dt-narrow">
-          <div className="dt-caption dt-caption-lead">
-            <h2 className="dt-h2">Ten numbers. Two questions.</h2>
-            <p>The top row answers what is happening right now: who is on the site, how many inquiries you captured, how far people get into the form, and when they actually arrive. The bottom row answers what it is worth.</p>
-            <p>Every one of them responds to a single time control, so the whole page is always describing the same window. Set it to the period you report on and leave it there.</p>
-          </div>
-          <CardGrid />
-        </div>
-      </section>
-
-      <section className="dt-band dt-band-alt reveal">
-        <div className="dt-inner dt-narrow">
-          <div className="dt-caption dt-caption-lead">
-            <h2 className="dt-h2">The one thing on the page that can be finished</h2>
-            <p>When a high-intent inquiry from the last forty-eight hours has not been contacted, this appears at the top of the dashboard. It opens to show each person waiting, how long they have been waiting, and what the matter is worth.</p>
-            <p>Work the list and it disappears. That is the difference between a dashboard someone checks monthly and one an intake team opens every morning.</p>
-          </div>
-          <AttentionStrip />
-        </div>
-      </section>
-
-      <section className="dt-band reveal">
-        <div className="dt-inner dt-narrow">
-          <p className="dt-section-eyebrow">Attribution</p>
-          <h2 className="dt-h2">Which channel actually produced them</h2>
-          <div className="dt-body">
-            <p>Every report you get today counts submissions. So when you ask which campaign is working, the answer is assembled from the minority of people who finished a form, and the channels that produce hesitant, high-consideration prospects look worse than they actually are.</p>
-            <p>Every captured inquiry is attributed back to the channel that produced it, whether or not anything was ever submitted. Paid search, paid social, organic, referral, direct, with volume, lead quality, pipeline value and what has actually been recovered beside each one.</p>
-            <p>Beneath that it breaks out by individual campaign name across Google and Meta. Untagged traffic is handled rather than dropped, Local Services Ads and anything missing UTM parameters get attributed by platform, which matters when somebody else is managing your tagging.</p>
-          </div>
-          <ChannelAttribution />
-        </div>
-      </section>
-
-      <section className="dt-band reveal">
-        <div className="dt-inner dt-narrow">
-          <p className="dt-section-eyebrow">Intent Signals</p>
-          <h2 className="dt-h2">What leaves the dashboard</h2>
-          <div className="dt-body">
-            <p>Meta and Google only learn that someone was interested when they press submit. Everyone who started a form and left is invisible to them, which means every optimization decision and every lookalike audience gets built from a fraction of the people who actually wanted something.</p>
-            <p>ReCapture sends the ones who did not finish to Meta&apos;s Conversions API and Google Ads as server-side conversion events. Contact fields only, hashed before they leave, and deduplicated against your existing pixel so nothing is counted twice.</p>
-            <p>The panel shows how many went out over the window you have selected. That number is the part of your demand your ad platforms would otherwise never have seen.</p>
-            <p>Each event is also weighted rather than flat-rated. Someone who came back a third time and filled seven of eight fields carries a materially higher value than someone who typed an email and left after eight seconds. Both are worth sending. They are not worth the same, and telling the platform the difference is the point of value-based optimization.</p>
-            <p>You keep running campaigns exactly as you do now. Whoever manages the account decides what to do with better data. We just make sure it gets there.</p>
-          </div>
-          <IntentSignals />
-        </div>
-      </section>
-
-      <section className="dt-band reveal">
-        <div className="dt-inner dt-narrow">
-          <p className="dt-section-eyebrow">For Agencies</p>
-          <h2 className="dt-h2">Thirty clients, one screen</h2>
-          <div className="dt-body">
-            <p>If you run an agency, the dashboard above is the wrong unit. You are not managing one business, you are managing a book, and nobody is logging into thirty accounts to check whether a tool is working.</p>
-            <p>The console is one screen for the whole book. Rolled-up totals across every client, a card each with what was captured, what went to their ad platforms, and what has been recovered.</p>
-            <p>The line that matters most is at the top. When any client has inquiries nobody has contacted in the last forty-eight hours, it flags them by name. Click through and you land in that client&apos;s dashboard, on their queue, rather than hunting for the right account.</p>
-            <p>Your clients keep their own logins if you want them to. Some agencies work every account themselves, others prefer the client sees their own leads. Both run off the same setup.</p>
-          </div>
-          <AgencyConsole />
-        </div>
-      </section>
-
-      <section className="dt-band dt-band-alt reveal">
-        <div className="dt-inner dt-narrow">
-          <p className="dt-section-eyebrow">Leak Map</p>
-          <div className="dt-caption dt-caption-lead">
-            <h2 className="dt-h2">Every way an inquiry leaves without becoming a lead</h2>
-            <p>A form is one of them. On a phone it is rarely the most common one. Somebody taps your number at nine at night and nobody picks up. Somebody opens your booking page, sees a three week wait, and closes it. Both of those people wanted to talk to you.</p>
-            <p>Neither leaves a name or an email, so there is nobody to follow up with. What it tells you is how many people tried and did not get through, and which route is costing you the most. If most of your call taps land outside business hours, that is a staffing conversation rather than a marketing one.</p>
-          </div>
-          <LeakFlow />
-        </div>
-      </section>
-
-      <section className="dt-band reveal">
-        <div className="dt-inner dt-narrow">
-          <p className="dt-section-eyebrow">Breakpoint</p>
-          <div className="dt-caption dt-caption-lead">
-            <h2 className="dt-h2">Which field your form dies on</h2>
-            <p>Everyone fills in a name. Fewer give a phone number. Almost nobody reaches an open text box at the bottom asking them to describe their situation.</p>
-            <p>Breakpoint names the field where most people give up, split by mobile and desktop, and it does it using the sessions that never submitted. Analytics stops at the pageview. Your CRM starts at the submission. The part in between, where people actually quit, is invisible to every other tool you own.</p>
-            <p>The steepest fall is the field costing you the most. Removing it, moving it, or making it optional is usually the fastest win available, and until you can see this it is guesswork.</p>
-          </div>
-          <BreakpointSim />
-        </div>
-      </section>
-
-      <section className="dt-band dt-band-alt reveal">
-        <div className="dt-inner dt-narrow">
-          <p className="dt-section-eyebrow">Timing</p>
-          <div className="dt-caption dt-caption-lead">
-            <h2 className="dt-h2">When inquiries actually arrive</h2>
-            <p>For most high-consideration businesses the answer is nights and weekends, from a phone, at the moment something happened. Not Tuesday at ten in the morning.</p>
-            <p>If your peak sits at nine in the evening, that is not a marketing insight. It is a staffing conversation, and this is the chart that starts it.</p>
-          </div>
-          <TimingChart />
-        </div>
-      </section>
-
-      <section className="dt-band reveal">
-        <div className="dt-inner dt-narrow">
-          <p className="dt-section-eyebrow">Pipeline</p>
-          <div className="dt-caption dt-caption-lead">
-            <h2 className="dt-h2">Which money is actually worth chasing</h2>
-            <p>Not every abandoned inquiry is equal. Someone who filled six fields and spent four minutes is a different prospect from someone who typed a name and left.</p>
-            <p>Value split by intent tells your team where to spend the hour they have, rather than working a list top to bottom.</p>
-          </div>
-          <PipelineBands />
-        </div>
-      </section>
-
-      <section className="dt-band dt-band-alt reveal">
-        <div className="dt-inner dt-narrow">
-          <p className="dt-section-eyebrow">Recovery</p>
-          <div className="dt-caption dt-caption-lead">
-            <h2 className="dt-h2">Where recovery is working and where it is not</h2>
-            <p>Captured, emailed, contacted, converted. Seeing them separately matters, because the gaps mean different things.</p>
-            <p>A gap between captured and contacted is a speed problem. A gap between contacted and converted is a follow-up problem. One is fixed with automation, the other with a conversation.</p>
-          </div>
-          <RecoveryFunnel />
-        </div>
-      </section>
-
-      <section className="dt-band reveal">
-        <div className="dt-inner dt-narrow">
-          <p className="dt-section-eyebrow">Reporting</p>
-          <h2 className="dt-h2">Set the window. Export the view.</h2>
-          <div className="dt-body">
-            <p>Last seven days, fourteen, thirty, ninety, or the current calendar month, with the comparison against the prior period of the same length beside it.</p>
-            <p>Whatever is on screen exports to CSV, and the export respects the filters you have applied. Sixteen columns including the lead score, completion percentage, time on form, device, and whether a recovery message went out.</p>
-            <p>The point is that this does not become another dashboard someone has to remember to check. Pull the numbers into whatever you already report from.</p>
-          </div>
-          <ReportingWindow />
-        </div>
-      </section>
-
-      <section className="dt-final reveal">
-        <div className="dt-inner dt-narrow">
-          <h2 className="dt-h2">See it against your own traffic.</h2>
-          <p className="dt-body">Seven-day free trial. One line of JavaScript. Most sites see their first captured inquiry within 48 hours.</p>
-          <div className="dt-cta-row">
-            <Link href="/signup?plan=pro" className="dt-btn">Start your 7-day free trial</Link>
-            <Link href="/form-audit" className="dt-btn-ghost">Run a free form audit first</Link>
-          </div>
-        </div>
-      </section>
-
+      <main>
+        <style>{`.r5{background:#080809;color:#fafafa;font-family:var(--font-geist-sans),sans-serif;overflow:clip;--heat:#ff8848;--line5:#ffffff20;--ash:#bdbcc4;letter-spacing:-.015em}
+.r5 *{box-sizing:border-box}
+.r5 :is(p,h1,h2,h3,h4){margin:0}
+.r5 :is(h1,h2,h3,h4){text-wrap:balance;line-height:1.02;letter-spacing:-.059em;font-weight:630}
+.r5 h1{font-size:clamp(48px,5.85vw,82px)}
+.r5 h2{font-size:clamp(36px,4.2vw,61px)}
+.r5 h3{font-size:clamp(23px,2.2vw,33px)}
+.r5 :is(h1,h2) span{color:#97979f}
+.r5 p{font-size:clamp(16px,1.3vw,19px);line-height:1.56;color:var(--ash);text-wrap:pretty}
+.r5 a{text-decoration:none;color:inherit}
+.r5 :is(button,input,textarea,select){font:inherit;color:inherit}
+.r5 button{cursor:pointer}
+.r5 :focus-visible{outline:2px solid var(--heat);outline-offset:4px}
+.r5 .r5-wrap{width:min(1160px,89%);margin-inline:auto}
+.r5 .r5-k{font-size:11px;text-transform:uppercase;letter-spacing:.16em;color:#ff965c;font-weight:630;margin-bottom:19px}
+.r5-hero{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:4%;padding:clamp(120px,10vw,162px) 0 clamp(56px,6vw,94px)}
+.r5-hero h1+p,.r5 :is(h2,h3)+p{margin-top:21px;max-width:49ch}
+.r5 .r5-btn{display:inline-flex;align-items:center;gap:18px;padding:0 22px;min-height:50px;color:#1b0d04;font-weight:610;font-size:15px;letter-spacing:-.015em;border:0;border-radius:6px;background:#ff7938;box-shadow:inset 0 1px #ffbd92,0 7px 22px #fd511425;transition:background .35s,box-shadow .35s}
+.r5 .r5-btn:hover{background:#ff965a;box-shadow:0 7px 30px #ff732c45}
+.r5-hero .r5-btn,.r5-final .r5-btn{margin-top:28px}
+.r5-part{padding:clamp(68px,7vw,114px) 0;border-top:1px solid var(--line5);scroll-margin-top:78px}
+.r5-final{text-align:center;background:radial-gradient(ellipse at 50% 120%,#e9561445,transparent 68%);padding:clamp(90px,10vw,155px) 6%}
+.r5-final p{margin-inline:auto}
+.r5-final h2 span{background:linear-gradient(100deg,#ffbc87,#ff7035);color:transparent;background-clip:text}
+.r5-art{width:100%;position:relative;aspect-ratio:1.31;display:grid;place-items:center;isolation:isolate;container-type:inline-size;perspective:900px}
+.r5-art:before{content:'';position:absolute;inset:-24%;background:radial-gradient(ellipse closest-side,#ff701925,transparent);z-index:-2}
+.r5-art svg{width:100%;overflow:visible}
+.r5-art .r5-trace{position:absolute;width:150%;left:-25%;z-index:-1;mask-image:linear-gradient(90deg,transparent,black 28% 76%,transparent)}
+.r5-trace g{transform-origin:center;animation:r5-sway 5s ease-in-out infinite alternate}
+.r5-trace use{animation:r5-fly 4.7s linear infinite}
+@keyframes r5-fly{to{stroke-dashoffset:-100}}
+@keyframes r5-sway{from{transform:scaleY(.6) rotate(-3deg)}to{transform:scaleY(1.13) rotate(4deg)}}
+@keyframes r5-drift{to{translate:0 -3%;rotate:3deg}}
+@keyframes r5-rise{from{opacity:0;translate:0 12px}}
+.r5-hero>div:first-child{animation:r5-rise .75s cubic-bezier(.22,.85,.26,1) both}
+@media(max-width:800px){.r5-hero{grid-template-columns:1fr;gap:20px;text-align:center;padding:89px 0 54px}.r5-art{grid-row:1;max-width:398px;margin:auto}.r5-hero h1+p{margin-inline:auto}.r5 h1{font-size:clamp(40px,10.9vw,58px)}.r5-part{padding:52px 0}.r5-hero .r5-k{margin-bottom:12px}}
+@media(prefers-reduced-motion:reduce){.r5 *,.r5 *:before,.r5 *:after{animation:none!important;transition:none!important}}
+.tour8{background:radial-gradient(ellipse 52% 510px at 79% 370px,#ff5e001e,transparent),#080809}
+.tour8 .r5-wrap{width:min(89%,1240px)}
+.tour8 .opening8,.tour8 .split8,.heading8{display:grid;grid-template-columns:1fr 1.15fr;align-items:center;gap:8%}
+.tour8 .opening8{padding:clamp(154px,13vw,212px) 0 clamp(95px,10vw,158px);gap:5%;perspective:1350px}
+.tour8 .opening8 h1{font-size:clamp(51px,6vw,88px)!important;line-height:.99!important;letter-spacing:-.063em!important}
+.tour8 .opening8 h1 span{display:block;color:transparent;background:linear-gradient(120deg,#ff7037,#ffb479 60%,#ff6624);background-clip:text}
+.tour8 .opening8 h1+p,.tour8 .split8 p:not(.r5-k){margin:22px 0 0;max-width:45ch}
+.tour8 .opening8 .r5-btn{margin-top:31px}
+.tour8 a.demo8{display:inline-block;margin:19px 0 0 24px;font-size:15px;color:#e1dfe3}
+.tour8 a.demo8:hover{color:#ff955c}
+.tour8 .r5-btn span{font-size:20px;animation:down8 1.8s ease-in-out infinite}
+@keyframes down8{50%{transform:translateY(3px)}}
+.tour8 .glass8{position:relative;isolation:isolate;min-width:0;border:1px solid transparent;border-radius:22px;background:linear-gradient(150deg,#222225,#111114 55%,#151315) padding-box,linear-gradient(132deg,#ffffff57,#ffffff19 40%,#ff80376b 85%,#ffffff25) border-box;box-shadow:0 28px 64px -32px #000e,inset 0 1px #ffffff09;padding:clamp(24px,2.45vw,38px)}
+.device8{position:relative;transform-style:preserve-3d;animation:desk8 10s ease-in-out infinite alternate}
+.device8:before,.device8:after{content:'';position:absolute;inset:3% 0 -2%;border:1px solid #ffba8055;border-radius:24px;background:linear-gradient(155deg,#22130c,#fd7132 75%,#562408);transform:translateZ(-21px) translate(13px,8px);box-shadow:0 0 68px #ff651a30}
+.device8:after{transform:translateZ(-45px) translate(28px,17px);background:linear-gradient(135deg,#504540,#120f0d 66%,#7b3318)}
+@keyframes desk8{from{transform:rotateY(-10deg) rotateX(5deg) rotateZ(1.4deg) translateY(6px)}to{transform:rotateY(-4deg) rotateX(2deg) rotateZ(-.8deg) translateY(-7px)}}
+.tour8 small{display:block;font-size:14px;color:#bcbac3;letter-spacing:-.012em}
+.row8{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.row8 strong{font-size:18px;font-weight:600;letter-spacing:-.04em}
+.row8 em{font-size:26px;color:#ff7d3c;font-style:normal;vertical-align:-1px}
+.heroStats8,.results8{display:flex;gap:12%;margin:29px 0 0}
+.heroStats8 b,.results8 strong{font-weight:590;letter-spacing:-.059em;line-height:1.16;font-size:clamp(32px,3.4vw,54px);display:block;margin:5px 0 0}
+.heroStats8 div:last-child b,.tour8 .row8 h3,.results8 div:last-child strong{color:#ff9758}
+.lines8{display:block;width:100%;overflow:visible;margin:10px 0 22px}
+.race8{animation:dash8 4.8s linear infinite}
+@keyframes dash8{to{stroke-dashoffset:-100}}
+.beacon8{animation:beacon8 2.4s ease-in-out infinite}
+@keyframes beacon8{50%{opacity:.35}}
+.person8{display:grid;grid-template-columns:1fr 1fr auto;border-top:1px solid #ffffff16;padding:15px 10px;align-items:center;font-size:15px;color:#b7b7bf;transition:color .8s,background-color .8s}
+.person8 b,.person8 strong{font-weight:535}
+.person8 strong{font-variant-numeric:tabular-nums}
+.person8.lit8{background-color:#ff743818;color:#ffa56e}
+.device8 .row8:nth-of-type(3){margin-bottom:13px}
+.tour8 .r5-part{scroll-margin-top:75px}
+.tour8 h2{font-size:clamp(37px,4.1vw,60px)!important;line-height:1.04!important}
+.tour8 h3{font-size:clamp(27px,2.55vw,39px)!important}
+.heading8{grid-template-columns:1.25fr .9fr;align-items:end}
+.board8{margin-top:48px}
+.tour8 select{font:inherit;color:#eee;background:#151517;border:1px solid #ffffff2e;padding:10px 12px;border-radius:6px;font-size:15px;max-width:55%}
+.tour8 button{border:none;background:transparent;font:inherit;color:inherit}
+.metrics8{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;margin:28px 0;border-block:1px solid #ffffff20}
+.metrics8 button{padding:22px 12px;text-align:left;border-right:1px solid #ffffff12;transition:background .45s}
+.metrics8 button:nth-child(5n){border-right:0}
+.metrics8 button:nth-child(-n+5){border-bottom:1px solid #ffffff15}
+.metrics8 button strong{display:block;font-size:clamp(22px,2.26vw,36px);font-weight:575;letter-spacing:-.048em;margin-top:8px}
+.metrics8 button[aria-pressed=true],.metrics8 button:hover{background:#ff813914;color:#ff995e}
+.tour8 .readout8{display:flex;align-items:center;justify-content:space-between;gap:25px;min-height:80px}
+.readout8 b{font-size:20px;font-weight:565;letter-spacing:-.035em}
+.tour8 .readout8 p{font-size:16px;margin-top:5px}
+.tour8 .export8,.queue8 button{color:#ff9d65;font-size:15px;padding:14px 0;white-space:nowrap}
+.tour8 p.note8{font-size:14px;color:#adacb4;margin-top:21px}
+.tour8 .queue8 .row8{padding-bottom:28px}
+.queue8 h3{margin-top:9px}
+.task8{display:grid;grid-template-columns:1.35fr 1fr auto;align-items:center;padding:16px 0;gap:10px;border-top:1px solid #ffffff25;transition:color .4s}
+.task8 b{font-weight:550;font-size:19px;letter-spacing:-.025em}
+.task8 small{margin-top:5px}
+.task8 button{border:1px solid #ffffff30;border-radius:6px;padding:12px 16px;min-width:110px;transition:background .35s}
+.task8 button:hover{background:#ff783318}
+.task8.worked8{color:#999}
+.strip8{display:grid;position:relative;border-bottom:1px solid #ffffff24}
+.tour8 .strip8 button{position:relative;padding:17px 0;letter-spacing:-.018em;font-weight:545;font-size:16px;color:#bebdc3;transition:color .45s}
+.strip8 button:is(:hover,[aria-pressed=true]){color:#ffab79}
+.strip8>i{position:absolute;bottom:-1px;height:100%;background:linear-gradient(transparent,#ff742a1f);border-bottom:2px solid #ff843e;transition:transform .62s cubic-bezier(.24,.9,.22,1)}
+.tour8 .report8{min-height:378px;padding:42px 2% 14px;grid-template-columns:1fr 1fr}
+.report8 h3{margin-top:14px}
+.report8 .strip8{margin-top:22px;max-width:264px}
+.bar8{margin:20px 0}
+.bar8>div:last-child,.attribution8 i{display:block;background:#ffffff12;height:8px;margin-top:8px;overflow:hidden}
+.bar8 i,.attribution8 u{display:block;height:100%;transform-origin:left;background:linear-gradient(100deg,#ff591e,#ffb56f);animation:bar8 1.05s cubic-bezier(.25,.82,.21,1) backwards}
+@keyframes bar8{from{transform:scaleX(0)}}
+.hours8{display:flex;align-items:end;gap:1%;height:222px;margin-bottom:10px}
+.hours8 i{flex:1;transform-origin:bottom;animation:hour8 2.6s ease-in-out infinite alternate}
+@keyframes hour8{from{transform:scaleY(.92)}to{transform:scaleY(1)}}
+.tour8 .attribution8 button{width:100%;display:grid;grid-template-columns:106px 1fr 33px;text-align:left;align-items:center;gap:20px;padding:20px 0;border-bottom:1px solid #ffffff20}
+.attribution8 button[aria-pressed=true]{color:#ff984d}
+.attribution8 i{margin:0;height:7px}
+.attribution8 b{text-align:right}
+.attribution8 u{opacity:.4;transition:opacity .55s}
+.attribution8 button:is(:hover,[aria-pressed=true]) u{opacity:1}
+.results8{gap:0;justify-content:space-between}
+.results8 strong{font-size:36px}
+.fade8{animation:r5-rise .62s cubic-bezier(.2,.82,.24,1) both}
+@media(max-width:960px){
+.tour8 .opening8,.tour8 .split8,.heading8{grid-template-columns:1fr;gap:36px}
+.tour8 .opening8{padding:112px 0 66px;display:flex;flex-direction:column-reverse;text-align:center;gap:54px}
+.tour8 .opening8 h1{font-size:clamp(46px,8vw,68px)!important}
+.tour8 .opening8 h1+p{margin-inline:auto}
+.device8{width:94%;max-width:570px;margin-right:3%;text-align:left}
+.tour8 .glass8{padding:22px}
+.device8:before{transform:translateZ(-15px) translate(6px,5px)}
+.device8:after{transform:translateZ(-31px) translate(12px,10px)}
+.metrics8{grid-template-columns:repeat(2,1fr)}
+.metrics8 button{border-bottom:1px solid #ffffff13}
+.metrics8 button strong{font-size:26px}
+.tour8 .report8{min-height:0;gap:24px;padding:28px 0 0}
+.heading8{gap:18px}
+}
+@media(max-width:600px){
+.tour8 .glass8{padding:17px;border-radius:16px}
+.tour8 .device8 .glass8{padding:15px}
+.heroStats8{margin:16px 0 0;gap:11%}
+.heroStats8 b{font-size:clamp(24px,7.4vw,34px)}
+.tour8 small{font-size:12px}
+.tour8 .row8 strong{font-size:15px}
+.person8{font-size:13px;padding:11px 4px}
+.tour8 .readout8{flex-direction:column;align-items:start;gap:5px}
+.tour8 .strip8 button{font-size:clamp(11px,3.1vw,15px);padding:15px 0}
+.tour8 .report8 .strip8 button{font-size:14px}
+.tour8 .board8{margin-top:30px;padding:16px 12px}
+.tour8 .strip8{margin:0 -6px}
+.tour8 .report8 .strip8{margin:18px 0 0}
+.tour8 .metrics8 button{padding:15px 8px}
+.tour8 .demo8{display:block!important;margin:22px 0 0!important}
+.task8 b{font-size:16px}.task8 small{font-size:11px}
+.task8 button{font-size:13px;padding:11px 7px;min-width:82px}
+.task8{gap:5px}
+.tour8 select{font-size:14px;padding:10px 5px}
+}
+@media(prefers-reduced-motion:reduce){.tour8 *{animation:none!important;transition:none!important}}
+`}</style>
+        <GuidedDashboard />
+      </main>
       <Footer />
-    </div>
+    </>
   )
 }
