@@ -11,7 +11,7 @@ import AdminNav from '../components/AdminNav'
 import BreakpointPanel from '../components/BreakpointPanel'
 import InterceptPanel from '@/app/components/InterceptPanel'
 import MeasurementIntegrity, { type CaptureHealth } from '../components/MeasurementIntegrity'
-import { summarise, footnote, type SummaryInput } from '@/lib/dashboard-summary'
+import { recordedSale, summarise, footnote, type SummaryInput } from '@/lib/dashboard-summary'
 import Logo from '../components/Logo'
 import ThemeToggle from '../components/ThemeToggle'
 import DashboardRead from '../components/DashboardRead'
@@ -160,14 +160,8 @@ function withinWindow(leads: Lead[], period: Period): Lead[] {
   })
 }
 
-/**
- * What a recovered lead is worth. The closed figure when it was recorded,
- * the estimate otherwise. The hero used to read estimated_value while the
- * attribution table read converted_value, which is how one converted lead
- * showed as $0 in one place and $5.0k in another.
- */
 function recoveredValue(l: Lead): number {
-  return l.converted_value ?? l.estimated_value ?? 0
+  return recordedSale(l)
 }
 
 const STATUS_OPTIONS: { value: LeadStatus; label: string; color: string }[] = [
@@ -427,7 +421,7 @@ function LeadModal({
 }: {
   lead: Lead
   onClose: () => void
-  onStatusChange: (id: string, status: string) => void
+  onStatusChange: (id: string, status: string, amount?: number) => void
   onDeleted?: (id: string) => void
 }) {
   const [pendingStatus, setPendingStatus] = useState<string>(lead.status ?? 'open')
@@ -436,7 +430,8 @@ function LeadModal({
   const [saving, setSaving]               = useState(false)
   const [saved, setSaved]                 = useState(false)
   const [journey, setJourney] = useState<JourneyData | null>(null)
-  const [convValue, setConvValue] = useState<string>('')
+  const [convValue, setConvValue] = useState(() => String(recoveredValue(lead) || ''))
+  const [saleMessage, setSaleMessage] = useState('')
 
   useEffect(() => {
     let cancelled = false
@@ -474,7 +469,10 @@ function LeadModal({
     return () => document.removeEventListener('keydown', onKey)
   }, [onClose])
 
-  const statusChanged = pendingStatus !== (lead.status ?? 'open')
+  const amountText = convValue.trim()
+  const amount = Number(amountText.replace(/,/g, ''))
+  const statusChanged = pendingStatus !== (lead.status ?? 'open') ||
+    (pendingStatus === 'converted' && !!amountText && !recoveredValue(lead))
 
   async function handleDelete() {
     if (!confirmDelete) { setConfirmDelete(true); return }
@@ -502,26 +500,30 @@ function LeadModal({
 
     // Converted with a real value: route through the API so the closed amount
     // is also pushed to the ad platforms as a Purchase conversion.
-    const value = Number(convValue.replace(/[^0-9.]/g, ''))
-    if (pendingStatus === 'converted' && value > 0) {
+    setSaleMessage('')
+    if (pendingStatus === 'converted' && amountText) {
       try {
+        if (!/^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{1,2})?$/.test(amountText) || !Number.isFinite(amount) || amount <= 0) {
+          setSaleMessage('Enter a positive amount or leave it blank.')
+          return
+        }
         const { data: { session } } = await supabase.auth.getSession()
         const convRes = await fetch('/api/lead-converted', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ lead_id: lead.id, converted_value: value, token: session?.access_token }),
+          body: JSON.stringify({ lead_id: lead.id, converted_value: amount, token: session?.access_token }),
         })
-        if (!convRes.ok) {
-          console.error('lead-converted failed', convRes.status)
-          return
-        }
-        onStatusChange(lead.id, pendingStatus)
+        if (!convRes.ok) throw new Error('Sale not confirmed')
+        const result = await convRes.json()
+        onStatusChange(lead.id, pendingStatus, amount)
+        if (result.failed?.length) setSaleMessage('Sale saved. Unconfirmed delivery to ' + result.failed.join(', ') + '.')
         setSaved(true)
         setTimeout(() => setSaved(false), 2000)
-      } catch (e) {
-        console.error('convert dispatch failed', e)
+      } catch {
+        setSaleMessage('Could not confirm the save. Refresh and check the lead.')
+      } finally {
+        setSaving(false)
       }
-      setSaving(false)
       return
     }
 
@@ -838,6 +840,7 @@ function LeadModal({
               ))}
             </div>
 
+            {saleMessage && <p role="status">{saleMessage}</p>}
             {pendingStatus === 'converted' && (
               <div className="conv-value">
                 <label className="conv-value-label" htmlFor={`cv-${lead.id}`}>
@@ -851,14 +854,14 @@ function LeadModal({
                     type="text"
                     inputMode="decimal"
                     placeholder="0"
+                    readOnly={!!recoveredValue(lead)}
                     value={convValue}
                     onChange={e => setConvValue(e.target.value)}
                   />
                 </div>
                 <p className="conv-value-hint">
-                  Sent to your connected ad platforms as a conversion with this value, so
-                  campaigns learn from the inquiries that actually closed, not just
-                  the ones that came in.
+                  Enter the closed amount for reporting and connected ad platforms.
+                  Leave it blank to count the conversion without adding revenue.
                 </p>
               </div>
             )}
@@ -1336,7 +1339,9 @@ export default function Dashboard() {
         if (prev.length === data.length && prev[0]?.id === (data[0] as Lead)?.id) {
           const statusChanged = data.some((row, i) =>
             (row as Lead).status !== prev[i]?.status ||
-            (row as Lead).email_sent !== prev[i]?.email_sent
+            (row as Lead).email_sent !== prev[i]?.email_sent ||
+            (row as Lead).id !== prev[i]?.id ||
+            recoveredValue(row as Lead) !== recoveredValue(prev[i])
           )
           if (!statusChanged) return prev
         }
@@ -1391,9 +1396,10 @@ export default function Dashboard() {
   }
 
   // ── Handle status update from modal ───────────────────────────────────────
-  function handleStatusChange(id: string, status: string) {
-    setLeads(prev => prev.map(l => l.id === id ? { ...l, status } : l))
-    if (modalLead?.id === id) setModalLead(prev => prev ? { ...prev, status } : null)
+  function handleStatusChange(id: string, status: string, amount?: number) {
+    const patch = amount === undefined ? { status } : { status, converted_value: amount }
+    setLeads(prev => prev.map(l => l.id === id ? { ...l, ...patch } : l))
+    if (modalLead?.id === id) setModalLead(prev => prev ? { ...prev, ...patch } : null)
     // Pause the background poll briefly so it cannot overwrite a fresh write
     pausePollUntil.current = Date.now() + 6000
   }
@@ -1996,7 +2002,8 @@ export default function Dashboard() {
       contactedPct: pct(contacted),
       convertedPct: pct(converted),
       openPct: pct(open),
-      convertedValue: rows.filter(l => l.status === 'converted').reduce((sum, l) => sum + (l.estimated_value ?? 0), 0),
+      convertedValue: rows.reduce((sum, l) => sum + recoveredValue(l), 0),
+      unpriced: rows.filter(l => l.status === 'converted' && !recoveredValue(l)).length,
       contactToConvert: contacted > 0 ? Math.round((converted / contacted) * 100) : 0,
     }
   }, [filteredLeads])
@@ -2995,7 +3002,7 @@ export default function Dashboard() {
                     <div className="hours-summary-divider" />
                     <div className="hours-summary-item">
                       <div className="hours-summary-value">{formatCurrency(recoveryFunnel.convertedValue)}</div>
-                      <div className="hours-summary-label">Recovered value</div>
+                      <div className="hours-summary-label">Recorded sales{recoveryFunnel.unpriced > 0 && ' (' + recoveryFunnel.unpriced + ' unpriced)'}</div>
                     </div>
                   </div>
                   <p className="hours-note">The gap between contacted and converted is a follow-up question. The gap between captured and contacted is a speed question.</p>

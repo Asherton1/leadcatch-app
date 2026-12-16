@@ -52,7 +52,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: result.error }, { status: 500 })
   }
   if (result.skipped) {
-    return NextResponse.json({ success: true, skipped: true, message: 'Recovery email already sent for this lead' })
+    return NextResponse.json({ success: true, skipped: true, message: 'No email sent. This lead was already emailed or is no longer eligible for recovery.' })
   }
 
   return NextResponse.json({ success: true, id: result.id })

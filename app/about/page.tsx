@@ -495,7 +495,7 @@ function FounderClose() {
 @keyframes ash-inward{to{stroke-dashoffset:-100}}
 @supports(animation-timeline:view()){
 .ash-close .ash-words{animation:ash-illuminate linear both;animation-timeline:view();animation-range:entry 0% cover 47%}
-@keyframes ash-illuminate{from{color:#76767a}to{color:#faf9f7}}
+@keyframes ash-illuminate{from{color:#92929a}to{color:#faf9f7}}
 }}
 @media(forced-colors:active){.ash-close strong{color:CanvasText}}
 `}</style>

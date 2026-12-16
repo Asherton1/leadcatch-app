@@ -3,7 +3,6 @@ import { Resend } from 'resend'
 import { isSpam, escapeHtml } from '@/lib/form-security'
 import { clientIp, isRateLimited } from '@/lib/rate-limit'
 
-const resend = new Resend(process.env.RESEND_API_KEY)
 
 export async function POST(req: Request) {
   const ip = clientIp(req)
@@ -37,7 +36,11 @@ export async function POST(req: Request) {
       message: escapeHtml(message) || 'No message',
     }
 
-    await resend.emails.send({
+    if (!process.env.RESEND_API_KEY) {
+      return NextResponse.json({ error: 'Email service unavailable' }, { status: 503 })
+    }
+    const resend = new Resend(process.env.RESEND_API_KEY)
+    const result = await resend.emails.send({
       from: 'ReCapture <hello@userecapture.com>',
       to: 'hello@userecapture.com',
       replyTo: email,
@@ -51,6 +54,7 @@ export async function POST(req: Request) {
         '<p><strong>Message:</strong> ' + safe.message + '</p>',
     })
 
+    if (result.error || !result.data?.id) return NextResponse.json({error: 'Delivery not confirmed'}, {status: 502})
     return NextResponse.json({ ok: true })
   } catch (err) {
     console.error('[enterprise-inquiry] error:', err)

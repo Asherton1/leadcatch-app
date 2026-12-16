@@ -66,7 +66,6 @@ interface ClientSettings {
   trial_ends_at: string | null
   retell_agent_id: string | null
   min_lead_score: number
-  auto_mark_contacted: boolean
   lead_notification_email: string | null
   brand_color: string | null
   company_tagline: string | null
@@ -230,7 +229,6 @@ export default function SettingsPage() {
         google_ads_enabled: settings.google_ads_enabled,
         google_ads_customer_id: settings.google_ads_customer_id,
         min_lead_score: settings.min_lead_score,
-        auto_mark_contacted: settings.auto_mark_contacted,
         lead_notification_email: settings.lead_notification_email,
         brand_color: settings.brand_color,
         company_tagline: settings.company_tagline,
@@ -975,13 +973,6 @@ export default function SettingsPage() {
                 {SCORE_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
               </select>
               <span className="settings-hint">Only trigger SMS, Slack, and AI callbacks for leads above this score</span>
-            </div>
-            <div className="settings-toggle-row">
-              <div className="settings-toggle-info">
-                <div className="settings-toggle-label">Auto-Mark as Contacted</div>
-                <div className="settings-toggle-desc">Automatically change lead status to &ldquo;Contacted&rdquo; after a recovery email is sent</div>
-              </div>
-              <Toggle on={settings.auto_mark_contacted} onChange={v => update("auto_mark_contacted", v)} />
             </div>
             <div className="settings-field">
               <label className="settings-label">Lead Notification Email</label>

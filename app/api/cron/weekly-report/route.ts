@@ -1,3 +1,4 @@
+import { recordedSale } from '@/lib/dashboard-summary'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { Resend } from 'resend'
@@ -5,7 +6,6 @@ import Retell from 'retell-sdk'
 
 export const dynamic = 'force-dynamic'
 
-const resend = new Resend(process.env.RESEND_API_KEY!)
 const retellClient = process.env.RETELL_API_KEY ? new Retell({ apiKey: process.env.RETELL_API_KEY }) : null
 
 export async function GET(req: NextRequest) {
@@ -14,6 +14,11 @@ export async function GET(req: NextRequest) {
   if (!process.env.CRON_SECRET || authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
+
+  if (!process.env.RESEND_API_KEY) {
+    return NextResponse.json({ error: 'Email service unavailable' }, { status: 503 })
+  }
+  const resend = new Resend(process.env.RESEND_API_KEY)
 
   const testMode = req.nextUrl.searchParams.get('test') === 'true'
 
@@ -42,12 +47,14 @@ export async function GET(req: NextRequest) {
     if (!client.email) continue
 
     // Get leads from the past 7 days (this week)
-    const { data: leads } = await supabase
+    const { data: leads, error: currentError } = await supabase
       .from('leads')
-      .select('id, name, email, status, estimated_value, created_at')
+      .select('id, name, email, status, converted_value, estimated_value, created_at')
       .eq('client_id', client.id)
       .neq('status', 'submitted')
+      .or('suspected_bot.is.null,suspected_bot.eq.false')
       .gte('created_at', weekAgo)
+      .lt('created_at', now.toISOString())
       .order('created_at', { ascending: false })
 
     const weekLeads = leads ?? []
@@ -78,32 +85,39 @@ export async function GET(req: NextRequest) {
     if (weekLeads.length === 0 && callMetrics.total === 0) continue // Skip clients with no activity
 
     // Get leads from the PREVIOUS week (for comparison)
-    const twoWeeksAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000).toISOString()
-    const { data: prevLeads } = await supabase
+    const twoWeeksAgo = new Date(now.getTime() - 14 * 24 * 60 * 60 * 1000).toISOString()
+    const { data: prevLeads, error: previousError } = await supabase
       .from('leads')
-      .select('id, status')
+      .select('id, status, converted_value, estimated_value')
       .eq('client_id', client.id)
       .neq('status', 'submitted')
+      .or('suspected_bot.is.null,suspected_bot.eq.false')
       .gte('created_at', twoWeeksAgo)
       .lt('created_at', weekAgo)
 
+    if (currentError || previousError) {
+      console.error('Skipping incomplete weekly report', client.id)
+      continue
+    }
     const prevWeekLeads = prevLeads ?? []
 
     // This week stats
     const totalLeads = weekLeads.length
     const recovered = weekLeads.filter(l => l.status === 'converted').length
     const contacted = weekLeads.filter(l => l.status === 'contacted').length
-    const open = weekLeads.filter(l => l.status === 'abandoned').length
-    const avgValue = client.avg_lead_value || 400
-    const revenueAtRisk = totalLeads * avgValue
-    const recoveredRevenue = recovered * avgValue
+    const open = weekLeads.filter(l => l.status === 'abandoned' || l.status === 'open').length
+    const totals = (rows: Array<{ status: string; estimated_value: number | null; converted_value: number | null }>) => ({
+      estimated: rows.reduce((sum, l) => sum + Number(l.estimated_value ?? 0), 0),
+      recorded: rows.reduce((sum, l) => sum + recordedSale(l), 0),
+    })
+    const {estimated: revenueAtRisk, recorded: recoveredRevenue} = totals(weekLeads)
+    const missing = recovered - weekLeads.filter(l => recordedSale(l) > 0).length
     const recoveryRate = totalLeads > 0 ? Math.round((recovered / totalLeads) * 100) : 0
 
     // Previous week stats
     const prevTotal = prevWeekLeads.length
     const prevRecovered = prevWeekLeads.filter(l => l.status === 'converted').length
-    const prevRevenueAtRisk = prevTotal * avgValue
-    const prevRecoveredRevenue = prevRecovered * avgValue
+    const {estimated: prevRevenueAtRisk, recorded: prevRecoveredRevenue} = totals(prevWeekLeads)
     const prevRecoveryRate = prevTotal > 0 ? Math.round((prevRecovered / prevTotal) * 100) : 0
 
     // Trend arrows helper
@@ -157,7 +171,7 @@ export async function GET(req: NextRequest) {
           </div>
           <div style="flex: 1; background: #111; border: 1px solid #1e1e1e; border-radius: 10px; padding: 20px; text-align: center;">
             <div style="font-size: 28px; font-weight: 700; color: #f87171;">$${revenueAtRisk.toLocaleString()}${riskArrow}</div>
-            <div style="font-size: 11px; color: #666; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 4px;">Revenue at Risk</div>
+            <div style="font-size: 11px; color: #666; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 4px;">Estimated pipeline</div>
           </div>
         </div>
 
@@ -168,7 +182,7 @@ export async function GET(req: NextRequest) {
           </div>
           <div style="flex: 1; background: #111; border: 1px solid #1e1e1e; border-radius: 10px; padding: 20px; text-align: center;">
             <div style="font-size: 28px; font-weight: 700; color: #22c55e;">$${recoveredRevenue.toLocaleString()}${savedArrow}</div>
-            <div style="font-size: 11px; color: #666; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 4px;">Revenue Saved</div>
+            <div style="font-size: 11px; color: #666; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 4px;">Recorded sales${missing ? " (" + missing + " unpriced)" : ""}</div>
           </div>
         </div>
 
@@ -244,7 +258,7 @@ export async function GET(req: NextRequest) {
       await resend.emails.send({
         from: 'ReCapture <hello@userecapture.com>',
         to: testMode ? 'asherton.c@me.com' : client.email,
-        subject: `Your Weekly Lead Report: ${totalLeads} leads captured, $${revenueAtRisk.toLocaleString()} at risk`,
+        subject: `Your Weekly Lead Report: ${totalLeads} leads captured, $${revenueAtRisk.toLocaleString()} estimated pipeline`,
         html,
       })
       sent++
@@ -342,7 +356,7 @@ export async function GET(req: NextRequest) {
     await resend.emails.send({
       from: 'ReCapture <hello@userecapture.com>',
       to: 'hello@userecapture.com',
-      subject: `Monday Briefing: $${mrr}/mo MRR · ${activeCount} clients · ${totalLeadsAll} leads · $${totalAtRisk.toLocaleString()} at risk`,
+      subject: `Monday Briefing: $${mrr}/mo MRR · ${activeCount} clients · ${totalLeadsAll} leads · $${totalAtRisk.toLocaleString()} estimated pipeline`,
       html: `
         <table width="100%" cellpadding="0" cellspacing="0" style="background:#0a0a0a;font-family:'Inter',-apple-system,sans-serif;">
         <tr><td align="center" style="padding:20px 10px;">

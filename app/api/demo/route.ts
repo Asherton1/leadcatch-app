@@ -9,7 +9,6 @@ const supabase = createClient(
   process.env.SUPABASE_SERVICE_ROLE_KEY!
 )
 
-const resend = new Resend(process.env.RESEND_API_KEY!)
 
 // isSpam now lives in lib/form-security.ts (shared with enterprise-inquiry)
 
@@ -104,6 +103,11 @@ export async function POST(req: NextRequest) {
   if (spamReason) {
     return NextResponse.json({ ok: true })
   }
+
+  if (!process.env.RESEND_API_KEY) {
+    return NextResponse.json({ error: 'Email service unavailable' }, { status: 503 })
+  }
+  const resend = new Resend(process.env.RESEND_API_KEY)
 
   await supabase.from('demo_requests').insert({ name, email, phone, service, message })
 

@@ -84,6 +84,17 @@ const INDUSTRIES: Industry[] = [
 export default function IndustryDrawers() {
   const [open, setOpen] = useState<string | null>(null)
 
+  useEffect(() => {
+    const mobile = window.matchMedia('(max-width: 900px)')
+    const sync = () => {
+      if (!mobile.matches) return
+      if (!open) setOpen(INDUSTRIES[0].slug)
+    }
+    sync()
+    mobile.addEventListener('change', sync)
+    return () => mobile.removeEventListener('change', sync)
+  }, [open])
+
   const gridRef = useRef<HTMLDivElement | null>(null)
 
   // Panels stagger up as the section arrives. One-shot: it must not
@@ -133,7 +144,7 @@ export default function IndustryDrawers() {
               type="button"
               aria-expanded={isOpen}
 
-              onClick={() => { setOpen(isOpen ? null : ind.slug) }}
+              onClick={() => { setOpen(isOpen && !window.matchMedia('(max-width: 900px)').matches ? null : ind.slug) }}
             >
               <span className="ind-tag">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ff6b35" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{ind.icon}</svg>

@@ -25,7 +25,7 @@ export async function POST(request: Request) {
     }
 
     const value = Number(converted_value ?? 0)
-    if (!value || value <= 0) {
+    if (typeof converted_value !== 'number' || !Number.isFinite(value) || value <= 0) {
       return NextResponse.json({ error: 'converted_value must be greater than zero' }, { status: 400 })
     }
 
@@ -41,10 +41,12 @@ export async function POST(request: Request) {
     }
 
     // Always record the value, even if we cannot dispatch conversions
-    await supabase
+    const saved = await supabase
       .from('leads')
-      .update({ converted_value: value, status: 'converted' })
-      .eq('id', lead_id)
+      .update({ converted_value: value, status: 'converted', guard_cleared_at: new Date().toISOString(), email_send_after: null })
+      .eq('id', lead_id).select('id').single()
+
+    if (saved.error) return NextResponse.json({ error: 'Could not save sale' }, { status: 500 })
 
     if (lead.purchase_conversion_sent) {
       return NextResponse.json({ success: true, already_sent: true })
@@ -57,14 +59,14 @@ export async function POST(request: Request) {
       .single()
 
     if (!client) {
-      return NextResponse.json({ success: true, dispatched: false })
+      return NextResponse.json({ success: true, dispatched: false, failed: ['account lookup'] })
     }
 
-    const jobs: Promise<unknown>[] = []
+    const jobs = new Map<string, () => Promise<{success: boolean}>>()
+    const failed: string[] = []
 
     if (client.meta_capi_enabled && client.meta_pixel_id && client.meta_access_token) {
-      jobs.push(
-        sendMetaConversion({
+      jobs.set("Meta", () => sendMetaConversion({
           pixelId: client.meta_pixel_id,
           accessToken: client.meta_access_token,
           testEventCode: client.meta_test_event_code,
@@ -73,20 +75,18 @@ export async function POST(request: Request) {
           leadName: lead.name,
           estimatedValue: value,
           eventName: 'Purchase',
-          sessionId: lead.session_id,
-        }).catch(e => console.error('Meta purchase dispatch failed', lead.id, e))
-      )
-    }
+          sessionId: lead.session_id || lead.id,
+        }))
+    } else if (client.meta_capi_enabled) failed.push('Meta')
 
     if (
       client.google_ads_enabled &&
       client.google_ads_customer_id &&
       client.google_ads_conversion_id &&
-      client.google_ads_conversion_label &&
       client.google_ads_refresh_token
     ) {
-      jobs.push(
-        sendGoogleConversion({
+      jobs.set("Google", () => sendGoogleConversion({
+          orderId: "purchase-" + lead.id,
           customerId: client.google_ads_customer_id,
           refreshToken: client.google_ads_refresh_token,
           conversionId: client.google_ads_conversion_id,
@@ -94,9 +94,8 @@ export async function POST(request: Request) {
           leadEmail: lead.email,
           leadPhone: lead.phone,
           estimatedValue: value,
-        }).catch(e => console.error('Google purchase dispatch failed', lead.id, e))
-      )
-    }
+        }))
+    } else if (client.google_ads_enabled) failed.push('Google')
 
     // Suppression: stop paying to advertise to someone who already converted.
     if (client.meta_ad_account_id && client.meta_access_token && (lead.email || lead.phone)) {
@@ -119,15 +118,25 @@ export async function POST(request: Request) {
       }
     }
 
-    if (jobs.length > 0) {
-      await Promise.allSettled(jobs)
-      await supabase
-        .from('leads')
+    // Retry only an unconfirmed upload. Keep provider deduplication IDs stable.
+    await Promise.all(Array.from(jobs, async ([platform, send]) => {
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          if ((await send()).success === true) return
+        } catch { /* report below */ }
+        if (!attempt) await new Promise(resolve => setTimeout(resolve, 350))
+      }
+      failed.push(platform)
+    }))
+    const dispatched = jobs.size > 0 && failed.length === 0
+    if (dispatched) {
+      const receipt = await supabase.from('leads')
         .update({ purchase_conversion_sent: true })
-        .eq('id', lead_id)
+        .eq('id', lead_id).select('id').single()
+      if (receipt.error) failed.push('delivery record')
     }
-
-    return NextResponse.json({ success: true, dispatched: jobs.length > 0, value })
+    if (failed.length) console.error('Unconfirmed purchase', lead.id, failed)
+    return NextResponse.json({ success: true, dispatched, failed, value })
   } catch (err) {
     console.error('lead-converted error', err)
     return NextResponse.json({ error: 'internal error' }, { status: 500 })
