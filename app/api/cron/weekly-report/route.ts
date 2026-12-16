@@ -6,7 +6,6 @@ import Retell from 'retell-sdk'
 
 export const dynamic = 'force-dynamic'
 
-const resend = new Resend(process.env.RESEND_API_KEY!)
 const retellClient = process.env.RETELL_API_KEY ? new Retell({ apiKey: process.env.RETELL_API_KEY }) : null
 
 export async function GET(req: NextRequest) {
@@ -15,6 +14,11 @@ export async function GET(req: NextRequest) {
   if (!process.env.CRON_SECRET || authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
+
+  if (!process.env.RESEND_API_KEY) {
+    return NextResponse.json({ error: 'Email service unavailable' }, { status: 503 })
+  }
+  const resend = new Resend(process.env.RESEND_API_KEY)
 
   const testMode = req.nextUrl.searchParams.get('test') === 'true'
 
