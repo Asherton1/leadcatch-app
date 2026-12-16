@@ -539,6 +539,23 @@ export default function TestForm() {
 .dx .dx-go,.dx .dx-watch{font-size:14px}.dx .dx-watch{margin-left:14px}
 }
 @media(max-width:370px){.dx .dx-go,.dx .dx-watch{font-size:13px}.dx .dx-go{gap:8px;padding:0 10px}.dx .dx-watch{margin-left:8px}.dx-header small{font-size:11px}.dx-header>span{font-size:9px}}
+.dx-after{text-align:center;padding:clamp(50px,7vw,110px) 0;background:radial-gradient(ellipse 42% 45% at 50% 32%,#ff681215,transparent)}
+.dx-motion{max-width:790px;height:clamp(115px,13vw,160px);position:relative;display:grid;place-items:center;margin:0 auto 22px}
+.dx-motion svg{width:100%;height:100%;position:absolute;inset:0}
+.dx-motion g{transform-origin:center;animation:dx-tide 5s ease-in-out infinite alternate}
+.dx-motion use{animation:dx-run 3.9s linear infinite}
+.dx-orb{position:relative;display:grid;place-items:center;width:66px;aspect-ratio:1;color:#ff924d;font-size:52px;line-height:1;border-radius:20px;background:linear-gradient(150deg,#472819,#171212 64%);box-shadow:inset 0 1px 3px #ffbf8a,0 4px #77320b,0 5px #ff9b57,0 0 36px #ff6e243b;transform:rotate(-9deg);animation:dx-lift 3.2s ease-in-out infinite alternate}
+.dx-orb span{transform:translateY(-4px);text-shadow:0 0 16px #ff5b1c}
+@keyframes dx-lift{to{transform:translateY(-6px) rotate(6deg)}}
+.dx-after h2{margin:17px auto 22px;font-size:clamp(35px,5vw,68px)}
+.dx-after p:not(.dx-k){max-width:550px;margin:auto;text-wrap:balance}
+.dx-reply{display:flex;gap:14px;align-items:center;text-align:left;max-width:466px;margin:35px auto 0;color:#efeff1;font-size:15px}
+.dx-reply b{border-radius:50%;background:linear-gradient(135deg,#743711,#281610);color:#ffae78;border:1px solid #ff9a6366;width:44px;flex:none;line-height:42px;text-align:center}
+.dx-reply div{padding:16px 20px;border:1px solid #ffffff21;border-radius:17px 17px 17px 3px;background:linear-gradient(120deg,#201f20,#151516);animation:dx-message 6s ease-in-out infinite}
+.dx-reply small{display:block;margin-bottom:5px;color:#adabb0}
+.dx-reply span{color:#ffac77}
+@keyframes dx-message{0%,100%{transform:translateY(3px)}45%,70%{transform:translateY(-3px);border-color:#ff873c55}}
+.dx-after+.dx-end{margin-top:0;border-top:1px solid #ffffff15}
 @media(prefers-reduced-motion:reduce){.dx *,.dx *:after{animation:none!important;transition:none!important}}
 `}</style>
         <section className="dx-top dx-width">
@@ -780,7 +797,9 @@ export default function TestForm() {
                   .map((key, i) => (
                     <div key={key}>
                       <dt>{labels[i + 1]}</dt>
-                      <dd key={String(!!data[key])}>{present(key) || 'Waiting'}</dd>
+                      <dd key={String(!!data[key])}>
+                        {present(key) || 'Waiting'}
+                      </dd>
                     </div>
                   ))}
               </dl>
@@ -803,6 +822,76 @@ export default function TestForm() {
                   Start your 7-day free trial →
                 </Link>
               )}
+            </div>
+          </div>
+        </section>
+        <section className="dx-after">
+          <div className="dx-width">
+            <div className="dx-motion" aria-hidden="true">
+              <svg viewBox="0 0 660 150" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="after-wire">
+                    <stop stopColor="#ff833d" stopOpacity="0" />
+                    <stop offset=".48" stopColor="#ffbc78" />
+                    <stop offset=".55" stopColor="#ff7425" />
+                    <stop offset="1" stopColor="#ff6927" stopOpacity="0" />
+                  </linearGradient>
+                </defs>
+                {Array.from({ length: 19 }, (_, k) => (
+                  <g
+                    key={k}
+                    fill="none"
+                    style={{ animationDelay: k * -0.28 + 's' }}
+                  >
+                    <path
+                      stroke="url(#after-wire)"
+                      strokeWidth=".8"
+                      opacity=".46"
+                      pathLength="100"
+                      id={'after-' + k}
+                      d={
+                        'M0 ' +
+                        (10 + k * 7) +
+                        ' C190 ' +
+                        (168 - k * 10) +
+                        ' 218 75 330 75 S490 ' +
+                        (-15 + k * 9) +
+                        ' 660 ' +
+                        (140 - k * 7)
+                      }
+                    />
+                    {k % 4 === 0 && (
+                      <use
+                        href={'#after-' + k}
+                        stroke="#ffc493"
+                        strokeWidth="1.4"
+                        strokeDasharray="3 97"
+                        style={{ animationDelay: -k * 0.51 + 's' }}
+                      />
+                    )}
+                  </g>
+                ))}
+              </svg>
+              <div className="dx-orb">
+                <span>+</span>
+              </div>
+            </div>
+            <p className="dx-k">After the tab closes</p>
+            <h2>
+              She got interrupted.
+              <br />
+              <span>You still have a way back.</span>
+            </h2>
+            <p>
+              Sarah left before she could book. With her contact details and
+              permission to follow up, your team can pick up where she left off.
+            </p>
+            <div className="dx-reply">
+              <b>SW</b>
+              <div>
+                <small>Sample follow-up</small>Hi Sarah, want to finish booking
+                your consultation? <span>Here’s where you left off.</span>
+              </div>
             </div>
           </div>
         </section>
