@@ -528,6 +528,10 @@ export default function SignalStack() {
       lights = all('[data-light]'),
       gradients = all('[data-wall-light]')
     const fibers = all('[data-fiber]').map(g=>({id:Number(g.dataset.fiber), paths:Array.from(g.children)}))
+    // Desktop keeps the fine background strands still. Only update paths that paint.
+    const wide = matchMedia('(min-width: 901px)')
+    const desktopFibers = fibers.filter(f => f.id % 2 === 0)
+      .map(f => ({id: f.id, paths: f.paths.filter(path => !path.classList.contains('trail'))}))
     const edge = el.querySelector('[data-edge]')
     let id = 0,
       last = 0
@@ -538,7 +542,8 @@ export default function SignalStack() {
         const t = time.current,
           tilt = 0.413 + 0.009 * Math.sin(t * 0.62)
         const p = project(Math.PI / 4 + 0.102 * Math.sin(t * 0.47), tilt)
-        fibers.forEach(({id,paths})=>{
+        const moving = wide.matches ? desktopFibers : fibers
+        moving.forEach(({id,paths})=>{
           const d=fiberPath(id,t)
           paths.forEach(path=>path.setAttribute('d',d))
         })
@@ -617,6 +622,14 @@ export default function SignalStack() {
           ))}
         </g>
         <style>{`
+ @media(max-width:900px){
+   .signal-home .dir-hero .dir-hero-inner .dir-eyebrow{justify-content:flex-start;text-align:left;margin-inline:0;padding-inline:0;gap:0}
+   .signal-home .dir-hero .dir-hero-inner .dir-eyebrow::before{content:none;display:none}
+ }
+ @media(min-width:901px){
+   .prism [data-fiber]:nth-child(even) .rc-flow,.prism .rc-flow.trail{display:none;animation:none}
+   .prism [data-fiber]:nth-child(even){opacity:.64}
+ }
  .signal-home .prism::before,.signal-home .prism::after{content:none}
  .signal-home .prism .stack-art{mask-image:none;overflow:visible}
  @media(min-width:901px){.dir .signal-home .dir-hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#080809a6 0%,#080809ed 11%,#080809f2 38%,#080809bf 48%,transparent 59%);z-index:1}}
