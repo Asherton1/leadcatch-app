@@ -528,21 +528,35 @@ export default function ContactPage() {
 .r5-pair>*{min-width:0}
 @media(max-width:800px){.r5-pair{grid-template-columns:1fr;gap:30px}}
 
-.r5 .direct{display:grid;width:min(1180px,89%);margin:auto;grid-template-columns:40% 53%;column-gap:7%;grid-template-rows:auto 1fr;align-items:start;padding:clamp(125px,10vw,168px) 0 clamp(68px,7vw,105px)}
+.r5 .direct{display:grid;width:min(1180px,89%);margin:auto;grid-template-columns:40% 53%;column-gap:7%;align-items:start;border-top:1px solid #ffffff1a;padding:clamp(48px,6vw,90px) 0 clamp(68px,7vw,105px)}
 .direct header{position:static;padding:0;display:block;background:none;border:none}
-.direct h1{font-size:clamp(50px,5.9vw,82px);line-height:.99}
-.direct h1 span{background:linear-gradient(110deg,#ff6b30,#ffb476 56%,#ff6c30);color:transparent!important;background-clip:text}
+.dallasHero h1{font-size:clamp(50px,5.9vw,82px);line-height:.99}
+.dallasHero h1 span{background:linear-gradient(110deg,#ff6b30,#ffb476 56%,#ff6c30);color:transparent!important;background-clip:text}
 .direct header>p:not(.r5-k){margin:20px 0 25px;max-width:35ch;font-size:17px}
 .direct header a{display:flex;gap:13px;align-items:center;padding:9px 0;font-size:clamp(18px,1.64vw,23px);font-weight:535;letter-spacing:-.04em;transition:color .35s}
 .direct header a:hover{color:#ff965c}
 .direct header a svg{color:#ff894b;width:21px;flex:none}
 .direct small{display:block;color:#aaa9ae;font-size:13px;margin:1px 0 0 34px}
-.office{grid-column:1;min-width:0;margin:8px 0 0}
+.r5 .dallasHero{text-align:center;padding:clamp(120px,9vw,152px) 0 52px}
+.dallasHero h1{position:relative;z-index:1}
+.dallasHero .office{width:min(90%,840px);margin:-8px auto 0}
+.dallasHero .office .dfw{margin:0}
+.dallasHero .city-caption{margin:auto;width:89%;white-space:nowrap}
+@media(min-width:801px){.dallasHero br{display:none}}
+@media(max-width:800px){
+.r5 .dallasHero{padding:104px 0 32px}
+.dallasHero .office{width:100%;margin:4px auto 0}
+.dallasHero .office .city-caption{font-size:clamp(12px,3.45vw,15px)}
+.direct header{text-align:center}
+.r5 .direct header>p{margin-inline:auto}
+.direct header a{justify-content:center}
+.r5 .direct header small{margin-left:0}
+}
 .office .dfw{margin:0 -6% -2%;mask-image:linear-gradient(90deg,transparent,#000 17% 83%,transparent)}
 .office .dfw svg{mask-image:linear-gradient(transparent,#000 30% 76%,transparent)}
 .office .city-caption{display:flex;align-items:center;justify-content:space-between;font-size:14px;color:#d5d4d9;font-weight:520}
 .office .city-caption span{font-variant-numeric:tabular-nums;color:#ffac75}
-.letter{grid-column:2;grid-row:1/3;min-width:0;position:relative;padding:clamp(22px,3vw,43px);border-radius:24px;background:linear-gradient(140deg,#201f21,#111113 52%,#0f0f10) padding-box,linear-gradient(135deg,#666367,#28272b 55%,#424043) border-box;border:1px solid transparent;box-shadow:0 26px 60px #0008}
+.letter{grid-column:2;min-width:0;position:relative;padding:clamp(22px,3vw,43px);border-radius:24px;background:linear-gradient(140deg,#201f21,#111113 52%,#0f0f10) padding-box,linear-gradient(135deg,#666367,#28272b 55%,#424043) border-box;border:1px solid transparent;box-shadow:0 26px 60px #0008}
 .letter:before{content:'';position:absolute;top:-1px;left:8%;width:54%;height:1px;background:linear-gradient(90deg,transparent,#ffac68,transparent);box-shadow:0 0 17px #ff701588;animation:drift7 6s ease-in-out infinite alternate}
 @keyframes drift7{to{transform:translateX(52%)}}
 .letter h2{font-size:clamp(26px,2.1vw,34px);letter-spacing:-.046em}
@@ -564,13 +578,10 @@ export default function ContactPage() {
 .letter .audit-form-submit:hover:after{transform:translateX(4px)}
 
 @media(min-width:961px){
-.r5 .direct{width:min(90%,1410px);grid-template-columns:42% 49%;column-gap:9%;padding-block:clamp(143px,11vw,190px) clamp(94px,9vw,150px)}
-.direct header>p:not(.r5-k){margin:27px 0 30px;max-width:38ch;font-size:clamp(17px,1.24vw,19px)}
+.r5 .direct{width:min(90%,1410px);grid-template-columns:42% 49%;column-gap:9%;padding-bottom:clamp(94px,9vw,150px)}
+.direct header>p:not(.r5-k){margin:0 0 30px;max-width:38ch;font-size:clamp(17px,1.24vw,19px)}
 .direct header a{padding:11px 0}
 .direct header small{margin-top:4px}
-.direct .office{margin-top:clamp(25px,2.8vw,47px)}
-.direct .office .dfw{margin:0 -10% 0 -13%;mask-image:linear-gradient(90deg,transparent,#000 13% 87%,transparent)}
-.direct .office .city-caption{margin-top:10px}
 .direct .letter{padding:clamp(30px,3.5vw,56px);align-self:center}
 .r5 .direct .letter h2{font-size:clamp(33px,3.3vw,50px);line-height:1.08}
 .direct .route7{margin:28px 0 36px}
@@ -582,18 +593,26 @@ export default function ContactPage() {
 .direct .letter .audit-form-submit{padding:18px 22px}
 }
 @media(max-width:960px){.r5 .direct{width:92%;grid-template-columns:38% 58%;column-gap:4%}.letter{padding:22px}.route7 button{font-size:13px}}
-@media(max-width:800px){.r5 .direct{display:flex;flex-direction:column;align-items:stretch;gap:30px;width:min(89%,560px);padding:110px 0 50px}.direct h1{font-size:clamp(48px,12vw,66px)}.direct header>p:not(.r5-k){font-size:16px;margin:14px 0}.letter{margin:0 -3%;border-radius:18px;padding:25px 4.5%}.office{order:3}.letter .audit-form-inputs{gap:16px 12px}.route7{margin:12px 0 22px}.direct header a{padding:7px 0;font-size:20px}.route7 button{font-size:clamp(12px,3.3vw,15px)}.letter .audit-form-inputs>:nth-child(2){grid-column:1/-1}.letter .audit-form-inputs>:first-child{grid-column:1/-1}}
+@media(max-width:800px){.r5 .direct{display:flex;flex-direction:column;align-items:stretch;gap:30px;width:min(89%,560px);padding:22px 0 50px}.dallasHero h1{font-size:clamp(48px,12vw,66px)}.direct header>p:not(.r5-k){font-size:16px;margin:14px 0}.letter{margin:0 -3%;border-radius:18px;padding:25px 4.5%}.letter .audit-form-inputs{gap:16px 12px}.route7{margin:12px 0 22px}.direct header a{padding:7px 0;font-size:20px}.route7 button{font-size:clamp(12px,3.3vw,15px)}.letter .audit-form-inputs>:nth-child(2){grid-column:1/-1}.letter .audit-form-inputs>:first-child{grid-column:1/-1}}
 @media(max-width:350px){.route7 button{font-size:11px}.letter .audit-form-inputs{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.letter:before{animation:none}.route7 i{transition:none}}
 `}</style>
-        <div className="direct">
-          <header>
+        <div className="dallasHero">
             <p className="r5-k">Contact ReCapture</p>
             <h1>
-              Talk to
+              Talk to{" "}
               <br />
               <span>our team.</span>
             </h1>
+          <div className="office">
+            <Dallas />
+            <div className="city-caption">
+              Harwood District · Dallas, TX <LocalTime />
+            </div>
+          </div>
+        </div>
+        <div className="direct">
+          <header>
             <p>
               Tell us what you’re working on. A person on our Dallas team will
               reply, usually within 24 hours.
@@ -626,12 +645,6 @@ export default function ContactPage() {
             </a>
             <small>Marissa, our AI concierge, answers calls.</small>
           </header>
-          <div className="office">
-            <Dallas />
-            <div className="city-caption">
-              Harwood District · Dallas, TX <LocalTime />
-            </div>
-          </div>
           <section className="letter" id="write" aria-label="Message ReCapture">
             {!submitted && (
               <>

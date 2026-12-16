@@ -123,10 +123,11 @@ function Portrait() {
           </g>
         </svg>
         <Image
-          src="/founder.png"
+          src="/asherton-chraibi.webp"
           alt="Asherton Chraibi, founder of ReCapture"
-          width={640}
-          height={640}
+          width={1312}
+          height={1199}
+          sizes="(max-width: 480px) 51vw, (max-width: 900px) 245px, 350px"
           priority
           className="ash-image"
         />
