@@ -6,23 +6,44 @@ const chapters = [
   ['Capture', 'ReCapture', 'Lead saved'],
   ['Feedback', 'Meta + Google', 'Conversion signal sent'],
 ]
-const feeds = Array.from(
-  { length: 9 },
-  (_, i) =>
-    'M-70 ' +
-    (190 + i * 20) +
-    ' H' +
-    (48 + i * 8) +
-    ' Q' +
-    (78 + i * 8) +
-    ' ' +
-    (190 + i * 20) +
-    ' ' +
-    (96 + i * 8) +
-    ' ' +
-    (202 + i * 20) +
-    ' L350 390',
-)
+// Reproducible starting positions for server rendering. Each fiber has its own phase and speed.
+function seed(index:number) {
+  const v = Math.sin(index * 123.45 + 4.9) * 9831.38
+  return v - Math.floor(v)
+}
+function fiberPath(id:number, t:number) {
+  const level = Math.floor(id/12), lane=id%6-2.5
+  const phase = seed(id)*6.28, rate = .56 + seed(id+79)*.78
+  const drift = (x:number) => Math.sin(t*rate+x+phase)*23 + Math.sin(t*.69+phase*2+x)*13
+  const bias = [-65,-24,26,77][level]
+  const y = bias + lane*19 + drift(1.7)
+  const mid = bias*.63 + lane*12 + drift(0)
+  const near = 8 + lane*5 + drift(-1.4)*.15
+  const end = 10 + lane*4
+  return `M-2900 ${y} C-2250 ${mid} -2110 ${y+drift(3)} -1740 ${mid} S-1350 ${y+drift(2)} -1000 ${y} C-850 ${y} -755 ${mid} -635 ${mid} S-510 ${y} -443 ${y} C-365 ${y} -343 ${near} -255 ${near} L-190 ${end}`
+}
+function Wires({level, active}: {level:number; active:boolean}) {
+  return (
+    <g className={active ? 'rc-fibers energized' : 'rc-fibers'} fill="none" strokeLinecap="round">
+      {[-1,1].map((side,j) => (
+        <g key={side} transform={'scale('+side+' 1)'}>
+          {Array.from({length:6},(_,k)=>{
+            const id=level*12+j*6+k
+            const d=fiberPath(id,0)
+            return (
+              <g key={k} data-fiber={id} style={{animationDelay: (-6-seed(id+99)*9)+'s',animationDuration:(1.65+seed(id+31)*2.3)+'s'}}>
+                <path d={d} stroke={k%2 ? '#ff782c':'#ffb575'} strokeOpacity={.38+seed(id+6)*.39} strokeWidth={k%2 ? 1.55:1.15}/>
+                <path d={d} className="rc-flow trail" stroke="#ff601c" strokeWidth="9"/>
+                <path d={d} className="rc-flow beam" stroke="#ff8b31" strokeWidth="3"/>
+                <path d={d} className="rc-flow tip" stroke="#fff1c6" strokeWidth="2.7"/>
+              </g>
+            )
+          })}
+        </g>
+      ))}
+    </g>
+  )
+}
 const glass = [
   '#fff9ed',
   '#73645b',
@@ -95,7 +116,7 @@ function project(angle: number, tilt: number) {
     'Z'
   return { face, wall, edge, center: 121 * (a - b) }
 }
-const initial = project(Math.PI / 4, 0.45)
+const initial = project(Math.PI / 4, 0.413)
 function Optics() {
   return (
     <>
@@ -180,10 +201,11 @@ function Optics() {
   )
 }
 function Plate({ n, stage }: { n: number; stage: number }) {
-  const core = n === 1
+  const core = n === 2 && stage >= 2
   return (
-    <g transform={'translate(350 ' + [146, 296, 444][n] + ')'}>
+    <g transform={'translate(350 ' + [119, 276, 433, 561][n] + ') scale(.84)'}>
       <g className={'optic-plate optic-' + n}>
+        <Wires level={n} active={stage === n} />
         <ellipse
           cy={core ? 32 : 46}
           rx="259"
@@ -257,7 +279,7 @@ function Plate({ n, stage }: { n: number; stage: number }) {
             strokeWidth="2.7"
             strokeDasharray="78 1097"
           />
-          {n !== 0 && (
+          {n !== 0 && n !== 2 && (
             <>
               <use href="#sheet" transform="scale(.92)" fill="url(#sdots)" />
               <use
@@ -324,10 +346,14 @@ function Plate({ n, stage }: { n: number; stage: number }) {
                       fill="#fff"
                       fontSize="19"
                       fontWeight="560"
-                      className={'typed row' + i}
+                      className="field-text"
                     >
                       {name}
                     </text>
+                    {stage === 0 && <g className="entry-cover" style={{animationDelay: (.15+i*.82)+'s'}}>
+                      <rect x="6" y="4" width="221" height="31" fill="#070709"/>
+                      <path d="M9 9V30" stroke="#ff9853" strokeWidth="3"/>
+                    </g>}
                   </g>
                 ),
               )}
@@ -348,46 +374,57 @@ function Plate({ n, stage }: { n: number; stage: number }) {
                 strokeLinecap="round"
               />
             </g>
-          ) : core ? (
-            <g transform="translate(28 28)">
-              {[65, 83, 99].map((r, i) => (
-                <circle
-                  key={r}
-                  r={r}
-                  fill="none"
-                  stroke="#ffb862"
-                  strokeWidth={i === 1 ? 3 : 1.4}
-                  strokeDasharray={i === 1 ? '1 6' : '80 7'}
-                  opacity=".8"
-                />
-              ))}
-              <circle r="62" fill="#ff7523" stroke="#ffc079" strokeWidth="2" />
-              <circle
-                r="54"
-                fill="url(#engine)"
-                stroke="#ffdfa0"
-                strokeWidth="2"
-              />
-              <path
-                className="hero-check"
-                d="M-36 5L-12 24 18-29"
-                stroke="white"
-                strokeWidth="14"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                fill="none"
-              />
+           ) : n === 1 ? (
+            <g className="exit-window" transform="scale(.84)" strokeLinejoin="round" strokeLinecap="round">
+              <rect x="-85" y="-67" width="170" height="134" rx="18" fill="#131317" stroke="#ffac73" strokeWidth="4"/>
+              <path d="M-83 -12H83" stroke="#885032" strokeWidth="3"/>
+              {[-65,-50,-35].map(x=><circle key={x} cx={x} cy="-39" r="4.5" fill="#ff9958"/>)}
+              <path d="M-61 13H52M-61 38H10" stroke="#e3d6cc" strokeWidth="8"/>
+              <g transform="translate(56 -39)">
+                <g className="exit-close">
+                  <circle r="21" fill="#ff6924" stroke="#ffd6b1" strokeWidth="2"/>
+                  <path transform="rotate(-45)" d="M-9 -9L9 9M9 -9L-9 9" stroke="white" strokeWidth="5"/>
+                </g>
+              </g>
             </g>
+          ) : n === 2 ? (
+            core ? (
+              <g>
+                <circle className="save-wave" r="72" fill="none" stroke="#fff3d2" strokeWidth="4" opacity="0" />
+                <g className="saved-light">
+                  <defs>
+                    <linearGradient id="rc-panel" x1="0" y1="0" x2=".2" y2="1">
+                      <stop stopColor="#7e340e"/><stop offset=".38" stopColor="#281009"/>
+                      <stop offset=".73" stopColor="#120b0c"/><stop offset="1" stopColor="#54200c"/>
+                    </linearGradient>
+                    <linearGradient id="rc-read">
+                      <stop stopColor="#ff8932" stopOpacity="0"/><stop offset=".87" stopColor="#ff9a3a" stopOpacity=".32"/>
+                      <stop offset=".96" stopColor="#fff7bd" stopOpacity=".85"/><stop offset="1" stopColor="#fff" stopOpacity="0"/>
+                    </linearGradient>
+                    <path id="rc-display" d="M-124 -45H105L124 -26V45H-105L-124 26Z"/>
+                    <clipPath id="rc-screen"><use href="#rc-display"/></clipPath>
+                  </defs>
+                  <use href="#rc-display" fill="url(#rc-panel)" stroke="#ffac62" strokeWidth="3"/>
+                  <path d="M-124 -20V-45H-86M85 -45H105L124 -26V-17M124 19V45H88M-86 45H-105L-124 26V17" stroke="#fff3c1" strokeWidth="4" fill="none"/>
+                  <g stroke="#ff8c39" strokeWidth="5" strokeLinecap="round">
+                    {[6,15,10].map((h,k)=><path className="rc-sig" key={k} style={{animationDelay:(.43+k*.12)+'s'}} d={`M${-108+k*9} ${-h}v${2*h}`}/>)}
+                  </g>
+                  <text x="18" y="11" textAnchor="middle" fill="#fff9e6" fontFamily="var(--font-geist-sans, Geist), sans-serif" fontSize="34" fontWeight="720" letterSpacing="-.75">CAPTURED</text>
+                  <g fill="#ff9847">{Array.from({length:21},(_,k)=><rect className="rc-data" key={k} x={-82+k*8} y="30" height="4" width="6" style={{animationDelay:(.32+k*.033)+'s'}}/>)}</g>
+                  <g clipPath="url(#rc-screen)"><rect className="rc-scan" x="-200" y="-48" width="72" height="96" fill="url(#rc-read)"/></g>
+                </g>
+              </g>
+            ) : null
           ) : (
-            <g>
+            <g className="feedback-chart">
               {[18, 47, 76, 105].map((v) => (
                 <path key={v} d={'M-115 ' + v + 'h230'} stroke="#ffffff38" />
               ))}
               {Array.from({ length: 18 }, (_, j) => (
                 <g key={j} transform={'translate(' + (j * 13 - 110) + ' 98)'}>
                   <rect
-                    className="optic-bar"
-                    style={{ animationDelay: j * 0.04 + 's' }}
+                    className="feedback-column"
+                    style={{ animationDelay: .13 + j * 0.064 + 's' }}
                     width="8"
                     x="-4"
                     y={-(18 + j * 5 + ((j * 19) % 37))}
@@ -399,7 +436,7 @@ function Plate({ n, stage }: { n: number; stage: number }) {
               ))}
             </g>
           )}
-          <g clipPath="url(#face)">
+          {(n !== 2 || core) && <g clipPath="url(#face)">
             <rect
               width="590"
               height="580"
@@ -409,19 +446,20 @@ function Plate({ n, stage }: { n: number; stage: number }) {
               className="optic-flash"
               style={{ animationDelay: -n * 1.4 + 's' }}
             />
-          </g>
+          </g>}
         </g>
-        <g data-light="" transform="translate(0 136)">
+        <g data-light="" transform="translate(0 126)">
           <ellipse rx="30" ry="12" fill="url(#glint)" opacity=".9" />
           <ellipse rx="51" ry="1.3" fill="url(#glint)" />
         </g>
-        {n !== 0 &&
+        {n !== 0 && n !== 2 &&
           Array.from({ length: 15 }, (_, j) => (
             <g
               key={j}
+              opacity={(n === 1 || core) && Math.abs(j - 7) < 5 ? 0 : 1}
               transform={
                 'translate(' +
-                (j - 7) * 28 +
+                ((j - 7) * 28) +
                 ' ' +
                 (99 - Math.abs(j - 7) * 8) +
                 ')'
@@ -489,6 +527,7 @@ export default function SignalStack() {
       walls = all('[data-wall]'),
       lights = all('[data-light]'),
       gradients = all('[data-wall-light]')
+    const fibers = all('[data-fiber]').map(g=>({id:Number(g.dataset.fiber), paths:Array.from(g.children)}))
     const edge = el.querySelector('[data-edge]')
     let id = 0,
       last = 0
@@ -497,8 +536,12 @@ export default function SignalStack() {
         if (last) time.current += Math.min(80, now - last) / 1000
         last = now
         const t = time.current,
-          tilt = 0.45 + 0.017 * Math.sin(t * 0.62)
+          tilt = 0.413 + 0.009 * Math.sin(t * 0.62)
         const p = project(Math.PI / 4 + 0.102 * Math.sin(t * 0.47), tilt)
+        fibers.forEach(({id,paths})=>{
+          const d=fiberPath(id,t)
+          paths.forEach(path=>path.setAttribute('d',d))
+        })
         faces.forEach((f) => f.setAttribute('transform', p.face))
         walls.forEach((w) => w.setAttribute('d', p.wall))
         edge?.setAttribute('d', p.edge)
@@ -524,7 +567,7 @@ export default function SignalStack() {
         'signal-art prism p' + stage + (paused || !visible ? ' still' : '')
       }
     >
-      <svg viewBox="0 0 700 600" aria-hidden="true" className="stack-art">
+      <svg viewBox="0 0 700 690" aria-hidden="true" className="stack-art">
         <defs>
           <Optics />
           <path id="lip" data-edge="" d={initial.edge} />
@@ -553,25 +596,6 @@ export default function SignalStack() {
             <circle cx="2" cy="2" r="1" fill="#ffad74" opacity=".45" />
           </pattern>
           <rect id="sheet" x="-155" y="-155" width="310" height="310" rx="34" />
-          <g id="wires">
-            {feeds.map((d, i) => (
-              <g key={i}>
-                <path d={d} fill="none" stroke="#ff813b" strokeOpacity=".28" />
-                <path
-                  d={d}
-                  className="spark"
-                  fill="none"
-                  pathLength="100"
-                  stroke="url(#rim)"
-                  strokeWidth={i % 3 === 0 ? 2 : 1}
-                  style={{
-                    animationDelay: -i * 0.67 + 's',
-                    animationDuration: 2 + (i % 4) * 0.55 + 's',
-                  }}
-                />
-              </g>
-            ))}
-          </g>
         </defs>
         <ellipse
           cx="350"
@@ -592,26 +616,60 @@ export default function SignalStack() {
             />
           ))}
         </g>
-        <g className="outflow">
-          <use href="#wires" transform="translate(700 76) scale(-1 1)" />
-          <use href="#wires" transform="translate(0 76)" />
-        </g>
         <style>{`
- .optic-plate{transition:transform 1s cubic-bezier(.24,.8,.22,1),opacity .9s}
- .p0 .optic-0{transform:translateY(-9px)}
- .p1 .optic-0{transform:translate(16px,-23px);opacity:.57}
- .p2 .optic-0,.p3 .optic-0{transform:translateY(-27px);opacity:.5}
- .p2 .optic-1{transform:translateY(-5px)}
- .p3 .optic-1{transform:translateY(-28px);opacity:.77}
- .p3 .optic-bar{animation:rise-bars .8s both}
+ .signal-home .prism::before,.signal-home .prism::after{content:none}
+ .signal-home .prism .stack-art{mask-image:none;overflow:visible}
+ @media(min-width:901px){.dir .signal-home .dir-hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#080809a6 0%,#080809ed 11%,#080809f2 38%,#080809bf 48%,transparent 59%);z-index:1}}
+ .rc-fibers{opacity:.72;transition:opacity .65s ease}
+ .rc-fibers.energized{opacity:1}
+ .rc-flow{animation:rc-current linear infinite;animation-delay:inherit;animation-duration:inherit}
+ .rc-flow.trail{stroke-dasharray:86 374;opacity:.21;--run:86px}
+ .rc-flow.beam{stroke-dasharray:49 411;opacity:.94;--run:49px}
+ .rc-flow.tip{stroke-dasharray:14 446;--run:14px}
+ @keyframes rc-current{from{stroke-dashoffset:var(--run)}to{stroke-dashoffset:calc(var(--run) - 460px)}}
+ @media(prefers-reduced-motion:reduce){.rc-fibers{transition:none}.rc-flow{display:none}}
+ .signal-home .prism .sv-track{grid-column:1 / -1} .optic-plate{transition:transform 1s cubic-bezier(.24,.8,.22,1),opacity .9s}
+ .prism .optic-plate{opacity:1}
+ .prism.p0 .optic-0{transform:translateY(-9px)}
+ .prism.p0 :is(.optic-1,.optic-2,.optic-3){transform:translateY(9px)}
+ .prism.p1 .optic-0,.prism.p2 .optic-0,.prism.p3 .optic-0{transform:translateY(-14px)}
+ .prism.p1 :is(.optic-2,.optic-3),.prism.p2 .optic-3{transform:translateY(12px)}
+ .prism.p2 .optic-1,.prism.p3 .optic-1{transform:translateY(-16px)}
+ .prism.p3 .optic-2{transform:translateY(-17px)}
+ .prism .feedback-column{transform:scaleY(.14);opacity:.5}
+ .prism.p3 .feedback-column{transform:scaleY(1);opacity:1}
+ .prism .exit-window{opacity:1}
+ .prism.p1 .exit-window{opacity:1}
+
+ .entry-cover{opacity:0}
+ .prism.p0 .optic-0 .rim-run,.prism.p1 .optic-1 .rim-run,.prism.p2 .optic-2 .rim-run,.prism.p3 .optic-3 .rim-run{stroke:#ff9953;stroke-width:4;stroke-dasharray:none}
+ @media(prefers-reduced-motion:no-preference){
+ .p0 .entry-cover{transform-origin:227px 0;animation:fill-field .66s steps(15,end) both}
+ @keyframes fill-field{0%{transform:scaleX(1);opacity:1}99%{opacity:1}100%{transform:scaleX(0);opacity:0}}
+ .prism.p1 .exit-window{animation:close-window 2.25s both;transform-origin:0 0}
+ @keyframes close-window{0%,100%{transform:scale(.84)}40%,66%{transform:scale(.93)}78%{transform:scale(.8)}}
+ .prism.p1 .exit-close{transform-origin:0 0;animation:close-press 1.6s both}
+ @keyframes close-press{0%,40%{transform:scale(1)}70%{transform:scale(1.55)}85%{transform:scale(.8)}100%{transform:scale(1)}}
+ .rc-scan{animation:rc-sweep .91s .27s ease-in-out both}
+ @keyframes rc-sweep{from{transform:translateX(0)}to{transform:translateX(330px)}}
+ .rc-data{animation:rc-load .34s both}
+ @keyframes rc-load{from{opacity:.08}55%{fill:#fffbd7}to{opacity:1}}
+ .rc-sig{animation:rc-level 1.34s ease-in-out infinite}
+ @keyframes rc-level{0%,100%{transform:scaleY(.62)}50%{transform:scaleY(1.15);stroke:#ffdb91}}
+ .saved-light{animation:saved-in .56s cubic-bezier(.2,.8,.24,1) both}
+ @keyframes saved-in{0%{opacity:0;transform:scale(.65)}70%{opacity:1;transform:scale(1.04)}100%{opacity:1;transform:scale(1)}}
+ .save-wave{animation:confirm-wave 1.2s .64s ease-out both}
+ @keyframes confirm-wave{from{opacity:.85;transform:scale(1)}to{opacity:0;transform:scale(2)}}
+ .prism.p3 .feedback-column{animation:report-wave 1.1s cubic-bezier(.24,.8,.25,1) both}
+ @keyframes report-wave{0%{transform:scaleY(.14);opacity:.5}62%{transform:scaleY(1.12);opacity:1}100%{transform:scaleY(1);opacity:1}}
+ }
  .optic-flash{animation:hero-gleam 8s ease-in-out infinite}
  .slab-shadow{transition:opacity .8s}
- .prism.still .optic-bar{animation:none}
- @keyframes rise-bars{from{transform:scaleY(.05)}}
- @media(prefers-reduced-motion:reduce){.optic-plate,.slab-shadow{transition:none}.optic-flash,.optic-bar{animation:none!important}}
+
+ @media(prefers-reduced-motion:reduce){.optic-plate,.slab-shadow{transition:none}.optic-flash{animation:none!important}}
         `}</style>
         <g className="levitate">
-          {[2, 1, 0].map((n) => (
+          {[3, 2, 1, 0].map((n) => (
             <Plate key={n} n={n} stage={stage} />
           ))}
         </g>
