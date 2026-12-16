@@ -33,8 +33,8 @@
     {
       "path": "/api/cron/send-emails",
       "runner": "inline",
-      "calledBy": "lib/email.ts",
-      "why": "Fires per lead when a recovery email is due, not on a clock"
+      "calledBy": "app/api/cron/response-guard/route.ts",
+      "why": "Response Guard runs the shared queue every 15 minutes. Items over two hours late are excluded to prevent stale outreach."
     },
     {
       "path": "/api/cron/response-guard",
