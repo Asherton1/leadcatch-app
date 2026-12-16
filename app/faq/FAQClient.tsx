@@ -49,6 +49,57 @@ function Highlight({ text, term }: { text: string; term: string }) {
 
 const TOTAL = faqCategories.reduce((n, c) => n + c.faqs.length, 0)
 
+function Conversation() {
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!ref.current || !('IntersectionObserver' in window)) return
+    const observer = new IntersectionObserver(([entry]) => {
+      ref.current?.classList.toggle('playing', entry.isIntersecting)
+    })
+    observer.observe(ref.current)
+    return () => observer.disconnect()
+  }, [])
+
+  return (
+    <div className="fq-signal" aria-hidden="true" ref={ref}>
+      {['left','right'].map(side => (
+        <svg key={side} className={'fq-wire '+side} viewBox="0 0 600 140" preserveAspectRatio="none" fill="none">
+          {[-2,-1,0,1,2].map(i => {
+            const path = 'M0 '+(70+i*13)+' C170 '+(70+i*50)+' 195 '+(70-i*34)+' 345 '+(70-i*9)+' S497 '+(70+i*19)+' 600 '+(70+i*4)
+            return <g key={i} strokeLinecap="round">
+              <path d={path} stroke="#ff874c" strokeOpacity={0.5-Math.abs(i)*.13} />
+              <path className="fq-pulse" d={path} pathLength="100" stroke="#ffb378" strokeWidth="2"
+                strokeDasharray="4 108" style={{animationDelay:(i*.93-(side==='left'?3:4.4))+'s'}}/>
+            </g>
+          })}
+        </svg>
+      ))}
+      <svg className="fq-core" viewBox="0 0 140 140">
+        <defs>
+          <linearGradient id="fq-rim" x2=".4" y2="1">
+            <stop stopColor="#fff3da"/><stop offset=".32" stopColor="#ffac67"/>
+            <stop offset=".7" stopColor="#e75c1e"/><stop offset="1" stopColor="#ffba79"/>
+          </linearGradient>
+          <linearGradient id="fq-glass" x2=".28" y2="1">
+            <stop stopColor="#a14b22"/><stop offset=".42" stopColor="#401c11"/><stop offset="1" stopColor="#1d100c"/>
+          </linearGradient>
+        </defs>
+        <circle cx="70" cy="70" r="63" fill="none" stroke="#ff9858" strokeOpacity=".42" strokeDasharray="1 5.6" strokeWidth="4"/>
+        <circle cx="70" cy="70" r="54" fill="none" stroke="#ff985843"/>
+        <path className="fq-shell" fill="url(#fq-glass)" stroke="url(#fq-rim)" strokeWidth="2.4" strokeLinejoin="round"
+          d="M70 28 C94 28 112 46 112 70 C112 93 94 112 70 112 L60 111 L51 108 L44 103 C34 95 28 84 28 70 C28 46 46 28 70 28 Z"/>
+        <g className="fq-query" fill="#ffddae">
+          <path d="M56 59 C57 41 86 42 84 60 C83 70 70 69 70 80" stroke="url(#fq-rim)" strokeWidth="8" strokeLinecap="round" fill="none"/>
+          <circle cx="70" cy="94" r="4.5"/>
+        </g>
+        <g className="fq-reply" fill="#ffe2be">
+          {[54,70,86].map((x,i)=><circle key={x} cx={x} cy="67" r="4.6" style={{animationDelay:i*.15+'s'}}/>)}
+        </g>
+      </svg>
+    </div>
+  )
+}
+
 export default function FAQClient() {
   const [cat, setCat] = useState(0)
   const [openKey, setOpenKey] = useState<string | null>(null)
@@ -277,6 +328,28 @@ export default function FAQClient() {
 .fq-mark{background:#f76f1b39;color:#ffb47c}
 .fq-cta-link{display:inline-block;margin:20px}
 @media(max-width:860px){.fq-layout{grid-template-columns:minmax(0,1fr);gap:30px}.fq-cats{position:relative;top:0;display:flex;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#693d27 transparent}.fq-cat-btn{white-space:nowrap;font-size:14px!important}.fq-row-cat{display:none}.fq-search input{height:53px}.fq-panel-count{font-size:12px}.fq-q{padding:18px 0}}
+
+.r5 #answers{padding-bottom:0}
+.r5 .r5-final{padding-top:0}
+.fq-signal{pointer-events:none;display:flex;align-items:center;justify-content:center;height:clamp(142px,17vw,269px);background:radial-gradient(ellipse closest-side,#ff631518,transparent 85%)}
+.fq-core{width:clamp(92px,10vw,140px);flex:none;filter:drop-shadow(0 0 12px #ff651452)}
+.fq-wire{flex:1;min-width:0;height:66%;mask-image:linear-gradient(90deg,transparent,#000 73%)}
+.fq-wire.right{transform:scaleX(-1)}
+.fq-pulse,.fq-reply{opacity:0}
+.fq-query,.fq-reply,.fq-reply circle{transform-box:fill-box;transform-origin:center}
+@media(prefers-reduced-motion:no-preference){
+  .fq-pulse{animation:fq-send 4.6s linear infinite}
+  .fq-query{animation:fq-ask 7s ease-in-out infinite}
+  .fq-reply{animation:fq-answer 7s ease-in-out infinite}
+  .fq-reply circle{animation:fq-type 1.15s ease-in-out infinite}
+  .fq-shell{animation:fq-chat 7s ease-in-out infinite}
+  .fq-signal:not(.playing) *{animation-play-state:paused}
+}
+@keyframes fq-send{0%{stroke-dashoffset:5;opacity:0}20%,92%{opacity:1}100%{stroke-dashoffset:-102;opacity:0}}
+@keyframes fq-ask{0%,34%,96%,100%{opacity:1;transform:scale(1)}43%,88%{opacity:0;transform:scale(.45)}}
+@keyframes fq-answer{0%,40%,93%,100%{opacity:0;transform:scale(.4)}49%,84%{opacity:1;transform:scale(1)}}
+@keyframes fq-type{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+@keyframes fq-chat{0%,34%,96%,100%{d:path("M70 28 C94 28 112 46 112 70 C112 93 94 112 70 112 L60 111 L51 108 L44 103 C34 95 28 84 28 70 C28 46 46 28 70 28 Z")}49%,84%{d:path("M70 33 C101 33 114 40 114 66 C114 90 103 99 73 99 L64 99 L43 112 L46 96 C32 93 26 83 26 66 C26 40 39 33 70 33 Z")}}
 `}</style>
         <section className="r5-wrap r5-hero">
           <div>
@@ -506,7 +579,8 @@ export default function FAQClient() {
           </div>
         </section>
 
-        <section className="r5-final">
+        <Conversation />
+        <section className="r5-final" id="conversation">
           <div className="fq-wrap">
             <h2 className="fq-cta-h">Still have questions?</h2>
             <p className="fq-cta-sub">
