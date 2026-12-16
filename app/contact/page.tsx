@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import BlogNav from '../components/BlogNav'
 import '../blog/blog.css'
 import '../landing.css'
@@ -9,44 +9,374 @@ import Footer from '../components/Footer'
 const INQUIRY_TYPES = [
   {
     value: 'sales',
-    label: 'Sales inquiry',
-    desc: 'Pricing, fit, and your lead flow',
-    icon: 'M3 17l6-6 4 4 7-7M14 8h7v7',
-    placeholder:
-      'Tell us about your business and what you are hoping ReCapture can help with. Industry, locations, current lead flow: whatever is useful.',
+    placeholder: 'Which forms do you use and what would you like to recover?',
   },
   {
     value: 'demo',
-    label: 'Demo request',
-    desc: 'See it running on a real form',
-    icon: 'M8 5v14l11-7z',
-    placeholder:
-      'What does your current form flow look like? Any specific scenarios you want to see ReCapture handle?',
+    placeholder: 'Tell us which form or workflow to walk through.',
   },
   {
     value: 'partnership',
-    label: 'Partnership',
-    desc: 'Agencies, integrations, co-marketing',
-    icon: 'M9 12a3 3 0 100-6 3 3 0 000 6zM15 18a3 3 0 100-6 3 3 0 000 6zM11 10l2 4',
-    placeholder:
-      'What kind of partnership are you imagining? Agency, integration, co-marketing: give us the picture.',
+    placeholder: 'Describe your agency or integration idea.',
   },
   {
     value: 'support',
-    label: 'Support',
-    desc: 'Something broken or behaving oddly',
-    icon: 'M12 22a10 10 0 100-20 10 10 0 000 20zM12 17v.01M12 14a2 2 0 011-1.7 2.5 2.5 0 10-3-3.9',
-    placeholder:
-      'What is the issue? Include error messages, screenshots, or anything else that helps us dig in fast.',
+    placeholder: 'Include the page URL and what you expected to happen.',
   },
   {
     value: 'other',
-    label: 'Other',
-    desc: 'Anything that does not fit above',
-    icon: 'M5 12h.01M12 12h.01M19 12h.01',
-    placeholder: 'What is on your mind?',
+    placeholder: 'How can we help?',
   },
 ]
+
+function LocalTime() {
+  const [time, setTime] = useState('')
+  useEffect(() => {
+    const clock = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'America/Chicago',
+      hour: 'numeric',
+      minute: '2-digit',
+    })
+    function update() {
+      setTime(clock.format(new Date()))
+    }
+    update()
+    const timer = setInterval(update, 10000)
+    return () => clearInterval(timer)
+  }, [])
+  return <span>{time} CT</span>
+}
+function Dallas() {
+  const times = (n: number) => Array.from({ length: n }, (_, i) => i)
+  const buildings = [
+    [28, 237, 46, 22],
+    [83, 210, 41, 21],
+    [136, 268, 32, 20],
+    [195, 206, 48, 18],
+    [243, 152, 46, 23],
+    [288, 112, 48, 24],
+    [363, 55, 56, 28],
+    [420, 182, 51, 19],
+    [475, 128, 48, 23],
+    [534, 175, 39, 15],
+    [610, 205, 51, 23],
+    [682, 230, 62, 26],
+  ]
+  function tower(x: number, y: number, w: number, d: number, i: number) {
+    const h = 342 - y,
+      crown = i === 6
+    return (
+      <g key={x} transform={'translate(' + x + ' ' + y + ')'}>
+        <path
+          d={`M${-w} 8L0 0L${d} 6L${d - w} 14Z`}
+          transform={`translate(0 8) scale(1 -1)`}
+          fill="url(#df-roof)"
+          stroke="#ffaf7877"
+          strokeWidth=".8"
+        />
+        <g transform={'matrix(1 ' + -8 / w + ' 0 1 0 8)'}>
+          <rect x={-w} y="-8" width={w} height={h} fill="url(#df-face)" />
+          <rect
+            x={-w}
+            y="-8"
+            width={w}
+            height={h}
+            fill={i % 2 ? 'url(#df-glass)' : 'url(#df-grid)'}
+          />
+          <path
+            d={`M${-w} ${h - 12}V-8H0V${h - 12}`}
+            fill="none"
+            stroke={crown ? '#ffb475' : '#ffd6a555'}
+            strokeWidth={crown ? 2 : 0.8}
+          />
+          {crown && (
+            <path
+              d={'M-51 249V-3H-5V249'}
+              fill="none"
+              stroke="#ff6c2c"
+              strokeWidth="1.5"
+            />
+          )}
+        </g>
+        <g transform={'skewY(' + (Math.atan(6 / d) * 180) / Math.PI + ')'}>
+          <rect width={d} height={h} fill="#100f18" />
+          <rect width={d} height={h} fill="url(#df-grid)" opacity=".42" />
+          <path
+            d={`M0 0H${d}V${h}`}
+            fill="none"
+            stroke={crown ? '#ff8d48' : '#b4907777'}
+            strokeWidth={crown ? 2 : 0.8}
+          />
+        </g>
+        {crown && (
+          <g>
+            <path
+              d="M-47 6V-10L-6 -16L18 -12V4L-6 -1Z"
+              fill="#2b2021"
+              stroke="#ff9354"
+              strokeWidth="2"
+            />
+            <path d="M-6 -16V0M7 -14V2M-37 -11V4" stroke="#ffa463" />
+            <circle
+              className="df-spark"
+              cx="-6"
+              cy="-17"
+              r="2.6"
+              fill="#fff3cd"
+            />
+          </g>
+        )}
+      </g>
+    )
+  }
+  return (
+    <figure className="dfw">
+      <style>{`
+.dfw{position:relative;margin:20px -4% 0;isolation:isolate;mask-image:linear-gradient(90deg,transparent,#000 8% 92%,transparent);perspective:950px}
+.dfw svg{display:block;width:100%;mask-image:linear-gradient(transparent,#000 12% 87%,transparent);transition:transform 1.2s cubic-bezier(.2,.8,.25,1)}
+.dfw:hover svg{transform:rotateY(-5deg) rotateX(3deg) scale(1.045)}
+.dfw .df-far{animation:df-pan 19s ease-in-out infinite alternate}
+.dfw .df-near{animation:df-pan 14s ease-in-out infinite alternate-reverse}
+.df-spark{animation:df-pulse 2.8s ease-in-out infinite alternate;filter:drop-shadow(0 0 4px #ff6622)}
+.df-drive{stroke-dasharray:5 95;animation:df-run 4.5s linear infinite;filter:drop-shadow(0 0 3px #ff8233)}
+.df-flight{animation:df-flight 24s linear infinite}
+@keyframes df-run{to{stroke-dashoffset:-100}}
+@keyframes df-pulse{to{opacity:.22}}
+@keyframes df-pan{from{transform:translateX(-7px)}to{transform:translateX(7px)}}
+@keyframes df-flight{from{transform:translate(-70px,155px)}to{transform:translate(810px,12px)}}
+@media(prefers-reduced-motion:reduce){.dfw *{animation:none!important;transition:none!important;transform:none!important}}
+`}</style>
+      <svg
+        viewBox="0 0 740 430"
+        role="img"
+        aria-label="Dallas at dusk with Reunion Tower, downtown glass towers and the Margaret Hunt Hill Bridge"
+      >
+        <defs>
+          <radialGradient id="df-sky" cx=".41" cy=".72" r=".69">
+            <stop stopColor="#ff984a" />
+            <stop offset=".38" stopColor="#a23e1a" />
+            <stop offset=".74" stopColor="#31202a" />
+            <stop offset="1" stopColor="#101014" />
+          </radialGradient>
+          <linearGradient id="df-roof">
+            <stop stopColor="#ffc48a" />
+            <stop offset="1" stopColor="#513734" />
+          </linearGradient>
+          <linearGradient id="df-face" x2="1" y2=".25">
+            <stop stopColor="#a95733" />
+            <stop offset=".11" stopColor="#4e3230" />
+            <stop offset=".7" stopColor="#241e27" />
+            <stop offset="1" stopColor="#443035" />
+          </linearGradient>
+          <linearGradient id="df-rail" x2=".9" y2=".1">
+            <stop stopColor="#fc8850" />
+            <stop offset=".28" stopColor="#fff3cc" />
+            <stop offset=".63" stopColor="#b25d37" />
+            <stop offset="1" stopColor="#44251e" />
+          </linearGradient>
+          <linearGradient id="df-haze" x2="0" y2="1">
+            <stop stopColor="#120f15" stopOpacity="0" />
+            <stop offset=".66" stopColor="#110f14" />
+            <stop offset="1" stopColor="#0b0a0d" />
+          </linearGradient>
+          <radialGradient id="df-ball" cx=".28" cy=".24" r=".74">
+            <stop stopColor="#ffcc88" />
+            <stop offset=".26" stopColor="#a7461f" />
+            <stop offset=".63" stopColor="#412127" />
+            <stop offset="1" stopColor="#171320" />
+          </radialGradient>
+          <pattern
+            id="df-grid"
+            width="24"
+            height="42"
+            patternUnits="userSpaceOnUse"
+          >
+            {times(28).map((n) => (
+              <rect
+                key={n}
+                x={(n % 4) * 6}
+                y={Math.floor(n / 4) * 6}
+                width="3.6"
+                height="3"
+                fill={
+                  n % 7 === 1 ? '#ffbc72' : n % 5 === 4 ? '#ffe5c2' : '#0c0c15'
+                }
+                opacity={n % 5 === 4 ? 0.85 : 0.62}
+              />
+            ))}
+          </pattern>
+          <pattern
+            id="df-glass"
+            width="35"
+            height="32"
+            patternUnits="userSpaceOnUse"
+          >
+            <path
+              d="M0 0H35M0 8H35M0 16H35M0 24H35"
+              stroke="#100e17"
+              strokeWidth="3"
+            />
+            <path
+              d="M0 8H12M20 24H32M12 16H18"
+              stroke="#ffa35d"
+              strokeWidth="1.6"
+            />
+          </pattern>
+          <path
+            id="df-road"
+            d="M-40 361C186 320 424 339 775 363"
+            pathLength="100"
+          />
+        </defs>
+        <rect width="740" height="430" fill="url(#df-sky)" />
+        {times(55).map((i) => (
+          <circle
+            key={i}
+            cx={(i * 131) % 740}
+            cy={(i * i * 17) % 182}
+            r={i % 4 === 1 ? 1 : 0.6}
+            opacity=".55"
+            fill="#ffdebc"
+          />
+        ))}
+        <g className="df-flight">
+          <path d="M-56 9L0 0" stroke="#ffb889" strokeOpacity=".35" />
+          <circle className="df-spark" r="2" fill="white" />
+        </g>
+        <g className="df-far">
+          {times(35).map((n) => (
+            <rect
+              key={n}
+              x={24 * n - 20}
+              y={194 + ((n * n * 27) % 86)}
+              width="32"
+              height="140"
+              fill="#391e24"
+              opacity=".65"
+            />
+          ))}
+        </g>
+        {buildings.map(([x, y, w, d], i) => tower(x, y, w, d, i))}
+        <path
+          d="M530 304V152L563 80L592 154V303Z"
+          fill="url(#df-face)"
+          stroke="#f29b68"
+        />
+        <path d="M530 152L563 80L549 206Z" fill="#ffa964" />
+        <path d="M563 80L592 154V305L549 206Z" fill="#191824" />
+        <path
+          d="M530 152L563 80L592 154V305H530Z"
+          fill="url(#df-glass)"
+          opacity=".48"
+        />
+        <g transform="translate(133 139)">
+          <path d="M-14 198L-8 17H8L13 198Z" fill="url(#df-rail)" />
+          <path d="M-3 23V198M6 23V198" stroke="#432124" strokeWidth="4" />
+          <ellipse
+            cy="23"
+            rx="26"
+            ry="8"
+            fill="#2a1718"
+            stroke="#ffac68"
+            strokeWidth="3"
+          />
+          <circle
+            r="38"
+            fill="url(#df-ball)"
+            stroke="#ffb873"
+            strokeWidth="1.8"
+          />
+          {times(6).map((i) => (
+            <ellipse
+              key={i}
+              rx="38"
+              ry="15"
+              transform={'rotate(' + i * 30 + ')'}
+              fill="none"
+              stroke="#ffb878"
+              strokeWidth=".85"
+            />
+          ))}
+          {times(7).map((j) => (
+            <g
+              key={j}
+              className="df-spark"
+              style={{ animationDelay: -j * 0.42 + 's' }}
+            >
+              {times(9).map((i) => (
+                <circle
+                  key={i}
+                  cy={j * 10 - 30}
+                  cx={((i - 4) * Math.sqrt(38 ** 2 - (j * 10 - 30) ** 2)) / 4}
+                  r="1.8"
+                  fill="#fff0be"
+                />
+              ))}
+            </g>
+          ))}
+        </g>
+        <rect y="258" width="740" height="172" fill="url(#df-haze)" />
+        <g className="df-near">
+          <path
+            d="M-10 371Q400 327 790 375"
+            stroke="#050507"
+            fill="none"
+            strokeWidth="29"
+          />
+          {times(24).map((i) => (
+            <path
+              key={i}
+              d={`M${198 + i * 3.4} ${307 - 116 * Math.sin((Math.PI * i) / 23)}L${-80 + i * 29} ${352 - 14 * Math.sin((Math.PI * i) / 23)}`}
+              stroke="#ffbe85"
+              strokeWidth="1.1"
+              opacity=".7"
+            />
+          ))}
+          <path
+            d="M192 349C192 146 286 122 286 340"
+            fill="none"
+            stroke="#341f20"
+            strokeWidth="13"
+          />
+          <path
+            d="M189 349C189 146 283 122 283 340"
+            fill="none"
+            stroke="url(#df-rail)"
+            strokeWidth="8"
+          />
+          <use href="#df-road" fill="none" stroke="#392126" strokeWidth="13" />
+          <use href="#df-road" fill="none" stroke="#f97a39" strokeWidth="2" />
+          {times(5).map((i) => (
+            <use
+              key={i}
+              href="#df-road"
+              fill="none"
+              stroke={i % 2 ? '#ff5620' : '#ffeebf'}
+              strokeWidth="3"
+              className="df-drive"
+              y={i % 2 ? 4 : -3}
+              style={{
+                animationDelay: -i * 1.78 + 's',
+                animationDirection: i % 2 ? 'reverse' : 'normal',
+              }}
+            />
+          ))}
+        </g>
+        {times(52).map((i) => (
+          <rect
+            key={i}
+            x={i * 14}
+            y={378 + ((i * i) % 39)}
+            width={(i % 4) * 7 + 2}
+            height="1.8"
+            fill="#ff8d4b"
+            opacity={0.12 + 0.12 * (i % 3)}
+          />
+        ))}
+      </svg>
+    </figure>
+  )
+}
 
 export default function ContactPage() {
   const [name, setName] = useState('')
@@ -198,350 +528,304 @@ export default function ContactPage() {
 .r5-pair>*{min-width:0}
 @media(max-width:800px){.r5-pair{grid-template-columns:1fr;gap:30px}}
 
-.t5-wave{width:94%;height:76%;display:flex;gap:1.2%;align-items:center;justify-content:center;transform:rotateY(-13deg) rotateZ(-9deg);animation:r5-drift 4.3s ease-in-out infinite alternate}
-.t5-wave i{flex:1;background:linear-gradient(100deg,#ffca87,#ff702e 43%,#ad320a 78%,#ffad6a);border-radius:1cqw;box-shadow:inset 0 1px 1px #fff8,1px 4px #7a2708,0 0 18px #ff732c59;animation:t5-talk 2.1s ease-in-out infinite}
-@keyframes t5-talk{0%,100%{scale:1 .36}24%{scale:1 .83}44%{scale:1 .54}68%{scale:1 .98}83%{scale:1 .63}}
-.t5-reach{display:grid;grid-template-columns:1fr 1fr;gap:6%;padding:39px 0;border-top:1px solid var(--line5)}
-.t5-reach-cell{display:grid;gap:8px}
-.t5-reach-key,.r5 .t5-section-label{font-weight:600;letter-spacing:.11em;text-transform:uppercase;font-size:12px;color:#ff9e67}
-.t5-reach-value{font-size:clamp(24px,3.15vw,42px);font-weight:590;letter-spacing:-.05em;transition:color .35s}
-.t5-reach-value:hover{color:#ff995e}
-.t5-reach-meta{color:#bdbdc3;font-size:15px}
-.t5-flex{display:grid;grid-template-columns:34% 1fr;gap:7%;align-items:start}
-.t5-intent-grid{display:grid;gap:4px;margin-top:24px}
-.t5-intent-card{display:grid;grid-template-columns:29px 1fr;align-items:center;text-align:left;gap:4px 8px;background:none;border:none;padding:18px;color:#eae9ed!important}
-.t5-intent-card.is-on,.t5-intent-icon{color:#ffa871!important}
-.t5-intent-name{font-size:19px;letter-spacing:-.025em;font-weight:570}
-.t5-intent-desc{grid-column:2;color:#bdbdc4;font-size:14px}
-.t5-form-wrap .t5-section-label{margin-bottom:24px}
-.t5-form-wrap .audit-form-inputs{grid-template-columns:1fr 1fr}
-.t5-form-wrap .audit-form-inputs>:nth-child(n+5){grid-column:1/-1}
-.r5 .t5-consent{font-size:13px;line-height:1.6}
-.t5-consent a,.t5-success-action{color:#ff9c62!important}
-.t5-success{overflow-wrap:anywhere}.t5-success h2{margin:20px 0}.t5-success-actions{display:grid;gap:14px;margin-top:24px}
+.r5 .direct{display:grid;width:min(1180px,89%);margin:auto;grid-template-columns:40% 53%;column-gap:7%;grid-template-rows:auto 1fr;align-items:start;padding:clamp(125px,10vw,168px) 0 clamp(68px,7vw,105px)}
+.direct header{position:static;padding:0;display:block;background:none;border:none}
+.direct h1{font-size:clamp(50px,5.9vw,82px);line-height:.99}
+.direct h1 span{background:linear-gradient(110deg,#ff6b30,#ffb476 56%,#ff6c30);color:transparent!important;background-clip:text}
+.direct header>p:not(.r5-k){margin:20px 0 25px;max-width:35ch;font-size:17px}
+.direct header a{display:flex;gap:13px;align-items:center;padding:9px 0;font-size:clamp(18px,1.64vw,23px);font-weight:535;letter-spacing:-.04em;transition:color .35s}
+.direct header a:hover{color:#ff965c}
+.direct header a svg{color:#ff894b;width:21px;flex:none}
+.direct small{display:block;color:#aaa9ae;font-size:13px;margin:1px 0 0 34px}
+.office{grid-column:1;min-width:0;margin:8px 0 0}
+.office .dfw{margin:0 -6% -2%;mask-image:linear-gradient(90deg,transparent,#000 17% 83%,transparent)}
+.office .dfw svg{mask-image:linear-gradient(transparent,#000 30% 76%,transparent)}
+.office .city-caption{display:flex;align-items:center;justify-content:space-between;font-size:14px;color:#d5d4d9;font-weight:520}
+.office .city-caption span{font-variant-numeric:tabular-nums;color:#ffac75}
+.letter{grid-column:2;grid-row:1/3;min-width:0;position:relative;padding:clamp(22px,3vw,43px);border-radius:24px;background:linear-gradient(140deg,#201f21,#111113 52%,#0f0f10) padding-box,linear-gradient(135deg,#666367,#28272b 55%,#424043) border-box;border:1px solid transparent;box-shadow:0 26px 60px #0008}
+.letter:before{content:'';position:absolute;top:-1px;left:8%;width:54%;height:1px;background:linear-gradient(90deg,transparent,#ffac68,transparent);box-shadow:0 0 17px #ff701588;animation:drift7 6s ease-in-out infinite alternate}
+@keyframes drift7{to{transform:translateX(52%)}}
+.letter h2{font-size:clamp(26px,2.1vw,34px);letter-spacing:-.046em}
+.route7{position:relative;display:grid;grid-template-columns:repeat(5,1fr);margin:19px 0 25px;border-bottom:1px solid #ffffff25}
+.route7 button{background:none;padding:14px 0;border:none;font-size:clamp(13px,1vw,15px);font-weight:550;color:#bcbcc3;letter-spacing:-.02em;transition:color .4s}
+.route7 button[aria-pressed=true],.route7 button:hover{color:#ffac74}
+.route7 i{pointer-events:none;position:absolute;width:20%;bottom:-1px;height:100%;background:linear-gradient(transparent,#ff72201c);border-bottom:2px solid #ff823c;transition:transform .65s cubic-bezier(.2,.8,.15,1)}
+.letter .audit-form-inputs{grid-template-columns:1fr 1fr;gap:17px}
+.letter .audit-form-inputs>:nth-child(n+5){grid-column:1/-1}
+.r5 .letter :is(input:not([type=range]):not([type=checkbox]),textarea){background:#09090b;min-height:46px;padding:12px;font-size:16px;line-height:1.45;transition:border-color .3s,box-shadow .3s}
+.r5 .letter textarea{height:113px}
+.r5 .letter :is(input,textarea)::placeholder{color:#919197}
+.letter .t5-consent{font-size:12px;line-height:1.55}
+.letter .t5-consent a,.t5-success-action{color:#ffac77}
+.t5-success{overflow-wrap:anywhere}.t5-success h2{margin:24px 0}.t5-success-actions{display:grid;gap:14px;margin-top:24px}
 .t5-success-label{margin-top:18px!important}
-@media(max-width:800px){.t5-flex,.t5-reach{grid-template-columns:1fr;gap:28px}.t5-intent-grid{grid-template-columns:1fr 1fr}.t5-intent-card{padding:11px 8px;grid-template-columns:20px 1fr}.t5-intent-desc{display:none}.t5-intent-name{font-size:14px}.t5-form-wrap .audit-form-inputs{grid-template-columns:1fr}.t5-intent-icon{width:17px}}
+.letter .audit-form-submit{display:flex;align-items:center;justify-content:space-between;padding:15px 19px}
+.letter .audit-form-submit:after{content:'→';font-size:21px;transition:transform .45s}
+.letter .audit-form-submit:hover:after{transform:translateX(4px)}
+@media(max-width:960px){.r5 .direct{width:92%;grid-template-columns:38% 58%;column-gap:4%}.letter{padding:22px}.route7 button{font-size:13px}}
+@media(max-width:800px){.r5 .direct{display:flex;flex-direction:column;align-items:stretch;gap:30px;width:min(89%,560px);padding:110px 0 50px}.direct h1{font-size:clamp(48px,12vw,66px)}.direct header>p:not(.r5-k){font-size:16px;margin:14px 0}.letter{margin:0 -3%;border-radius:18px;padding:25px 4.5%}.office{order:3}.letter .audit-form-inputs{gap:16px 12px}.route7{margin:12px 0 22px}.direct header a{padding:7px 0;font-size:20px}.route7 button{font-size:clamp(12px,3.3vw,15px)}.letter .audit-form-inputs>:nth-child(2){grid-column:1/-1}.letter .audit-form-inputs>:first-child{grid-column:1/-1}}
+@media(max-width:350px){.route7 button{font-size:11px}.letter .audit-form-inputs{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.letter:before{animation:none}.route7 i{transition:none}}
 `}</style>
-        <section className="r5-wrap r5-hero">
-          <div>
-            <p className="r5-k">Contact</p>
+        <div className="direct">
+          <header>
+            <p className="r5-k">Contact ReCapture</p>
             <h1>
-              Let’s talk about <span>your forms.</span>
+              Talk to
+              <br />
+              <span>our team.</span>
             </h1>
             <p>
-              Need help with a setup, a plan or a missing inquiry? Send a
-              message directly to the people who work on ReCapture.
+              Tell us what you’re working on. A person on our Dallas team will
+              reply, usually within 24 hours.
             </p>
-            <a className="r5-btn" href="#write">
-              Write to us ↓
-            </a>
-          </div>
-          <div className="r5-art" aria-hidden="true">
-            <svg className="r5-trace" viewBox="0 0 800 360">
-              {Array.from({ length: 25 }, (_, k) => (
-                <g
-                  key={k}
-                  fill="none"
-                  style={{ animationDelay: -k * 0.17 + 's' }}
-                >
-                  <path
-                    id={'s5-' + k}
-                    d={
-                      'M0 ' +
-                      (40 + k * 11) +
-                      ' C 210 ' +
-                      (380 - k * 14) +
-                      ' 290 160 400 180 S 580 ' +
-                      (10 + k * 14) +
-                      ' 800 ' +
-                      (330 - k * 11)
-                    }
-                    pathLength="100"
-                    stroke="#ff914a"
-                    opacity=".27"
-                    strokeWidth=".8"
-                  />
-                  {k % 4 === 0 && (
-                    <use
-                      href={'#s5-' + k}
-                      stroke="#ffb97d"
-                      strokeDasharray="3 97"
-                      style={{ animationDelay: -k * 0.62 + 's' }}
-                    />
-                  )}
-                </g>
-              ))}
-            </svg>
-            <div className="t5-wave">
-              {Array.from({ length: 31 }, (_, k) => (
-                <i
-                  key={k}
-                  style={{
-                    height:
-                      10 +
-                      Math.sin((k * Math.PI) / 30) *
-                        (38 + Math.cos(k * 0.78) * 36) +
-                      '%',
-                    animationDelay: -k * 0.135 + 's',
-                  }}
-                />
-              ))}
-            </div>
-          </div>
-        </section>
-        <section className="r5-wrap t5-reach">
-          <div className="t5-reach-cell">
-            <span className="t5-reach-key">Call</span>
-            <a href="tel:+18886060630" className="t5-reach-value">
-              (888) 606-0630
-            </a>
-            <div className="t5-reach-meta">
-              <span className="t5-availability-dot" />
-              <span>Marissa, our AI concierge, answers this line</span>
-            </div>
-          </div>
-          <div className="t5-reach-cell">
-            <span className="t5-reach-key">Email</span>
-            <a href="mailto:hello@userecapture.com" className="t5-reach-value">
+            <a href="mailto:hello@userecapture.com">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.65"
+                aria-hidden="true"
+              >
+                <rect x="2" y="4" width="20" height="16" rx="3" />
+                <path d="m3 6 9 7 9-7" />
+              </svg>
               hello@userecapture.com
             </a>
-            <div className="t5-reach-meta">
-              <span>Reply within 24 hours</span>
+            <a href="tel:+18886060630">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.65"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 3h4l2 5-3 2q2 5 7 7l2-3 5 2v4q0 2-3 2Q3 19 2 5Q2 3 4 3Z" />
+              </svg>
+              (888) 606-0630
+            </a>
+            <small>Marissa, our AI concierge, answers calls.</small>
+          </header>
+          <div className="office">
+            <Dallas />
+            <div className="city-caption">
+              Harwood District · Dallas, TX <LocalTime />
             </div>
           </div>
-        </section>
-
-        <section id="write" className="r5-wrap r5-part t5-flex">
-          {!submitted && (
-            <section className="t5-intent">
-              <p className="t5-section-label">What can we help with?</p>
-              <div
-                className="t5-intent-grid"
-                role="group"
-                aria-label="What can we help with?"
-              >
-                {INQUIRY_TYPES.map((t) => (
-                  <button
-                    key={t.value}
-                    type="button"
-                    className={`t5-intent-card${inquiryType === t.value ? ' is-on' : ''}`}
-                    aria-pressed={inquiryType === t.value}
-                    onClick={() => setInquiryType(t.value)}
-                  >
-                    <svg
-                      className="t5-intent-icon"
-                      width="20"
-                      height="20"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.6"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <path d={t.icon} />
-                    </svg>
-                    <span className="t5-intent-name">{t.label}</span>
-                    <span className="t5-intent-desc">{t.desc}</span>
-                  </button>
-                ))}
-              </div>
-            </section>
-          )}
-
-          {/* MAIN: the form, on its own */}
-          <section
-            className="t5-main r5-paper"
-            style={submitted ? { gridColumn: '1/-1' } : undefined}
-          >
-            <div className="t5-form-wrap">
-              <p
-                key={inquiryType}
-                style={{ animation: 'r5-rise .5s both' }}
-                className="t5-section-label"
-              >
-                {submitted ? 'Send a message' : currentType.label}
-              </p>
-
-              {submitted ? (
-                <div className="t5-success">
-                  <svg
-                    className="t5-success-icon"
-                    width="48"
-                    height="48"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="#ff6b35"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M20 6L9 17l-5-5" />
-                  </svg>
-                  <h2 className="t5-success-headline">Message received.</h2>
-                  <p className="t5-success-body">
-                    Thanks <strong>{submittedName}</strong>, we got it.
-                  </p>
-                  <p className="t5-success-body t5-success-body-secondary">
-                    Confirmation email on its way to{' '}
-                    <strong>{submittedEmail}</strong>. We&rsquo;ll review your
-                    inquiry today and respond within 24 hours: from a real
-                    human, not an SDR.
-                  </p>
-
-                  <div className="t5-success-divider" />
-
-                  <p className="t5-success-label">While you wait</p>
-                  <div className="t5-success-actions">
-                    <a href="/demo" className="t5-success-action">
-                      <span className="t5-success-action-arrow">&rarr;</span>
-                      <span>See ReCapture in action</span>
-                    </a>
-                    <a href="/blog" className="t5-success-action">
-                      <span className="t5-success-action-arrow">&rarr;</span>
-                      <span>Browse the blog</span>
-                    </a>
-                    <a href="/form-audit" className="t5-success-action">
-                      <span className="t5-success-action-arrow">&rarr;</span>
-                      <span>Run a free form audit on your site</span>
-                    </a>
-                  </div>
-                </div>
-              ) : (
-                <div className="audit-form-block">
-                  <div className="audit-form-inputs">
-                    <div className="audit-form-field">
-                      <label
-                        className="audit-form-label"
-                        htmlFor="contact-name"
-                      >
-                        Name *
-                      </label>
-                      <input
-                        id="contact-name"
-                        type="text"
-                        className="audit-form-input"
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                        placeholder="Your full name"
-                        disabled={submitting}
-                        autoComplete="name"
-                      />
-                    </div>
-
-                    <div className="audit-form-field">
-                      <label
-                        className="audit-form-label"
-                        htmlFor="contact-email"
-                      >
-                        Email *
-                      </label>
-                      <input
-                        id="contact-email"
-                        type="email"
-                        className="audit-form-input"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        placeholder="you@company.com"
-                        disabled={submitting}
-                        autoComplete="email"
-                      />
-                    </div>
-
-                    <div className="audit-form-field">
-                      <label
-                        className="audit-form-label"
-                        htmlFor="contact-company"
-                      >
-                        Company
-                      </label>
-                      <input
-                        id="contact-company"
-                        type="text"
-                        className="audit-form-input"
-                        value={company}
-                        onChange={(e) => setCompany(e.target.value)}
-                        placeholder="Optional"
-                        disabled={submitting}
-                        autoComplete="organization"
-                      />
-                    </div>
-
-                    <div className="audit-form-field">
-                      <label
-                        className="audit-form-label"
-                        htmlFor="contact-phone"
-                      >
-                        Phone
-                      </label>
-                      <input
-                        id="contact-phone"
-                        type="tel"
-                        className="audit-form-input"
-                        value={phone}
-                        onChange={(e) => setPhone(e.target.value)}
-                        placeholder="Optional"
-                        disabled={submitting}
-                        autoComplete="tel"
-                      />
-                    </div>
-
-                    <div className="audit-form-field">
-                      <label
-                        className="audit-form-label"
-                        htmlFor="contact-message"
-                      >
-                        Message *
-                      </label>
-                      <textarea
-                        id="contact-message"
-                        className="audit-form-input"
-                        rows={5}
-                        value={message}
-                        onChange={(e) => setMessage(e.target.value)}
-                        placeholder={currentType.placeholder}
-                        disabled={submitting}
-                      />
-                    </div>
-
-                    <p className="t5-consent">
-                      By giving your phone number you agree ReCapture may text
-                      you about your inquiry. Message and data rates may apply.
-                      Reply STOP to opt out, HELP for help. See our{' '}
-                      <a href="/terms">Terms</a> and{' '}
-                      <a href="/privacy">Privacy Policy</a>.
-                    </p>
-
-                    {error && <div className="audit-form-error">{error}</div>}
-
+          <section className="letter" id="write" aria-label="Message ReCapture">
+            {!submitted && (
+              <>
+                <h2>How can we help?</h2>
+                <div
+                  role="group"
+                  aria-label="Choose a topic"
+                  className="route7"
+                >
+                  <i
+                    style={{
+                      transform:
+                        'translateX(' +
+                        INQUIRY_TYPES.indexOf(currentType) * 100 +
+                        '%)',
+                    }}
+                  />
+                  {INQUIRY_TYPES.map((t, i) => (
                     <button
                       type="button"
-                      className="audit-form-submit"
-                      onClick={handleSubmit}
-                      disabled={submitting}
+                      key={t.value}
+                      aria-pressed={t.value === inquiryType}
+                      onClick={() => setInquiryType(t.value)}
                     >
-                      {submitting ? 'Sending...' : 'Send message'}
+                      {['Sales', 'Demo', 'Partners', 'Support', 'Other'][i]}
                     </button>
-                  </div>
+                  ))}
                 </div>
-              )}
-            </div>
+              </>
+            )}
+            {submitted ? (
+              <div className="t5-success" role="status">
+                <svg
+                  className="t5-success-icon"
+                  width="48"
+                  height="48"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#ff6b35"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M20 6L9 17l-5-5" />
+                </svg>
+                <h2 className="t5-success-headline">Message received.</h2>
+                <p className="t5-success-body">
+                  Thanks <strong>{submittedName}</strong>, we got it.
+                </p>
+                <p className="t5-success-body t5-success-body-secondary">
+                  We’ll reply to <strong>{submittedEmail}</strong>. We usually
+                  respond within 24 hours. Weekends may take a little longer.
+                </p>
+
+                <div className="t5-success-divider" />
+
+                <p className="t5-success-label">While you wait</p>
+                <div className="t5-success-actions">
+                  <a href="/demo" className="t5-success-action">
+                    <span className="t5-success-action-arrow">&rarr;</span>
+                    <span>See ReCapture in action</span>
+                  </a>
+                  <a href="/blog" className="t5-success-action">
+                    <span className="t5-success-action-arrow">&rarr;</span>
+                    <span>Browse the blog</span>
+                  </a>
+                  <a href="/form-audit" className="t5-success-action">
+                    <span className="t5-success-action-arrow">&rarr;</span>
+                    <span>Run a free form audit on your site</span>
+                  </a>
+                </div>
+              </div>
+            ) : (
+              <div className="audit-form-block">
+                <form
+                  noValidate
+                  onSubmit={(e) => {
+                    e.preventDefault()
+                    if (!submitting) void handleSubmit()
+                  }}
+                  className="audit-form-inputs"
+                >
+                  <div className="audit-form-field">
+                    <label className="audit-form-label" htmlFor="contact-name">
+                      Name *
+                    </label>
+                    <input
+                      id="contact-name"
+                      required
+                      type="text"
+                      className="audit-form-input"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder="Your full name"
+                      disabled={submitting}
+                      autoComplete="name"
+                    />
+                  </div>
+
+                  <div className="audit-form-field">
+                    <label className="audit-form-label" htmlFor="contact-email">
+                      Email *
+                    </label>
+                    <input
+                      id="contact-email"
+                      required
+                      type="email"
+                      className="audit-form-input"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="you@company.com"
+                      disabled={submitting}
+                      autoComplete="email"
+                    />
+                  </div>
+
+                  <div className="audit-form-field">
+                    <label
+                      className="audit-form-label"
+                      htmlFor="contact-company"
+                    >
+                      Company
+                    </label>
+                    <input
+                      id="contact-company"
+                      type="text"
+                      className="audit-form-input"
+                      value={company}
+                      onChange={(e) => setCompany(e.target.value)}
+                      placeholder="Optional"
+                      disabled={submitting}
+                      autoComplete="organization"
+                    />
+                  </div>
+
+                  <div className="audit-form-field">
+                    <label className="audit-form-label" htmlFor="contact-phone">
+                      Phone
+                    </label>
+                    <input
+                      id="contact-phone"
+                      type="tel"
+                      className="audit-form-input"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      placeholder="Optional"
+                      disabled={submitting}
+                      autoComplete="tel"
+                    />
+                  </div>
+
+                  <div className="audit-form-field">
+                    <label
+                      className="audit-form-label"
+                      htmlFor="contact-message"
+                    >
+                      <span
+                        key={inquiryType}
+                        style={{
+                          display: 'inline-block',
+                          animation: 'r5-rise .5s both',
+                        }}
+                      >
+                        {
+                          [
+                            'Tell us about your business',
+                            'What would you like to see?',
+                            'What partnership do you have in mind?',
+                            'What happened?',
+                            'Your message',
+                          ][INQUIRY_TYPES.indexOf(currentType)]
+                        }{' '}
+                        *
+                      </span>
+                    </label>
+                    <textarea
+                      id="contact-message"
+                      required
+                      className="audit-form-input"
+                      rows={5}
+                      value={message}
+                      onChange={(e) => setMessage(e.target.value)}
+                      placeholder={currentType.placeholder}
+                      disabled={submitting}
+                    />
+                  </div>
+
+                  <p className="t5-consent">
+                    By giving your phone number you agree ReCapture may text you
+                    about your inquiry. Message and data rates may apply. Reply
+                    STOP to opt out, HELP for help. See our{' '}
+                    <a href="/terms">Terms</a> and{' '}
+                    <a href="/privacy">Privacy Policy</a>.
+                  </p>
+
+                  {error && (
+                    <div role="alert" className="audit-form-error">
+                      {error}
+                    </div>
+                  )}
+
+                  <button
+                    type="submit"
+                    className="audit-form-submit"
+                    disabled={submitting}
+                  >
+                    {submitting ? 'Sending...' : 'Send message'}
+                  </button>
+                </form>
+              </div>
+            )}
           </section>
-        </section>
-        <section className="r5-final">
-          <p className="r5-k">Harwood District · Dallas, Texas</p>
-          <h2>
-            A real person reads
-            <br />
-            <span>every message.</span>
-          </h2>
-          <p>
-            We aim to reply within 24 hours. Weekends can take a little longer.
-          </p>
-          <a href="mailto:hello@userecapture.com" className="r5-btn">
-            hello@userecapture.com →
-          </a>
-        </section>
+        </div>
       </main>
       <Footer />
     </>
