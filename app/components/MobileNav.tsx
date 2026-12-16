@@ -6,9 +6,17 @@ import Link from 'next/link'
 
 export default function MobileNav() {
   const [open, setOpen] = useState(false)
-  const [toolsOpen, setToolsOpen] = useState(false)
-  const [priceOpen, setPriceOpen] = useState(false)
   const path = usePathname()
+  const [section, expand] = useState('')
+  const [fly, show] = useState('')
+  const [pinned, pin] = useState('')
+  useEffect(() => {
+    if (!open) expand('')
+  }, [open])
+  useEffect(() => {
+    show('')
+    pin('')
+  }, [path])
 
   // The panel is fixed to the viewport, so the page behind it has to
   // stop moving. Without this, scrolling with the menu open dragged the
@@ -37,7 +45,9 @@ export default function MobileNav() {
     // Not position:fixed on body, which is the stronger lock: this page
     // is full of GSAP pins and taking body out of flow mid-scroll makes
     // them jump. overflow:hidden stops a thumb without moving anything.
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false) }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false)
+    }
     window.addEventListener('keydown', onKey)
     return () => {
       root.style.overflow = prevRoot
@@ -63,7 +73,9 @@ export default function MobileNav() {
       frame = 0
       nav.classList.toggle('is-scrolled', window.scrollY > 64 && !open)
     }
-    const onScroll = () => { if (!frame) frame = requestAnimationFrame(apply) }
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(apply)
+    }
     apply()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => {
@@ -75,44 +87,203 @@ export default function MobileNav() {
 
   // A route change closes it. Next keeps the component mounted between
   // pages, so without this the menu stays open over the new page.
-  useEffect(() => { setOpen(false) }, [path])
+  useEffect(() => {
+    setOpen(false)
+  }, [path])
 
   const isActive = (href: string) => {
     if (href === '/#pricing') return false
     return path === href || path.startsWith(href + '/')
   }
 
+  const group = (label: string, items: string[][], mobile = false) => {
+    const active = items.some(([url]) => isActive(url))
+    const on = mobile ? section === label : fly === label
+    const key = (mobile ? 'mobile-' : 'desktop-') + label
+    const links = items.map(([url, name]) => (
+      <Link
+        key={url}
+        href={url}
+        tabIndex={on ? 0 : -1}
+        className={
+          mobile
+            ? isActive(url)
+              ? 'mobile-link-active'
+              : ''
+            : 'nav-dropdown-item'
+        }
+        style={mobile ? { paddingLeft: '2.5rem' } : undefined}
+        onClick={() => {
+          show('')
+          pin('')
+        }}
+      >
+        {name}
+      </Link>
+    ))
+    if (mobile)
+      return (
+        <div>
+          <button
+            className="rc-mtoggle"
+            aria-expanded={on}
+            aria-controls={key}
+            onClick={(e) => {
+              e.stopPropagation()
+              expand(on ? '' : label)
+            }}
+          >
+            <span style={{ color: on || active ? '#ff804e' : '#ccc' }}>
+              {label}
+            </span>
+            <span aria-hidden="true">+</span>
+          </button>
+          <div
+            className="nav-submenu"
+            id={key}
+            aria-hidden={!on}
+            style={{
+              maxHeight: on ? '310px' : '0',
+              opacity: on ? 1 : 0,
+              overflow: 'hidden',
+              transition:
+                'max-height .48s cubic-bezier(.22,.8,.2,1),opacity .35s',
+            }}
+          >
+            {links}
+          </div>
+        </div>
+      )
+    const close = () => {
+      show('')
+      pin('')
+    }
+    return (
+      <div
+        className="nav-dropdown-wrapper rc-menu"
+        onPointerEnter={(e) => {
+          if (e.pointerType === 'mouse') {
+            show(label)
+            pin('')
+          }
+        }}
+        onPointerLeave={(e) => {
+          if (e.pointerType === 'mouse') close()
+        }}
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node)) close()
+        }}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') {
+            close()
+            e.currentTarget.querySelector('button')?.focus()
+          }
+        }}
+      >
+        <button
+          type="button"
+          className={'nav-link rc-toggle' + (active ? ' nav-active' : '')}
+          aria-expanded={on}
+          aria-controls={key}
+          onClick={() => {
+            if (pinned === label) close()
+            else {
+              show(label)
+              pin(label)
+            }
+          }}
+        >
+          {label}
+          <svg
+            width="10"
+            height="10"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            aria-hidden="true"
+          >
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </button>
+        <div className="nav-dropdown-menu" id={key} aria-hidden={!on}>
+          {links}
+        </div>
+      </div>
+    )
+  }
+  const company = [
+    ['/why-us', 'Why ReCapture'],
+    ['/about', 'About Us'],
+  ]
+  const prices = [
+    ['/pricing', 'Plans & pricing'],
+    ['/enterprise', 'Multi-location'],
+  ]
+  const resources = [
+    ['/faq', 'FAQ'],
+    ['/calculator', 'ROI Estimator'],
+    ['/form-audit', 'Free Form Audit'],
+    ['/contact', 'Contact'],
+  ]
   return (
     <>
       <div className="nav-desktop">
-        <Link data-label="About Us" href="/about" className={isActive('/about') ? 'nav-link nav-active' : 'nav-link'}>About Us</Link>
-        <Link data-label="Why Us" href="/why-us" className={isActive('/why-us') ? 'nav-link nav-active' : 'nav-link'}>Why Us</Link>
-        <Link data-label="How It Works" href="/how-it-works" className={isActive('/how-it-works') ? 'nav-link nav-active' : 'nav-link'}>How It Works</Link>
-        <Link href="/demo" className={isActive('/demo') ? 'nav-link nav-active' : 'nav-link'} style={{ display: 'inline-flex', alignItems: 'center', gap: '7px' }}><span className="live-demo-dot" />Live Demo</Link>
-        <div className="nav-dropdown-wrapper">
-          <span className={(isActive('/pricing') || isActive('/enterprise')) ? 'nav-link nav-active' : 'nav-link'} style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>Pricing <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span>
-          <div className="nav-dropdown-menu">
-            <Link href="/pricing" className="nav-dropdown-item">Plans &amp; pricing</Link>
-            <Link href="/enterprise" className="nav-dropdown-item">Multi-location</Link>
-          </div>
-        </div>
-        <Link data-label="Insights" href="/blog" className={isActive('/blog') ? 'nav-link nav-active' : 'nav-link'}>Insights</Link>
-        <div className="nav-dropdown-wrapper">
-          <span className="nav-link" style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>Resources <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span>
-          <div className="nav-dropdown-menu">
-            <Link href="/faq" className="nav-dropdown-item">FAQ</Link>
-            <Link href="/calculator" className="nav-dropdown-item">ROI Estimator</Link>
-            <Link href="/form-audit" className="nav-dropdown-item">Free Form Audit</Link>
-            <Link href="/contact" className="nav-dropdown-item">Contact</Link>
-          </div>
-        </div>
-        {/* Last in the group on purpose. The consulting is the second
-            conversation, not an alternative to the first, so a visitor
-            still working out what ReCapture is does not meet it mid-decision. */}
-        <Link data-label="Consulting" href="/paid-media" className={isActive('/paid-media') ? 'nav-link nav-active' : 'nav-link'}>Consulting</Link>
-        <a href="tel:+18886060630" className="nav-phone">(888) 606-0630</a>
-        <Link href="/login" className="nav-login">Login</Link>
-        <Link href="/start-trial" className="nav-cta">Start free trial</Link>
+        {group('Company', company)}
+        <Link
+          data-label="How It Works"
+          href="/how-it-works"
+          className={
+            isActive('/how-it-works') ? 'nav-link nav-active' : 'nav-link'
+          }
+        >
+          How It Works
+        </Link>
+        <Link
+          data-label="Dashboard"
+          href="/dashboard-tour"
+          className={
+            isActive('/dashboard-tour') ? 'nav-link nav-active' : 'nav-link'
+          }
+        >
+          Dashboard
+        </Link>
+        <Link
+          href="/demo"
+          className={isActive('/demo') ? 'nav-link nav-active' : 'nav-link'}
+          style={{ display: 'inline-flex', alignItems: 'center', gap: '7px' }}
+        >
+          <span className="live-demo-dot" />
+          Live Demo
+        </Link>
+        {group('Pricing', prices)}
+        <Link
+          data-label="Insights"
+          href="/blog"
+          className={isActive('/blog') ? 'nav-link nav-active' : 'nav-link'}
+        >
+          Insights
+        </Link>
+
+        <Link
+          data-label="Consulting"
+          href="/paid-media"
+          className={
+            isActive('/paid-media') ? 'nav-link nav-active' : 'nav-link'
+          }
+        >
+          Consulting
+        </Link>
+        {group('Resources', resources)}
+        <a href="tel:+18886060630" className="nav-phone">
+          (888) 606-0630
+        </a>
+        <Link href="/login" className="nav-login">
+          Login
+        </Link>
+        <Link href="/start-trial" className="nav-cta">
+          Start free trial
+        </Link>
       </div>
 
       <button
@@ -122,9 +293,35 @@ export default function MobileNav() {
         aria-expanded={open}
         aria-controls="nav-mobile-menu"
       >
-        <span style={{ display: 'block', width: '20px', height: '2px', background: open ? '#ff6b35' : '#888', transition: 'all 0.3s', transform: open ? 'rotate(45deg) translate(4px, 4px)' : 'none' }} />
-        <span style={{ display: 'block', width: '20px', height: '2px', background: open ? 'transparent' : '#888', transition: 'all 0.3s' }} />
-        <span style={{ display: 'block', width: '20px', height: '2px', background: open ? '#ff6b35' : '#888', transition: 'all 0.3s', transform: open ? 'rotate(-45deg) translate(4px, -4px)' : 'none' }} />
+        <span
+          style={{
+            display: 'block',
+            width: '20px',
+            height: '2px',
+            background: open ? '#ff6b35' : '#888',
+            transition: 'all 0.3s',
+            transform: open ? 'rotate(45deg) translate(4px, 4px)' : 'none',
+          }}
+        />
+        <span
+          style={{
+            display: 'block',
+            width: '20px',
+            height: '2px',
+            background: open ? 'transparent' : '#888',
+            transition: 'all 0.3s',
+          }}
+        />
+        <span
+          style={{
+            display: 'block',
+            width: '20px',
+            height: '2px',
+            background: open ? '#ff6b35' : '#888',
+            transition: 'all 0.3s',
+            transform: open ? 'rotate(-45deg) translate(4px, -4px)' : 'none',
+          }}
+        />
       </button>
 
       <div
@@ -137,85 +334,65 @@ export default function MobileNav() {
           opacity: open ? 1 : 0,
           visibility: open ? 'visible' : 'hidden',
           transform: open ? 'none' : 'translateY(-8px)',
-          transition: 'opacity 0.25s ease, transform 0.25s ease, visibility 0.25s',
+          transition:
+            'opacity 0.25s ease, transform 0.25s ease, visibility 0.25s',
           pointerEvents: open ? 'auto' : 'none',
         }}
       >
         <div style={{ padding: '1rem 0' }} onClick={() => setOpen(false)}>
-          <Link href="/about" className={isActive('/about') ? 'mobile-link-active' : ''}>About</Link>
-          <Link href="/why-us" className={isActive('/why-us') ? 'mobile-link-active' : ''}>Why Us</Link>
-          <Link href="/how-it-works" className={isActive('/how-it-works') ? 'mobile-link-active' : ''}>How It Works</Link>
-          <Link href="/dashboard-tour" className={isActive('/dashboard-tour') ? 'mobile-link-active' : ''}>Dashboard</Link>
-          <Link href="/demo" className={isActive('/demo') ? 'mobile-link-active' : ''}><span className="live-demo-dot" style={{ marginRight: '9px', verticalAlign: 'middle' }} />Live Demo</Link>
-          <Link href="/integrations" className={isActive('/integrations') ? 'mobile-link-active' : ''}>Integrations</Link>
-          <div>
-            <button
-              onClick={(e) => { e.stopPropagation(); setPriceOpen(!priceOpen) }}
-              style={{
-                width: '100%',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                background: 'none',
-                border: 'none',
-                cursor: 'pointer',
-                padding: '0.875rem 2rem',
-                margin: 0,
-              }}
-            >
-              <span style={{ color: priceOpen ? '#ff6b35' : '#ccc', fontSize: '0.95rem', fontWeight: 500, transition: 'color 0.3s' }}>Pricing</span>
-              <span style={{ color: priceOpen ? '#ff6b35' : '#85858d', fontSize: '1.1rem', transition: 'transform 0.3s, color 0.3s', transform: priceOpen ? 'rotate(45deg)' : 'none' }}>+</span>
-            </button>
-            <div className="nav-submenu" style={{
-              maxHeight: priceOpen ? '200px' : '0',
-              opacity: priceOpen ? 1 : 0,
-              overflow: 'hidden',
-              transition: 'max-height 0.3s ease, opacity 0.2s ease',
-            }}>
-              <Link href="/pricing" className={isActive('/pricing') ? 'mobile-link-active' : ''} style={{ paddingLeft: '2.5rem' }}>Plans &amp; pricing</Link>
-              <Link href="/enterprise" className={isActive('/enterprise') ? 'mobile-link-active' : ''} style={{ paddingLeft: '2.5rem' }}>Multi-location</Link>
-            </div>
-          </div>
-          <Link href="/blog" className={isActive('/blog') ? 'mobile-link-active' : ''}>Insights</Link>
-          {/* No border-top here: "Insights" above already draws a
-              border-bottom, and the two landed 4px apart as a visible
-              double rule. The Pricing group above has none either. */}
-          <div>
-            <button
-              onClick={(e) => { e.stopPropagation(); setToolsOpen(!toolsOpen) }}
-              style={{
-                width: '100%',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                background: 'none',
-                border: 'none',
-                cursor: 'pointer',
-                padding: '0.875rem 2rem',
-                margin: 0,
-              }}
-            >
-              <span style={{ color: toolsOpen ? '#ff6b35' : '#ccc', fontSize: '0.95rem', fontWeight: 500, transition: 'color 0.3s' }}>Resources</span>
-              <span style={{ color: toolsOpen ? '#ff6b35' : '#85858d', fontSize: '1.1rem', transition: 'transform 0.3s, color 0.3s', transform: toolsOpen ? 'rotate(45deg)' : 'none' }}>+</span>
-            </button>
-            <div className="nav-submenu" style={{
-              maxHeight: toolsOpen ? '200px' : '0',
-              opacity: toolsOpen ? 1 : 0,
-              overflow: 'hidden',
-              transition: 'max-height 0.3s ease, opacity 0.2s ease',
-            }}>
-              <Link href="/faq" className={isActive('/faq') ? 'mobile-link-active' : ''} style={{ paddingLeft: '2.5rem' }}>FAQ</Link>
-              <Link href="/calculator" className={isActive('/calculator') ? 'mobile-link-active' : ''} style={{ paddingLeft: '2.5rem' }}>ROI Estimator</Link>
-              <Link href="/form-audit" className={isActive('/form-audit') ? 'mobile-link-active' : ''} style={{ paddingLeft: '2.5rem' }}>Free Form Audit</Link>
-              <Link href="/contact" className={isActive('/contact') ? 'mobile-link-active' : ''} style={{ paddingLeft: '2.5rem' }}>Contact</Link>
-            </div>
-          </div>
-          <Link href="/paid-media" className={isActive('/paid-media') ? 'mobile-link-active' : ''}>Consulting</Link>
-          <Link href="/login" className="mobile-login">Login</Link>
-          <Link href="/start-trial" className="nav-mobile-cta">Start your 7-day free trial</Link>
+          {group('Company', company, true)}
+          <Link
+            href="/how-it-works"
+            className={isActive('/how-it-works') ? 'mobile-link-active' : ''}
+          >
+            How It Works
+          </Link>
+          <Link
+            href="/dashboard-tour"
+            className={isActive('/dashboard-tour') ? 'mobile-link-active' : ''}
+          >
+            Dashboard
+          </Link>
+          <Link
+            href="/demo"
+            className={isActive('/demo') ? 'mobile-link-active' : ''}
+          >
+            <span
+              className="live-demo-dot"
+              style={{ marginRight: '9px', verticalAlign: 'middle' }}
+            />
+            Live Demo
+          </Link>
+          <Link
+            href="/integrations"
+            className={isActive('/integrations') ? 'mobile-link-active' : ''}
+          >
+            Integrations
+          </Link>
+          {group('Pricing', prices, true)}
+          <Link
+            href="/blog"
+            className={isActive('/blog') ? 'mobile-link-active' : ''}
+          >
+            Insights
+          </Link>
+
+          <Link
+            href="/paid-media"
+            className={isActive('/paid-media') ? 'mobile-link-active' : ''}
+          >
+            Consulting
+          </Link>
+          {group('Resources', resources, true)}
+          <Link href="/login" className="mobile-login">
+            Login
+          </Link>
+          <Link href="/start-trial" className="nav-mobile-cta">
+            Start your 7-day free trial
+          </Link>
         </div>
       </div>
-    <style jsx>{`
+      <style jsx>{`
         .live-demo-dot {
           display: inline-block;
           width: 7px;
@@ -227,26 +404,31 @@ export default function MobileNav() {
           flex-shrink: 0;
         }
         @keyframes liveDemoPulse {
-          0%, 100% { opacity: 1; transform: scale(1); }
-          50% { opacity: 0.45; transform: scale(0.82); }
+          0%,
+          100% {
+            opacity: 1;
+            transform: scale(1);
+          }
+          50% {
+            opacity: 0.45;
+            transform: scale(0.82);
+          }
         }
       `}</style>
-    <style jsx>{`
-        .live-demo-dot {
-          display: inline-block;
-          width: 7px;
-          height: 7px;
-          border-radius: 50%;
-          background: #ff6b35;
-          box-shadow: 0 0 8px rgba(255, 107, 53, 0.7);
-          animation: liveDemoPulse 1.4s ease-in-out infinite;
-          flex-shrink: 0;
-        }
-        @keyframes liveDemoPulse {
-          0%, 100% { opacity: 1; transform: scale(1); }
-          50% { opacity: 0.45; transform: scale(0.82); }
-        }
-      `}</style>
+      <style>{`
+.nav-desktop .rc-menu button.rc-toggle{display:inline-flex;align-items:center;gap:5px;background:none;cursor:pointer;border:0;font-family:inherit;padding-inline:0}
+.rc-toggle svg,.rc-mtoggle span:last-child{transition:transform .4s}
+.rc-toggle[aria-expanded=true] svg{transform:rotate(180deg)}
+.nav-desktop .rc-menu .nav-dropdown-menu{transition:opacity .3s,transform .4s cubic-bezier(.2,.8,.2,1),visibility .3s;background:linear-gradient(150deg,#242326,#111113);border:1px solid #ffffff23;border-radius:13px;min-width:202px;overflow:hidden}
+.nav-desktop .rc-menu .nav-dropdown-menu[aria-hidden=true]{opacity:0!important;visibility:hidden!important;pointer-events:none!important;transform:translate(-50%,9px)!important}
+.nav-desktop .rc-menu .nav-dropdown-menu[aria-hidden=false]{opacity:1!important;visibility:visible!important;pointer-events:auto!important;transform:translate(-50%,0)!important}
+.nav-desktop .rc-menu .nav-dropdown-item{font-size:14px;color:#ddd;padding:12px 19px;transition:background .3s,color .3s,padding .3s}
+.nav-desktop .rc-menu .nav-dropdown-item:is(:hover,:focus-visible){padding-left:24px;color:#ffa06b;background:#ff732012}
+.nav-mobile-menu .rc-mtoggle{display:flex;width:100%;justify-content:space-between;align-items:center;padding:.875rem 2rem;border:none;background:none;font:inherit;font-size:.95rem;font-weight:500;cursor:pointer}
+.rc-mtoggle span:last-child{font-size:18px;color:#999}
+.rc-mtoggle[aria-expanded=true] span:last-child{transform:rotate(45deg);color:#ff804e}
+@media(min-width:1160px) and (max-width:1300px){body .nav-desktop{gap:clamp(11px,calc(5vw - 47px),18px)}}
+`}</style>
     </>
   )
 }
