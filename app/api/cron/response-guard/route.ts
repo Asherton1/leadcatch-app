@@ -1,3 +1,4 @@
+import { processDueEmails } from '@/lib/email'
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin as supabase } from '@/lib/supabase-admin'
 
@@ -50,12 +51,14 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
+  const queue = await processDueEmails().catch(() => ({ failed: 1 }))
+  if (queue.failed) console.error('[guard] delayed delivery failures', queue.failed)
   const now = new Date()
   const cutoff = new Date(now.getTime() - 72 * 60 * 60 * 1000).toISOString()
 
   const { data: leads, error } = await supabase
     .from('leads')
-    .select('id, client_id, name, email, phone, estimated_value, status, guard_started_at, guard_level, guard_cleared_at')
+    .select('id, client_id, name, email, phone, estimated_value, status, guard_started_at, guard_level, guard_cleared_at, disqualified_at, suspected_bot')
     .not('guard_started_at', 'is', null)
     .is('guard_cleared_at', null)
     .gte('guard_started_at', cutoff)
@@ -66,10 +69,12 @@ export async function GET(request: NextRequest) {
     console.error('[guard] query failed:', error)
     return NextResponse.json({ ok: false }, { status: 500 })
   }
-  if (!leads?.length) return NextResponse.json({ ok: true, checked: 0 })
+  if (!leads?.length) return NextResponse.json({ ok: !queue.failed, queue, checked: 0 }, { status: queue.failed ? 503 : 200 })
 
   // Clear anything that has since been handled.
-  const handled = leads.filter(l => l.status === 'contacted' || l.status === 'converted')
+  const actionable = (l: (typeof leads)[number]) =>
+    ['abandoned', 'open'].includes(l.status) && !l.disqualified_at && !l.suspected_bot
+  const handled = leads.filter(l => !actionable(l))
   if (handled.length) {
     await supabase
       .from('leads')
@@ -77,7 +82,7 @@ export async function GET(request: NextRequest) {
       .in('id', handled.map(l => l.id))
   }
 
-  const open = leads.filter(l => l.status !== 'contacted' && l.status !== 'converted')
+  const open = leads.filter(actionable)
   const byClient = new Map<string, typeof open>()
   open.forEach(l => {
     const arr = byClient.get(l.client_id) ?? []
@@ -120,6 +125,7 @@ export async function GET(request: NextRequest) {
 
       // sendSmsAlert builds its own message from the new-lead template, so the
       // escalation sends directly instead.
+      let accepted = false
       if (client.sms_enabled && client.sms_phone) {
         const sid = process.env.TWILIO_ACCOUNT_SID
         const token = process.env.TWILIO_AUTH_TOKEN
@@ -137,6 +143,7 @@ export async function GET(request: NextRequest) {
                 body: new URLSearchParams({ From: from, To: client.sms_phone, Body: body }),
               }
             )
+            accepted = res.ok && !!(await res.json())?.sid
             if (!res.ok) {
               console.error('[guard] sms failed:', res.status, (await res.text()).slice(0, 200))
             }
@@ -146,14 +153,15 @@ export async function GET(request: NextRequest) {
         }
       }
 
-      await supabase
+      if (!accepted) continue
+      const receipt = await supabase
         .from('leads')
         .update({ guard_level: step.level, guard_escalated_at: now.toISOString() })
         .eq('id', lead.id)
 
-      escalated += 1
+      if (!receipt.error) escalated += 1
     }
   }
 
-  return NextResponse.json({ ok: true, checked: leads.length, escalated })
+  return NextResponse.json({ ok: !queue.failed, queue, checked: leads.length, escalated }, { status: queue.failed ? 503 : 200 })
 }
