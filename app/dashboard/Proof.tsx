@@ -136,7 +136,7 @@ export default function Proof({rows,period,account,onSave,loading,error,limited}
  </section>
 }
 const styles=`
-.rcp{--ink:#f7f5f2;--muted:#b4b2b0;--edge:#ffffff20;--hot:#ff945b;scroll-margin-top:90px;max-width:1200px;width:92%;margin:24px auto;padding:clamp(18px,3vw,36px);border-radius:22px;border:1px solid var(--edge);background:radial-gradient(ellipse at 4% 0,#ff78251a,transparent 53%),#131315;color:var(--ink);font-size:14px;line-height:1.45;font-variant-numeric:tabular-nums;box-sizing:border-box}
+.rcp{--ink:#f7f5f2;--muted:#b4b2b0;--edge:#ffffff20;--hot:#ff945b;scroll-margin-top:90px;width:100%;margin:24px 0;padding:clamp(18px,3vw,36px);border-radius:22px;border:1px solid var(--edge);background:radial-gradient(ellipse at 4% 0,#ff78251a,transparent 53%),#131315;color:var(--ink);font-size:14px;line-height:1.45;font-variant-numeric:tabular-nums;box-sizing:border-box}
 .rcp *{box-sizing:border-box}
 .rcp header,.rcp .overview,.rcp .filter,.rcp .entry,.rcp .trail>div{position:static;display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap;background:transparent;padding:0;height:auto;border:0}
 .rcp .eyebrow{text-transform:uppercase;color:var(--hot);letter-spacing:.15em;font-size:11px}
