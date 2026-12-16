@@ -137,8 +137,8 @@ export default function PaidMediaPage() {
 .pmc .rc-ready .rc-meter>div:nth-child(3){--beat:1.55s}
 .pmc .rc-ready .rc-bars i.lit{animation:rc-lit .48s calc(.014s * var(--i)) backwards,pm-wave 5.8s ease-in-out calc(1.4s + var(--beat,0s) + .035s * var(--i)) infinite}
 @keyframes pm-wave{0%,18%,100%{transform:scaleY(1);filter:brightness(1)}6%{transform:scaleY(1.36);filter:brightness(1.65)}12%{transform:scaleY(.91);filter:brightness(1.08)}}
-.pmc .rc-calendar .rc-clock{animation:pm-sway 6.5s ease-in-out infinite}
-@keyframes pm-sway{0%,100%{transform:translateX(-5px) rotate(-5deg)}50%{transform:translateX(5px) rotate(-5deg)}}
+.pmc .rc-calendar .rc-clock{animation:pm-rock 6.5s ease-in-out infinite}
+@keyframes pm-rock{0%,100%{transform:rotateY(14deg) rotateX(7deg) rotate(-5deg)}50%{transform:translateY(-7px) rotateY(-3deg) rotateX(3deg) rotate(-2deg)}}
 .pmc .rest .rc-clock{animation-play-state:paused}
 }
 @media(max-width:900px){
