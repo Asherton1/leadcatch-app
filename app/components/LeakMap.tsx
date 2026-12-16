@@ -1,5 +1,6 @@
 'use client'
 
+import Drop from '../Drop'
 import { useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import './leak-map.css'
@@ -75,7 +76,7 @@ export default function LeakMap({ clientId, avgValue }: { clientId: string | nul
 
   return (
     <div className={'lm-panel' + (open ? ' open' : '')}>
-      <button className="lm-strip" type="button" onClick={() => setOpen(o => !o)}>
+      <button className="lm-strip" aria-expanded={open} type="button" onClick={() => setOpen(o => !o)}>
         <span className="lm-strip-text">
           <span className="lm-kicker">Leak Map</span>
           <span className="lm-line">
@@ -92,7 +93,7 @@ export default function LeakMap({ clientId, avgValue }: { clientId: string | nul
         </span>
       </button>
 
-      {open && (
+      <Drop>{open && (
         <div className="lm-body">
           <p className="lm-intro">
             A form is only one way somebody tries to reach you. These are the others.
@@ -139,7 +140,7 @@ export default function LeakMap({ clientId, avgValue }: { clientId: string | nul
             tried to reach you another way.
           </p>
         </div>
-      )}
+      )}</Drop>
     </div>
   )
 }
