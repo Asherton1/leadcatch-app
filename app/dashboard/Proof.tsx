@@ -1,0 +1,161 @@
+'use client'
+
+import {useState,useEffect} from 'react'
+import {supabase} from '@/lib/supabase'
+import {recordedSale} from '@/lib/dashboard-summary'
+
+type Kind='reply'|'booking'|'payment'
+type Evidence={kind:Kind;at:string;source:string;cents:number;voided:boolean}
+type Row={id:string;name:string|null;email:string|null;created_at:string;email_sent_at:string|null;status:string;estimated_value:number; converted_value?:number|null;suspected_bot?:boolean|null;disqualified_at?:string|null;proof_events?:Evidence[]|null}
+const labels={reply:'Customer replied',booking:'Appointment booked',payment:'Payment collected'}
+const sources={reply:['Email','Phone','Text message','CRM'],booking:['Calendar','Booking system','CRM'],payment:['Paid invoice','Payment processor','Receipt']}
+const kinds=Object.keys(labels) as Kind[]
+const money=(n:number)=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:n%100?2:0}).format(n/100)
+const date=(s:string)=>new Date(s).toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'})
+const historyOf=(l:Row)=>Array.isArray(l.proof_events)?l.proof_events.filter(e=>e&&kinds.includes(e.kind)&&sources[e.kind].includes(e.source)&&Number.isFinite(Date.parse(e.at))&&Number.isSafeInteger(e.cents)&&e.cents>=0&&typeof e.voided==='boolean'):[]
+function current(l:Row,k:Kind){
+ const event=historyOf(l).reverse().find(e=>e.kind===k)
+ return event&&!event.voided?event:null
+}
+function report(rows:Row[]){
+ const leads=rows.filter(l=>!l.suspected_bot&&!l.disqualified_at&&l.status!=='submitted')
+ const paid=leads.filter(l=>(current(l,'payment')?.cents??0)>0)
+ return {leads,paid,reply:leads.filter(l=>current(l,'reply')),booking:leads.filter(l=>current(l,'booking')),
+ total:paid.reduce((sum,l)=>sum+current(l,'payment')!.cents,0),
+ recorded:leads.reduce((sum,l)=>sum+Math.round(100*recordedSale(l)),0),
+ estimate:leads.filter(l=>['abandoned','open','contacted'].includes(l.status)).reduce((sum,l)=>sum+Math.max(0,Math.round(100*Number(l.estimated_value||0))),0)}
+}
+function example(){
+ return ['Alex Morgan','Jordan Ellis','Sam Rivera','Casey Quinn','Taylor Reed','Parker Lee','Avery Bell','Remy Blake'].map((name,i):Row=>{
+ const stamp=(h:number)=>new Date(Date.now()-(220+i*36-h)*60000).toISOString()
+ const proof_events:Evidence[]=[]
+ const amount=[185000,125000,65000][i]??0
+ if(i<6)proof_events.push({kind:'reply',source:'Email',at:stamp(17),cents:0,voided:false})
+ if(i<4)proof_events.push({kind:'booking',source:'Calendar',at:stamp(45),cents:0,voided:false})
+ if(amount)proof_events.push({kind:'payment',source:'Paid invoice',at:stamp(110),cents:amount,voided:false})
+ return {id:'sample-'+i,name,email:null,created_at:stamp(0),email_sent_at:stamp(6),status:amount?'converted':i<6?'contacted':'abandoned',estimated_value:850,converted_value:amount?amount/100+(i===0?350:0):null,proof_events}
+ })
+}
+export default function Proof({rows,period,account,onSave,loading,error,limited}:{rows:Row[];period:string;account:string;onSave:(id:string,events:Evidence[])=>void;loading:boolean;error:boolean;limited:boolean}){
+ const [demo,setDemo]=useState(false), [samples,setSamples]=useState<Row[]>([])
+ const [index,choose]=useState(0), [selected,select]=useState(''), [query,search]=useState('')
+ const [open,expand]=useState(false),[count,more]=useState(6)
+ const [kind,setKind]=useState<Kind>('reply'),[source,setSource]=useState('Email'),[amount,setAmount]=useState('')
+ const [busy,setBusy]=useState(false),[message,note]=useState('')
+ function reset(){choose(0);select('');search('');more(6);note('');setAmount('')}
+ useEffect(()=>{
+   function sync(){
+     const sample=location.hash==='#proof-example'
+     if(sample || location.hash==='#proof'){
+       setSamples(sample?example():[]);setDemo(sample);reset();expand(true)
+       requestAnimationFrame(()=>document.getElementById('proof')?.scrollIntoView({block:'start'}))
+     }else{setDemo(false);reset();expand(false)}
+   }
+   sync();window.addEventListener('hashchange',sync)
+   return ()=>window.removeEventListener('hashchange',sync)
+ },[])
+ const summary=report(demo?samples:rows)
+ const groups=[summary.leads,summary.reply,summary.booking,summary.paid]
+ const titles=['Unfinished','Replied','Booked','Paid']
+ const matches=groups[index].filter(l=>[l.name,l.email].some(s=>s?.toLowerCase().includes(query.trim().toLowerCase()))||!query.trim())
+ const lead=summary.leads.find(l=>l.id===selected)
+ const unavailable=!demo&&(loading||error)
+ function pick(k:Kind){setKind(k);setSource(sources[k][0]);setAmount('');note('')}
+ async function save(l:Row,voided=false){
+   if(busy||unavailable)return
+   const cents=kind==='payment'&&!voided?Math.round(Number(amount)*100):0
+   if(kind==='payment'&&!voided&&(!/^\d+(\.\d{1,2})?$/.test(amount)||!Number.isSafeInteger(cents)||cents<=0)){note('Enter a positive total with up to two decimal places.');return}
+   const events=[...(l.proof_events??[]),{kind,source:voided?current(l,kind)!.source:source,at:new Date().toISOString(),cents,voided}]
+   setBusy(true);note('')
+   try{
+     if(demo)setSamples(prev=>prev.map(r=>r.id===l.id?{...r,proof_events:events}:r))
+     else{
+       let write=supabase.from('leads').update({proof_events:events}).eq('id',l.id).eq('client_id',account).is('disqualified_at',null).neq('status','submitted')
+       write=l.proof_events==null?write.is('proof_events',null):write.eq('proof_events',JSON.stringify(l.proof_events))
+       const result=await write.select('id').single()
+       if(result.error||!result.data)throw Error()
+       onSave(l.id,events)
+     }
+     setAmount('');note(demo?'Example updated. No live data changed.':voided?'Correction recorded.':'Confirmation saved.')
+   }catch{note('Could not save. Refresh to check for changes before retrying.')}
+   finally{setBusy(false)}
+ }
+ return <section id="proof" className="rcp" aria-label="Recovery proof">
+ <style>{styles}</style>
+ <header><div><b className="eyebrow">ReCapture Proof</b><span className="period">{demo?'Example data':period}</span></div>
+ <div className="actions">{demo?<a href="#proof">Return to live data</a>:<a href="#proof-example">Try example</a>}
+ <button type="button" aria-expanded={open} onClick={()=>expand(!open)}>{open?'Close':'View proof'} {open?'−':'+'}</button></div></header>
+ {unavailable?<p>{error?'Could not load outcomes. Refresh to retry.':'Loading outcomes…'}</p>:<>
+ <div className="overview">
+ <div><div className="amount">{money(summary.total)}</div><strong>Collected from {summary.paid.length} {summary.paid.length===1?'inquiry':'inquiries'}</strong></div>
+ <div className="stages">{groups.map((g,i)=><button key={i} aria-pressed={open&&index===i} type="button" onClick={()=>{reset();choose(i);expand(true)}}>
+ <b>{g.length}</b><span>{titles[i]}</span><i><u style={{width:(100*g.length/Math.max(1,summary.leads.length))+'%'}}/></i></button>)}</div>
+ </div>
+ {!demo&&limited&&<p role="status">Partial results. Only the latest loaded inquiries are included.</p>}
+ {open&&<>
+ <div className="context"><div>Recorded sales <b>{money(summary.recorded)}</b></div><div>Open pipeline estimate <b>{money(summary.estimate)}</b></div></div>
+ <p>{demo?'Sample account. Changes reset when you leave. ':''}Grouped by inquiry date. Each outcome counts once per inquiry and stands on its own. A team member confirms replies, bookings and payments. These totals don’t establish how much extra revenue ReCapture caused.</p>
+ {lead?<div className="receipt"><button type="button" onClick={()=>select('')}>← Back to inquiries</button>
+ <h3>{lead.name||lead.email||'Unnamed inquiry'}</h3>
+ <div className="trail">
+ <div>Unfinished inquiry captured <time>{date(lead.created_at)}</time></div>
+ {lead.email_sent_at&&<div>Recovery email sent <time>{date(lead.email_sent_at)}</time></div>}
+ {historyOf(lead).map((e,i)=><div key={i}><span>{e.voided?'Withdrawn · ':''}{labels[e.kind]} {e.cents?money(e.cents):''} · {e.source}</span><time>Logged {date(e.at)}</time></div>)}
+ </div>
+ <form onSubmit={e=>{e.preventDefault();save(lead)}}>
+ <strong>Confirm an outcome</strong>
+ <div className="inputs">
+ <label>Outcome<select value={kind} onChange={e=>pick(e.target.value as Kind)}>{kinds.map(k=><option key={k} value={k}>{labels[k]}</option>)}</select></label>
+ <label>Checked against<select value={source} onChange={e=>setSource(e.target.value)}>{sources[kind].map(s=><option key={s}>{s}</option>)}</select></label>
+ {kind==='payment'&&<label>Total collected (USD)<input inputMode="decimal" required value={amount} placeholder="0.00" onChange={e=>setAmount(e.target.value)}/></label>}
+ </div>
+ <p>{kind==='payment'?'Enter the full amount received to date. This replaces the prior total. ':''}Confirm only what you checked. This logs evidence without changing sales status or sending ad events.</p>
+ <div className="actions"><button type="submit" disabled={busy}>{busy?'Saving…':demo?'Try confirmation':'Confirm outcome'}</button>
+ {current(lead,kind)&&<button type="button" disabled={busy} onClick={()=>save(lead,true)}>Withdraw confirmation</button>}</div>
+ <span role="status">{message}</span>
+ </form></div>:summary.leads.length?<>
+ <div className="filter"><strong>{titles[index]} · {matches.length}</strong><input type="search" aria-label="Find inquiry" placeholder="Search name or email" value={query} onChange={e=>{search(e.target.value);more(6)}}/></div>
+ {matches.slice(0,count).map(l=><button type="button" className="entry" key={l.id} onClick={()=>{select(l.id);pick(kinds.find(k=>!current(l,k))||'payment')}}>
+ <span>{l.name||l.email||'Unnamed inquiry'}<small>{date(l.created_at)}</small></span><b>{current(l,'payment')?money(current(l,'payment')!.cents):current(l,'booking')?'Booked':current(l,'reply')?'Replied':'Review'} ›</b></button>)}
+ {!matches.length&&<p>No matching inquiries. Select Unfinished to review every eligible inquiry.</p>}
+ {matches.length>count&&<button type="button" onClick={()=>more(count+12)}>Show more</button>}
+ </>:<p>No eligible inquiries in this period. Change the dashboard period or <a href="#proof-example">explore an example</a>.</p>}
+ </>}
+ </>}
+ </section>
+}
+const styles=`
+.rcp{--ink:#f7f5f2;--muted:#b4b2b0;--edge:#ffffff20;--hot:#ff945b;scroll-margin-top:90px;max-width:1200px;width:92%;margin:24px auto;padding:clamp(18px,3vw,36px);border-radius:22px;border:1px solid var(--edge);background:radial-gradient(ellipse at 4% 0,#ff78251a,transparent 53%),#131315;color:var(--ink);font-size:14px;line-height:1.45;font-variant-numeric:tabular-nums;box-sizing:border-box}
+.rcp *{box-sizing:border-box}
+.rcp header,.rcp .overview,.rcp .filter,.rcp .entry,.rcp .trail>div{position:static;display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap;background:transparent;padding:0;height:auto;border:0}
+.rcp .eyebrow{text-transform:uppercase;color:var(--hot);letter-spacing:.15em;font-size:11px}
+.rcp .period{display:inline-block;margin-left:14px;font-size:12px;color:var(--muted)}
+.rcp .actions,.rcp .context,.rcp .inputs{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.rcp a,.rcp button{cursor:pointer;font:inherit;font-size:13px;color:var(--ink);text-decoration:none}
+.rcp button{background:#ffffff09;border:1px solid var(--edge);border-radius:9px;padding:9px 13px;min-height:42px}
+.rcp a,.rcp .entry b,.rcp .stages button[aria-pressed=true] b{color:var(--hot)}
+.rcp button:hover,.rcp button[aria-pressed=true]{background:#ff7e2612;border-color:#ff864977}
+.rcp .overview{margin:24px 0 4px;gap:22px}
+.rcp .amount{font-size:clamp(36px,4vw,58px);font-weight:700;line-height:1.12;letter-spacing:-.055em;overflow-wrap:anywhere}
+.rcp .overview strong,.rcp p,.rcp time,.rcp small,.rcp label,.rcp .context{color:var(--muted);font-size:13px;font-weight:400;line-height:1.55}
+.rcp .stages{flex:1 1 460px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.rcp .stages button{text-align:left;min-width:0;background:none;border-color:transparent;padding:8px}
+.rcp .stages b{font-size:26px;letter-spacing:-.045em;display:block;line-height:1.22}
+.rcp .stages i,.rcp .stages u{display:block;height:5px;border-radius:6px;background:#ffffff19;margin-top:10px}
+.rcp .stages u{background:linear-gradient(90deg,#ff662d,#ffb476);transition:width .35s}
+.rcp .context,.rcp .filter,.rcp .receipt,.rcp form{margin-top:22px;border-top:1px solid var(--edge);padding:20px 0 0}
+.rcp .context b{color:var(--ink);margin-left:5px}
+.rcp p{margin:10px 0}
+.rcp input,.rcp select{color-scheme:dark;min-height:44px;font:inherit;font-size:16px;background:#0c0c0e;color:var(--ink);border:1px solid #ffffff38;border-radius:9px;padding:9px;width:100%;max-width:100%}
+.rcp .filter input{width:min(100%,275px)}
+.rcp .entry,.rcp .trail>div{padding:14px 0;width:100%;text-align:left;border-bottom:1px solid var(--edge);border-radius:0}
+.rcp .entry span,.rcp h3{overflow-wrap:anywhere;font-size:16px;font-weight:600}
+.rcp .entry small{display:block;font-size:12px}
+.rcp h3{color:var(--ink);font-size:24px;margin:20px 0 0}
+.rcp .trail>div{gap:5px}
+.rcp label{flex:1 1 200px;min-width:0;margin-top:10px}
+.rcp form button[type=submit]{background:#ff813e;color:#15110f;font-weight:700}
+.rcp form [role=status]{display:block;margin-top:12px;color:#ffc096}
+@media(max-width:590px){.rcp .stages{grid-template-columns:1fr 1fr}.rcp .overview{gap:12px;margin-top:15px}.rcp .context{gap:4px;flex-direction:column;align-items:start}.rcp .actions{width:100%;justify-content:space-between}.rcp .inputs{gap:0}.rcp label{flex-basis:100%}.rcp .filter input{width:100%}}
+@media(prefers-reduced-motion:reduce){.rcp .stages u{transition:none}}
+`
