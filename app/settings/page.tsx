@@ -1,5 +1,6 @@
 "use client"
 
+import Drop from '../Drop'
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { supabase } from "@/lib/supabase"
@@ -553,7 +554,7 @@ export default function SettingsPage() {
             </div>
             <Toggle on={settings.auto_email_enabled} onChange={v => update("auto_email_enabled", v)} />
           </div>
-          {settings.auto_email_enabled && (
+          <Drop>{settings.auto_email_enabled && (
             <div className="settings-fields">
               <div className="settings-row">
                 <div className="settings-field">
@@ -596,7 +597,7 @@ export default function SettingsPage() {
                 <span className="settings-hint">Custom footer text at the bottom of recovery emails</span>
               </div>
             </div>
-          )}
+          )}</Drop>
         </div>
 
         {/* ── Alerts & Notifications ───────────────────────────────────── */}
@@ -619,13 +620,13 @@ export default function SettingsPage() {
               </div>
               <Toggle on={settings.email_alert_enabled} onChange={v => update("email_alert_enabled", v)} />
             </div>
-            {settings.email_alert_enabled && (
+            <Drop>{settings.email_alert_enabled && (
               <div className="settings-field settings-indent">
                 <label className="settings-label">Notification Email</label>
                 <input type="email" className="settings-input" value={settings.email_alert_address ?? ""} onChange={e => update("email_alert_address", e.target.value)} placeholder="alerts@yourbusiness.com" />
                 <span className="settings-hint">Where lead alert emails are delivered</span>
               </div>
-            )}
+            )}</Drop>
 
             {/* Finish Anywhere */}
             <div className="settings-toggle-row">
@@ -689,7 +690,7 @@ export default function SettingsPage() {
               </div>
               <Toggle on={settings.sms_enabled} onChange={v => update("sms_enabled", v)} disabled={!isPro} />
             </div>
-            {settings.sms_enabled && (
+            <Drop>{settings.sms_enabled && (
               <div className="settings-field settings-indent">
                 <label className="settings-label">Phone Number</label>
                 <input type="tel" className="settings-input" value={settings.sms_phone ?? ""} onChange={e => update("sms_phone", e.target.value)} placeholder="(214) 555-1234" />
@@ -697,7 +698,7 @@ export default function SettingsPage() {
                   Lead alerts and uncontacted-lead escalations are sent to this number. Message and data rates may apply. Reply STOP at any time to stop receiving them.
                 </p>
               </div>
-            )}
+            )}</Drop>
 
             {/* SMS Alert Template Customization */}
             <div className="settings-toggle-row">
@@ -737,12 +738,12 @@ export default function SettingsPage() {
               </div>
               <Toggle on={!!settings.slack_webhook_url} onChange={v => { if (!v) update("slack_webhook_url", null) }} disabled={!isPro} />
             </div>
-            {settings.slack_webhook_url !== null && (
+            <Drop>{settings.slack_webhook_url !== null && (
               <div className="settings-field settings-indent">
                 <label className="settings-label">Slack Webhook URL</label>
                 <input type="url" className="settings-input" value={settings.slack_webhook_url ?? ""} onChange={e => update("slack_webhook_url", e.target.value)} placeholder="https://hooks.slack.com/services/..." />
               </div>
-            )}
+            )}</Drop>
 
             {/* Teams */}
             <div className="settings-toggle-row">
@@ -752,7 +753,7 @@ export default function SettingsPage() {
               </div>
               <Toggle on={!!settings.teams_webhook_url} onChange={v => { if (!v) update("teams_webhook_url", null); else update("teams_webhook_url", "") }} disabled={!isPro} />
             </div>
-            {settings.teams_webhook_url !== null && (
+            <Drop>{settings.teams_webhook_url !== null && (
               <div className="settings-field settings-indent">
                 <label className="settings-label">Teams Incoming Webhook URL</label>
                 <input type="url" className="settings-input" value={settings.teams_webhook_url ?? ""} onChange={e => update("teams_webhook_url", e.target.value)} placeholder="https://outlook.office.com/webhook/..." />
@@ -760,7 +761,7 @@ export default function SettingsPage() {
                   In Teams, go to your channel → ... → Connectors → Incoming Webhook → Configure → copy the URL.
                 </div>
               </div>
-            )}
+            )}</Drop>
 
             {/* GoHighLevel */}
             <div className="settings-toggle-row">
@@ -770,7 +771,7 @@ export default function SettingsPage() {
               </div>
               <Toggle on={!!settings.ghl_webhook_url} onChange={v => { if (!v) update("ghl_webhook_url", null); else update("ghl_webhook_url", "") }} disabled={!isPro} />
             </div>
-            {settings.ghl_webhook_url !== null && (
+            <Drop>{settings.ghl_webhook_url !== null && (
               <div className="settings-field settings-indent">
                 <label className="settings-label">GHL Inbound Webhook URL</label>
                 <input type="url" className="settings-input" value={settings.ghl_webhook_url ?? ""} onChange={e => update("ghl_webhook_url", e.target.value)} placeholder="https://services.leadconnectorhq.com/hooks/..." />
@@ -778,7 +779,7 @@ export default function SettingsPage() {
                   In GHL, create a workflow → trigger: &ldquo;Inbound Webhook&rdquo; → copy the URL. Lead data fires the workflow with name, email, phone, score, and value fields.
                 </div>
               </div>
-            )}
+            )}</Drop>
 
             {/* Quiet Hours */}
             <div className="settings-toggle-row" style={{ borderBottom: "none" }}>
@@ -788,7 +789,7 @@ export default function SettingsPage() {
               </div>
               <Toggle on={!!settings.quiet_hours_start} onChange={v => { if (v) { update("quiet_hours_start", "21:00"); update("quiet_hours_end", "08:00") } else { update("quiet_hours_start", null); update("quiet_hours_end", null) } }} />
             </div>
-            {settings.quiet_hours_start && (
+            <Drop>{!!settings.quiet_hours_start && (
               <div className="settings-row settings-indent">
                 <div className="settings-field">
                   <label className="settings-label">Quiet From</label>
@@ -803,7 +804,7 @@ export default function SettingsPage() {
                   </select>
                 </div>
               </div>
-            )}
+            )}</Drop>
 
             {!isPro && (
               <div className="settings-upgrade-hint">
@@ -835,7 +836,7 @@ export default function SettingsPage() {
               </div>
               <Toggle on={settings.meta_capi_enabled} onChange={v => update("meta_capi_enabled", v)} />
             </div>
-            {settings.meta_capi_enabled && (
+            <Drop>{settings.meta_capi_enabled && (
               <div className="settings-indent">
                 <div className="settings-field">
                   <label className="settings-label">Pixel ID</label>
@@ -858,7 +859,7 @@ export default function SettingsPage() {
                   <span className="settings-hint">Enables suppression: when a recovered lead converts, we add them to an exclusion audience so you stop paying to advertise to someone who already bought. Requires a token with ads_management access.</span>
                 </div>
               </div>
-            )}
+            )}</Drop>
 
             {/* Google Ads */}
             <div className="settings-toggle-row" style={{ borderBottom: "none" }}>
@@ -868,7 +869,7 @@ export default function SettingsPage() {
               </div>
               <Toggle on={settings.google_ads_enabled} onChange={v => update("google_ads_enabled", v)} />
             </div>
-            {settings.google_ads_enabled && (
+            <Drop>{settings.google_ads_enabled && (
               <div className="settings-indent">
                 <div className="settings-field">
                   <label className="settings-label">Customer ID</label>
@@ -901,7 +902,7 @@ export default function SettingsPage() {
                   <span className="settings-hint">Authorize ReCapture to send conversion events on your behalf (one-time)</span>
                 </div>
               </div>
-            )}
+            )}</Drop>
 
           </div>
         </div>
@@ -918,7 +919,7 @@ export default function SettingsPage() {
             </div>
             <Toggle on={settings.ai_callback_enabled} onChange={v => handleVoiceCallbackToggle(v)} disabled={!isPro} />
           </div>
-          {settings.ai_callback_enabled && (
+          <Drop>{settings.ai_callback_enabled && (
             <div className="settings-fields">
               <div className="settings-field">
                 <label className="settings-label">Agent Name</label>
@@ -952,7 +953,7 @@ export default function SettingsPage() {
                 </div>
               )}
             </div>
-          )}
+          )}</Drop>
         </div>
 
         {/* ── Lead Preferences ─────────────────────────────────────────── */}

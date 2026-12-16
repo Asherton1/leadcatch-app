@@ -1361,6 +1361,10 @@ html
   html
     body:has(.lc-nav)
     :is(
+      .r5-fold,
+      .rc-repairs,
+      .ps-open,
+      .problem-row-body,
       .kn-drawer,
       .fit-body,
       .wu-card-drawer,
@@ -1372,15 +1376,16 @@ html
       .leak-drawer
     ) {
     transition:
-      grid-template-rows 0.46s cubic-bezier(0.22, 1, 0.36, 1),
-      max-height 0.46s ease,
+      grid-template-rows .34s cubic-bezier(.22,.75,.24,1),
+      height .34s cubic-bezier(.22,.75,.24,1),
+      max-height .34s ease,
       opacity 0.35s,
       padding 0.4s,
       margin 0.4s !important;
   }
   @supports selector(details::details-content) and
     (interpolate-size: allow-keywords) {
-    body:has(.lc-nav) details::details-content {
+    body details:not(.about-story-v2-section)::details-content {
       interpolate-size: allow-keywords;
       overflow: clip;
       height: 0;
@@ -1390,7 +1395,7 @@ html
         opacity 0.35s,
         content-visibility 0.45s allow-discrete;
     }
-    body:has(.lc-nav) details[open]::details-content {
+    body details:not(.about-story-v2-section)[open]::details-content {
       height: auto;
       opacity: 1;
     }
@@ -1440,4 +1445,30 @@ html
   font-family: inherit !important;
   letter-spacing: inherit !important;
   font-weight: inherit !important;
+}
+/* The wrapper handles both directions, including interrupted closes. */
+.rc-disclosure > :is(.attn-body, .bp-body, .lm-body) { animation: none !important; }
+
+/* Use the actual content height so short answers start closing immediately. */
+@supports (interpolate-size: allow-keywords) {
+  body :is(.pricing-faq-answer, .problem-row-body, .wu-card-drawer) {
+    interpolate-size: allow-keywords;
+    overflow: hidden;
+    max-height: none !important;
+    height: 0;
+  }
+  body :is(.pricing-faq-item-open .pricing-faq-answer,
+           .problem-row-open .problem-row-body, .wu-open .wu-card-drawer) {
+    height: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body :is(.nav-mobile-menu, .nav-submenu, .nav-dropdown-menu,
+    .r5-fold, .rc-repairs, .ps-open, .problem-row-body, .kn-drawer,
+    .fit-body, .wu-card-drawer, .fq-a-wrap, .pricing-faq-answer,
+    .rs-detail, .wu-card-body, .sfl-drawer, .leak-drawer, .attn-row,
+    .industries-accordion [style*="max-height"]) {
+    transition: none !important;
+    animation: none !important;
+  }
 }

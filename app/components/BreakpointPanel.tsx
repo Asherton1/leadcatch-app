@@ -1,5 +1,6 @@
 'use client'
 
+import Drop from '../Drop'
 import { useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import { adviseOn } from '@/lib/breakpoint-advice'
@@ -98,7 +99,7 @@ export default function BreakpointPanel({ clientId }: { clientId: string | null 
 
   return (
     <div className={'bp-panel' + (open ? ' open' : '')}>
-      <button className="bp-strip" type="button" onClick={() => setOpen(o => !o)}>
+      <button className="bp-strip" aria-expanded={open} type="button" onClick={() => setOpen(o => !o)}>
         <span className="bp-pip" aria-hidden="true" />
         <span className="bp-strip-text">
           <span className="bp-kicker">Breakpoint</span>
@@ -126,7 +127,7 @@ export default function BreakpointPanel({ clientId }: { clientId: string | null 
         </span>
       </button>
 
-      {open && (
+      <Drop>{open && (
       <div className="bp-body">
       <div className="bp-head">
         <div className="bp-tabs">
@@ -224,7 +225,7 @@ export default function BreakpointPanel({ clientId }: { clientId: string | null 
         </>
       )}
       </div>
-      )}
+      )}</Drop>
     </div>
   )
 }
