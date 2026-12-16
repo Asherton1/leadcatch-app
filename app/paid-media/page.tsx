@@ -130,23 +130,16 @@ export default function PaidMediaPage() {
  @keyframes cost-enter{from{opacity:.72;transform:translateY(18px)}to{opacity:1;transform:none}}
  }}
 @media(max-width:1080px){.pmc .cost-links{gap:16px}.pmc .pm2-cta-btn{padding:15px 16px}.pmc .pm2-col{column-gap:4%}.pmc .pm2-h2{font-size:38px}}
+.pmc .rc-calendar .rc-clock{transform:rotate(-5deg);transform-style:flat}
+.pmc .rc-calendar .rc-leaf{animation:none;transform:none}
 @media(prefers-reduced-motion:no-preference){
 .pmc .rc-ready .rc-meter>div:nth-child(2){--beat:.9s}
 .pmc .rc-ready .rc-meter>div:nth-child(3){--beat:1.55s}
 .pmc .rc-ready .rc-bars i.lit{animation:rc-lit .48s calc(.014s * var(--i)) backwards,pm-wave 5.8s ease-in-out calc(1.4s + var(--beat,0s) + .035s * var(--i)) infinite}
 @keyframes pm-wave{0%,18%,100%{transform:scaleY(1);filter:brightness(1)}6%{transform:scaleY(1.36);filter:brightness(1.65)}12%{transform:scaleY(.91);filter:brightness(1.08)}}
-.pmc .rc-calendar .rc-clock{animation:pm-rock 6.5s ease-in-out infinite}
-@keyframes pm-rock{0%,100%{transform:rotateY(14deg) rotateX(7deg) rotate(-5deg)}50%{transform:translateY(-7px) rotateY(-3deg) rotateX(3deg) rotate(-2deg)}}
-.pmc .rc-clock .rc-leaf{animation:pm-turn 1.15s cubic-bezier(.23,.73,.32,1);backface-visibility:hidden}
-@keyframes pm-turn{0%{transform:rotateX(84deg);filter:brightness(.52)}55%{transform:rotateX(-9deg);filter:brightness(1.1)}78%{transform:rotateX(3deg)}100%{transform:rotateX(0);filter:brightness(1)}}
-.pmc .rc-leaf:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(112deg,transparent 34%,#ffefda20 49%,transparent 64%);animation:pm-glint 6.5s ease-in-out infinite}
-@keyframes pm-glint{0%,12%{transform:translateX(-100%)}59%,100%{transform:translateX(100%)}}
-.pmc .rc-leaf i.lit{animation:pm-tick 1.625s ease-in-out infinite}
-.pmc .rc-leaf i.lit:nth-child(4n+2){animation-delay:.22s}
-.pmc .rc-leaf i.lit:nth-child(4n+3){animation-delay:.44s}
-.pmc .rc-leaf i.lit:nth-child(4n){animation-delay:.66s}
-@keyframes pm-tick{0%,50%,100%{transform:scale(1)}25%{transform:scale(1.6);background:#ffe4bd}}
-.pmc .rest .rc-clock,.pmc .rest .rc-leaf:after,.pmc .rest .rc-leaf i.lit{animation-play-state:paused}
+.pmc .rc-calendar .rc-clock{animation:pm-sway 6.5s ease-in-out infinite}
+@keyframes pm-sway{0%,100%{transform:translateX(-5px) rotate(-5deg)}50%{transform:translateX(5px) rotate(-5deg)}}
+.pmc .rest .rc-clock{animation-play-state:paused}
 }
 @media(max-width:900px){
 .pmc .aa-fig,.pmc .pm2-figure{text-align:center}
