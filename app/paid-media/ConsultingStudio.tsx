@@ -1487,7 +1487,7 @@ export function ChannelStudy() {
 .conversion13[data-mode=rest] :is(.spark13,.trail13){animation-play-state:paused}
 @keyframes line13{to{stroke-dashoffset:-100}}
 @keyframes flash13{to{opacity:.45}}
-.conversion13 .switch13{display:grid;grid-template-columns:1fr 1fr;width:min(92%,430px);margin:0 auto;position:relative;border-bottom:1px solid #ffffff25}
+.conversion13 .switch13{display:grid;grid-template-columns:1fr 1fr;width:min(92%,430px);margin:clamp(18px,5cqw,26px) auto 0;position:relative;border-bottom:1px solid #ffffff25}
 .conversion13 .switch13:before{content:'';position:absolute;inset:0 50% -1px 0;border-bottom:2px solid #ff8549;background:linear-gradient(transparent,#ff792519);transform:translateX(var(--tab13));transition:transform .61s cubic-bezier(.22,.85,.25,1)}
 .conversion13 .switch13 button{background:none;border:0;border-radius:0;cursor:pointer;position:relative;color:#b9b5b4;font-family:inherit;letter-spacing:-.02em;font-weight:540;font-size:clamp(14px,3.5cqw,17px);padding:14px 0;line-height:1.3;transition:color .42s}
 .conversion13 .switch13 button[aria-pressed=true]{color:#ffac73}
