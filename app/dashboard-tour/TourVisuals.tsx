@@ -803,14 +803,11 @@ export default function GuidedDashboard() {
             href="#overview8"
             onClick={(e) => {
               e.preventDefault()
-              document
-                .getElementById('overview8')
-                ?.scrollIntoView({
-                  behavior: matchMedia('(prefers-reduced-motion: reduce)')
-                    .matches
-                    ? 'instant'
-                    : 'smooth',
-                })
+              document.getElementById('overview8')?.scrollIntoView({
+                behavior: matchMedia('(prefers-reduced-motion: reduce)').matches
+                  ? 'instant'
+                  : 'smooth',
+              })
             }}
           >
             Explore the dashboard <span aria-hidden="true">↓</span>
@@ -991,79 +988,98 @@ export default function GuidedDashboard() {
             i={report}
             pick={choose}
           />
+          <style>{`
+.tour8 .report8{grid-template-columns:repeat(2,minmax(0,1fr));align-items:center}
+.tour8 .copyDeck8{display:grid;min-width:0}
+.tour8 .copyDeck8>div{grid-area:1/1;align-self:center;min-width:0;transition:opacity .32s ease,transform .46s cubic-bezier(.22,.8,.22,1),visibility .32s}
+.tour8 .copyDeck8>div[aria-hidden=true]{visibility:hidden;pointer-events:none;opacity:0;transform:translateY(-6px)}
+.tour8 .copyDeck8>div[aria-hidden=false]{visibility:visible;opacity:1;transform:translateY(0);transition-delay:.18s}
+.tour8 .chartDeck8{display:grid;align-items:center;min-width:0;min-height:300px}
+.tour8 .report8 .bar8{margin:18px 0}
+@media(max-width:960px){.tour8 .report8{grid-template-columns:minmax(0,1fr);row-gap:15px}.tour8 .chartDeck8{min-height:272px}.tour8 .report8 .bar8{margin:15px 0}}
+@media(prefers-reduced-motion:reduce){.tour8 .copyDeck8>div{transition:none}}
+`}</style>
           <div className="split8 report8">
-            <div key={report} className="fade8">
-              <small>Sample · 30 days</small>
-              <h3>{reports8[report][1]}</h3>
-              <p>{reports8[report][2]}</p>
-              {report === 0 && (
-                <Strip8
-                  label="Device"
-                  items={['Mobile', 'Desktop']}
-                  i={device}
-                  pick={swap}
-                />
-              )}
-            </div>
-            {report === 1 ? (
-              <div>
-                <div
-                  className="hours8"
-                  aria-label="Hourly inquiry volume peaks at 9 PM"
-                >
-                  {data.map((v, i) => (
-                    <i
-                      key={i}
-                      style={{
-                        height: v + '%',
-                        animationDelay: i * 0.046 + 's',
-                        background:
-                          i === 21
-                            ? '#ff975e'
-                            : i >= 8 && i < 18
-                              ? '#636369'
-                              : '#bf5529',
-                      }}
+            <div className="copyDeck8">
+              {reports8.map(([name, title, desc], r) => (
+                <div key={name} aria-hidden={r !== report}>
+                  <small>Sample · 30 days</small>
+                  <h3>{title}</h3>
+                  <p>{desc}</p>
+                  {r === 0 && (
+                    <Strip8
+                      label="Device"
+                      items={['Mobile', 'Desktop']}
+                      i={device}
+                      pick={swap}
                     />
-                  ))}
+                  )}
                 </div>
-                <div className="row8">
-                  <small>12 AM</small>
-                  <small>12 PM</small>
-                  <small>9 PM</small>
-                </div>
-              </div>
-            ) : (
-              <div key={report}>
-                {data.map((v, i) => (
-                  <div className="bar8" key={i}>
-                    <div className="row8">
-                      <span>{keys[i]}</span>
-                      <b>
-                        {v}
-                        {report === 0 || report === 2 ? '%' : ''}
-                      </b>
+              ))}
+            </div>
+            <div className="chartDeck8">
+              <div className="fade8" key={'chart-' + report}>
+                {report === 1 ? (
+                  <div>
+                    <div
+                      className="hours8"
+                      aria-label="Hourly inquiry volume peaks at 9 PM"
+                    >
+                      {data.map((v, i) => (
+                        <i
+                          key={i}
+                          style={{
+                            height: v + '%',
+                            animationDelay: i * 0.046 + 's',
+                            background:
+                              i === 21
+                                ? '#ff975e'
+                                : i >= 8 && i < 18
+                                  ? '#636369'
+                                  : '#bf5529',
+                          }}
+                        />
+                      ))}
                     </div>
-                    <div>
-                      <i
-                        style={{
-                          width:
-                            (v /
-                              (report === 0 || report === 2
-                                ? 100
-                                : Math.max(...data))) *
-                              100 +
-                            '%',
-                          animationDelay: i * 0.09 + 's',
-                        }}
-                      />
+                    <div className="row8">
+                      <small>12 AM</small>
+                      <small>12 PM</small>
+                      <small>9 PM</small>
                     </div>
                   </div>
-                ))}
+                ) : (
+                  <div>
+                    {data.map((v, i) => (
+                      <div className="bar8" key={i}>
+                        <div className="row8">
+                          <span>{keys[i]}</span>
+                          <b>
+                            {v}
+                            {report === 0 || report === 2 ? '%' : ''}
+                          </b>
+                        </div>
+                        <div>
+                          <i
+                            style={{
+                              width:
+                                (v /
+                                  (report === 0 || report === 2
+                                    ? 100
+                                    : Math.max(...data))) *
+                                  100 +
+                                '%',
+                              animationDelay: i * 0.09 + 's',
+                            }}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
-            )}
+            </div>
           </div>
-        </div>
+        </div>{' '}
       </section>
       <section className="r5-wrap r5-part split8">
         <div>
