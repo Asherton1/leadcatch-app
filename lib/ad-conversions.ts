@@ -86,7 +86,7 @@ export async function sendMetaConversion(payload: MetaConversionPayload) {
   const body: Record<string, unknown> = { data: [eventData] }
   if (testEventCode) body.test_event_code = testEventCode
 
-  const url = `https://graph.facebook.com/v19.0/${pixelId}/events?access_token=${encodeURIComponent(accessToken)}`
+  const url = `https://graph.facebook.com/v25.0/${pixelId}/events?access_token=${encodeURIComponent(accessToken)}`
 
   try {
     const res = await fetch(url, {
@@ -116,7 +116,7 @@ export async function sendMetaConversion(payload: MetaConversionPayload) {
 // - OAuth refresh token (per customer, granted via /api/auth/google-ads)
 // - Customer ID (per customer's Google Ads account)
 
-const GOOGLE_ADS_API_VERSION = 'v17'
+const GOOGLE_ADS_API_VERSION = 'v23'
 const GOOGLE_OAUTH_TOKEN_URL = 'https://oauth2.googleapis.com/token'
 
 async function getGoogleAccessToken(refreshToken: string): Promise<string | null> {
@@ -279,7 +279,7 @@ export async function addToSuppressionAudience(payload: SuppressionPayload) {
     // Create the audience once, then reuse its id on every future convert.
     if (!audienceId) {
       const createRes = await fetch(
-        `https://graph.facebook.com/v19.0/${acct}/customaudiences?access_token=${encodeURIComponent(accessToken)}`,
+        `https://graph.facebook.com/v25.0/${acct}/customaudiences?access_token=${encodeURIComponent(accessToken)}`,
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -305,7 +305,7 @@ export async function addToSuppressionAudience(payload: SuppressionPayload) {
     if (payload.phone) { schema.push('PHONE'); row.push(hashPhone(payload.phone) as string) }
 
     const addRes = await fetch(
-      `https://graph.facebook.com/v19.0/${audienceId}/users?access_token=${encodeURIComponent(accessToken)}`,
+      `https://graph.facebook.com/v25.0/${audienceId}/users?access_token=${encodeURIComponent(accessToken)}`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
