@@ -1462,3 +1462,248 @@ export function Cadence() {
     </section>
   )
 }
+
+export function ChannelStudy() {
+  const seq = useSequence(2, 5400, 1)
+  const column = seq.index === 1 ? 3 : 2
+  const total = channels[0][column]
+  const palette = ['#ff733a', '#ff9854', '#ffc292', '#ffdfba']
+  return (
+    <div
+      ref={seq.ref}
+      className="conversion13"
+      role="group"
+      aria-label="Sample account comparison"
+      data-mode={seq.state}
+    >
+      <style>{`
+.conversion13{position:relative;width:100%;max-width:580px;min-width:0;margin:auto;container-type:inline-size;font-variant-numeric:tabular-nums;isolation:isolate}
+.conversion13:before{content:'';position:absolute;pointer-events:none;inset:-6% -12% 0;z-index:-1;background:radial-gradient(ellipse at 57% 45%,#ff6b1710 0%,transparent 60%)}
+.conversion13 svg{width:100%;display:block;overflow:visible;font-family:var(--font-geist-sans),sans-serif}
+.conversion13 .arc13{transition:stroke-dashoffset 1.28s cubic-bezier(.22,.85,.24,1),opacity .5s}
+.conversion13 .trail13{animation:line13 4s linear infinite}
+.conversion13 .needle13{transition:transform 1.28s cubic-bezier(.22,.85,.24,1),opacity .5s;transform-origin:287px 247px}
+.conversion13 .spark13{animation:flash13 2.4s ease-in-out infinite alternate}
+.conversion13[data-mode=rest] :is(.spark13,.trail13){animation-play-state:paused}
+@keyframes line13{to{stroke-dashoffset:-100}}
+@keyframes flash13{to{opacity:.45}}
+.conversion13 .switch13{display:grid;grid-template-columns:1fr 1fr;width:min(92%,430px);margin:0 auto;position:relative;border-bottom:1px solid #ffffff25}
+.conversion13 .switch13:before{content:'';position:absolute;inset:0 50% -1px 0;border-bottom:2px solid #ff8549;background:linear-gradient(transparent,#ff792519);transform:translateX(var(--tab13));transition:transform .61s cubic-bezier(.22,.85,.25,1)}
+.conversion13 .switch13 button{background:none;border:0;border-radius:0;cursor:pointer;position:relative;color:#b9b5b4;font-family:inherit;letter-spacing:-.02em;font-weight:540;font-size:clamp(14px,3.5cqw,17px);padding:14px 0;line-height:1.3;transition:color .42s}
+.conversion13 .switch13 button[aria-pressed=true]{color:#ffac73}
+.conversion13 .switch13 button:hover{color:white}
+.conversion13 .switch13 button:focus-visible{outline:2px solid #ff9754;outline-offset:2px}
+.pmc .conversion13 .sample13{text-align:center;letter-spacing:.005em;font-size:clamp(12px,3cqw,14px);color:#b5afac;margin:18px auto 0;line-height:1.5}
+.conversion13 .sample13 b{font-weight:550;color:#eae2de}
+@media(max-width:760px){.conversion13{max-width:430px}.conversion13 .switch13{width:100%}}
+@media(prefers-reduced-motion:reduce){.conversion13 *,.conversion13 .switch13:before{transition:none!important;animation:none!important}}
+`}</style>
+      <svg
+        viewBox="0 0 540 488"
+        role="img"
+        aria-label={
+          channels
+            .slice(1)
+            .map((row) => row[0] + ' ' + row[column])
+            .join(', ') +
+          '. ' +
+          total +
+          ' recorded conversions at $' +
+          Math.round(13690 / total) +
+          ' each.'
+        }
+      >
+        <defs>
+          <radialGradient id="hot13">
+            <stop stopColor="#ffbd73" />
+            <stop offset=".22" stopColor="#ff772d" stopOpacity=".74" />
+            <stop offset="1" stopColor="#ff5000" stopOpacity="0" />
+          </radialGradient>
+          <radialGradient id="haze13">
+            <stop stopColor="#ff884c" stopOpacity=".05" />
+            <stop offset=".8" stopColor="#ff661e" stopOpacity=".01" />
+            <stop offset="1" stopColor="#fc711a" stopOpacity=".15" />
+          </radialGradient>
+          <linearGradient id="lead13">
+            <stop stopColor="#ff9b53" stopOpacity=".07" />
+            <stop offset="1" stopColor="#ffab64" stopOpacity=".68" />
+          </linearGradient>
+        </defs>
+        <circle
+          cx="287"
+          cy="247"
+          r="99"
+          fill="url(#haze13)"
+          stroke="#ff99582a"
+        />
+        <path
+          d="M287 17 A230 230 0 1 1 57 247"
+          fill="none"
+          stroke="#ffb17470"
+          strokeWidth="7"
+          strokeDasharray="1 7"
+        />
+        <path
+          d="M287 22 A225 225 0 1 1 62 247"
+          fill="none"
+          stroke="#ffac6933"
+        />
+        {channels.slice(1).map((row, j) => {
+          const radius = 211 - 32 * j,
+            y = 247 - radius,
+            angle = (270 * row[column]) / 24,
+            color = palette[j]
+          const d =
+            'M287 ' +
+            y +
+            ' A' +
+            radius +
+            ' ' +
+            radius +
+            ' 0 1 1 ' +
+            (287 - radius) +
+            ' 247'
+          const style = {
+            strokeDashoffset: 100 - angle / 2.7,
+            opacity: angle ? 1 : 0,
+          }
+          return (
+            <g key={row[0]}>
+              <text
+                x="8"
+                y={y + 7}
+                fontWeight="500"
+                fontSize="20"
+                letterSpacing="-.55"
+                fill="#eeebe9"
+              >
+                {row[0]}
+              </text>
+              <text
+                x="169"
+                y={y + 7}
+                fontWeight="620"
+                fontSize="22"
+                textAnchor="end"
+                fill={color}
+              >
+                <Count value={row[column]} />
+              </text>
+              <path
+                d={'M185 ' + y + ' H287'}
+                stroke="url(#lead13)"
+                strokeWidth="1"
+              />
+              <path
+                d={'M185 ' + y + ' H287'}
+                pathLength="100"
+                stroke={color}
+                strokeDasharray="13 87"
+                strokeWidth="1.5"
+                className="trail13"
+                style={{ animationDelay: j * -0.82 + 's' }}
+              />
+              <g fill="none" strokeLinecap="round">
+                <path d={d} stroke="#ffe3cd14" strokeWidth="8" />
+                <path
+                  d={d}
+                  stroke={color}
+                  strokeWidth="19"
+                  strokeOpacity=".075"
+                  className="arc13"
+                  pathLength={100}
+                  strokeDasharray="100 101"
+                  style={style}
+                />
+                <path
+                  d={d}
+                  stroke={color}
+                  strokeWidth="7"
+                  className="arc13"
+                  pathLength={100}
+                  strokeDasharray="100 101"
+                  style={style}
+                />
+                <path
+                  d={d}
+                  stroke="#fff"
+                  strokeOpacity=".36"
+                  strokeWidth="1.6"
+                  className="arc13"
+                  pathLength={100}
+                  strokeDasharray="100 101"
+                  style={style}
+                />
+              </g>
+              <g
+                className="needle13"
+                style={{
+                  transform: 'rotate(' + angle + 'deg)',
+                  opacity: angle ? 1 : 0,
+                }}
+              >
+                <circle
+                  className="spark13"
+                  cx="287"
+                  cy={y}
+                  r="27"
+                  fill="url(#hot13)"
+                  style={{ animationDelay: -0.51 * j + 's' }}
+                />
+                <circle
+                  cx="287"
+                  cy={y}
+                  r="5.5"
+                  fill="#fff6dc"
+                  stroke={color}
+                  strokeWidth="1.5"
+                />
+              </g>
+            </g>
+          )
+        })}
+        <g textAnchor="middle" fill="#fff">
+          <text
+            x="287"
+            y="244"
+            fontSize="83"
+            fontWeight="650"
+            letterSpacing="-5"
+          >
+            <Count value={total} />
+          </text>
+          <text
+            x="287"
+            y="271"
+            fontSize="18"
+            fill="#e4dad5"
+            letterSpacing="-.4"
+          >
+            Conversions
+          </text>
+          <text x="287" y="304" fontSize="22" fontWeight="560" fill="#ffae77">
+            $<Count value={Math.round(channels[0][1] / total)} /> each
+          </text>
+        </g>
+      </svg>
+      <div
+        className="switch13"
+        style={{ '--tab13': seq.index * 100 + '%' } as CSSProperties}
+      >
+        {['As reported', 'After audit'].map((label, i) => (
+          <button
+            type="button"
+            key={label}
+            aria-pressed={seq.index === i}
+            onClick={() => seq.choose(i)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <p className="sample13">
+        Sample account &nbsp;·&nbsp; <b>$13,690 spent</b> in both views
+      </p>
+    </div>
+  )
+}
