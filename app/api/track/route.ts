@@ -222,7 +222,7 @@ export async function POST(request: NextRequest) {
   // Validate client by api_key
   const { data: client, error: clientError } = await supabase
     .from('clients')
-    .select('id, email, avg_lead_value, active, stripe_subscription_id, trial_ends_at, auto_email_enabled, email_delay_minutes, plan, sms_enabled, sms_phone, slack_webhook_url, teams_webhook_url, ghl_webhook_url, retell_agent_id, ai_callback_enabled, webhook_url, company_name, name, quiet_hours_start, quiet_hours_end, min_lead_score, ai_agent_name, ai_services_list, ai_call_hours_start, ai_call_hours_end, email_alert_enabled, email_alert_address, auto_mark_contacted, brand_color, reply_to_email, email_footer, company_tagline, contact_phone, contact_email, meta_capi_enabled, meta_pixel_id, meta_access_token, meta_test_event_code, google_ads_enabled, google_ads_customer_id, google_ads_conversion_id, google_ads_conversion_label, google_ads_refresh_token, allowed_domains, website_url, first_lead_email_sent, email, first_name, timezone, breakpoint_enabled, response_guard_enabled, finish_anywhere_enabled, finish_consent_confirmed')
+    .select('id, email, avg_lead_value, active, stripe_subscription_id, trial_ends_at, auto_email_enabled, email_delay_minutes, plan, sms_enabled, sms_phone, slack_webhook_url, teams_webhook_url, ghl_webhook_url, retell_agent_id, ai_callback_enabled, webhook_url, company_name, name, quiet_hours_start, quiet_hours_end, min_lead_score, ai_agent_name, ai_services_list, ai_call_hours_start, ai_call_hours_end, email_alert_enabled, email_alert_address, brand_color, reply_to_email, email_footer, company_tagline, contact_phone, contact_email, meta_capi_enabled, meta_pixel_id, meta_access_token, meta_test_event_code, google_ads_enabled, google_ads_customer_id, google_ads_conversion_id, google_ads_conversion_label, google_ads_refresh_token, allowed_domains, website_url, first_lead_email_sent, email, first_name, timezone, breakpoint_enabled, response_guard_enabled, finish_anywhere_enabled, finish_consent_confirmed')
     .eq('api_key', api_key)
     .single()
 
@@ -414,11 +414,25 @@ export async function POST(request: NextRequest) {
   // route, so without these the same lead was re-alerted over and over for as
   // long as the visitor's tab stayed open. SMS already re-checked its own flag;
   // Slack, Teams, GHL and the email alert did not.
-  const { data: lead, error: leadError } = await supabase
+  const flags = 'id, email_alert_sent, slack_sent, teams_sent, ghl_sent' as const
+  let { data: savedLead, error: leadError } = await supabase
     .from('leads')
-    .upsert(payload, { onConflict: 'session_id' })
-    .select('id, email_alert_sent, slack_sent, teams_sent, ghl_sent')
-    .single()
+    .upsert(payload, { onConflict: 'session_id', ignoreDuplicates: true })
+    .select(flags)
+    .maybeSingle()
+
+  // A heartbeat cannot reopen a lead after a human action or submission.
+  if (!savedLead && !leadError) {
+    const {status, ...fields} = payload
+    const updated = await supabase.from('leads')
+      .update(wasSubmitted ? {...fields, status, email_send_after: null} : fields)
+      .eq('session_id', session_id)
+      .eq('client_id', client.id)
+      .in('status', ['abandoned', 'open'])
+      .select(flags).maybeSingle()
+    savedLead = updated.data
+    leadError = updated.error
+  }
 
   if (leadError) {
     // A lead that fails to save is the most expensive thing that can go
@@ -451,6 +465,9 @@ export async function POST(request: NextRequest) {
     )
   }
 
+  const lead = savedLead
+  if (!lead) return NextResponse.json({ success: true, ignored: true }, { headers: CORS })
+
   // The same person often abandons once and then submits seconds later under a
   // new session id, which left the earlier row sitting in the lead list as an
   // abandonment forever. Retire any recent row for the same contact.
@@ -465,9 +482,9 @@ export async function POST(request: NextRequest) {
       try {
         await supabase
           .from('leads')
-          .update({ status: 'submitted' })
+          .update({ status: 'submitted', email_send_after: null })
           .eq('client_id', client.id)
-          .eq('status', 'abandoned')
+          .in('status', ['abandoned', 'open'])
           .gte('created_at', since)
           .eq(col, val)
       } catch (e) {
@@ -588,6 +605,9 @@ export async function POST(request: NextRequest) {
           .from('leads')
           .update({ guard_started_at: new Date().toISOString(), guard_level: 0 })
           .eq('id', lead.id)
+          .is('guard_started_at', null)
+          .is('guard_cleared_at', null)
+          .in('status', ['abandoned', 'open'])
       } catch (e) {
         console.error('[guard] start failed:', e)
       }
@@ -936,6 +956,7 @@ export async function POST(request: NextRequest) {
     ) {
       googlePromise = (
         sendGoogleConversion({
+          orderId: 'lead-' + lead.id,
           customerId: client.google_ads_customer_id,
           refreshToken: client.google_ads_refresh_token,
           conversionId: client.google_ads_conversion_id,
@@ -1062,23 +1083,25 @@ export async function POST(request: NextRequest) {
       }
     }
 
-  if (client.auto_email_enabled && email && client.plan !== 'essentials' && !optedOut && !botVerdict.isBot && !wasSubmitted) {
+  if (!autoJunk && client.auto_email_enabled && email && client.plan !== 'essentials' && !optedOut && !botVerdict.isBot && !wasSubmitted) {
     const delayMinutes = client.email_delay_minutes ?? 0
 
     if (delayMinutes > 0) {
       const sendAfter = new Date(Date.now() + delayMinutes * 60 * 1000).toISOString()
-      supabase
+      const scheduled = await supabase
         .from('leads')
         .update({ email_send_after: sendAfter })
         .eq('id', lead.id)
+        .eq('email_sent', false)
+        .in('status', ['abandoned', 'open'])
+        .is('disqualified_at', null)
         .is('email_send_after', null)
-        .then(({ error }) => {
-          if (error) console.error('Failed to schedule email for lead', lead.id, error.message)
-        })
+      if (scheduled.error) console.error('Failed to schedule email', lead.id, scheduled.error.message)
     } else {
-      sendEmailForLead(lead.id).catch(err =>
-        console.error('Auto email failed for lead', lead.id, err)
-      )
+      try {
+        const delivery = await sendEmailForLead(lead.id, true)
+        if (!delivery.success) console.error('Auto email failed', lead.id)
+      } catch { console.error('Auto email unavailable', lead.id) }
     }
   }
 
