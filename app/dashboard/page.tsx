@@ -14,6 +14,7 @@ import MeasurementIntegrity, { type CaptureHealth } from '../components/Measurem
 import { recordedSale, summarise, footnote, type SummaryInput } from '@/lib/dashboard-summary'
 import Logo from '../components/Logo'
 import ThemeToggle from '../components/ThemeToggle'
+import Proof from './Proof'
 import DashboardRead from '../components/DashboardRead'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -33,6 +34,7 @@ interface Client {
 }
 
 interface Lead {
+  proof_events?: React.ComponentProps<typeof Proof>["rows"][number]["proof_events"]
   meta_conversion_sent?: boolean | null
   suppressed_at?: string | null
   visitor_session_id?: string | null
@@ -1326,7 +1328,7 @@ export default function Dashboard() {
     const poll = async () => {
       const { data, error } = await supabase
         .from('leads')
-        .select('id, session_id, name, email, phone, fields_completed, total_fields, time_on_form, device_type, estimated_value, status, created_at, client_id, email_sent, email_sent_at, form_data, meta_conversion_sent, google_conversion_sent, suppressed_at, converted_value, match_keys, match_strength, visitor_session_id, suspected_bot, bot_reason, disqualified_at, disqualified_reason, guard_level, guard_started_at')
+        .select('id, session_id, name, email, phone, fields_completed, total_fields, time_on_form, device_type, estimated_value, status, created_at, client_id, email_sent, email_sent_at, form_data, meta_conversion_sent, google_conversion_sent, suppressed_at, converted_value, match_keys, match_strength, visitor_session_id, suspected_bot, bot_reason, disqualified_at, disqualified_reason, guard_level, guard_started_at, proof_events')
         .eq('client_id', selectedClient.id)
         .neq('status', 'submitted')
         .order('created_at', { ascending: false })
@@ -1341,7 +1343,10 @@ export default function Dashboard() {
             (row as Lead).status !== prev[i]?.status ||
             (row as Lead).email_sent !== prev[i]?.email_sent ||
             (row as Lead).id !== prev[i]?.id ||
-            recoveredValue(row as Lead) !== recoveredValue(prev[i])
+            recoveredValue(row as Lead) !== recoveredValue(prev[i]) ||
+            row.disqualified_at !== prev[i]?.disqualified_at ||
+            row.suspected_bot !== prev[i]?.suspected_bot ||
+            JSON.stringify(row.proof_events) !== JSON.stringify(prev[i]?.proof_events)
           )
           if (!statusChanged) return prev
         }
@@ -1356,36 +1361,24 @@ export default function Dashboard() {
   // ── Fetch leads for selected client ───────────────────────────────────────
   useEffect(() => {
     if (!selectedClient) return
+    let stale = false
     setLeadsLoading(true)
     setLeadsError(null)
     setLeads([])
     setSearch('')
     supabase
       .from('leads')
-      .select('id, session_id, name, email, phone, fields_completed, total_fields, time_on_form, device_type, estimated_value, status, created_at, client_id, email_sent, email_sent_at, form_data, meta_conversion_sent, google_conversion_sent, suppressed_at, converted_value, match_keys, match_strength, visitor_session_id, suspected_bot, bot_reason, disqualified_at, disqualified_reason, guard_level, guard_started_at')
+      .select('id, session_id, name, email, phone, fields_completed, total_fields, time_on_form, device_type, estimated_value, status, created_at, client_id, email_sent, email_sent_at, form_data, meta_conversion_sent, google_conversion_sent, suppressed_at, converted_value, match_keys, match_strength, visitor_session_id, suspected_bot, bot_reason, disqualified_at, disqualified_reason, guard_level, guard_started_at, proof_events')
       .eq('client_id', selectedClient.id)
       .neq('status', 'submitted')
       .order('created_at', { ascending: false })
       .then(({ data, error }) => {
+        if (stale) return
         if (error) setLeadsError(error.message)
         else setLeads((data ?? []) as Lead[])
         setLeadsLoading(false)
       })
-  }, [selectedClient?.id])
-
-  // ── Poll for new leads every 10s (real-time, no refresh needed) ───────────
-  useEffect(() => {
-    if (!selectedClient) return
-    const iv = setInterval(async () => {
-      const { data, error } = await supabase
-        .from('leads')
-        .select('id, session_id, name, email, phone, fields_completed, total_fields, time_on_form, device_type, estimated_value, status, created_at, client_id, email_sent, email_sent_at, form_data, meta_conversion_sent, google_conversion_sent, suppressed_at, converted_value, match_keys, match_strength, visitor_session_id, suspected_bot, bot_reason, disqualified_at, disqualified_reason, guard_level, guard_started_at')
-        .eq('client_id', selectedClient.id)
-        .neq('status', 'submitted')
-        .order('created_at', { ascending: false })
-      if (!error && data) setLeads(data as Lead[])
-    }, 10000)
-    return () => clearInterval(iv)
+    return () => { stale = true }
   }, [selectedClient?.id])
 
   // ── Logout ─────────────────────────────────────────────────────────────────
@@ -2115,6 +2108,15 @@ export default function Dashboard() {
         resetKey={(selectedClient?.id ?? 'none') + '|' + momPeriod}
         settled={readSettled}
       />
+
+      {selectedClient && <Proof key={selectedClient.id + '|' + momPeriod}
+        rows={withinWindow(leads.filter(l => l.client_id === selectedClient.id), momPeriod)}
+        account={selectedClient.id} period={monthCompare.periodLabel}
+        limited={leads.length >= 1000} loading={isLoading} error={!!leadsError}
+        onSave={(id, proof_events) => {
+          pausePollUntil.current = Date.now() + 6000
+          setLeads(prev => prev.map(l => l.id === id ? {...l,proof_events} : l))
+        }} />}
 
       {needsAttention.count > 0 && (
         <div className={'attn-wrap' + (attnOpen ? ' open' : '')}>
