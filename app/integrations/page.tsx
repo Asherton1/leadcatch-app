@@ -718,6 +718,137 @@ function Sculpture10({ index: i }: { index: number }) {
   )
 }
 
+const flows11 = [
+  ['An alert reaches your team', 'Form exit', 'Lead alert', 'Follow-up'],
+  ['A lead enters your pipeline', 'Form exit', 'CRM record', 'Follow-up'],
+  [
+    'A second chance to book',
+    'Recovery email',
+    'Booking link',
+    'Time selected',
+  ],
+  [
+    'A conversion finds its source',
+    'Ad click',
+    'Lead recovered',
+    'Signal sent',
+  ],
+  ['An inquiry reaches your team', 'Form exit', 'Webhook', 'Client record'],
+  ['A workflow starts automatically', 'Lead saved', 'Webhook', 'Next action'],
+  ['One inquiry, three steps', 'Form exit', 'Lead saved', 'Team alerted'],
+]
+function Example11({ category }: { category: number }) {
+  const [title, ...steps] = flows11[category] || flows11[6]
+  return (
+    <div className="example11">
+      <div>
+        <p className="r5-k">Example workflow</p>
+        <h4>{title}</h4>
+      </div>
+      <ol>
+        {steps.map((label, j) => (
+          <li key={label}>
+            <span style={{ animationDelay: j * 1.5 + 's' }}>
+              <svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d={
+                    [
+                      'M5 4h14v16H5z M8 8h8M8 12h5M8 16h3',
+                      'M12 3v18M3 12h18',
+                      'M4 12l5 5L20 6',
+                    ][j]
+                  }
+                />
+              </svg>
+            </span>
+            {label}
+          </li>
+        ))}
+      </ol>
+    </div>
+  )
+}
+function Closing11() {
+  return (
+    <section className="closing11">
+      <div aria-hidden="true" className="beam11">
+        <svg viewBox="0 0 1200 180" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="thread11">
+              <stop stopColor="#ff6920" stopOpacity="0" />
+              <stop offset=".38" stopColor="#fe772e" />
+              <stop offset=".5" stopColor="#ffe4b2" />
+              <stop offset=".62" stopColor="#fe772e" />
+              <stop offset="1" stopColor="#ff6920" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          {Array.from({ length: 29 }, (_, i) => {
+            const n = (i - 14) / 14
+            return (
+              <g
+                key={i}
+                style={{ animationDelay: -i * 0.13 + 's' }}
+                fill="none"
+              >
+                <path
+                  id={'thread11-' + i}
+                  d={
+                    'M0 ' +
+                    (90 + 78 * n) +
+                    ' C230 ' +
+                    (90 - 180 * n) +
+                    ' 330 ' +
+                    (90 + 112 * n) +
+                    ' 600 90 S980 ' +
+                    (90 - 135 * n) +
+                    ' 1200 ' +
+                    (90 + 85 * n)
+                  }
+                  stroke="url(#thread11)"
+                  strokeWidth=".8"
+                  opacity=".42"
+                  pathLength="100"
+                />
+                {i % 4 === 0 && (
+                  <use
+                    href={'#thread11-' + i}
+                    stroke="#ffbf83"
+                    strokeDasharray="4 96"
+                    style={{ animationDelay: -i * 0.64 + 's' }}
+                  />
+                )}
+              </g>
+            )
+          })}
+        </svg>
+        <i />
+      </div>
+      <h2>
+        The form ends.
+        <br />
+        <span>
+          The conversation
+          <br className="break11" /> doesn’t have to.
+        </span>
+      </h2>
+      <p>
+        A visitor leaves midway through booking. A recovery email brings them
+        back to pick a time on your calendar.
+      </p>
+    </section>
+  )
+}
+
 export default function IntegrationsPage() {
   const [term, search] = useState(''),
     [filter, change] = useState('all'),
@@ -865,6 +996,57 @@ export default function IntegrationsPage() {
 .connect9 .line10 h4{font-size:18px}.line10 small{font-size:12px}.connect9 .tools10 p{font-size:14px}
 .connect9 .summary10 h3{font-size:20px;line-height:1.14}.connect9 .summary10 button{font-size:13px}
 }
+.rack10 button svg:first-child{width:clamp(62px,5.8vw,80px)}
+.connect9 .rack10 button{padding-block:13px 18px}
+.connect9 .rack10 button:is(:hover,[aria-pressed=true]):enabled svg{transform:translateY(-2px) scale(1.05)}
+.summary10{height:104px;padding:24px 0 14px}
+.shelf11{height:464px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#a05734 #181819;scrollbar-gutter:stable;display:flex;flex-direction:column;padding-right:10px}
+.shelf11 .tools10{flex:none}.tools10:has(article:nth-child(5))+.example11{min-height:155px;gap:12px;padding:12px 0}.tools10:has(article:nth-child(5))+.example11 h4{font-size:22px}
+.shelf11 article{padding-block:18px}
+.example11,.shelf11 .none10{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;background:radial-gradient(ellipse at 50% 120%,#fa62131a,transparent 75%),linear-gradient(transparent,#ffffff03);border-top:1px solid #ffffff1f;animation:r5-rise .65s both}
+.example11{gap:clamp(18px,2vw,32px);padding:20px 0;min-height:202px}
+.connect9 .example11 .r5-k{font-size:10px;margin-bottom:10px}
+.connect9 .example11 h4{font-size:clamp(21px,2.15vw,32px);letter-spacing:-.045em;font-weight:570}
+.example11 ol{padding:0;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);list-style:none;width:min(670px,100%)}
+.example11 li{position:relative;display:flex;align-items:center;flex-direction:column;gap:13px;letter-spacing:-.015em;font-size:15px;color:#d5d4d8}
+.example11 li+li:before{content:'';position:absolute;right:calc(50% + 25px);width:calc(100% - 50px);top:24px;height:1px;background:linear-gradient(90deg,#61351f 33%,#ffb57c 47%,#ff8f5c 50%,#61351f 58%) 100% 0/300% 100%;animation:route11 4.5s linear infinite}
+.example11 li:last-child:before{animation-delay:1.5s}
+.example11 li span{width:48px;height:48px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(145deg,#34241e,#151314);color:#ff9e62;box-shadow:inset 0 0 0 1px #ffffff25;animation:light11 4.5s ease-in-out infinite}
+@keyframes route11{0%{background-position:100% 0}33%,100%{background-position:0 0}}
+@keyframes light11{0%,38%,100%{box-shadow:inset 0 0 0 1px #ffffff25}12%{box-shadow:inset 0 0 0 1px #ffa868,0 0 32px #ff661952;color:#ffdbbd;transform:translateY(-3px)}}
+.closing11{position:relative;text-align:center;padding:0 0 clamp(78px,9vw,145px);border-bottom:1px solid #ffffff10}
+.beam11{width:100%;height:clamp(122px,14vw,208px);position:relative;display:grid;place-items:center;margin:0 auto 20px}
+.beam11 svg{width:100%;height:100%;position:absolute;overflow:visible}
+.beam11 g{transform-origin:50% 50%;animation:roll11 5.8s ease-in-out infinite alternate}
+.beam11 use{animation:travel11 4.6s linear infinite}
+.beam11 i{width:53px;aspect-ratio:1;display:grid;place-items:center;background:#080809;box-shadow:0 0 22px 16px #080809;z-index:1;position:relative}
+.beam11 i:before,.beam11 i:after{content:'';width:74%;height:7px;border-radius:2px;background:linear-gradient(110deg,#ffb16b,#ff6026);box-shadow:0 0 20px #ff702394;position:absolute}
+.beam11 i:after{transform:rotate(90deg)}
+@keyframes roll11{from{transform:scaleY(.45)}to{transform:scaleY(1.16)}}
+@keyframes travel11{to{stroke-dashoffset:-100}}
+.connect9 .closing11 h2{font-size:clamp(36px,5vw,76px);line-height:1.055;width:94%;margin:auto}
+.connect9 .closing11 h2 span{background:linear-gradient(110deg,#ff7035,#ffc595,#ff7631);background-clip:text;color:transparent}
+.connect9 .closing11 p{width:85%;max-width:48ch;margin:25px auto 0}
+.break11{display:none}
+@media(max-width:900px){
+.rack10 button svg:first-child{width:clamp(44px,12vw,60px)}
+.connect9 .rack10 button{padding-block:9px 12px}
+.summary10{height:88px;padding:8px 0 0}
+.shelf11{height:440px;padding-right:5px}
+.shelf11 article{padding-block:15px}
+.example11{min-height:184px;gap:18px}
+.example11 li{font-size:13px;gap:10px}
+}
+@media(max-width:600px){
+.break11{display:block}
+.connect9 .closing11 h2{font-size:clamp(32px,9.8vw,52px)}
+.beam11 i{width:40px}
+.example11 li{font-size:12px}
+.example11 li span{width:40px;height:40px;border-radius:10px}
+.example11 li+li:before{top:20px;right:calc(50% + 21px);width:calc(100% - 42px)}
+.shelf11{height:452px}
+}
+
 @media(prefers-reduced-motion:reduce){#directory9 *{animation:none!important;transition:none!important}}
 @media(max-width:800px){.connect9 .r5-hero{display:flex;flex-direction:column-reverse;gap:23px;text-align:center;padding:108px 0 60px}.network9{max-width:490px}.connect9 .r5-hero p{margin-inline:auto}.connect9 h1{font-size:clamp(43px,9vw,60px)!important}.connect9 .trial9{display:block;margin:12px auto}.caption9{min-height:138px}.mesh9 button{min-height:42px}}
 @media(prefers-reduced-motion:reduce){.network9 *{animation:none!important;transition:none!important}}
@@ -1014,30 +1196,42 @@ export default function IntegrationsPage() {
               </button>
             )}
           </div>
-          {results.length === 0 && (
-            <p className="none10">
-              No tools match those filters. Try another name or clear the
-              filters.
-            </p>
-          )}
-          <div key={section + filter} className="tools10">
-            {results.map((t, i) => (
-              <article
-                key={t.name}
-                style={{ animationDelay: Math.min(i, 7) * 0.045 + 's' }}
-              >
-                <div className="symbol10" aria-hidden="true">
-                  <Icon type={t.icon} />
-                </div>
-                <div>
-                  <div className="line10">
-                    <h4>{t.name}</h4>
-                    <small data-status={t.status}>{states[t.status]}</small>
+          <div
+            className="shelf11"
+            key={JSON.stringify([section, filter, q])}
+            role="region"
+            aria-label="Integration results"
+            tabIndex={0}
+          >
+            {results.length === 0 && (
+              <p className="none10">
+                No tools match those filters. Try another name or clear the
+                filters.
+              </p>
+            )}
+            <div key={section + filter} className="tools10">
+              {results.map((t, i) => (
+                <article
+                  key={t.name}
+                  style={{ animationDelay: Math.min(i, 7) * 0.032 + 's' }}
+                >
+                  <div className="symbol10" aria-hidden="true">
+                    <Icon type={t.icon} />
                   </div>
-                  <p>{t.desc}</p>
-                </div>
-              </article>
-            ))}
+                  <div>
+                    <div className="line10">
+                      <h4>{t.name}</h4>
+                      <small data-status={t.status}>{states[t.status]}</small>
+                    </div>
+                    <p>{t.desc}</p>
+                  </div>
+                </article>
+              ))}
+            </div>
+            {!filtering &&
+              (section === 2 || section === 3 || section === 5) && (
+                <Example11 category={section} />
+              )}
           </div>
           <p className="hint10">
             Webhook connections need a receiving endpoint or an automation tool.
@@ -1045,6 +1239,7 @@ export default function IntegrationsPage() {
             available yet.
           </p>
         </section>
+        <Closing11 />
         <section className="r5-final">
           <p className="r5-k">Custom integrations</p>
           <h2>
