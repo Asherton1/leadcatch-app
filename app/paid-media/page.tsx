@@ -150,6 +150,8 @@ export default function PaidMediaPage() {
 }
 @media(max-width:900px){
 .pmc .aa-fig,.pmc .pm2-figure{text-align:center}
+.pmc .rcm-soft .pm2-wrap>:is(.rcm-k,h2,h2+p){text-align:left;margin-inline:0}
+.pmc .rcm-soft .pm2-wrap>h2+p{text-wrap:pretty}
 .pmc .pm2-figure-label{margin-inline:auto;text-wrap:balance}
 .pmc .pm2-hero{padding:39px 0 65px}
 .pmc .pm2-wrap{padding:0 5.2vw}
