@@ -537,6 +537,23 @@ export default function ContactPage() {
 .direct header a:hover{color:#ff965c}
 .direct header a svg{color:#ff894b;width:21px;flex:none}
 .direct small{display:block;color:#aaa9ae;font-size:13px;margin:1px 0 0 34px}
+
+.r5 .contactNote{position:relative;text-align:center;padding:0 0 clamp(58px,7vw,112px);background:radial-gradient(ellipse 45% 52% at 50% 9%,#ff6b1915,transparent)}
+.contactThreads{width:100%;height:clamp(58px,7vw,106px);display:block;fill:none;stroke:#ff864733;stroke-width:1;mask-image:linear-gradient(90deg,transparent,#000 22% 78%,transparent)}
+.contactThreads .contactPulse{stroke:#ffae74;stroke-width:2;stroke-linecap:round;stroke-dasharray:.12 1.12;stroke-dashoffset:-.88}
+.contactNote:after{content:'';position:absolute;top:clamp(29px,3.5vw,53px);left:50%;width:8px;height:8px;border-radius:50%;background:#ffce97;box-shadow:0 0 8px #ff701b,0 0 26px 7px #ff641979;transform:translate(-50%,-50%)}
+.r5 .contactNote h2{max-width:94%;margin:clamp(24px,3vw,44px) auto 0;font-size:clamp(30px,4.4vw,67px);line-height:1.1;letter-spacing:-.055em;text-wrap:balance}
+.contactNote strong{display:block;color:#ff9056;font-weight:inherit;margin-top:.15em}
+.contactByline{margin-top:clamp(22px,2.4vw,36px);font-weight:540;font-size:15px;line-height:1.5}
+.contactByline span{display:block;color:#aaa9af;font-size:13px;font-weight:400}
+.contactByline svg{width:108px;display:block;margin:0 auto 8px}
+@media(max-width:700px){.r5 .contactNote h2{max-width:13em;font-size:clamp(28px,8.6vw,44px);padding-inline:5vw}}
+@media(prefers-reduced-motion:no-preference){
+.contactThreads .contactPulse{animation:contactArrive 5s cubic-bezier(.42,0,.34,1) infinite}
+.contactNote:after{animation:contactGlow 5s ease-in-out infinite}
+@keyframes contactArrive{0%{stroke-dashoffset:.13}67%,100%{stroke-dashoffset:-1.01}}
+@keyframes contactGlow{0%,43%,100%{transform:translate(-50%,-50%) scale(.82);opacity:.74}60%{transform:translate(-50%,-50%) scale(1.36);opacity:1}}
+}
 .r5 .dallasHero{text-align:center;padding:clamp(120px,9vw,152px) 0 52px}
 .dallasHero h1{position:relative;z-index:1}
 .dallasHero .office{width:min(90%,840px);margin:-8px auto 0}
@@ -858,6 +875,37 @@ export default function ContactPage() {
             )}
           </section>
         </div>
+        <section className="contactNote" aria-labelledby="contact-note-title">
+          <svg className="contactThreads" viewBox="0 0 1200 100" preserveAspectRatio="none" aria-hidden="true">
+            {[0, 1].map(side => (
+              <g key={side} transform={side ? 'translate(1200 0) scale(-1 1)' : undefined}>
+                {Array.from({length: 13}, (_, i) => (
+                  <path key={i} d={`M-4 ${14+i*6} C210 ${106-i*9} 350 ${-42+i*15} 600 50`} />
+                ))}
+                <path className="contactPulse" pathLength="1" d="M-4 50 C210 124 350 2 600 50" />
+              </g>
+            ))}
+          </svg>
+          <h2 id="contact-note-title">Behind every form is a person. <strong>On both sides of this one.</strong></h2>
+          <div className="contactByline">
+            <svg
+          
+          viewBox="0 0 170 74"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            stroke="#ff975f"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            pathLength="1"
+            d="M10 66Q47 26 65 12C75 3 66 30 60 56C58 66 54 59 56 53M12 48Q35 39 88 35C101 33 87 28 78 37C67 47 98 44 79 52C60 61 99 43 112 22C135 -13 106 11 95 50Q115 25 113 41T158 33M33 67Q77 54 150 54"
+          />
+        </svg>
+            Asherton Chraibi<span>Founder, ReCapture</span>
+          </div>
+        </section>
       </main>
       <Footer />
     </>
