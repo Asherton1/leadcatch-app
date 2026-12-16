@@ -1,5 +1,6 @@
 'use client'
 
+import Drop from '../Drop'
 import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
@@ -220,7 +221,7 @@ export default function AgencyConsole() {
       {waiting.count > 0 && (
         <div className="ag-attn-outer">
         <div className={'attn-wrap' + (attnOpen ? ' open' : '')}>
-          <button className="attn-strip" type="button" onClick={() => setAttnOpen(o => !o)}>
+          <button className="attn-strip" aria-expanded={attnOpen} type="button" onClick={() => setAttnOpen(o => !o)}>
             <span className="attn-pulse" />
             <span className="attn-text">
               <b>{waiting.count} inquir{waiting.count === 1 ? 'y' : 'ies'}</b>
@@ -236,7 +237,7 @@ export default function AgencyConsole() {
             </span>
           </button>
 
-          {attnOpen && (
+          <Drop>{attnOpen && (
             <div className="attn-body">
               {waiting.rows.map(l => (
                 <button
@@ -263,7 +264,7 @@ export default function AgencyConsole() {
                 Oldest waiting {waiting.rows.length > 0 ? relTime(waiting.rows[0].created_at) : ''} &middot; opens that client&apos;s dashboard
               </div>
             </div>
-          )}
+          )}</Drop>
         </div>
         </div>
       )}
