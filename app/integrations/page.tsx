@@ -406,10 +406,322 @@ function Network() {
     </div>
   )
 }
+function Icon({ type }: { type: string }) {
+  const s = {
+    width: 20,
+    height: 20,
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: '#ffab72',
+    strokeWidth: '1.5',
+    strokeLinecap: 'round' as const,
+    strokeLinejoin: 'round' as const,
+  }
+  switch (type) {
+    case 'slack':
+      return (
+        <svg {...s}>
+          <path d="M14.5 10c-.83 0-1.5-.67-1.5-1.5v-5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5v5c0 .83-.67 1.5-1.5 1.5z" />
+          <path d="M20.5 10H19v-1.5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z" />
+          <path d="M9.5 14c.83 0 1.5.67 1.5 1.5v5c0 .83-.67 1.5-1.5 1.5S8 21.33 8 20.5v-5c0-.83.67-1.5 1.5-1.5z" />
+          <path d="M3.5 14H5v1.5c0 .83-.67 1.5-1.5 1.5S2 16.33 2 15.5 2.67 14 3.5 14z" />
+          <path d="M14 14.5c0-.83.67-1.5 1.5-1.5h5c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5h-5c-.83 0-1.5-.67-1.5-1.5z" />
+          <path d="M14 20.5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5-.67 1.5-1.5 1.5-1.5-.67-1.5-1.5z" />
+          <path d="M10 9.5C10 10.33 9.33 11 8.5 11h-5C2.67 11 2 10.33 2 9.5S2.67 8 3.5 8h5c.83 0 1.5.67 1.5 1.5z" />
+          <path d="M10 3.5C10 4.33 9.33 5 8.5 5S7 4.33 7 3.5 7.67 2 8.5 2s1.5.67 1.5 1.5z" />
+        </svg>
+      )
+    case 'sms':
+      return (
+        <svg {...s}>
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+          <path d="M8 10h.01" />
+          <path d="M12 10h.01" />
+          <path d="M16 10h.01" />
+        </svg>
+      )
+    case 'email':
+      return (
+        <svg {...s}>
+          <rect width="20" height="16" x="2" y="4" rx="2" />
+          <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+        </svg>
+      )
+    case 'teams':
+      return (
+        <svg {...s}>
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+          <circle cx="9" cy="7" r="4" />
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+          <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+        </svg>
+      )
+    case 'whatsapp':
+      return (
+        <svg {...s}>
+          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
+        </svg>
+      )
+    case 'hubspot':
+      return (
+        <svg {...s}>
+          <circle cx="12" cy="12" r="10" />
+          <path d="M12 6v12" />
+          <path d="M6 12h12" />
+        </svg>
+      )
+    case 'salesforce':
+      return (
+        <svg {...s}>
+          <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+        </svg>
+      )
+    case 'ghl':
+      return (
+        <svg {...s}>
+          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+        </svg>
+      )
+    case 'fub':
+      return (
+        <svg {...s}>
+          <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+          <polyline points="9 22 9 12 15 12 15 22" />
+        </svg>
+      )
+    case 'calendly':
+      return (
+        <svg {...s}>
+          <rect width="18" height="18" x="3" y="4" rx="2" ry="2" />
+          <line x1="16" x2="16" y1="2" y2="6" />
+          <line x1="8" x2="8" y1="2" y2="6" />
+          <line x1="3" x2="21" y1="10" y2="10" />
+          <path d="M10 14l2 2 4-4" />
+        </svg>
+      )
+    case 'cal':
+      return (
+        <svg {...s}>
+          <rect width="18" height="18" x="3" y="4" rx="2" ry="2" />
+          <line x1="16" x2="16" y1="2" y2="6" />
+          <line x1="8" x2="8" y1="2" y2="6" />
+          <line x1="3" x2="21" y1="10" y2="10" />
+        </svg>
+      )
+    case 'google':
+      return (
+        <svg {...s}>
+          <path d="M3 3v18h18" />
+          <path d="m19 9-5 5-4-4-3 3" />
+        </svg>
+      )
+    case 'meta':
+      return (
+        <svg {...s}>
+          <circle cx="18" cy="5" r="3" />
+          <circle cx="6" cy="12" r="3" />
+          <circle cx="18" cy="19" r="3" />
+          <line x1="8.59" x2="15.42" y1="13.51" y2="17.49" />
+          <line x1="15.41" x2="8.59" y1="6.51" y2="10.49" />
+        </svg>
+      )
+    case 'callrail':
+      return (
+        <svg {...s}>
+          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
+          <path d="M14.05 2a9 9 0 0 1 8 7.94" />
+          <path d="M14.05 6A5 5 0 0 1 18 10" />
+        </svg>
+      )
+    case 'boulevard':
+      return (
+        <svg {...s}>
+          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+        </svg>
+      )
+    case 'dental':
+      return (
+        <svg {...s}>
+          <path d="M12 22c-4.97 0-9-2.24-9-5v-1c0-.37.07-.73.2-1.08C4.3 12.55 7.82 11 12 11s7.7 1.55 8.8 3.92c.13.35.2.71.2 1.08v1c0 2.76-4.03 5-9 5z" />
+          <path d="M12 11V2" />
+          <path d="M8 6l4-4 4 4" />
+        </svg>
+      )
+    case 'dentrix':
+      return (
+        <svg {...s}>
+          <rect width="18" height="18" x="3" y="3" rx="2" />
+          <path d="M9 9h6" />
+          <path d="M12 6v6" />
+          <path d="M9 15h6" />
+        </svg>
+      )
+    case 'appfolio':
+      return (
+        <svg {...s}>
+          <rect width="7" height="9" x="3" y="3" rx="1" />
+          <rect width="7" height="5" x="14" y="3" rx="1" />
+          <rect width="7" height="9" x="14" y="12" rx="1" />
+          <rect width="7" height="5" x="3" y="16" rx="1" />
+        </svg>
+      )
+    case 'nextech':
+      return (
+        <svg {...s}>
+          <circle cx="12" cy="12" r="10" />
+          <path d="M12 16v-4" />
+          <path d="M12 8h.01" />
+        </svg>
+      )
+    case 'zapier':
+      return (
+        <svg {...s}>
+          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+        </svg>
+      )
+    case 'make':
+      return (
+        <svg {...s}>
+          <polyline points="16 3 21 3 21 8" />
+          <line x1="4" x2="21" y1="20" y2="3" />
+          <polyline points="21 16 21 21 16 21" />
+          <line x1="15" x2="21" y1="15" y2="21" />
+          <line x1="4" x2="9" y1="4" y2="9" />
+        </svg>
+      )
+    case 'webhook':
+      return (
+        <svg {...s}>
+          <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+          <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+        </svg>
+      )
+    case 'api':
+      return (
+        <svg {...s}>
+          <polyline points="16 18 22 12 16 6" />
+          <polyline points="8 6 2 12 8 18" />
+          <line x1="14" x2="10" y1="4" y2="20" />
+        </svg>
+      )
+    case 'mindbody':
+      return (
+        <svg {...s}>
+          <circle cx="12" cy="12" r="10" />
+          <circle cx="12" cy="12" r="4" />
+          <line x1="12" y1="2" y2="6" x2="12" />
+          <line x1="12" y1="18" y2="22" x2="12" />
+        </svg>
+      )
+    case 'vagaro':
+      return (
+        <svg {...s}>
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+          <circle cx="9" cy="10" r="1" />
+          <circle cx="15" cy="10" r="1" />
+        </svg>
+      )
+    case 'phreesia':
+      return (
+        <svg {...s}>
+          <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+        </svg>
+      )
+    case 'telegram':
+      return (
+        <svg {...s}>
+          <path d="m22 2-7 20-4-9-9-4z" />
+          <path d="M22 2 11 13" />
+        </svg>
+      )
+    case 'pipedrive':
+      return (
+        <svg {...s}>
+          <path d="M3 3v18l9-7 9 7V3z" />
+        </svg>
+      )
+    case 'zoho':
+      return (
+        <svg {...s}>
+          <circle cx="12" cy="12" r="10" />
+          <path d="M8 8h8v8H8z" />
+        </svg>
+      )
+    default:
+      return (
+        <svg {...s}>
+          <circle cx="12" cy="12" r="10" />
+        </svg>
+      )
+  }
+}
+
+const types10 = [
+  'Alerts',
+  'CRM & sales',
+  'Booking',
+  'Ad platforms',
+  'Practice',
+  'Automation',
+]
+const shapes10 = [
+  'M22 65 Q21 62 26 57 Q30 53 30 40 Q30 24 45 21 Q46 12 54 16 Q57 17 57 21 Q72 25 72 41 Q72 54 77 58 Q85 68 75 69 H28 Q23 69 22 65Z M42 75 Q51 91 60 75 Z',
+  'M16 32 L48 15 Q50 14 52 15 L84 32 Q88 34 84 36 L52 53 Q50 54 48 53 L16 36 Q12 34 16 32 Z M16 48 L21 45 L50 60 L79 45 L84 48 Q88 50 84 52 L50 70 L16 52 Q12 50 16 48 Z M16 64 L21 61 L50 76 L79 61 L84 64 Q88 66 84 68 L50 86 L16 68 Q12 66 16 64Z',
+  'M20 36 V31 Q20 22 29 22 H32 V17 Q36 11 40 17 V22 H60 V17 Q64 11 68 17 V22 H71 Q80 22 80 31 V36 Z M20 42 H80 V72 Q80 81 70 81 H30 Q20 81 20 72Z M34 60 L46 72 L68 51 L62 46 L46 62 L39 55 Z',
+  'M17 70 V52 Q17 47 22 47 H29 Q34 47 34 52 V75 H22 Q17 75 17 70Z M42 75 V36 Q42 31 47 31 H54 Q59 31 59 36 V75Z M67 75 V20 Q67 15 72 15 H79 Q84 15 84 20 V70 Q84 75 79 75Z',
+  'M39 20 Q39 15 44 15 H56 Q61 15 61 20 V39 H80 Q85 39 85 44 V56 Q85 61 80 61 H61 V80 Q61 85 56 85 H44 Q39 85 39 80 V61 H20 Q15 61 15 56 V44 Q15 39 20 39 H39Z',
+  'M57 13 Q62 8 61 17 L54 42 H78 Q83 42 79 47 L42 87 Q37 92 39 84 L46 58 H22 Q17 58 21 53Z',
+]
+function Sculpture10({ index: i }: { index: number }) {
+  const id = 'copper10' + i
+  return (
+    <svg viewBox="0 0 124 112" aria-hidden="true">
+      <defs>
+        <linearGradient id={id} x1="12%" y1="0%" x2="68%" y2="100%">
+          <stop stopColor="#fff2cc" />
+          <stop offset=".26" stopColor="#ffac68" />
+          <stop offset=".58" stopColor="#ff7336" />
+          <stop offset="1" stopColor="#ce3708" />
+        </linearGradient>
+        <path id={id + 'shape'} fillRule="evenodd" d={shapes10[i]} />
+      </defs>
+      <g transform="translate(18 2) skewY(-4)">
+        <g className="lift10" style={{ animationDelay: -i * 0.81 + 's' }}>
+          {Array.from({ length: 8 }, (_, n) => (
+            <use
+              key={n}
+              href={'#' + id + 'shape'}
+              x={n - 8}
+              y={8 - n}
+              fill="#5e200d"
+              stroke={n % 2 ? '#62240d' : '#ffa065'}
+              strokeWidth=".7"
+            />
+          ))}
+          <use
+            href={'#' + id + 'shape'}
+            fill={'url(#' + id + ')'}
+            stroke="#ffd9ab"
+            strokeWidth=".95"
+          />
+          <use
+            href={'#' + id + 'shape'}
+            className="shine10"
+            stroke="#fff6dc"
+            strokeWidth="1.7"
+            strokeDasharray="18 320"
+            fill="none"
+          />
+        </g>
+      </g>
+    </svg>
+  )
+}
+
 export default function IntegrationsPage() {
   const [term, search] = useState(''),
     [filter, change] = useState('all'),
-    [opened, toggle] = useState<string[]>([])
+    [section, pick] = useState(0)
   const q = term.toLowerCase().trim()
   const shown = integrations
     .map((g) => ({
@@ -425,6 +737,13 @@ export default function IntegrationsPage() {
     }))
     .filter((g) => g.items.length)
   const filtering = !!q || filter !== 'all'
+  const pool =
+    section < 0
+      ? shown
+      : shown.filter((g) => g.category === integrations[section].category)
+  const results = pool
+    .flatMap((g) => g.items)
+    .filter((t, i, list) => list.findIndex((v) => v.name === t.name) === i)
   const total = new Set(shown.flatMap((g) => g.items.map((i) => i.name))).size
   return (
     <>
@@ -486,33 +805,69 @@ export default function IntegrationsPage() {
 .caption9{text-align:center;animation:r5-rise .8s both;padding-top:22px;min-height:146px}
 .caption9 b{font-size:clamp(22px,2.2vw,30px);font-weight:600;letter-spacing:-.045em}
 .connect9 .caption9 p{font-size:16px;margin:10px auto 0;max-width:39ch}
-.search9{display:flex;align-items:center;gap:15px;margin:40px 0 20px;border:1px solid #ffffff33;background:#141416;border-radius:10px;padding:0 20px}
-.search9:focus-within{border-color:#ff914c}
-.connect9 .search9 input{width:100%;min-width:0;background:none;border:0;outline:none;font-size:17px;padding:20px 0}
-.search9 span{white-space:nowrap;color:#c6c5cc;font-size:14px}
-.filters9{display:grid;grid-template-columns:repeat(5,1fr);position:relative;border-bottom:1px solid #ffffff22;margin-bottom:26px}
-.filters9 i{position:absolute;inset:0 auto 0 0;width:20%;background:linear-gradient(transparent,#ff69281c);border-bottom:2px solid #ff793d;transition:transform .55s cubic-bezier(.22,.8,.26,1)}
-.connect9 button:is(.head9,.filters9 button,.empty9 button){border:0;background:none}
-.filters9 button{position:relative;color:#ccc!important;padding:19px 0;font-size:16px;letter-spacing:-.024em}
-.filters9 button[aria-pressed=true]{color:#ffa06b!important}
-.category9{border-bottom:1px solid #ffffff20}
-.connect9 .head9{display:flex;align-items:center;gap:19px;width:100%;text-align:left;padding:32px 0;letter-spacing:-.045em;font-size:clamp(23px,3.2vw,42px);font-weight:555}
-.head9 small{font-size:15px;color:#aaa9b2;letter-spacing:0}
-.head9 i{margin-left:auto;color:#ff874d;font-size:32px;font-style:normal;font-weight:320;transition:transform .55s}
-.head9[aria-expanded=true] i{transform:rotate(45deg)}
-.body9{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .6s cubic-bezier(.2,.8,.2,1),opacity .58s}
-.body9>div{overflow:hidden}
-.body9.full9{grid-template-rows:1fr;opacity:1}
-.entry9{display:grid;grid-template-columns:1fr 2fr 120px;gap:4%;border-top:1px solid #ffffff13;padding:26px 0;align-items:center}
-.entry9 strong{font-weight:560;font-size:20px;letter-spacing:-.03em}
-.entry9 small{font-size:14px;text-align:right;color:#ffab78}
-.entry9 small[data-state=coming]{color:#bdbdc7}.entry9 small[data-state=live]{color:#9adfbd}
-.connect9 .entry9 p{font-size:16px}
-.connect9 p.hint9{max-width:76ch;font-size:14px;margin-top:32px}
-.empty9{padding:32px 0}
-.empty9 button,.connect9 .trial9{color:#ff995f;display:inline-block;padding:17px}
-@media(max-width:800px){.connect9 .r5-hero{display:flex;flex-direction:column-reverse;gap:23px;text-align:center;padding:108px 0 60px}.network9{max-width:490px}.connect9 .r5-hero p{margin-inline:auto}.connect9 h1{font-size:clamp(43px,9vw,60px)!important}.connect9 .filters9 button{font-size:clamp(12px,2.9vw,15px);padding:14px 0}.entry9{grid-template-columns:1fr auto;gap:9px}.entry9 p{grid-area:2/1/3/3}.connect9 .head9{gap:11px;padding:20px 0}.connect9 .trial9{display:block;margin:12px auto}.caption9{min-height:138px}.mesh9 button{min-height:42px}}
-@media(prefers-reduced-motion:reduce){.network9 *,.body9,.filters9 i{animation:none!important;transition:none!important}}
+.title10,.controls10,.controls10 label,.summary10,.line10{display:flex;align-items:center;gap:14px}
+.title10,.summary10,.line10{justify-content:space-between}
+.title10{align-items:end;flex-wrap:wrap;gap:26px}
+.controls10{gap:10px;max-width:100%;color:#aaaab1}
+.controls10 label{position:relative;gap:10px;background:#131315;border:1px solid #ffffff27;border-radius:8px;height:50px;color-scheme:dark}
+.controls10 label:first-child{padding:0 15px;flex:1;min-width:0}
+.controls10 label:focus-within{border-color:#ff9554}
+.connect9 .controls10 input,.connect9 .controls10 select{background:transparent;outline:none;border:0;min-width:0;height:100%;font-size:16px;color:#efefef}
+.connect9 .controls10 input{width:clamp(200px,21vw,302px)}
+.controls10 input::placeholder{color:#aaaab2}
+.connect9 .controls10 select{appearance:none;cursor:pointer;padding:0 36px 0 14px;font-size:14px}
+.controls10 option{background:#171719}
+.controls10 label:last-child svg{pointer-events:none;position:absolute;right:12px;color:#ffa972}
+.rack10{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));position:relative;margin:42px 0 0;background:linear-gradient(180deg,#ffffff07,transparent);border-block:1px solid #ffffff1f}
+.rack10 i{position:absolute;left:0;top:0;width:16.66667%;height:100%;background:radial-gradient(ellipse at 50% 50%,#ff671d1f,transparent 72%),linear-gradient(0deg,#ff763314,transparent);box-shadow:inset 0 -2px #ff8443;transform:translateX(calc(var(--cx)*100%));transition:transform .58s cubic-bezier(.2,.85,.23,1),opacity .4s;pointer-events:none}
+.connect9 .rack10 button{position:relative;background:none;border:0;display:grid;justify-items:center;padding:18px 0 24px;gap:6px;color:#d0d0d5;letter-spacing:-.03em;font-size:clamp(16px,1.45vw,21px);font-weight:560;transition:color .4s,opacity .4s}
+.rack10 button+button:before{content:'';position:absolute;left:0;top:20%;height:60%;width:1px;background:linear-gradient(transparent,#ffffff21,transparent)}
+.rack10 button small{color:#aaaab2;font-size:13px;font-weight:420;letter-spacing:0}
+.rack10 svg{width:clamp(86px,8vw,112px);overflow:visible;filter:saturate(.68) brightness(.85);transition:filter .55s,transform .55s cubic-bezier(.19,1,.22,1)}
+.rack10 button:is(:hover,[aria-pressed=true]):enabled svg{filter:drop-shadow(0 7px 15px #ff560047);transform:translateY(-3px) scale(1.09)}
+.connect9 .rack10 button[aria-pressed=true]{color:#ffad7e}
+.connect9 .rack10 button:disabled{opacity:.32;cursor:default}
+.lift10{animation:drift10 5s ease-in-out infinite alternate;transform-origin:center;transform-box:fill-box}
+.shine10{animation:shine10 6s linear infinite}
+@keyframes drift10{from{transform:translateY(4px) rotate(-3deg)}to{transform:translateY(-3px) rotate(3deg)}}
+@keyframes shine10{to{stroke-dashoffset:-338}}
+.summary10{padding:42px 0 22px}
+.connect9 .summary10 h3{font-size:clamp(22px,2.2vw,31px);letter-spacing:-.04em}
+.summary10 small{font-size:14px;font-weight:450;color:#aaaab1;vertical-align:middle;letter-spacing:0;margin-left:6px}
+.connect9 .summary10 button{background:none;border:0;color:#ffa370;white-space:nowrap;font-size:14px;padding:12px 0}
+.tools10{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:5%}
+.tools10 article{border-top:1px solid #ffffff20;display:grid;grid-template-columns:44px 1fr;gap:16px;padding:24px 0;animation:r5-rise .54s cubic-bezier(.2,.8,.24,1) backwards}
+.symbol10{display:grid;place-items:center;height:44px;background:linear-gradient(145deg,#28282b,#121214);box-shadow:inset 0 1px 0 #ffffff24,0 5px 12px #0004;border-radius:11px}
+.line10{flex-wrap:wrap;gap:7px}
+.connect9 .line10 h4{font-size:20px;letter-spacing:-.035em;font-weight:560;line-height:1.25}
+.line10 small{display:flex;align-items:center;gap:7px;color:#ffb480;font-size:13px}
+.line10 small:before{content:'';height:6px;width:6px;background:currentColor;border-radius:50%;box-shadow:0 0 9px currentColor}
+.line10 small[data-status=live]{color:#92dabc}
+.line10 small[data-status=coming]{color:#afafb9}
+.connect9 .tools10 p{margin-top:7px;font-size:15px;color:#b6b6be;line-height:1.47}
+.connect9 .hint10{font-size:13px;color:#a2a2aa;border-top:1px solid #ffffff1f;padding-top:20px;margin-top:15px}
+.none10{padding-block:30px}
+.connect9 .trial9{color:#ff995f;display:inline-block;padding:17px}
+@media(max-width:900px){
+.controls10{width:100%}.connect9 .controls10 input{width:100%}
+.rack10{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:24px}
+.rack10 i{width:33.33333%;height:50%;transform:translate(calc(var(--mx)*100%),calc(var(--my)*100%))}
+.rack10 button:nth-of-type(4):before{display:none}
+.connect9 .rack10 button{padding:10px 0 14px;gap:3px;font-size:clamp(13px,3.65vw,17px)}
+.rack10 button small{font-size:12px}.rack10 svg{width:clamp(56px,16vw,80px)}
+.tools10{grid-template-columns:1fr}.summary10{padding:22px 0 12px}
+}
+@media(max-width:550px){
+.connect9 .controls10 select{padding:0 24px 0 9px;font-size:13px}.controls10 label:last-child svg{right:6px}
+.controls10 label:first-child{padding:0 9px;gap:6px}.controls10 label:first-child svg{flex:none;width:16px}
+.controls10 input::placeholder{font-size:14px}
+.tools10 article{grid-template-columns:35px 1fr;gap:12px;padding:18px 0}.symbol10{height:35px}
+.connect9 .line10 h4{font-size:18px}.line10 small{font-size:12px}.connect9 .tools10 p{font-size:14px}
+.connect9 .summary10 h3{font-size:20px;line-height:1.14}.connect9 .summary10 button{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){#directory9 *{animation:none!important;transition:none!important}}
+@media(max-width:800px){.connect9 .r5-hero{display:flex;flex-direction:column-reverse;gap:23px;text-align:center;padding:108px 0 60px}.network9{max-width:490px}.connect9 .r5-hero p{margin-inline:auto}.connect9 h1{font-size:clamp(43px,9vw,60px)!important}.connect9 .trial9{display:block;margin:12px auto}.caption9{min-height:138px}.mesh9 button{min-height:42px}}
+@media(prefers-reduced-motion:reduce){.network9 *{animation:none!important;transition:none!important}}
 `}</style>
         <section className="r5-wrap r5-hero">
           <div>
@@ -531,14 +886,12 @@ export default function IntegrationsPage() {
               href="#directory9"
               onClick={(e) => {
                 e.preventDefault()
-                document
-                  .getElementById('directory9')
-                  ?.scrollIntoView({
-                    behavior: matchMedia('(prefers-reduced-motion: reduce)')
-                      .matches
-                      ? 'instant'
-                      : 'smooth',
-                  })
+                document.getElementById('directory9')?.scrollIntoView({
+                  behavior: matchMedia('(prefers-reduced-motion: reduce)')
+                    .matches
+                    ? 'instant'
+                    : 'smooth',
+                })
               }}
             >
               Find your tools ↓
@@ -547,106 +900,146 @@ export default function IntegrationsPage() {
           <Network />
         </section>
         <section className="r5-wrap r5-part" id="directory9">
-          <p className="r5-k">Directory</p>
-          <h2>What do you use?</h2>
-          <div className="search9">
-            <input
-              type="search"
-              aria-label="Search integrations"
-              value={term}
-              onChange={(e) => {
-                search(e.target.value)
-                toggle([])
-              }}
-              placeholder="Search by tool or task"
-            />
-            <span role="status">
-              {total} {total === 1 ? 'tool' : 'tools'}
-            </span>
+          <div className="title10">
+            <div>
+              <p className="r5-k">Integration directory</p>
+              <h2>Find your tools.</h2>
+            </div>
+            <div className="controls10">
+              <label>
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  width="20"
+                  height="20"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.7"
+                >
+                  <circle cx="10" cy="10" r="7" />
+                  <path d="M15 15l6 6" />
+                </svg>
+                <input
+                  type="search"
+                  aria-label="Search integrations"
+                  placeholder="Search tools"
+                  value={term}
+                  onChange={(e) => {
+                    search(e.target.value)
+                    pick(e.target.value.trim() || filter !== 'all' ? -1 : 0)
+                  }}
+                />
+              </label>
+              <label>
+                <select
+                  aria-label="Connection type"
+                  value={filter}
+                  onChange={(e) => {
+                    change(e.target.value)
+                    pick(q || e.target.value !== 'all' ? -1 : 0)
+                  }}
+                >
+                  <option value="all">All statuses</option>
+                  {Object.keys(states).map((k) => (
+                    <option key={k} value={k}>
+                      {states[k]}
+                    </option>
+                  ))}
+                </select>
+                <svg
+                  viewBox="0 0 16 16"
+                  width="16"
+                  height="16"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  aria-hidden="true"
+                >
+                  <path d="M3 6l5 5 5-5" />
+                </svg>
+              </label>
+            </div>
           </div>
-          <div className="filters9" role="group" aria-label="Connection type">
+          <div className="rack10" role="group" aria-label="Browse by category">
             <i
-              style={{
-                transform:
-                  'translateX(' +
-                  ['all', ...Object.keys(states)].indexOf(filter) * 100 +
-                  '%)',
-              }}
+              aria-hidden="true"
+              style={
+                {
+                  '--cx': Math.max(0, section),
+                  '--mx': Math.max(0, section) % 3,
+                  '--my': section > 2 ? 1 : 0,
+                  opacity: section < 0 ? 0 : 1,
+                } as React.CSSProperties
+              }
             />
-            {['all', ...Object.keys(states)].map((k) => (
-              <button
-                key={k}
-                aria-pressed={filter === k}
-                onClick={() => {
-                  change(k)
-                  toggle([])
-                }}
-              >
-                {k === 'all' ? 'All' : states[k]}
-              </button>
-            ))}
+            {integrations.map((g, i) => {
+              const count =
+                shown.find((a) => a.category === g.category)?.items.length || 0
+              return (
+                <button
+                  key={g.category}
+                  aria-pressed={section === i}
+                  disabled={!count}
+                  aria-label={g.category + ' (' + count + ')'}
+                  onClick={() => pick(section === i ? -1 : i)}
+                >
+                  <Sculpture10 index={i} />
+                  <span>{types10[i]}</span>
+                  <small>
+                    {count} {count === 1 ? 'tool' : 'tools'}
+                  </small>
+                </button>
+              )
+            })}
           </div>
-          {!total && (
-            <div className="empty9">
-              <p>
-                No matching tools. Try a different name or check all connection
-                types.
-              </p>
+          <div className="summary10">
+            <h3 role="status">
+              {section < 0
+                ? filtering
+                  ? 'Matching tools'
+                  : 'All tools'
+                : integrations[section].category}{' '}
+              <small>{results.length}</small>
+            </h3>
+            {(filtering || section >= 0) && (
               <button
                 onClick={() => {
                   search('')
                   change('all')
-                  toggle([])
+                  pick(-1)
                 }}
               >
-                Clear filters ↗
+                {filtering ? 'Clear filters' : 'View all ' + total}
+                <span aria-hidden="true"> ↗</span>
               </button>
-            </div>
+            )}
+          </div>
+          {results.length === 0 && (
+            <p className="none10">
+              No tools match those filters. Try another name or clear the
+              filters.
+            </p>
           )}
-          {shown.map((g) => {
-            const full = filtering
-              ? !opened.includes(g.category)
-              : opened.includes(g.category)
-            const id =
-              'section9-' +
-              integrations.findIndex((a) => a.category === g.category)
-            return (
-              <div key={g.category} className="category9">
-                <button
-                  className="head9"
-                  aria-expanded={full}
-                  aria-controls={id}
-                  onClick={() =>
-                    toggle(
-                      full !== filtering
-                        ? opened.filter((k) => k !== g.category)
-                        : [...opened, g.category],
-                    )
-                  }
-                >
-                  <span>{g.category}</span>
-                  <small>{g.items.length}</small>
-                  <i aria-hidden="true">+</i>
-                </button>
-                <div
-                  className={'body9' + (full ? ' full9' : '')}
-                  id={id}
-                  aria-hidden={!full}
-                >
-                  <div>
-                    {g.items.map((t) => (
-                      <div className="entry9" key={t.name}>
-                        <strong>{t.name}</strong>
-                        <p>{t.desc}</p>
-                        <small data-state={t.status}>{states[t.status]}</small>
-                      </div>
-                    ))}
-                  </div>
+          <div key={section + filter} className="tools10">
+            {results.map((t, i) => (
+              <article
+                key={t.name}
+                style={{ animationDelay: Math.min(i, 7) * 0.045 + 's' }}
+              >
+                <div className="symbol10" aria-hidden="true">
+                  <Icon type={t.icon} />
                 </div>
-              </div>
-            )
-          })}
-          <p className="hint9">
+                <div>
+                  <div className="line10">
+                    <h4>{t.name}</h4>
+                    <small data-status={t.status}>{states[t.status]}</small>
+                  </div>
+                  <p>{t.desc}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+          <p className="hint10">
             Webhook connections need a receiving endpoint or an automation tool.
             Beta features are still being tested. Planned integrations aren’t
             available yet.
