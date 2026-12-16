@@ -274,7 +274,11 @@ export default function MobileNav() {
         >
           Consulting
         </Link>
-        {group('Resources', resources)}
+        {group('Resources', [
+          ...resources.slice(0, 3),
+          ['/integrations', 'Integrations'],
+          resources[3],
+        ])}
         <a href="tel:+18886060630" className="nav-phone">
           (888) 606-0630
         </a>
@@ -427,7 +431,9 @@ export default function MobileNav() {
 .nav-mobile-menu .rc-mtoggle{display:flex;width:100%;justify-content:space-between;align-items:center;padding:.875rem 2rem;border:none;background:none;font:inherit;font-size:.95rem;font-weight:500;cursor:pointer}
 .rc-mtoggle span:last-child{font-size:18px;color:#999}
 .rc-mtoggle[aria-expanded=true] span:last-child{transform:rotate(45deg);color:#ff804e}
-@media(min-width:1160px) and (max-width:1300px){body .nav-desktop{gap:clamp(11px,calc(5vw - 47px),18px)}}
+@media(min-width:1159px) and (max-width:1300px){body .nav-desktop{gap:clamp(10px,calc(6.7vw - 68px),18px)!important}body .nav-desktop .nav-link{white-space:nowrap}body .nav-desktop>*{flex:none}}
+@media(min-width:1159px) and (max-width:1210px){body .nav-desktop .nav-link,body .nav-desktop .nav-phone{font-size:13px!important}body .nav-desktop .nav-cta{padding-inline:13px!important}body .nav-desktop .nav-login{padding-inline:10px!important}}
+
 `}</style>
     </>
   )
