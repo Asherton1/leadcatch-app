@@ -229,7 +229,7 @@ export default function MobileNav() {
   return (
     <>
       <div className="nav-desktop">
-        {group('Company', company)}
+        {group('Discover', company)}
         <Link
           data-label="How It Works"
           href="/how-it-works"
@@ -344,7 +344,7 @@ export default function MobileNav() {
         }}
       >
         <div style={{ padding: '1rem 0' }} onClick={() => setOpen(false)}>
-          {group('Company', company, true)}
+          {group('Discover', company, true)}
           <Link
             href="/how-it-works"
             className={isActive('/how-it-works') ? 'mobile-link-active' : ''}
