@@ -212,8 +212,10 @@ export default function MobileNav() {
       </div>
     )
   }
-  const company = [
+  const discover = [
     ['/why-us', 'Why ReCapture'],
+    ['/dashboard-tour', 'Dashboard Tour'],
+    ['/integrations', 'Integrations'],
     ['/about', 'About Us'],
   ]
   const prices = [
@@ -221,15 +223,14 @@ export default function MobileNav() {
     ['/enterprise', 'Multi-location'],
   ]
   const resources = [
-    ['/faq', 'FAQ'],
     ['/calculator', 'ROI Estimator'],
     ['/form-audit', 'Free Form Audit'],
+    ['/faq', 'FAQ'],
     ['/contact', 'Contact'],
   ]
   return (
     <>
       <div className="nav-desktop">
-        {group('Discover', company)}
         <Link
           data-label="How It Works"
           href="/how-it-works"
@@ -239,15 +240,8 @@ export default function MobileNav() {
         >
           How It Works
         </Link>
-        <Link
-          data-label="Dashboard"
-          href="/dashboard-tour"
-          className={
-            isActive('/dashboard-tour') ? 'nav-link nav-active' : 'nav-link'
-          }
-        >
-          Dashboard
-        </Link>
+        {group('Discover', discover)}
+
         <Link
           href="/demo"
           className={isActive('/demo') ? 'nav-link nav-active' : 'nav-link'}
@@ -274,11 +268,7 @@ export default function MobileNav() {
         >
           Consulting
         </Link>
-        {group('Resources', [
-          ...resources.slice(0, 3),
-          ['/integrations', 'Integrations'],
-          resources[3],
-        ])}
+        {group('Resources', resources)}
         <a href="tel:+18886060630" className="nav-phone">
           (888) 606-0630
         </a>
@@ -344,19 +334,14 @@ export default function MobileNav() {
         }}
       >
         <div style={{ padding: '1rem 0' }} onClick={() => setOpen(false)}>
-          {group('Discover', company, true)}
           <Link
             href="/how-it-works"
             className={isActive('/how-it-works') ? 'mobile-link-active' : ''}
           >
             How It Works
           </Link>
-          <Link
-            href="/dashboard-tour"
-            className={isActive('/dashboard-tour') ? 'mobile-link-active' : ''}
-          >
-            Dashboard
-          </Link>
+          {group('Discover', discover, true)}
+
           <Link
             href="/demo"
             className={isActive('/demo') ? 'mobile-link-active' : ''}
@@ -367,12 +352,7 @@ export default function MobileNav() {
             />
             Live Demo
           </Link>
-          <Link
-            href="/integrations"
-            className={isActive('/integrations') ? 'mobile-link-active' : ''}
-          >
-            Integrations
-          </Link>
+
           {group('Pricing', prices, true)}
           <Link
             href="/blog"
