@@ -23,6 +23,9 @@ export default function PostRail() {
     const body = document.querySelector('.blog-post-body')
     if (!body) return
     const seen = new Set<string>()
+    const title = document.querySelector<HTMLElement>('.blog-post-header h1')
+    if (title && (title.textContent || '').length > 59)
+      title.dataset.long = 'true'
     const heads = Array.from(body.querySelectorAll('h2'))
     const entries = heads.map((h, i) => {
       const text = (h.textContent || '').trim()
@@ -176,6 +179,17 @@ body .blog-post:has(.read8){display:flex;flex-direction:column}
 @media(min-width:961px){.read8 .contents8{display:none}.read8 .desk8{pointer-events:auto;display:flex}}
 @media(max-width:960px){.read8 .desk8{display:none}.blog-post:has(.read8)>.lc-nav{width:100%}}
 @media(min-width:769px) and (max-width:960px){.blog-post:has(.read8)>.blog-post-header{padding-top:130px}}
+@media(min-width:961px){
+.blog-post:has(.read8) .blog-post-header h1{font-size:clamp(43px,4.05vw,62px)!important;line-height:1.045!important}
+.blog-post:has(.read8) .blog-post-header h1[data-long]{font-size:clamp(37px,3.35vw,52px)!important}
+.blog-post:has(.read8)>.blog-post-hero{max-height:570px;align-self:center}
+}
+@media(max-width:960px){
+.blog-post>.read8{overflow:visible;max-height:none}
+.read8 .list8{position:absolute;top:100%;left:0;width:100%;background:#101013;box-shadow:0 20px 35px #0008}
+.read8 .list8>div{max-height:54svh;min-height:0;padding-inline:6%;overflow:auto;overscroll-behavior:contain}
+.read8 .list8:not(.open8)>div{overflow:hidden}
+}
 `}</style>
       <div className="loom8" aria-hidden="true">
         <svg viewBox="0 0 1400 140" preserveAspectRatio="none">
