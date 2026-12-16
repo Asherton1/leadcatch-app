@@ -562,6 +562,25 @@ export default function ContactPage() {
 .letter .audit-form-submit{display:flex;align-items:center;justify-content:space-between;padding:15px 19px}
 .letter .audit-form-submit:after{content:'→';font-size:21px;transition:transform .45s}
 .letter .audit-form-submit:hover:after{transform:translateX(4px)}
+
+@media(min-width:961px){
+.r5 .direct{width:min(90%,1410px);grid-template-columns:42% 49%;column-gap:9%;padding-block:clamp(143px,11vw,190px) clamp(94px,9vw,150px)}
+.direct header>p:not(.r5-k){margin:27px 0 30px;max-width:38ch;font-size:clamp(17px,1.24vw,19px)}
+.direct header a{padding:11px 0}
+.direct header small{margin-top:4px}
+.direct .office{margin-top:clamp(25px,2.8vw,47px)}
+.direct .office .dfw{margin:0 -10% 0 -13%;mask-image:linear-gradient(90deg,transparent,#000 13% 87%,transparent)}
+.direct .office .city-caption{margin-top:10px}
+.direct .letter{padding:clamp(30px,3.5vw,56px);align-self:center}
+.r5 .direct .letter h2{font-size:clamp(33px,3.3vw,50px);line-height:1.08}
+.direct .route7{margin:28px 0 36px}
+.direct .route7 button{padding:17px 0}
+.direct .letter .audit-form-inputs{gap:clamp(20px,1.8vw,30px) 22px}
+.direct .letter label{margin-bottom:11px}
+.r5 .direct .letter textarea{height:clamp(140px,11.6vw,182px)}
+.r5 .direct .letter .t5-consent{line-height:1.7;font-size:13px}
+.direct .letter .audit-form-submit{padding:18px 22px}
+}
 @media(max-width:960px){.r5 .direct{width:92%;grid-template-columns:38% 58%;column-gap:4%}.letter{padding:22px}.route7 button{font-size:13px}}
 @media(max-width:800px){.r5 .direct{display:flex;flex-direction:column;align-items:stretch;gap:30px;width:min(89%,560px);padding:110px 0 50px}.direct h1{font-size:clamp(48px,12vw,66px)}.direct header>p:not(.r5-k){font-size:16px;margin:14px 0}.letter{margin:0 -3%;border-radius:18px;padding:25px 4.5%}.office{order:3}.letter .audit-form-inputs{gap:16px 12px}.route7{margin:12px 0 22px}.direct header a{padding:7px 0;font-size:20px}.route7 button{font-size:clamp(12px,3.3vw,15px)}.letter .audit-form-inputs>:nth-child(2){grid-column:1/-1}.letter .audit-form-inputs>:first-child{grid-column:1/-1}}
 @media(max-width:350px){.route7 button{font-size:11px}.letter .audit-form-inputs{grid-template-columns:1fr}}
