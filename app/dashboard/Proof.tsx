@@ -1,5 +1,6 @@
 'use client'
 
+import Drop from '../Drop'
 import {useState,useEffect} from 'react'
 import {supabase} from '@/lib/supabase'
 import {recordedSale} from '@/lib/dashboard-summary'
@@ -103,7 +104,7 @@ export default function Proof({rows,period,account,onSave,loading,error,limited}
  <b>{g.length}</b><span>{titles[i]}</span><i><u style={{width:(100*g.length/Math.max(1,summary.leads.length))+'%'}}/></i></button>)}</div>
  </div>
  {!demo&&limited&&<p role="status">Partial results. Only the latest loaded inquiries are included.</p>}
- {open&&<>
+ <Drop>{open&&<>
  <div className="context"><div>Recorded sales <b>{money(summary.recorded)}</b></div><div>Open pipeline estimate <b>{money(summary.estimate)}</b></div></div>
  <p>{demo?'Sample account. Changes reset when you leave. ':''}Grouped by inquiry date. Each outcome counts once per inquiry and stands on its own. A team member confirms replies, bookings and payments. These totals don’t establish how much extra revenue ReCapture caused.</p>
  {lead?<div className="receipt"><button type="button" onClick={()=>select('')}>← Back to inquiries</button>
@@ -131,7 +132,7 @@ export default function Proof({rows,period,account,onSave,loading,error,limited}
  {!matches.length&&<p>No matching inquiries. Select Unfinished to review every eligible inquiry.</p>}
  {matches.length>count&&<button type="button" onClick={()=>more(count+12)}>Show more</button>}
  </>:<p>No eligible inquiries in this period. Change the dashboard period or <a onClick={navigate} href="#proof-example">explore an example</a>.</p>}
- </>}
+ </>}</Drop>
  </>}
  </section>
 }
