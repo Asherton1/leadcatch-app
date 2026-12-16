@@ -623,7 +623,7 @@ export default function SignalStack() {
         </g>
         <style>{`
  @media(max-width:900px){
-   .signal-home .dir-hero .dir-hero-inner .dir-eyebrow{justify-content:flex-start;text-align:left;margin-inline:0;padding-inline:0;gap:0}
+   .signal-home .dir-hero .dir-hero-inner .dir-eyebrow{display:block;text-align:left;margin-inline:0;padding-inline:0;font-size:11px!important;letter-spacing:.16em!important;line-height:1.35!important;-webkit-text-size-adjust:100%;text-size-adjust:100%}
    .signal-home .dir-hero .dir-hero-inner .dir-eyebrow::before{content:none;display:none}
  }
  @media(min-width:901px){
