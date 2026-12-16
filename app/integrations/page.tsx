@@ -30,9 +30,8 @@ const integrations = [
         icon: 'email',
       },
       {
-        name: 'AI Voice Callback',
+        name: 'AI Voice Callback', status: 'beta',
         desc: 'AI calls abandoned leads back within 60 seconds on your behalf. Built and tested, not yet run on live traffic.',
-        status: 'beta',
         icon: 'callrail',
       },
       {
@@ -223,9 +222,8 @@ const integrations = [
         icon: 'api',
       },
       {
-        name: 'AI Voice Callback',
+        name: 'AI Voice Callback', status: 'beta',
         desc: 'Trigger automated AI callbacks via API when leads abandon forms. Built and tested, not yet run on live traffic.',
-        status: 'beta',
         icon: 'callrail',
       },
     ],
