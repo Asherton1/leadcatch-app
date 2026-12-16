@@ -95,7 +95,7 @@ export async function sendMetaConversion(payload: MetaConversionPayload) {
       body: JSON.stringify(body),
     })
     const result = await res.json()
-    if (res.ok && result.events_received) {
+    if (res.ok && Number(result?.events_received) > 0) {
       console.log('Meta CAPI success — events_received:', result.events_received, 'fbtrace_id:', result.fbtrace_id)
       return { success: true, events_received: result.events_received, fbtrace_id: result.fbtrace_id }
     }
@@ -150,6 +150,7 @@ async function getGoogleAccessToken(refreshToken: string): Promise<string | null
 }
 
 interface GoogleConversionPayload {
+  orderId?: string
   customerId: string           // "1234567890" (no dashes)
   refreshToken: string         // OAuth refresh token from /api/auth/google-ads
   conversionId: string         // "AW-12345678"
@@ -203,6 +204,7 @@ export async function sendGoogleConversion(payload: GoogleConversionPayload) {
   if (leadPhone) userIdentifiers.push({ hashedPhoneNumber: hashPhone(leadPhone) as string })
 
   const conversion: Record<string, unknown> = {
+    ...(payload.orderId ? { orderId: payload.orderId } : {}),
     conversionAction: conversionActionResource,
     conversionDateTime: new Date().toISOString().replace('T', ' ').replace(/\.\d{3}Z$/, '+00:00'),
     conversionValue: estimatedValue,
@@ -231,7 +233,7 @@ export async function sendGoogleConversion(payload: GoogleConversionPayload) {
       }),
     })
     const result = await res.json()
-    if (res.ok) {
+    if (res.ok && !result?.partialFailureError && result?.results?.[0]?.conversionAction === conversionActionResource) {
       console.log('Google Ads conversion uploaded for customer', customerId, 'label', conversionLabel)
       return { success: true, result }
     }
