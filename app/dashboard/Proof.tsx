@@ -43,16 +43,27 @@ export default function Proof({rows,period,account,onSave,loading,error,limited}
  const [kind,setKind]=useState<Kind>('reply'),[source,setSource]=useState('Email'),[amount,setAmount]=useState('')
  const [busy,setBusy]=useState(false),[message,note]=useState('')
  function reset(){choose(0);select('');search('');more(6);note('');setAmount('')}
- useEffect(()=>{
-   function sync(){
+ function sync(){
      const sample=location.hash==='#proof-example'
      if(sample || location.hash==='#proof'){
        setSamples(sample?example():[]);setDemo(sample);reset();expand(true)
        requestAnimationFrame(()=>document.getElementById('proof')?.scrollIntoView({block:'start'}))
      }else{setDemo(false);reset();expand(false)}
    }
-   sync();window.addEventListener('hashchange',sync)
-   return ()=>window.removeEventListener('hashchange',sync)
+ function navigate(e:React.MouseEvent<HTMLAnchorElement>){
+   if(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||busy)return
+   e.preventDefault()
+   history.pushState(null,'',e.currentTarget.hash)
+   sync()
+ }
+ useEffect(()=>{
+   sync()
+   window.addEventListener('hashchange',sync)
+   window.addEventListener('popstate',sync)
+   return ()=>{
+     window.removeEventListener('hashchange',sync)
+     window.removeEventListener('popstate',sync)
+   }
  },[])
  const summary=report(demo?samples:rows)
  const groups=[summary.leads,summary.reply,summary.booking,summary.paid]
@@ -83,7 +94,7 @@ export default function Proof({rows,period,account,onSave,loading,error,limited}
  return <section id="proof" className="rcp" aria-label="Recovery proof">
  <style>{styles}</style>
  <header><div><b className="eyebrow">ReCapture Proof</b><span className="period">{demo?'Example data':period}</span></div>
- <div className="actions">{demo?<a href="#proof">Return to live data</a>:<a href="#proof-example">Try example</a>}
+ <div className="actions">{demo?<a onClick={navigate} href="#proof">Return to live data</a>:<a onClick={navigate} href="#proof-example">Try example</a>}
  <button type="button" aria-expanded={open} onClick={()=>expand(!open)}>{open?'Close':'View proof'} {open?'−':'+'}</button></div></header>
  {unavailable?<p>{error?'Could not load outcomes. Refresh to retry.':'Loading outcomes…'}</p>:<>
  <div className="overview">
@@ -119,7 +130,7 @@ export default function Proof({rows,period,account,onSave,loading,error,limited}
  <span>{l.name||l.email||'Unnamed inquiry'}<small>{date(l.created_at)}</small></span><b>{current(l,'payment')?money(current(l,'payment')!.cents):current(l,'booking')?'Booked':current(l,'reply')?'Replied':'Review'} ›</b></button>)}
  {!matches.length&&<p>No matching inquiries. Select Unfinished to review every eligible inquiry.</p>}
  {matches.length>count&&<button type="button" onClick={()=>more(count+12)}>Show more</button>}
- </>:<p>No eligible inquiries in this period. Change the dashboard period or <a href="#proof-example">explore an example</a>.</p>}
+ </>:<p>No eligible inquiries in this period. Change the dashboard period or <a onClick={navigate} href="#proof-example">explore an example</a>.</p>}
  </>}
  </>}
  </section>
