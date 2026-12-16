@@ -490,7 +490,7 @@ const reports8 = [
   [
     'Breakpoint',
     'Where do people stop?',
-    'Compare how far visitors get on a phone and a computer. Here, asking for a phone number costs more mobile visitors than any other field. Try making it optional.',
+    'Compare how far visitors get on a phone and a computer. The biggest drop on mobile comes at the phone field. Try making it optional.',
   ],
   [
     'Timing',
@@ -643,14 +643,365 @@ function Lines8({ n }: { n: number }) {
     </svg>
   )
 }
+function useCycle9(n: number, delay: number) {
+  const [frame, move] = useState({ i: 0 })
+  useEffect(() => {
+    const mode = matchMedia('(prefers-reduced-motion: reduce)')
+    const timer = setInterval(() => {
+      if (!mode.matches && !document.hidden)
+        move((prev) => ({ i: (prev.i + 1) % n }))
+    }, delay)
+    return () => clearInterval(timer)
+  }, [n, delay, frame])
+  return [frame.i, (i: number) => move({ i })] as const
+}
+function ReportArt9({
+  mode,
+  values,
+  keys8,
+}: {
+  mode: number
+  values: number[]
+  keys8: string[]
+}) {
+  const tones = ['#ff7735', '#ffbc81', '#a29aa5', '#fbe6c7']
+  const heights = values.map((v) => 231 - v * 1.59)
+  const line = (offset: number) =>
+    heights
+      .map((y, i) =>
+        i
+          ? ' C' +
+            (i * 138 - 36) +
+            ' ' +
+            (heights[i - 1] + offset) +
+            ' ' +
+            (i * 138 - 16) +
+            ' ' +
+            (y + offset) +
+            ' ' +
+            (i * 138 + 43) +
+            ' ' +
+            (y + offset)
+          : 'M43 ' + (y + offset),
+      )
+      .join('')
+  return (
+    <svg
+      className="graphic9"
+      viewBox="0 0 500 300"
+      role="img"
+      aria-label={
+        mode === 1
+          ? 'Inquiry peak at 9 PM'
+          : keys8
+              .map(
+                (k, i) =>
+                  k + ' ' + values[i] + (mode === 2 || mode === 0 ? '%' : ''),
+              )
+              .join(', ')
+      }
+    >
+      <defs>
+        <linearGradient id="caramel9" x2="0" y2="1">
+          <stop stopColor="#ffe4bc" />
+          <stop offset=".21" stopColor="#ff964e" />
+          <stop offset="1" stopColor="#e23e04" stopOpacity=".19" />
+        </linearGradient>
+        <linearGradient id="copper9">
+          <stop stopColor="#883810" />
+          <stop offset=".16" stopColor="#ff9451" />
+          <stop offset=".44" stopColor="#ff661f" />
+          <stop offset=".86" stopColor="#ffb474" />
+          <stop offset="1" stopColor="#912502" />
+        </linearGradient>
+        <radialGradient id="pool9">
+          <stop stopColor="#ff782d" stopOpacity=".42" />
+          <stop offset="1" stopColor="#fb5104" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      {mode === 0 ? (
+        <g>
+          {[72, 125, 178, 231].map((y) => (
+            <path
+              key={y}
+              d={'M18 ' + y + 'H480'}
+              stroke="#ffffff22"
+              strokeDasharray="3 7"
+            />
+          ))}
+          {Array.from({ length: 19 }, (_, i) => (
+            <path
+              key={i}
+              d={line(i * 2.7)}
+              fill="none"
+              stroke={i ? '#ff843f' : '#ffb477'}
+              strokeWidth={i ? 1 : 3}
+              opacity={i ? 0.56 - i * 0.028 : 1}
+            />
+          ))}
+          <path
+            d={line(0)}
+            strokeWidth="4"
+            pathLength="100"
+            stroke="#fff4df"
+            fill="none"
+            className="runner9"
+          />
+          {values.map((v, i) => (
+            <g key={i} transform={'translate(' + (i * 138 + 43) + ' 0)'}>
+              <path
+                d={'M0 ' + heights[i] + 'V237'}
+                stroke="#ff915970"
+                strokeDasharray="3 4"
+              />
+              <circle
+                cy={heights[i]}
+                r="23"
+                fill="url(#pool9)"
+                className="breath9"
+              />
+              <circle
+                cy={heights[i]}
+                r="6"
+                stroke="#ff863e"
+                strokeWidth="3"
+                fill="white"
+              />
+              <text y={heights[i] - 24} textAnchor="middle" fontSize="27">
+                {v}%
+              </text>
+              <text y="271" textAnchor="middle" fontSize="19" fill="#c8c7cd">
+                {keys8[i]}
+              </text>
+            </g>
+          ))}
+        </g>
+      ) : mode === 1 ? (
+        <g>
+          <ellipse cx="420" cy="143" rx="109" ry="137" fill="url(#pool9)" />
+          {values.map((v, i) => (
+            <g key={i} transform={'translate(' + (14 + 19.9 * i) + ' 236)'}>
+              <rect
+                className="tower9"
+                style={{ animationDelay: i * 0.045 + 's' }}
+                width="13"
+                y={-v * 1.72}
+                height={v * 1.72}
+                rx="4"
+                fill={i >= 8 && i < 18 ? '#726e74' : 'url(#caramel9)'}
+              />
+              <circle
+                cy={-v * 1.72}
+                cx="6.5"
+                r="3"
+                fill={i === 21 ? 'white' : '#ffe1c2'}
+              />
+            </g>
+          ))}
+          <text x="437" y="41" fontSize="26" textAnchor="middle" fill="#ffbe83">
+            9 PM
+          </text>
+          {['12 AM', '6 AM', 'Noon', '6 PM'].map((s, i) => (
+            <text key={s} x={12 + i * 119} y="271" fontSize="20" fill="#c9c6cd">
+              {s}
+            </text>
+          ))}
+        </g>
+      ) : mode === 2 ? (
+        <g>
+          <g transform="translate(144 148)">
+            <circle r="141" fill="url(#pool9)" />
+            {[0, 1, 2].map((i) => (
+              <g key={i} transform="rotate(-90)">
+                <circle
+                  r={111 - i * 22}
+                  fill="none"
+                  stroke="#ffffff16"
+                  strokeWidth="12"
+                />
+                <circle
+                  className="arc9"
+                  style={{ animationDelay: i * 0.14 + 's' }}
+                  r={111 - i * 22}
+                  stroke={tones[i]}
+                  strokeWidth="12"
+                  pathLength="100"
+                  strokeDasharray={values[i] + ' 100'}
+                  fill="none"
+                  strokeLinecap="round"
+                />
+              </g>
+            ))}
+            <circle
+              className="spin9"
+              r="130"
+              stroke="#ffa160"
+              pathLength="100"
+              strokeDasharray=".15 1.85"
+              strokeWidth="4"
+              fill="none"
+            />
+            <text y="2" fontSize="34" textAnchor="middle">
+              64%
+            </text>
+            <text y="27" fontSize="17" textAnchor="middle" fill="#ffd8ba">
+              Hot
+            </text>
+          </g>
+          {values.map((v, i) => (
+            <g key={i} transform={'translate(312 ' + (92 + i * 62) + ')'}>
+              <circle r="6" fill={tones[i]} />
+              <text x="17" y="7" fontSize="21">
+                {keys8[i]}
+              </text>
+              <text
+                x="175"
+                y="8"
+                textAnchor="end"
+                fontSize="24"
+                fill={tones[i]}
+              >
+                {v}%
+              </text>
+            </g>
+          ))}
+        </g>
+      ) : mode === 3 ? (
+        <g>
+          {values.map((v, i) => {
+            const r = 130 - i * 27
+            return (
+              <g key={i} transform={'translate(150 ' + (41 + i * 66) + ')'}>
+                <g
+                  className="float9"
+                  style={{ animationDelay: -i * 0.65 + 's' }}
+                >
+                  <path
+                    d={
+                      'M-' +
+                      r +
+                      ' 0 Q0 42 ' +
+                      r +
+                      ' 0 L' +
+                      (r - 21) +
+                      ' 34 Q0 67 -' +
+                      (r - 21) +
+                      ' 34Z'
+                    }
+                    fill="url(#copper9)"
+                    opacity={1 - i * 0.12}
+                  />
+                  <ellipse
+                    rx={r}
+                    ry="19"
+                    stroke="#ffb784"
+                    strokeWidth="1.4"
+                    fill="#622208"
+                  />
+                  <ellipse rx={r - 4} ry="17" fill="url(#pool9)" />
+                  <ellipse
+                    rx={r}
+                    ry="19"
+                    stroke="#fff1cf"
+                    strokeWidth="2.5"
+                    pathLength="100"
+                    className="runner9"
+                    fill="none"
+                  />
+                </g>
+                <path
+                  d={'M' + (r + 8) + ' 8H153'}
+                  stroke="#ffffff55"
+                  strokeDasharray="2 4"
+                />
+                <text x="164" y="15" fontSize="20">
+                  {keys8[i]}
+                </text>
+                <text
+                  x="337"
+                  y="16"
+                  fontSize="26"
+                  textAnchor="end"
+                  fill="#ffb583"
+                >
+                  {v}
+                </text>
+              </g>
+            )
+          })}
+        </g>
+      ) : (
+        <g>
+          {values.map((v, i) => (
+            <g key={i}>
+              {Array.from({ length: 11 }, (_, j) => {
+                const d =
+                  'M68 ' +
+                  (134 + j * 3) +
+                  ' C173 ' +
+                  (135 + j * 3) +
+                  ' 146 ' +
+                  (48 + i * 98 + j * 2) +
+                  ' 274 ' +
+                  (48 + i * 98 + j * 2)
+                return (
+                  <g key={j}>
+                    <path d={d} fill="none" stroke={tones[i]} opacity=".38" />
+                    {j % 4 === 0 && (
+                      <path
+                        d={d}
+                        pathLength="100"
+                        className="runner9"
+                        style={{ animationDelay: -j * 0.48 - i * 0.9 + 's' }}
+                        stroke="#fff3d7"
+                        strokeWidth="2"
+                        fill="none"
+                      />
+                    )}
+                  </g>
+                )
+              })}
+              <text x="291" y={57 + i * 98} fontSize="20">
+                {keys8[i]}
+              </text>
+              <text
+                x="486"
+                y={58 + i * 98}
+                fontSize="27"
+                fill={tones[i]}
+                textAnchor="end"
+              >
+                {v}
+              </text>
+            </g>
+          ))}
+          <circle cx="62" cy="150" r="59" fill="url(#pool9)" />
+          <circle cx="62" cy="150" r="38" fill="#241813" stroke="#ff8844" />
+          <path
+            d="M45 150h34M62 133v34"
+            stroke="#ff9856"
+            strokeWidth="7"
+            strokeLinecap="round"
+          />
+        </g>
+      )}
+    </svg>
+  )
+}
+
 export default function GuidedDashboard() {
   const [period, select] = useState(2),
     [metric, pick] = useState(1),
     [done, mark] = useState<number[]>([]),
-    [report, choose] = useState(0),
     [device, swap] = useState(0),
-    [channel, source] = useState(0),
     [office, location8] = useState(0)
+  const [report, choose] = useCycle9(5, 7400)
+  const [channel, source] = useCycle9(5, 5300)
+  const [focus9] = useCycle9(3, 4600)
+  const active9 =
+    [focus9, (focus9 + 1) % 3, (focus9 + 2) % 3].find(
+      (n) => !done.includes(n),
+    ) ?? -1
   const [auto, tick] = useState(0)
   const root8 = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -930,6 +1281,75 @@ export default function GuidedDashboard() {
           </p>
         </div>
         <div className="queue8">
+          <div className="call9">
+            <div className="orbit9">
+              <svg viewBox="0 0 172 172" aria-hidden="true">
+                <circle
+                  cx="86"
+                  cy="86"
+                  r="75"
+                  stroke="#ff9b61"
+                  opacity=".62"
+                  strokeDasharray="1 5"
+                  strokeWidth="5"
+                  fill="none"
+                />
+                <circle
+                  cx="86"
+                  cy="86"
+                  r="64"
+                  fill="none"
+                  stroke="#ff8747"
+                  strokeWidth="2"
+                  strokeDasharray="65 30 9 298"
+                  className="spin9"
+                />
+                <circle
+                  cx="86"
+                  cy="86"
+                  r="53"
+                  fill="#1c1513"
+                  stroke="#844423"
+                />
+              </svg>
+              <strong key={active9}>
+                {active9 === -1
+                  ? '✓'
+                  : people8[active9]
+                      .split(' ')
+                      .map((x) => x[0])
+                      .join('')}
+              </strong>
+            </div>
+            <div className="dial9">
+              <div key={active9} className="fade8">
+                <small>
+                  {active9 === -1
+                    ? 'Queue clear'
+                    : 'Sample follow-up · ' + channels8[active9]}
+                </small>
+                <b>{active9 === -1 ? 'All contacted' : people8[active9]}</b>
+              </div>
+              <div className="voice9" aria-hidden="true">
+                {Array.from({ length: 45 }, (_, i) => (
+                  <i
+                    key={i}
+                    style={{
+                      height:
+                        active9 === -1
+                          ? '3px'
+                          : 10 +
+                            Math.abs(Math.sin(i * 0.23) * Math.cos(i * 0.45)) *
+                              90 +
+                            '%',
+                      animationDelay: -i * 0.095 + 's',
+                    }}
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
+
           <div className="row8">
             <div>
               <small>Awaiting contact</small>
@@ -942,7 +1362,10 @@ export default function GuidedDashboard() {
           {people8.map((p, i) => (
             <div
               key={p}
-              className={'task8 ' + (done.includes(i) ? 'worked8' : '')}
+              className={
+                'task8 ' +
+                (done.includes(i) ? 'worked8' : i === active9 ? 'active9' : '')
+              }
             >
               <div>
                 <b>{p}</b>
@@ -969,11 +1392,6 @@ export default function GuidedDashboard() {
               </button>
             </div>
           ))}
-          {done.length === 3 && (
-            <p className="fade8" role="status">
-              Everyone on this list has been contacted.
-            </p>
-          )}
         </div>
       </section>
       <section className="r5-wrap r5-part">
@@ -988,7 +1406,61 @@ export default function GuidedDashboard() {
             i={report}
             pick={choose}
           />
-          <style>{`
+          <style>{`.call9{display:flex;align-items:center;gap:5%;padding:0 0 27px;margin-bottom:25px;border-bottom:1px solid #ffffff20;background:radial-gradient(ellipse at 16% 43%,#ff671523,transparent 50%)}
+.orbit9{display:grid;width:31%;position:relative;place-items:center}
+.orbit9 svg,.orbit9 strong{grid-area:1/1}
+.orbit9 svg{width:100%}
+.orbit9 strong{font-size:clamp(23px,2.5vw,34px);font-weight:525;letter-spacing:-.05em;animation:r5-rise .6s both}
+.spin9{transform-box:fill-box;transform-origin:center;animation:rings9 10s linear infinite}
+@keyframes rings9{to{transform:rotate(360deg)}}
+.dial9{width:61%}
+.dial9 b{display:block;font-size:clamp(23px,2.5vw,36px);font-weight:555;letter-spacing:-.045em;margin:6px 0 13px}
+.voice9{display:flex;align-items:center;gap:1%;height:46px}
+.voice9 i{display:block;width:1.2%;background:linear-gradient(#ffb472,#ff5e21);border-radius:2px;animation:voice9 1.45s ease-in-out infinite;box-shadow:0 0 10px #f6551326}
+@keyframes voice9{0%,100%{transform:scaleY(.28)}35%{transform:scaleY(1)}65%{transform:scaleY(.46)}78%{transform:scaleY(.83)}}
+.tour8 .task8{position:relative;transition:background .6s,color .6s;padding-inline:10px}
+.task8.active9{background:linear-gradient(90deg,#ff732023,transparent);color:#ffb17b}
+.task8.active9:before{content:'';position:absolute;inset:0 auto 0 0;width:2px;background:#ff883f;animation:r5-rise .48s both}
+.tour8 .chartDeck8{position:relative;min-height:0!important;aspect-ratio:5/3;width:100%}
+.chartDeck8>div{position:absolute;inset:0;animation:art9 .64s cubic-bezier(.24,.82,.2,1) both}
+.graphic9{display:block;width:100%;height:100%;overflow:visible;fill:#fff;font-weight:545;letter-spacing:-.025em}
+.runner9{stroke-dasharray:5 95;animation:run9 4.4s linear infinite}
+@keyframes run9{to{stroke-dashoffset:-100}}
+@keyframes art9{from{opacity:0;transform:translateY(7px) scale(.98)}}
+.tower9{transform-origin:center bottom;transform-box:fill-box;animation:grow9 .82s cubic-bezier(.24,.84,.2,1) backwards,shine9 3.2s ease-in-out infinite}
+@keyframes grow9{from{transform:scaleY(.05)}}
+@keyframes shine9{50%{opacity:.58}}
+.breath9{animation:shine9 2s infinite}
+.arc9{animation:arc9 1.4s cubic-bezier(.23,.9,.27,1) backwards}
+@keyframes arc9{from{stroke-dasharray:0 100}}
+.float9{animation:float9 3.6s ease-in-out infinite alternate}
+@keyframes float9{from{transform:translateY(-5px)}to{transform:translateY(4px)}}
+.tour8 .switch9{margin-top:54px}
+.journey9{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:relative;margin:52px 0 40px;isolation:isolate}
+.journey9>svg{position:absolute;left:0;top:0;width:100%;height:130px;overflow:visible;z-index:-1}
+.silk9{transform-origin:center;animation:silk9 4.9s ease-in-out infinite alternate}
+@keyframes silk9{from{transform:scaleY(.58)}to{transform:scaleY(1.72)}}
+.node9{text-align:center}
+.coin9{display:grid;place-items:center;width:82px;height:82px;margin:24px auto 44px;border:1px solid #ffad7f73;border-radius:23px;background:linear-gradient(145deg,#513729,#181514 40%,#261610);box-shadow:inset 0 1px #fff5,0 0 38px #ff712933;color:#ff9559;animation:relay9 4.6s ease-in-out infinite}
+.coin9 svg{width:46%;display:block}
+@keyframes relay9{0%,42%,100%{transform:translateY(0)}18%{transform:translateY(-5px);box-shadow:inset 0 0 34px #ff823f77,0 0 48px #ff620568;border-color:#ffb57c;color:#fff}}
+.amount9 b{font-weight:600;font-size:clamp(34px,4vw,58px);letter-spacing:-.06em;display:block;margin-top:4px;font-variant-numeric:tabular-nums}
+.node9:last-child b{color:#ff904c}
+.flow9 .note8{text-align:center}
+@media(max-width:960px){.chartDeck8{max-width:530px;margin:auto}.tour8 .report8{gap:28px}.orbit9{max-width:155px}.tour8 .chartDeck8{margin-top:15px}}
+@media(max-width:650px){
+.call9{gap:3%}.dial9{width:66%}.voice9{height:34px}
+.tour8 .switch9{margin-top:30px}.switch9 button{min-height:59px}
+.journey9{margin:32px 0;display:flex;flex-direction:column;gap:0}
+.journey9>svg{transform:rotate(90deg);width:360px;height:90px;left:-135px;top:135px}
+.node9{height:90px;display:grid;grid-template-columns:90px 1fr;align-items:center;text-align:left}
+.coin9{height:54px;width:54px;border-radius:15px;margin:auto}
+.amount9{display:flex;align-items:center;justify-content:space-between;margin-left:10px;gap:5px}
+.amount9 b{font-size:clamp(22px,6.6vw,32px)}
+.tour8 .amount9 small{font-size:14px}
+.tour8 .task8{padding-inline:5px}
+}
+
 .tour8 .report8{grid-template-columns:repeat(2,minmax(0,1fr));align-items:center}
 .tour8 .copyDeck8{display:grid;min-width:0}
 .tour8 .copyDeck8>div{grid-area:1/1;align-self:center;min-width:0;transition:opacity .32s ease,transform .46s cubic-bezier(.22,.8,.22,1),visibility .32s}
@@ -1011,117 +1483,148 @@ export default function GuidedDashboard() {
                       label="Device"
                       items={['Mobile', 'Desktop']}
                       i={device}
-                      pick={swap}
+                      pick={(v) => {
+                        swap(v)
+                        choose(0)
+                      }}
                     />
                   )}
                 </div>
               ))}
             </div>
             <div className="chartDeck8">
-              <div className="fade8" key={'chart-' + report}>
-                {report === 1 ? (
-                  <div>
-                    <div
-                      className="hours8"
-                      aria-label="Hourly inquiry volume peaks at 9 PM"
-                    >
-                      {data.map((v, i) => (
-                        <i
-                          key={i}
-                          style={{
-                            height: v + '%',
-                            animationDelay: i * 0.046 + 's',
-                            background:
-                              i === 21
-                                ? '#ff975e'
-                                : i >= 8 && i < 18
-                                  ? '#636369'
-                                  : '#bf5529',
-                          }}
-                        />
-                      ))}
-                    </div>
-                    <div className="row8">
-                      <small>12 AM</small>
-                      <small>12 PM</small>
-                      <small>9 PM</small>
-                    </div>
-                  </div>
-                ) : (
-                  <div>
-                    {data.map((v, i) => (
-                      <div className="bar8" key={i}>
-                        <div className="row8">
-                          <span>{keys[i]}</span>
-                          <b>
-                            {v}
-                            {report === 0 || report === 2 ? '%' : ''}
-                          </b>
-                        </div>
-                        <div>
-                          <i
-                            style={{
-                              width:
-                                (v /
-                                  (report === 0 || report === 2
-                                    ? 100
-                                    : Math.max(...data))) *
-                                  100 +
-                                '%',
-                              animationDelay: i * 0.09 + 's',
-                            }}
-                          />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
+              <div key={'graphic-' + report + '-' + device}>
+                <ReportArt9 mode={report} values={data} keys8={keys} />
               </div>
             </div>
           </div>
-        </div>{' '}
+        </div>
       </section>
-      <section className="r5-wrap r5-part split8">
-        <div>
-          <p className="r5-k">04 / Attribution</p>
-          <h2>
-            Which ads brought <span>business back?</span>
-          </h2>
-          <p>
-            Trace captured inquiries to a channel or campaign. See which leads
-            converted and how many intent signals went back to Google and Meta.
-          </p>
-          <p>
-            Signals reflect how far someone got and whether they came back. The
-            dashboard separates those signals from confirmed conversions.
-          </p>
-        </div>
-        <div className="attribution8">
-          <small>Sample · 30 days</small>
-          {channels8.map((c, i) => (
-            <button
-              key={c}
-              aria-pressed={i === channel}
-              onClick={() => source(i)}
-            >
-              <span>{c}</span>
-              <i>
-                <u style={{ width: (chan[i] / 21) * 100 + '%' }} />
-              </i>
-              <b>{chan[i]}</b>
-            </button>
-          ))}
-          <div className="results8 fade8" key={channel}>
-            {['Captured', 'Signals sent', 'Converted'].map((k, i) => (
-              <div key={k}>
-                <small>{k}</small>
-                <strong>
-                  {[chan[channel], sent[channel], wins[channel]][i]}
-                </strong>
-              </div>
-            ))}
+      <section className="r5-wrap r5-part flow9">
+        <div className="heading8">
+          <div>
+            <p className="r5-k">04 / Attribution</p>
+            <h2>
+              Which channels
+              <br />
+              <span>brought business back?</span>
+            </h2>
           </div>
+          <p>
+            Follow a channel from the first inquiry to recovered revenue. Ad
+            signals tell Google and Meta about intent. Only leads your team
+            marks converted count toward revenue.
+          </p>
         </div>
+        <div className="switch9">
+          <Strip8
+            items={channels8}
+            i={channel}
+            label="Acquisition channel"
+            pick={source}
+          />
+        </div>
+        <div className="journey9">
+          <svg
+            viewBox="0 0 1200 280"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient id="thread9">
+                <stop stopColor="#ff601a" stopOpacity=".08" />
+                <stop offset=".17" stopColor="#ff803d" />
+                <stop offset=".5" stopColor="#ffbf81" />
+                <stop offset=".87" stopColor="#ff7133" />
+                <stop offset="1" stopColor="#ff7320" stopOpacity=".08" />
+              </linearGradient>
+            </defs>
+            {Array.from({ length: 34 }, (_, j) => {
+              const a = j - 16.5
+              const d =
+                'M-20 ' +
+                (140 + a * 8) +
+                ' Q80 140 150 140 C252 ' +
+                (140 + a * 7) +
+                ' 348 ' +
+                (140 - a * 6) +
+                ' 450 140 S660 ' +
+                (140 + a * 7) +
+                ' 750 140 S960 ' +
+                (140 - a * 5) +
+                ' 1050 140 Q1150 140 1220 ' +
+                (140 + a * 7)
+              return (
+                <g
+                  key={j}
+                  className="silk9"
+                  style={{ animationDelay: -j * 0.17 + 's' }}
+                >
+                  <path
+                    d={d}
+                    fill="none"
+                    stroke="url(#thread9)"
+                    strokeOpacity=".45"
+                  />
+                  {j % 5 === 0 && (
+                    <path
+                      d={d}
+                      className="runner9"
+                      pathLength="100"
+                      strokeDasharray="4 96"
+                      stroke="#ffdbac"
+                      strokeWidth="2"
+                      fill="none"
+                      style={{ animationDelay: -j * 0.39 + 's' }}
+                    />
+                  )}
+                </g>
+              )
+            })}
+          </svg>
+          {[
+            chan[channel],
+            sent[channel],
+            wins[channel],
+            wins[channel] * 8000,
+          ].map((v, j) => (
+            <div key={j} className="node9">
+              <div className="coin9" style={{ animationDelay: j * 1.15 + 's' }}>
+                <svg
+                  viewBox="0 0 36 36"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path
+                    d={
+                      [
+                        'M6 8h24v21H6z M6 10l12 10 12-10',
+                        'M5 20v-4m6 10V10m7 21V5m7 20V11m6 10v-6',
+                        'M6 18l8 8 16-17',
+                        'M26 10q-2-3-8-3c-10 0-11 10 0 11s10 11 0 11q-6 0-9-4M18 3v30',
+                      ][j]
+                    }
+                  />
+                </svg>
+              </div>
+              <div className="amount9">
+                <small>
+                  {['Captured', 'Signals sent', 'Converted', 'Recovered'][j]}
+                </small>
+                <b>
+                  <Number8 n={v} money={j === 3} />
+                </b>
+              </div>
+            </div>
+          ))}
+        </div>
+        <p className="note8">
+          Sample · Last 30 days · {channels8[channel]} · Each converted inquiry
+          is worth $8,000 in this example.
+        </p>
       </section>
       <section className="r5-wrap r5-part split8">
         <div>
