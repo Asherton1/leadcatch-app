@@ -444,3 +444,9 @@ export function footnote(d: SummaryInput): Run[] | null {
   }
   return null
 }
+
+// A conversion without a recorded sale still counts, but contributes no dollars.
+export function recordedSale(row: { status: string | null; converted_value?: number | null }): number {
+  const value = Number(row.converted_value)
+  return row.status === 'converted' && Number.isFinite(value) && value > 0 ? value : 0
+}
