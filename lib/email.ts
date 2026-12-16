@@ -1,4 +1,3 @@
-import { Resend } from 'resend'
 import { signUnsubscribeToken } from './unsubscribe-token'
 // MUST be the service-role client. This module runs only in API routes
 // (track, send-recovery, cron/send-emails). It previously imported the ANON
@@ -83,30 +82,26 @@ function buildHtml(bodyContent: string, vars: Record<string, string>): string {
 </html>`
 }
 
-function getResend() {
-  const key = process.env.RESEND_API_KEY
-  if (!key) throw new Error('RESEND_API_KEY is not set')
-  return new Resend(key)
-}
-
 export type EmailResult =
   | { success: true; skipped?: true; id?: string }
   | { success: false; error: string }
 
-export async function sendEmailForLead(leadId: string): Promise<EmailResult> {
+export async function sendEmailForLead(leadId: string, automatic = false): Promise<EmailResult> {
   console.log('sendEmailForLead called:', leadId)
 
   // ── 1. Fetch lead ──────────────────────────────────────────────────────────
   const { data: lead, error: leadError } = await supabase
     .from('leads')
-    .select('id, name, email, phone, email_sent, form_data, client_id')
+    .select('id, name, email, phone, status, suspected_bot, disqualified_at, email_sent, form_data, client_id')
     .eq('id', leadId)
     .single()
 
-  console.log('Lead data:', lead?.email, 'already sent:', lead?.email_sent)
+
 
   if (leadError || !lead) return { success: false, error: 'Lead not found' }
   if (!lead.email)      return { success: false, error: 'Lead has no email address' }
+  if (lead.disqualified_at || lead.suspected_bot ||
+      !['abandoned', 'open'].includes(lead.status)) return { success: true, skipped: true }
   if (lead.email_sent)  return { success: true, skipped: true }
 
   // ── 1b. Do-not-contact gate ────────────────────────────────────────────────
@@ -142,11 +137,15 @@ export async function sendEmailForLead(leadId: string): Promise<EmailResult> {
   // ── 2. Fetch client ────────────────────────────────────────────────────────
   const { data: client, error: clientError } = await supabase
     .from('clients')
-    .select('id, name, message_template, booking_url, from_email, email_header, sender_name, contact_phone, contact_email, reply_to_email, email_footer, brand_color, company_tagline, auto_mark_contacted, business_address')
+    .select('id, name, message_template, booking_url, from_email, email_header, sender_name, contact_phone, contact_email, reply_to_email, email_footer, brand_color, company_tagline, active, plan, auto_email_enabled, business_address')
     .eq('id', lead.client_id)
     .single()
 
   if (clientError || !client) return { success: false, error: 'Client not found' }
+
+  if (!client.active || (automatic && (!client.auto_email_enabled || client.plan === 'essentials'))) {
+    return { success: true, skipped: true }
+  }
 
   // ── 3. Build template variables ────────────────────────────────────────────
   const formData = (lead.form_data as Record<string, string>) ?? {}
@@ -212,25 +211,24 @@ export async function sendEmailForLead(leadId: string): Promise<EmailResult> {
     ? `${senderName} <${client.from_email}>`
     : `${senderName} <${DEFAULT_FROM}>`
 
-  console.log('Calling Resend with:', lead.email, subject)
-
   let emailId: string
   try {
-    const resend = getResend()
-    const replyTo = (client as any).reply_to_email || undefined
-    const { data, error } = await resend.emails.send({
-      from,
-      to:      lead.email,
-      subject,
-      html,
-      ...(replyTo ? { replyTo } : {}),
+    const key = process.env.RESEND_API_KEY
+    if (!key) return { success: false, error: 'Email unavailable' }
+    const replyTo = client.reply_to_email
+    const response = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: 'Bearer ' + key,
+        'Content-Type': 'application/json',
+        'Idempotency-Key': 'recovery-' + lead.id,
+      },
+      body: JSON.stringify({ from, to: [lead.email], subject, html,
+        ...(replyTo ? { reply_to: replyTo } : {}) }),
+      signal: AbortSignal.timeout(8000),
     })
-    if (error || !data) {
-      const detail = error?.message ?? 'Resend returned no data'
-      console.log('Resend error:', detail)
-      return { success: false, error: detail }
-    }
-    console.log('Email sent successfully')
+    const data = await response.json()
+    if (!response.ok || !data?.id) return { success: false, error: 'Delivery unconfirmed' }
     emailId = data.id
   } catch (err) {
     const detail = err instanceof Error ? err.message : String(err)
@@ -239,10 +237,7 @@ export async function sendEmailForLead(leadId: string): Promise<EmailResult> {
   }
 
   // ── 5. Mark lead as emailed ────────────────────────────────────────────────
-  const updateFields: Record<string, unknown> = { email_sent: true, email_sent_at: new Date().toISOString() }
-  if ((client as any).auto_mark_contacted) {
-    updateFields.status = 'contacted'
-  }
+  const updateFields = { email_sent: true, email_sent_at: new Date().toISOString(), email_send_after: null }
   const { error: updateError } = await supabase
     .from('leads')
     .update(updateFields)
@@ -250,8 +245,41 @@ export async function sendEmailForLead(leadId: string): Promise<EmailResult> {
 
   if (updateError) {
     console.error('Failed to update email_sent flag:', updateError.message)
-    // Email was sent — don't fail the response over a flag update
+    return { success: false, error: 'Delivery receipt could not be saved' }
   }
 
   return { success: true, id: emailId }
+}
+
+// Shared by the 15-minute guard and the dedicated cron endpoint.
+// Never replay an old backlog. The retry window stays inside provider deduplication.
+export async function processDueEmails() {
+  const now = Date.now()
+  const { data, error } = await supabase.from('leads')
+    .select('id, email_send_after')
+    .eq('email_sent', false)
+    .in('status', ['abandoned', 'open'])
+    .is('disqualified_at', null)
+    .or('suspected_bot.is.null,suspected_bot.eq.false')
+    .not('email', 'is', null)
+    .gte('email_send_after', new Date(now - 2 * 60 * 60 * 1000).toISOString())
+    .lte('email_send_after', new Date(now).toISOString())
+    .order('email_send_after')
+    .limit(40)
+  if (error || !data) throw new Error('Could not read scheduled email')
+  let sent = 0, failed = 0, skipped = 0
+  for (const row of data) {
+    try {
+      const result = await sendEmailForLead(row.id, true)
+      if (!result.success) failed++
+      else if (!result.skipped) sent++
+      else {
+        skipped++
+        const cleared = await supabase.from('leads').update({ email_send_after: null })
+          .eq('id', row.id).eq('email_send_after', row.email_send_after)
+        if (cleared.error) failed++
+      }
+    } catch { failed++ }
+  }
+  return {processed: data.length, sent, failed, skipped}
 }
