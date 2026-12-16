@@ -1,211 +1,677 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import BlogNav from '../components/BlogNav'
 import Footer from '../components/Footer'
-import RelatedPages from '../components/RelatedPages'
-import ScrollReveal from '../components/ScrollReveal'
 import Link from 'next/link'
 import '../blog/blog.css'
 import '../landing.css'
-import './integrations.css'
-
-function Icon({ type }: { type: string }) {
-  const s = { width: 20, height: 20, viewBox: '0 0 24 24', fill: 'none', stroke: '#ff6b35', strokeWidth: '1.5', strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const }
-  switch(type) {
-    case 'slack': return <svg {...s}><path d="M14.5 10c-.83 0-1.5-.67-1.5-1.5v-5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5v5c0 .83-.67 1.5-1.5 1.5z"/><path d="M20.5 10H19v-1.5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/><path d="M9.5 14c.83 0 1.5.67 1.5 1.5v5c0 .83-.67 1.5-1.5 1.5S8 21.33 8 20.5v-5c0-.83.67-1.5 1.5-1.5z"/><path d="M3.5 14H5v1.5c0 .83-.67 1.5-1.5 1.5S2 16.33 2 15.5 2.67 14 3.5 14z"/><path d="M14 14.5c0-.83.67-1.5 1.5-1.5h5c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5h-5c-.83 0-1.5-.67-1.5-1.5z"/><path d="M14 20.5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5-.67 1.5-1.5 1.5-1.5-.67-1.5-1.5z"/><path d="M10 9.5C10 10.33 9.33 11 8.5 11h-5C2.67 11 2 10.33 2 9.5S2.67 8 3.5 8h5c.83 0 1.5.67 1.5 1.5z"/><path d="M10 3.5C10 4.33 9.33 5 8.5 5S7 4.33 7 3.5 7.67 2 8.5 2s1.5.67 1.5 1.5z"/></svg>
-    case 'sms': return <svg {...s}><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 10h.01"/><path d="M12 10h.01"/><path d="M16 10h.01"/></svg>
-    case 'email': return <svg {...s}><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-    case 'teams': return <svg {...s}><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-    case 'whatsapp': return <svg {...s}><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-    case 'hubspot': return <svg {...s}><circle cx="12" cy="12" r="10"/><path d="M12 6v12"/><path d="M6 12h12"/></svg>
-    case 'salesforce': return <svg {...s}><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
-    case 'ghl': return <svg {...s}><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-    case 'fub': return <svg {...s}><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-    case 'calendly': return <svg {...s}><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/><path d="M10 14l2 2 4-4"/></svg>
-    case 'cal': return <svg {...s}><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
-    case 'google': return <svg {...s}><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
-    case 'meta': return <svg {...s}><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/></svg>
-    case 'callrail': return <svg {...s}><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/><path d="M14.05 2a9 9 0 0 1 8 7.94"/><path d="M14.05 6A5 5 0 0 1 18 10"/></svg>
-    case 'boulevard': return <svg {...s}><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-    case 'dental': return <svg {...s}><path d="M12 22c-4.97 0-9-2.24-9-5v-1c0-.37.07-.73.2-1.08C4.3 12.55 7.82 11 12 11s7.7 1.55 8.8 3.92c.13.35.2.71.2 1.08v1c0 2.76-4.03 5-9 5z"/><path d="M12 11V2"/><path d="M8 6l4-4 4 4"/></svg>
-    case 'dentrix': return <svg {...s}><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 9h6"/><path d="M12 6v6"/><path d="M9 15h6"/></svg>
-    case 'appfolio': return <svg {...s}><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
-    case 'nextech': return <svg {...s}><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
-    case 'zapier': return <svg {...s}><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-    case 'make': return <svg {...s}><polyline points="16 3 21 3 21 8"/><line x1="4" x2="21" y1="20" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" x2="21" y1="15" y2="21"/><line x1="4" x2="9" y1="4" y2="9"/></svg>
-    case 'webhook': return <svg {...s}><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-    case 'api': return <svg {...s}><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/><line x1="14" x2="10" y1="4" y2="20"/></svg>
-    case 'mindbody': return <svg {...s}><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" y2="6" x2="12"/><line x1="12" y1="18" y2="22" x2="12"/></svg>
-    case 'vagaro': return <svg {...s}><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><circle cx="9" cy="10" r="1"/><circle cx="15" cy="10" r="1"/></svg>
-    case 'phreesia': return <svg {...s}><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
-    case 'telegram': return <svg {...s}><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg>
-    case 'pipedrive': return <svg {...s}><path d="M3 3v18l9-7 9 7V3z"/></svg>
-    case 'zoho': return <svg {...s}><circle cx="12" cy="12" r="10"/><path d="M8 8h8v8H8z"/></svg>
-    default: return <svg {...s}><circle cx="12" cy="12" r="10"/></svg>
-  }
-}
-
-const categoryDescriptions: Record<string, string> = {
-  'Alerts & Notifications': 'Speed to lead is everything. Lead response research has consistently found that contacting someone within the first minute converts dramatically better than waiting even an hour. When someone abandons your form, your front desk gets an instant alert with their name, email, phone, and lead score. They pick up the phone while the prospect is still thinking about you: before they book with your competitor down the street.',
-  'CRM & Sales': 'Recovered leads flow directly into your existing sales pipeline. No copy-pasting, no CSV imports, no manual data entry. Your team works from the tools they already know: the lead just appears, ready to follow up.',
-  'Scheduling & Booking': 'Drop your booking link into ReCapture once. Every recovery email becomes a direct path to a booked appointment: no back-and-forth, no scheduling tag.',
-  'Ad Platforms': 'Google and Meta only ever learn from the people who press submit, so campaigns optimize against a fraction of the real demand. ReCapture sends the ones who did not finish back as server-side conversion events: hashed, deduplicated against your existing pixel, and weighted by how much intent each person actually showed.',
-  'Practice Management': 'Your PMS is where patients and clients actually live. Boulevard and AppFolio connect today via webhook, which pushes recovered leads straight into your system in real time. The rest are on the roadmap, and if you need one of them, tell us and it moves up.',
-  'Automation': 'Connect ReCapture to any tool in your stack. Webhooks fire in real time, APIs give you full control, and platforms like Zapier let you build any workflow without writing code.',
-}
 
 const integrations = [
   {
     category: 'Alerts & Notifications',
     items: [
-      { name: 'Slack', desc: 'Instant lead alerts in your team channels with one-click actions', status: 'live', icon: 'slack' },
-      { name: 'SMS Alerts', desc: 'Text alerts the moment a high-value lead abandons', status: 'live', icon: 'sms' },
-      { name: 'Email (Resend)', desc: 'Automated branded recovery emails on your behalf', status: 'live', icon: 'email' },
-      { name: 'AI Voice Callback', desc: 'AI calls abandoned leads back within 60 seconds on your behalf. Built and tested, not yet run on live traffic.', status: 'beta', icon: 'callrail' },
-      { name: 'Microsoft Teams', desc: 'Instant lead alerts in your Teams channels', status: 'live', icon: 'teams' },
-      { name: 'WhatsApp Business', desc: 'Recovery messages for international luxury buyers', status: 'coming', icon: 'whatsapp' },
-      { name: 'Telegram', desc: 'Direct alerts for international and high-net-worth client base', status: 'coming', icon: 'telegram' },
-    ]
+      {
+        name: 'Slack',
+        desc: 'Instant lead alerts in your team channels with one-click actions',
+        status: 'live',
+        icon: 'slack',
+      },
+      {
+        name: 'SMS Alerts',
+        desc: 'Text alerts the moment a high-value lead abandons',
+        status: 'live',
+        icon: 'sms',
+      },
+      {
+        name: 'Email (Resend)',
+        desc: 'Automated branded recovery emails on your behalf',
+        status: 'live',
+        icon: 'email',
+      },
+      {
+        name: 'AI Voice Callback',
+        desc: 'AI calls abandoned leads back within 60 seconds on your behalf. Built and tested, not yet run on live traffic.',
+        status: 'beta',
+        icon: 'callrail',
+      },
+      {
+        name: 'Microsoft Teams',
+        desc: 'Instant lead alerts in your Teams channels',
+        status: 'live',
+        icon: 'teams',
+      },
+      {
+        name: 'WhatsApp Business',
+        desc: 'Recovery messages for international luxury buyers',
+        status: 'coming',
+        icon: 'whatsapp',
+      },
+      {
+        name: 'Telegram',
+        desc: 'Direct alerts for international and high-net-worth client base',
+        status: 'coming',
+        icon: 'telegram',
+      },
+    ],
   },
   {
     category: 'CRM & Sales',
     items: [
-      { name: 'Any CRM via Webhook', desc: 'Push leads to any CRM in real time using Zapier, Make, or your own endpoint', status: 'live', icon: 'webhook' },
-      { name: 'HubSpot', desc: 'Push abandoned leads into your HubSpot pipeline', status: 'webhook', icon: 'hubspot' },
-      { name: 'Salesforce', desc: 'Push leads to Salesforce with custom field mapping', status: 'webhook', icon: 'salesforce' },
-      { name: 'GoHighLevel', desc: 'Push abandoned leads directly into GHL workflows', status: 'live', icon: 'ghl' },
-      { name: 'Follow Up Boss', desc: 'Auto-create Follow Up Boss contacts for real estate teams', status: 'webhook', icon: 'fub' },
-      { name: 'Pipedrive', desc: 'Push abandoned leads into your Pipedrive sales pipeline', status: 'webhook', icon: 'pipedrive' },
-      { name: 'Zoho CRM', desc: 'Push leads into Zoho CRM for international sales teams', status: 'webhook', icon: 'zoho' },
-    ]
+      {
+        name: 'Any CRM via Webhook',
+        desc: 'Push leads to any CRM in real time using Zapier, Make, or your own endpoint',
+        status: 'live',
+        icon: 'webhook',
+      },
+      {
+        name: 'HubSpot',
+        desc: 'Push abandoned leads into your HubSpot pipeline',
+        status: 'webhook',
+        icon: 'hubspot',
+      },
+      {
+        name: 'Salesforce',
+        desc: 'Push leads to Salesforce with custom field mapping',
+        status: 'webhook',
+        icon: 'salesforce',
+      },
+      {
+        name: 'GoHighLevel',
+        desc: 'Push abandoned leads directly into GHL workflows',
+        status: 'live',
+        icon: 'ghl',
+      },
+      {
+        name: 'Follow Up Boss',
+        desc: 'Auto-create Follow Up Boss contacts for real estate teams',
+        status: 'webhook',
+        icon: 'fub',
+      },
+      {
+        name: 'Pipedrive',
+        desc: 'Push abandoned leads into your Pipedrive sales pipeline',
+        status: 'webhook',
+        icon: 'pipedrive',
+      },
+      {
+        name: 'Zoho CRM',
+        desc: 'Push leads into Zoho CRM for international sales teams',
+        status: 'webhook',
+        icon: 'zoho',
+      },
+    ],
   },
   {
     category: 'Scheduling & Booking',
     items: [
-      { name: 'Calendly', desc: 'Recovery emails link straight to your Calendly booking page', status: 'live', icon: 'calendly' },
-      { name: 'Cal.com', desc: 'Recovery emails link straight to your Cal.com booking page', status: 'live', icon: 'cal' },
-    ]
+      {
+        name: 'Calendly',
+        desc: 'Recovery emails link straight to your Calendly booking page',
+        status: 'live',
+        icon: 'calendly',
+      },
+      {
+        name: 'Cal.com',
+        desc: 'Recovery emails link straight to your Cal.com booking page',
+        status: 'live',
+        icon: 'cal',
+      },
+    ],
   },
   {
     category: 'Ad Platforms',
     items: [
-      { name: 'Google Ads', desc: 'Feed recovered leads back as offline conversions for smarter bidding', status: 'live', icon: 'google' },
-      { name: 'Meta Ads', desc: 'Conversions API integration for optimized ad spend', status: 'live', icon: 'meta' },
-      { name: 'CallRail', desc: 'Track calls from recovered leads back to campaigns', status: 'coming', icon: 'callrail' },
-    ]
+      {
+        name: 'Google Ads',
+        desc: 'Feed recovered leads back as offline conversions for smarter bidding',
+        status: 'live',
+        icon: 'google',
+      },
+      {
+        name: 'Meta Ads',
+        desc: 'Conversions API integration for optimized ad spend',
+        status: 'live',
+        icon: 'meta',
+      },
+      {
+        name: 'CallRail',
+        desc: 'Track calls from recovered leads back to campaigns',
+        status: 'coming',
+        icon: 'callrail',
+      },
+    ],
   },
   {
     category: 'Practice Management',
     items: [
-      { name: 'Boulevard', desc: 'Push abandoned leads into your Boulevard client database for med spa, plastic surgery, and dermatology practices', status: 'webhook', icon: 'boulevard' },
-      { name: 'Open Dental', desc: 'Push recovered patients into your dental PMS', status: 'coming', icon: 'dental' },
-      { name: 'Dentrix', desc: 'Enterprise dental practice management integration', status: 'coming', icon: 'dentrix' },
-      { name: 'AppFolio', desc: 'Push abandoned leasing inquiries into your AppFolio prospect pipeline for multifamily property managers', status: 'webhook', icon: 'appfolio' },
-      { name: 'Nextech', desc: 'Plastic surgery and LASIK practice management', status: 'coming', icon: 'nextech' },
-      { name: 'Mindbody', desc: 'The standard for med spa, fitness, and wellness booking', status: 'coming', icon: 'mindbody' },
-      { name: 'Vagaro', desc: 'Salon, spa, and beauty booking platform integration', status: 'coming', icon: 'vagaro' },
-      { name: 'Phreesia', desc: 'Patient intake and engagement for healthcare practices', status: 'coming', icon: 'phreesia' },
-    ]
+      {
+        name: 'Boulevard',
+        desc: 'Push abandoned leads into your Boulevard client database for med spa, plastic surgery, and dermatology practices',
+        status: 'webhook',
+        icon: 'boulevard',
+      },
+      {
+        name: 'Open Dental',
+        desc: 'Push recovered patients into your dental PMS',
+        status: 'coming',
+        icon: 'dental',
+      },
+      {
+        name: 'Dentrix',
+        desc: 'Enterprise dental practice management integration',
+        status: 'coming',
+        icon: 'dentrix',
+      },
+      {
+        name: 'AppFolio',
+        desc: 'Push abandoned leasing inquiries into your AppFolio prospect pipeline for multifamily property managers',
+        status: 'webhook',
+        icon: 'appfolio',
+      },
+      {
+        name: 'Nextech',
+        desc: 'Plastic surgery and LASIK practice management',
+        status: 'coming',
+        icon: 'nextech',
+      },
+      {
+        name: 'Mindbody',
+        desc: 'The standard for med spa, fitness, and wellness booking',
+        status: 'coming',
+        icon: 'mindbody',
+      },
+      {
+        name: 'Vagaro',
+        desc: 'Salon, spa, and beauty booking platform integration',
+        status: 'coming',
+        icon: 'vagaro',
+      },
+      {
+        name: 'Phreesia',
+        desc: 'Patient intake and engagement for healthcare practices',
+        status: 'coming',
+        icon: 'phreesia',
+      },
+    ],
   },
   {
     category: 'Automation',
     items: [
-      { name: 'Zapier', desc: 'Connect ReCapture to 6,000+ apps with no code', status: 'live', icon: 'zapier' },
-      { name: 'Make (Integromat)', desc: 'Advanced workflow automation via webhooks: fires in real time', status: 'live', icon: 'make' },
-      { name: 'Webhooks', desc: 'Send lead data to any endpoint in real time', status: 'live', icon: 'webhook' },
-      { name: 'REST API', desc: 'Full API access for custom integrations', status: 'live', icon: 'api' },
-      { name: 'AI Voice Callback', desc: 'Trigger automated AI callbacks via API when leads abandon forms. Built and tested, not yet run on live traffic.', status: 'beta', icon: 'callrail' },
-    ]
+      {
+        name: 'Zapier',
+        desc: 'Connect ReCapture to 6,000+ apps with no code',
+        status: 'live',
+        icon: 'zapier',
+      },
+      {
+        name: 'Make (Integromat)',
+        desc: 'Advanced workflow automation via webhooks: fires in real time',
+        status: 'live',
+        icon: 'make',
+      },
+      {
+        name: 'Webhooks',
+        desc: 'Send lead data to any endpoint in real time',
+        status: 'live',
+        icon: 'webhook',
+      },
+      {
+        name: 'REST API',
+        desc: 'Full API access for custom integrations',
+        status: 'live',
+        icon: 'api',
+      },
+      {
+        name: 'AI Voice Callback',
+        desc: 'Trigger automated AI callbacks via API when leads abandon forms. Built and tested, not yet run on live traffic.',
+        status: 'beta',
+        icon: 'callrail',
+      },
+    ],
   },
 ]
 
-function CategorySection({ group }: { group: typeof integrations[0] }) {
-  const [expanded, setExpanded] = useState(false)
+const routes = [
+  ['Slack', 'Sales alert', 'A new inquiry reaches your team’s Slack channel.'],
+  [
+    'HubSpot',
+    'CRM via webhook',
+    'Send the contact into your sales pipeline through a webhook.',
+  ],
+  [
+    'Calendly',
+    'Booking link',
+    'Give the visitor a direct path back to your calendar in the recovery email.',
+  ],
+  [
+    'Google Ads',
+    'Ad feedback',
+    'Return a conversion signal to the campaign that brought the visitor in.',
+  ],
+]
+const states: Record<string, string> = {
+  live: 'Available',
+  webhook: 'Via webhook',
+  beta: 'Beta',
+  coming: 'Planned',
+}
+function Network() {
+  const [step, set] = useState(0),
+    [rev, restart] = useState(0)
+  useEffect(() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const interval = setInterval(
+      () => set((k) => (k + 1) % routes.length),
+      4100,
+    )
+    return () => clearInterval(interval)
+  }, [rev])
   return (
-    <div className="reveal" style={{ marginBottom: '3rem' }}>
-      <div
-        style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: '0.75rem', borderBottom: '1px solid #1e1e1e', cursor: 'pointer', marginBottom: '0' }}
-        onClick={() => setExpanded(!expanded)}
-      >
-        <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.6rem' }}><h2 style={{ fontSize: '1.1rem', fontWeight: 700, color: '#ff6b35', letterSpacing: '-0.01em', margin: 0 }}>{group.category}</h2><span style={{ fontSize: '0.7rem', color: '#91919a', fontWeight: 600, whiteSpace: 'nowrap' }}>{group.items.filter(i => i.status === 'live').length} live · {group.items.length} total</span></div>
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ff6b35" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ transform: expanded ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.3s ease', flexShrink: 0 }}><polyline points="6 9 12 15 18 9"/></svg>
-      </div>
-      <div style={{ margin: '0.75rem 0 1.25rem' }}>
-        <div style={{ background: 'rgba(255,107,53,0.03)', border: '1px solid rgba(255,107,53,0.08)', borderRadius: '0.75rem', padding: '1.25rem' }}>
-          <p style={{ color: '#999', fontSize: '0.875rem', lineHeight: 1.8, margin: 0 }}>{categoryDescriptions[group.category]}</p>
-        </div>
-      </div>
-      <div style={{
-        maxHeight: expanded ? '2200px' : '0',
-        opacity: expanded ? 1 : 0,
-        overflow: 'hidden',
-        transition: 'max-height 0.45s ease, opacity 0.35s ease',
-      }}>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '1rem' }}>
-        {group.items.map((item, ii) => (
-          <div key={ii} className={item.status === 'coming' ? 'int-card int-card-soon' : 'int-card'} style={{ borderRadius: '0.75rem', padding: '1.25rem' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.5rem' }}>
-              <div className="int-icon" style={{ width: 32, height: 32, borderRadius: '0.5rem', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                <Icon type={item.icon} />
-              </div>
-              <span style={{ fontWeight: 700, fontSize: '0.9375rem', color: '#fff' }}>{item.name}</span>
-              <span style={{
-                marginLeft: 'auto',
-                fontSize: '0.5625rem',
-                fontWeight: 600,
-                letterSpacing: '0.1em',
-                textTransform: 'uppercase' as const,
-                padding: '3px 8px',
-                borderRadius: '4px',
-                whiteSpace: 'nowrap' as const,
-                background: item.status === 'live' ? 'rgba(255, 107, 53,0.1)' : item.status === 'webhook' ? 'rgba(255,107,53,0.1)' : item.status === 'beta' ? 'rgba(245,158,11,0.1)' : 'transparent',
-                color: item.status === 'live' ? '#ff6b35' : item.status === 'webhook' ? '#ff6b35' : item.status === 'beta' ? '#f59e0b' : '#85858d',
-                border: item.status === 'live' ? '1px solid rgba(255, 107, 53,0.2)' : item.status === 'webhook' ? '1px solid rgba(255,107,53,0.2)' : item.status === 'beta' ? '1px solid rgba(245,158,11,0.25)' : '1px solid #333',
-              }}>{item.status === 'live' ? 'Live' : item.status === 'webhook' ? 'Via Webhook' : item.status === 'beta' ? 'Beta' : 'Coming Soon'}</span>
-            </div>
-            <p style={{ fontSize: '0.8125rem', color: '#91919a', lineHeight: 1.6, margin: 0 }}>{item.desc}</p>
-          </div>
+    <div className="network9">
+      <div className="mesh9">
+        <svg aria-hidden="true" viewBox="0 0 600 380">
+          <defs>
+            <radialGradient id="hot9">
+              <stop stopColor="#ff6c20" stopOpacity=".44" />
+              <stop offset="1" stopColor="#ff5500" stopOpacity="0" />
+            </radialGradient>
+            <linearGradient id="metal9" x2=".8" y2="1">
+              <stop stopColor="#ffddaf" />
+              <stop offset=".38" stopColor="#ff7b35" />
+              <stop offset=".8" stopColor="#db4208" />
+              <stop offset="1" stopColor="#ffb15c" />
+            </linearGradient>
+          </defs>
+          <ellipse cx="298" cy="190" rx="260" ry="186" fill="url(#hot9)" />
+          {Array.from({ length: 58 }, (_, i) => (
+            <circle
+              key={i}
+              cx={16 + ((i * 127) % 560)}
+              cy={20 + ((i * 73) % 333)}
+              fill="#ffbf87"
+              r={i % 4 === 0 ? 1.5 : 0.8}
+              opacity=".52"
+            />
+          ))}
+          {routes.map((r, k) => (
+            <g
+              key={r[0]}
+              transform={
+                'translate(' +
+                (k % 2 ? 600 : 0) +
+                ' ' +
+                (k >= 2 ? 380 : 0) +
+                ') scale(' +
+                (k % 2 ? -1 : 1) +
+                ' ' +
+                (k >= 2 ? -1 : 1) +
+                ')'
+              }
+              style={{
+                opacity: step === k ? 1 : 0.28,
+                transition: 'opacity 1s',
+              }}
+            >
+              {Array.from({ length: 12 }, (_, i) => (
+                <g key={i}>
+                  <path
+                    id={'wire9-' + k + '-' + i}
+                    d={
+                      'M300 190 C ' +
+                      (172 - i * 6) +
+                      ' ' +
+                      (84 + i * 16) +
+                      ' ' +
+                      (274 - i * 11) +
+                      ' ' +
+                      (10 + i * 8) +
+                      ' 91 68'
+                    }
+                    pathLength="100"
+                    stroke="#ff8840"
+                    strokeOpacity=".64"
+                    strokeWidth="1"
+                    fill="none"
+                  />
+                  {i % 3 === 0 && (
+                    <use
+                      className="trav9"
+                      href={'#wire9-' + k + '-' + i}
+                      strokeDasharray="6 94"
+                      style={{ animationDelay: -i * 0.28 + 's' }}
+                      stroke="#fff4d6"
+                      strokeWidth="2.4"
+                      fill="none"
+                    />
+                  )}
+                </g>
+              ))}
+            </g>
+          ))}
+          <g transform="translate(300 190)">
+            {[0, 1, 2].map((i) => (
+              <ellipse
+                key={i}
+                rx="94"
+                ry="94"
+                stroke="#ff9452"
+                strokeWidth="1.2"
+                fill="none"
+                className="pulse9"
+                style={{ animationDelay: -i * 1.25 + 's' }}
+              />
+            ))}
+            <g className="core9">
+              {[9, 6, 3, 0].map((y) => (
+                <rect
+                  key={y}
+                  x="-57"
+                  y={-57 + y}
+                  width="114"
+                  height="114"
+                  rx="30"
+                  stroke={y === 0 ? '#ffddb2' : '#ff9853'}
+                  strokeWidth="1.6"
+                  fill={y === 0 ? 'url(#metal9)' : '#892805'}
+                />
+              ))}
+              <path
+                d="M-26 0H26M0 -26V26"
+                stroke="white"
+                strokeLinecap="round"
+                strokeWidth="11"
+              />
+            </g>
+          </g>
+        </svg>
+        {routes.map((r, i) => (
+          <button
+            type="button"
+            key={r[0]}
+            aria-pressed={i === step}
+            onClick={() => {
+              set(i)
+              restart((v) => v + 1)
+            }}
+          >
+            {r[0]}
+          </button>
         ))}
       </div>
+      <div key={step} className="caption9">
+        <b>{routes[step][1]}</b>
+        <p>{routes[step][2]}</p>
       </div>
     </div>
   )
 }
-
-import IntegrationRoutes from '../components/IntegrationRoutes'
-
 export default function IntegrationsPage() {
+  const [term, search] = useState(''),
+    [filter, change] = useState('all'),
+    [opened, toggle] = useState<string[]>([])
+  const q = term.toLowerCase().trim()
+  const shown = integrations
+    .map((g) => ({
+      ...g,
+      items: g.items.filter(
+        (t) =>
+          (filter === 'all' || filter === t.status) &&
+          [g.category, t.name, t.desc, states[t.status]]
+            .join(' ')
+            .toLowerCase()
+            .includes(q),
+      ),
+    }))
+    .filter((g) => g.items.length)
+  const filtering = !!q || filter !== 'all'
+  const total = new Set(shown.flatMap((g) => g.items.map((i) => i.name))).size
   return (
-    <div style={{ background: '#0a0a0a', color: '#fff', minHeight: '100vh', fontFamily: "var(--font-geist-sans), -apple-system, BlinkMacSystemFont, sans-serif" }}>
+    <>
       <BlogNav />
-      <ScrollReveal />
-
-      <section className="canon-hero int-hero">
-        <div className="canon-hero-inner">
-          <p className="canon-hero-eyebrow">Integrations</p>
-          <h1 className="canon-hero-headline">Connect ReCapture to everything.</h1>
-          <p className="canon-hero-sub">Your recovered leads flow directly into the tools your team already uses. No copy-pasting. No manual imports. Real-time sync from the moment a lead is captured.</p>
-        </div>
-      </section>
-
-      <IntegrationRoutes />
-
-      <section className="reveal" style={{ maxWidth: 900, margin: '0 auto', padding: '0 2rem 4rem', textAlign: 'center' }}>
-        <div style={{ background: '#111', border: '1px solid #1e1e1e', borderRadius: '1rem', padding: '3rem 2rem' }}>
-          <h2 style={{ fontSize: 'clamp(1.25rem, 3vw, 1.75rem)', fontWeight: 800, color: '#ff6b35', marginBottom: '0.75rem' }}>Need a Custom Integration?</h2>
-          <p style={{ color: '#888', fontSize: '1rem', lineHeight: 1.7, marginBottom: '1.5rem', maxWidth: 500, marginLeft: 'auto', marginRight: 'auto' }}>
-            Our API and webhook system can connect ReCapture to any platform. Enterprise clients get white-glove integration support.
-          </p>
-          <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap' }}>
-            <Link href="/start-trial" style={{ background: '#ff6b35', color: '#fff', fontWeight: 700, fontSize: '0.9375rem', padding: '0.875rem 2rem', borderRadius: '0.5rem', textDecoration: 'none', border: '1px solid #ff6b35' }}>Start your 7-day free trial</Link>
-            <a href="mailto:hello@userecapture.com" style={{ background: 'transparent', color: '#fff', fontWeight: 600, fontSize: '0.9375rem', padding: '0.875rem 2rem', borderRadius: '0.5rem', textDecoration: 'none', border: '1px solid #333' }}>Contact Us</a>
+      <main className="r5 connect9">
+        <style>{`.r5{background:#080809;color:#fafafa;font-family:var(--font-geist-sans),sans-serif;overflow:clip;--heat:#ff8848;--line5:#ffffff20;--ash:#bdbcc4;letter-spacing:-.015em}
+.r5 *{box-sizing:border-box}
+.r5 :is(p,h1,h2,h3,h4){margin:0}
+.r5 :is(h1,h2,h3,h4){text-wrap:balance;line-height:1.02;letter-spacing:-.059em;font-weight:630}
+.r5 h1{font-size:clamp(48px,5.85vw,82px)}
+.r5 h2{font-size:clamp(36px,4.2vw,61px)}
+.r5 h3{font-size:clamp(23px,2.2vw,33px)}
+.r5 :is(h1,h2) span{color:#97979f}
+.r5 p{font-size:clamp(16px,1.3vw,19px);line-height:1.56;color:var(--ash);text-wrap:pretty}
+.r5 a{text-decoration:none;color:inherit}
+.r5 :is(button,input,textarea,select){font:inherit;color:inherit}
+.r5 button{cursor:pointer}
+.r5 :focus-visible{outline:2px solid var(--heat);outline-offset:4px}
+.r5 .r5-wrap{width:min(1160px,89%);margin-inline:auto}
+.r5 .r5-k{font-size:11px;text-transform:uppercase;letter-spacing:.16em;color:#ff965c;font-weight:630;margin-bottom:19px}
+.r5-hero{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:4%;padding:clamp(120px,10vw,162px) 0 clamp(56px,6vw,94px)}
+.r5-hero h1+p,.r5 :is(h2,h3)+p{margin-top:21px;max-width:49ch}
+.r5 .r5-btn{display:inline-flex;align-items:center;gap:18px;padding:0 22px;min-height:50px;color:#1b0d04;font-weight:610;font-size:15px;letter-spacing:-.015em;border:0;border-radius:6px;background:#ff7938;box-shadow:inset 0 1px #ffbd92,0 7px 22px #fd511425;transition:background .35s,box-shadow .35s}
+.r5 .r5-btn:hover{background:#ff965a;box-shadow:0 7px 30px #ff732c45}
+.r5-hero .r5-btn,.r5-final .r5-btn{margin-top:28px}
+.r5-part{padding:clamp(68px,7vw,114px) 0;border-top:1px solid var(--line5);scroll-margin-top:78px}
+.r5-final{text-align:center;background:radial-gradient(ellipse at 50% 120%,#e9561445,transparent 68%);padding:clamp(90px,10vw,155px) 6%}
+.r5-final p{margin-inline:auto}
+.r5-final h2 span{background:linear-gradient(100deg,#ffbc87,#ff7035);color:transparent;background-clip:text}
+.r5-art{width:100%;position:relative;aspect-ratio:1.31;display:grid;place-items:center;isolation:isolate;container-type:inline-size;perspective:900px}
+.r5-art:before{content:'';position:absolute;inset:-24%;background:radial-gradient(ellipse closest-side,#ff701925,transparent);z-index:-2}
+.r5-art svg{width:100%;overflow:visible}
+.r5-art .r5-trace{position:absolute;width:150%;left:-25%;z-index:-1;mask-image:linear-gradient(90deg,transparent,black 28% 76%,transparent)}
+.r5-trace g{transform-origin:center;animation:r5-sway 5s ease-in-out infinite alternate}
+.r5-trace use{animation:r5-fly 4.7s linear infinite}
+@keyframes r5-fly{to{stroke-dashoffset:-100}}
+@keyframes r5-sway{from{transform:scaleY(.6) rotate(-3deg)}to{transform:scaleY(1.13) rotate(4deg)}}
+@keyframes r5-drift{to{translate:0 -3%;rotate:3deg}}
+@keyframes r5-rise{from{opacity:0;translate:0 12px}}
+.r5-hero>div:first-child{animation:r5-rise .75s cubic-bezier(.22,.85,.26,1) both}
+@media(max-width:800px){.r5-hero{grid-template-columns:1fr;gap:20px;text-align:center;padding:89px 0 54px}.r5-art{grid-row:1;max-width:398px;margin:auto}.r5-hero h1+p{margin-inline:auto}.r5 h1{font-size:clamp(40px,10.9vw,58px)}.r5-part{padding:52px 0}.r5-hero .r5-k{margin-bottom:12px}}
+@media(prefers-reduced-motion:reduce){.r5 *,.r5 *:before,.r5 *:after{animation:none!important;transition:none!important}}
+.connect9 .r5-hero{grid-template-columns:.96fr 1.04fr;gap:4%}
+.connect9 h1{font-size:clamp(53px,5.45vw,80px)!important}
+.connect9 h1 span{background:linear-gradient(103deg,#ff763e,#ffbc83);color:transparent;background-clip:text}
+.network9{width:100%;min-width:0;container-type:inline-size}
+.mesh9{position:relative;width:100%;aspect-ratio:600/380}
+.mesh9 svg{display:block;width:100%;overflow:visible}
+.mesh9 button{position:absolute;transform:translate(-50%,-50%);background:linear-gradient(140deg,#25252a,#111113);box-shadow:0 14px 24px #0008,inset 0 1px #ffffff14;border:1px solid #ffffff30;border-radius:2cqw;width:29%;height:17%;font-size:clamp(13px,3.35cqw,20px);font-weight:580;letter-spacing:-.035em;transition:color .6s,border-color .6s,box-shadow .6s}
+.mesh9 button:nth-of-type(odd){left:16%}.mesh9 button:nth-of-type(even){left:84%}
+.mesh9 button:nth-of-type(-n+2){top:18%}.mesh9 button:nth-of-type(n+3){top:82%}
+.mesh9 button[aria-pressed=true],.mesh9 button:hover{border-color:#ff9d66;color:#ffb386;box-shadow:0 0 42px #ff620033,inset 0 0 30px #ff7b291e}
+.pulse9{animation:halo9 3.75s ease-out infinite}
+.trav9{animation:wire9 2.2s linear infinite}
+.core9{animation:turn9 7s ease-in-out infinite alternate;filter:drop-shadow(0 0 20px #ff6714a1)}
+@keyframes halo9{from{transform:scale(.62);opacity:.83}to{transform:scale(1.9);opacity:0}}
+@keyframes wire9{to{stroke-dashoffset:-100}}
+@keyframes turn9{from{transform:translateY(-7px) rotate(-9deg)}to{transform:translateY(6px) rotate(8deg)}}
+.caption9{text-align:center;animation:r5-rise .8s both;padding-top:22px;min-height:146px}
+.caption9 b{font-size:clamp(22px,2.2vw,30px);font-weight:600;letter-spacing:-.045em}
+.connect9 .caption9 p{font-size:16px;margin:10px auto 0;max-width:39ch}
+.search9{display:flex;align-items:center;gap:15px;margin:40px 0 20px;border:1px solid #ffffff33;background:#141416;border-radius:10px;padding:0 20px}
+.search9:focus-within{border-color:#ff914c}
+.connect9 .search9 input{width:100%;min-width:0;background:none;border:0;outline:none;font-size:17px;padding:20px 0}
+.search9 span{white-space:nowrap;color:#c6c5cc;font-size:14px}
+.filters9{display:grid;grid-template-columns:repeat(5,1fr);position:relative;border-bottom:1px solid #ffffff22;margin-bottom:26px}
+.filters9 i{position:absolute;inset:0 auto 0 0;width:20%;background:linear-gradient(transparent,#ff69281c);border-bottom:2px solid #ff793d;transition:transform .55s cubic-bezier(.22,.8,.26,1)}
+.connect9 button:is(.head9,.filters9 button,.empty9 button){border:0;background:none}
+.filters9 button{position:relative;color:#ccc!important;padding:19px 0;font-size:16px;letter-spacing:-.024em}
+.filters9 button[aria-pressed=true]{color:#ffa06b!important}
+.category9{border-bottom:1px solid #ffffff20}
+.connect9 .head9{display:flex;align-items:center;gap:19px;width:100%;text-align:left;padding:32px 0;letter-spacing:-.045em;font-size:clamp(23px,3.2vw,42px);font-weight:555}
+.head9 small{font-size:15px;color:#aaa9b2;letter-spacing:0}
+.head9 i{margin-left:auto;color:#ff874d;font-size:32px;font-style:normal;font-weight:320;transition:transform .55s}
+.head9[aria-expanded=true] i{transform:rotate(45deg)}
+.body9{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .6s cubic-bezier(.2,.8,.2,1),opacity .58s}
+.body9>div{overflow:hidden}
+.body9.full9{grid-template-rows:1fr;opacity:1}
+.entry9{display:grid;grid-template-columns:1fr 2fr 120px;gap:4%;border-top:1px solid #ffffff13;padding:26px 0;align-items:center}
+.entry9 strong{font-weight:560;font-size:20px;letter-spacing:-.03em}
+.entry9 small{font-size:14px;text-align:right;color:#ffab78}
+.entry9 small[data-state=coming]{color:#bdbdc7}.entry9 small[data-state=live]{color:#9adfbd}
+.connect9 .entry9 p{font-size:16px}
+.connect9 p.hint9{max-width:76ch;font-size:14px;margin-top:32px}
+.empty9{padding:32px 0}
+.empty9 button,.connect9 .trial9{color:#ff995f;display:inline-block;padding:17px}
+@media(max-width:800px){.connect9 .r5-hero{display:flex;flex-direction:column-reverse;gap:23px;text-align:center;padding:108px 0 60px}.network9{max-width:490px}.connect9 .r5-hero p{margin-inline:auto}.connect9 h1{font-size:clamp(43px,9vw,60px)!important}.connect9 .filters9 button{font-size:clamp(12px,2.9vw,15px);padding:14px 0}.entry9{grid-template-columns:1fr auto;gap:9px}.entry9 p{grid-area:2/1/3/3}.connect9 .head9{gap:11px;padding:20px 0}.connect9 .trial9{display:block;margin:12px auto}.caption9{min-height:138px}.mesh9 button{min-height:42px}}
+@media(prefers-reduced-motion:reduce){.network9 *,.body9,.filters9 i{animation:none!important;transition:none!important}}
+`}</style>
+        <section className="r5-wrap r5-hero">
+          <div>
+            <p className="r5-k">Integrations</p>
+            <h1>
+              One inquiry.
+              <br />
+              <span>Right where you work.</span>
+            </h1>
+            <p>
+              Alert your team, send a lead to your CRM, or put a booking link in
+              a recovery email. Choose the tools you already use.
+            </p>
+            <a
+              className="r5-btn"
+              href="#directory9"
+              onClick={(e) => {
+                e.preventDefault()
+                document
+                  .getElementById('directory9')
+                  ?.scrollIntoView({
+                    behavior: matchMedia('(prefers-reduced-motion: reduce)')
+                      .matches
+                      ? 'instant'
+                      : 'smooth',
+                  })
+              }}
+            >
+              Find your tools ↓
+            </a>
           </div>
-        </div>
-      </section>
-
-      <RelatedPages page="integrations" />
+          <Network />
+        </section>
+        <section className="r5-wrap r5-part" id="directory9">
+          <p className="r5-k">Directory</p>
+          <h2>What do you use?</h2>
+          <div className="search9">
+            <input
+              type="search"
+              aria-label="Search integrations"
+              value={term}
+              onChange={(e) => {
+                search(e.target.value)
+                toggle([])
+              }}
+              placeholder="Search by tool or task"
+            />
+            <span role="status">
+              {total} {total === 1 ? 'tool' : 'tools'}
+            </span>
+          </div>
+          <div className="filters9" role="group" aria-label="Connection type">
+            <i
+              style={{
+                transform:
+                  'translateX(' +
+                  ['all', ...Object.keys(states)].indexOf(filter) * 100 +
+                  '%)',
+              }}
+            />
+            {['all', ...Object.keys(states)].map((k) => (
+              <button
+                key={k}
+                aria-pressed={filter === k}
+                onClick={() => {
+                  change(k)
+                  toggle([])
+                }}
+              >
+                {k === 'all' ? 'All' : states[k]}
+              </button>
+            ))}
+          </div>
+          {!total && (
+            <div className="empty9">
+              <p>
+                No matching tools. Try a different name or check all connection
+                types.
+              </p>
+              <button
+                onClick={() => {
+                  search('')
+                  change('all')
+                  toggle([])
+                }}
+              >
+                Clear filters ↗
+              </button>
+            </div>
+          )}
+          {shown.map((g) => {
+            const full = filtering
+              ? !opened.includes(g.category)
+              : opened.includes(g.category)
+            const id =
+              'section9-' +
+              integrations.findIndex((a) => a.category === g.category)
+            return (
+              <div key={g.category} className="category9">
+                <button
+                  className="head9"
+                  aria-expanded={full}
+                  aria-controls={id}
+                  onClick={() =>
+                    toggle(
+                      full !== filtering
+                        ? opened.filter((k) => k !== g.category)
+                        : [...opened, g.category],
+                    )
+                  }
+                >
+                  <span>{g.category}</span>
+                  <small>{g.items.length}</small>
+                  <i aria-hidden="true">+</i>
+                </button>
+                <div
+                  className={'body9' + (full ? ' full9' : '')}
+                  id={id}
+                  aria-hidden={!full}
+                >
+                  <div>
+                    {g.items.map((t) => (
+                      <div className="entry9" key={t.name}>
+                        <strong>{t.name}</strong>
+                        <p>{t.desc}</p>
+                        <small data-state={t.status}>{states[t.status]}</small>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )
+          })}
+          <p className="hint9">
+            Webhook connections need a receiving endpoint or an automation tool.
+            Beta features are still being tested. Planned integrations aren’t
+            available yet.
+          </p>
+        </section>
+        <section className="r5-final">
+          <p className="r5-k">Custom integrations</p>
+          <h2>
+            Missing a connection?
+            <br />
+            <span>Tell us how you work.</span>
+          </h2>
+          <p>
+            Share the tool you use and where you want inquiries to go. We’ll
+            help you figure out the setup.
+          </p>
+          <a href="mailto:hello@userecapture.com" className="r5-btn">
+            Email our team →
+          </a>
+          <Link href="/start-trial" className="trial9">
+            Start your 7-day free trial
+          </Link>
+        </section>
+      </main>
       <Footer />
-    </div>
+    </>
   )
 }
