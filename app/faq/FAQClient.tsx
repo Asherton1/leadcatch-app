@@ -61,7 +61,7 @@ function Conversation() {
   }, [])
 
   return (
-    <div className="fq-signal" aria-hidden="true" ref={ref}>
+    <div id="conversation" className="fq-signal" aria-hidden="true" ref={ref}>
       {['left','right'].map(side => (
         <svg key={side} className={'fq-wire '+side} viewBox="0 0 600 140" preserveAspectRatio="none" fill="none">
           {[-2,-1,0,1,2].map(i => {
@@ -331,10 +331,10 @@ export default function FAQClient() {
 
 .r5 #answers{padding-bottom:0}
 .r5 .r5-final{padding-top:0}
-.fq-signal{pointer-events:none;display:flex;align-items:center;justify-content:center;height:clamp(142px,17vw,269px);background:radial-gradient(ellipse closest-side,#ff631518,transparent 85%)}
+.fq-signal{scroll-margin-top:24vh;pointer-events:none;display:flex;align-items:center;justify-content:center;height:clamp(142px,17vw,269px);background:radial-gradient(ellipse closest-side,#ff631518,transparent 85%)}
 .fq-core{width:clamp(92px,10vw,140px);flex:none;filter:drop-shadow(0 0 12px #ff651452)}
 .fq-wire{flex:1;min-width:0;height:66%;mask-image:linear-gradient(90deg,transparent,#000 73%)}
-.fq-wire.right{transform:scaleX(-1)}
+.fq-wire.right{order:1;transform:scaleX(-1)}
 .fq-pulse,.fq-reply{opacity:0}
 .fq-query,.fq-reply,.fq-reply circle{transform-box:fill-box;transform-origin:center}
 @media(prefers-reduced-motion:no-preference){
@@ -580,7 +580,7 @@ export default function FAQClient() {
         </section>
 
         <Conversation />
-        <section className="r5-final" id="conversation">
+        <section className="r5-final">
           <div className="fq-wrap">
             <h2 className="fq-cta-h">Still have questions?</h2>
             <p className="fq-cta-sub">
