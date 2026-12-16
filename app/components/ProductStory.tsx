@@ -1275,7 +1275,7 @@ function Compare({ groups }: { groups: Group[] }) {
           </div>
           <div className="cm-key">
             <span>✓ Included</span>
-            <span>— Unavailable</span>
+            <span>Unavailable</span>
           </div>
         </div>
         <p className="cm-note">
