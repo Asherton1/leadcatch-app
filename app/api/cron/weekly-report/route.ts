@@ -102,7 +102,7 @@ export async function GET(req: NextRequest) {
     const recovered = weekLeads.filter(l => l.status === 'converted').length
     const contacted = weekLeads.filter(l => l.status === 'contacted').length
     const open = weekLeads.filter(l => l.status === 'abandoned' || l.status === 'open').length
-    const totals = (rows: typeof weekLeads) => ({
+    const totals = (rows: Array<{ status: string; estimated_value: number | null; converted_value: number | null }>) => ({
       estimated: rows.reduce((sum, l) => sum + Number(l.estimated_value ?? 0), 0),
       recorded: rows.reduce((sum, l) => sum + recordedSale(l), 0),
     })
