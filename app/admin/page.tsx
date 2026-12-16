@@ -1,5 +1,6 @@
 'use client'
 
+import Drop from '../Drop'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
@@ -123,7 +124,7 @@ export default function AdminPage() {
 
             {tab === 'demos' && (fDemos.length === 0 ? <p style={{ color: '#85858d', textAlign: 'center', padding: '3rem 0' }}>No demo requests found.</p> : fDemos.map(d => (
               <div key={d.id}>
-                <div onClick={() => toggle(d.id)} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: expandedId === d.id ? '#1a1a1a' : '#111', border: expandedId === d.id ? '1px solid #ff6b35' : '1px solid #1e1e1e', borderRadius: expandedId === d.id ? '10px 10px 0 0' : 10, padding: '1rem 1.25rem', cursor: 'pointer', transition: 'all 0.15s' }}>
+                <div role="button" tabIndex={0} aria-expanded={expandedId === d.id} onKeyDown={e=>{if(e.target===e.currentTarget && (e.key==="Enter" || e.key===" ")){ e.preventDefault();toggle(d.id) }}} onClick={()=>toggle(d.id)} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: expandedId === d.id ? '#1a1a1a' : '#111', border: expandedId === d.id ? '1px solid #ff6b35' : '1px solid #1e1e1e', borderRadius: expandedId === d.id ? '10px 10px 0 0' : 10, padding: '1rem 1.25rem', cursor: 'pointer', transition: 'all 0.15s' }}>
                   <div style={{ flex: 1 }}>
                     <div style={{ fontSize: '0.85rem', fontWeight: 600, color: '#fff' }}>{d.name || 'None'}</div>
                     <div style={{ fontSize: '0.7rem', color: '#85858d' }}>{d.email} · {d.service || 'None'}</div>
@@ -133,7 +134,7 @@ export default function AdminPage() {
                     <span style={{ color: '#ff6b35', fontSize: '1rem', transition: 'transform 0.2s', transform: expandedId === d.id ? 'rotate(45deg)' : 'none', display: 'inline-block' }}>+</span>
                   </div>
                 </div>
-                {expandedId === d.id && (
+                <Drop>{expandedId === d.id && (
                   <div style={{ background: '#141414', border: '1px solid #ff6b35', borderTop: 'none', borderRadius: '0 0 10px 10px', padding: '1.25rem', animation: 'fadeDown 0.2s ease' }}>
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
                       <DetailRow label="Name" value={d.name} />
@@ -148,7 +149,7 @@ export default function AdminPage() {
                       {d.phone && <a href={`tel:${d.phone}`} style={{ flex: 1, padding: '0.6rem', background: 'transparent', border: '1px solid #2a2a2a', color: '#fff', fontWeight: 600, borderRadius: 8, textDecoration: 'none', fontSize: '0.75rem', textAlign: 'center' }}>Call</a>}
                     </div>
                   </div>
-                )}
+                )}</Drop>
               </div>
             )))}
 
@@ -158,7 +159,7 @@ export default function AdminPage() {
               const clientName = [c.first_name, c.last_name].filter(Boolean).join(' ') || c.name || c.email || 'None'
               return (
                 <div key={c.id}>
-                  <div onClick={() => toggle(c.id)} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: expandedId === c.id ? '#1a1a1a' : '#111', border: expandedId === c.id ? '1px solid #ff6b35' : '1px solid #1e1e1e', borderRadius: expandedId === c.id ? '10px 10px 0 0' : 10, padding: '1rem 1.25rem', cursor: 'pointer', transition: 'all 0.15s' }}>
+                  <div role="button" tabIndex={0} aria-expanded={expandedId === c.id} onKeyDown={e=>{if(e.target===e.currentTarget && (e.key==="Enter" || e.key===" ")){ e.preventDefault();toggle(c.id) }}} onClick={()=>toggle(c.id)} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: expandedId === c.id ? '#1a1a1a' : '#111', border: expandedId === c.id ? '1px solid #ff6b35' : '1px solid #1e1e1e', borderRadius: expandedId === c.id ? '10px 10px 0 0' : 10, padding: '1rem 1.25rem', cursor: 'pointer', transition: 'all 0.15s' }}>
                     <div style={{ flex: 1 }}>
                       <div style={{ fontSize: '0.85rem', fontWeight: 600, color: '#fff', display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
                         {clientName}
@@ -172,7 +173,7 @@ export default function AdminPage() {
                       <span style={{ color: '#ff6b35', fontSize: '1rem', transition: 'transform 0.2s', transform: expandedId === c.id ? 'rotate(45deg)' : 'none', display: 'inline-block' }}>+</span>
                     </div>
                   </div>
-                  {expandedId === c.id && (
+                  <Drop>{expandedId === c.id && (
                     <div style={{ background: '#141414', border: '1px solid #ff6b35', borderTop: 'none', borderRadius: '0 0 10px 10px', padding: '1.25rem', animation: 'fadeDown 0.2s ease' }}>
                       <div className="admin-detail-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
                         <DetailRow label="Name" value={clientName} />
@@ -189,7 +190,7 @@ export default function AdminPage() {
                         {c.stripe_customer_id && <a href={`https://dashboard.stripe.com/customers/${c.stripe_customer_id}`} target="_blank" style={{ flex: 1, padding: '0.6rem', background: 'transparent', border: '1px solid #2a2a2a', color: '#fff', fontWeight: 600, borderRadius: 8, textDecoration: 'none', fontSize: '0.75rem', textAlign: 'center' }}>Stripe</a>}
                       </div>
                     </div>
-                  )}
+                  )}</Drop>
                 </div>
               )
             }))}
@@ -200,7 +201,7 @@ export default function AdminPage() {
                 const d = a.data as DemoRequest
                 return (
                   <div key={id}>
-                    <div onClick={() => toggle(id)} style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', background: expandedId === id ? '#1a1a1a' : '#111', border: expandedId === id ? '1px solid #ff6b35' : '1px solid #1e1e1e', borderRadius: expandedId === id ? '10px 10px 0 0' : 10, padding: '1rem 1.25rem', cursor: 'pointer' }}>
+                    <div role="button" tabIndex={0} aria-expanded={expandedId === id} onKeyDown={e=>{if(e.target===e.currentTarget && (e.key==="Enter" || e.key===" ")){ e.preventDefault();toggle(id) }}} onClick={()=>toggle(id)} style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', background: expandedId === id ? '#1a1a1a' : '#111', border: expandedId === id ? '1px solid #ff6b35' : '1px solid #1e1e1e', borderRadius: expandedId === id ? '10px 10px 0 0' : 10, padding: '1rem 1.25rem', cursor: 'pointer' }}>
                       <span style={{ fontSize: '0.55rem', fontWeight: 700, padding: '3px 6px', borderRadius: 4, background: 'rgba(255,107,53,0.1)', color: '#ff6b35', textTransform: 'uppercase', letterSpacing: '0.06em', flexShrink: 0 }}>Demo</span>
                       <div style={{ flex: 1 }}>
                         <div style={{ fontSize: '0.85rem', fontWeight: 600, color: '#fff' }}>{d.name || 'None'}</div>
@@ -209,7 +210,7 @@ export default function AdminPage() {
                       <span style={{ fontSize: '0.65rem', color: '#85858d' }}>{timeAgo(d.created_at)}</span>
                       <span style={{ color: '#ff6b35', fontSize: '1rem', transition: 'transform 0.2s', transform: expandedId === id ? 'rotate(45deg)' : 'none', display: 'inline-block' }}>+</span>
                     </div>
-                    {expandedId === id && (
+                    <Drop>{expandedId === id && (
                       <div style={{ background: '#141414', border: '1px solid #ff6b35', borderTop: 'none', borderRadius: '0 0 10px 10px', padding: '1.25rem', animation: 'fadeDown 0.2s ease' }}>
                         <div className="admin-detail-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
                           <DetailRow label="Name" value={d.name} />
@@ -224,7 +225,7 @@ export default function AdminPage() {
                           {d.phone && <a href={`tel:${d.phone}`} style={{ flex: 1, padding: '0.6rem', background: 'transparent', border: '1px solid #2a2a2a', color: '#fff', fontWeight: 600, borderRadius: 8, textDecoration: 'none', fontSize: '0.75rem', textAlign: 'center' }}>Call</a>}
                         </div>
                       </div>
-                    )}
+                    )}</Drop>
                   </div>
                 )
               }
@@ -232,7 +233,7 @@ export default function AdminPage() {
               const cn = [c.first_name, c.last_name].filter(Boolean).join(' ') || c.name || c.email || 'None'
               return (
                 <div key={id}>
-                  <div onClick={() => toggle(id)} style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', background: expandedId === id ? '#1a1a1a' : '#111', border: expandedId === id ? '1px solid #ff6b35' : '1px solid #1e1e1e', borderRadius: expandedId === id ? '10px 10px 0 0' : 10, padding: '1rem 1.25rem', cursor: 'pointer' }}>
+                  <div role="button" tabIndex={0} aria-expanded={expandedId === id} onKeyDown={e=>{if(e.target===e.currentTarget && (e.key==="Enter" || e.key===" ")){ e.preventDefault();toggle(id) }}} onClick={()=>toggle(id)} style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', background: expandedId === id ? '#1a1a1a' : '#111', border: expandedId === id ? '1px solid #ff6b35' : '1px solid #1e1e1e', borderRadius: expandedId === id ? '10px 10px 0 0' : 10, padding: '1rem 1.25rem', cursor: 'pointer' }}>
                     <span style={{ fontSize: '0.55rem', fontWeight: 700, padding: '3px 6px', borderRadius: 4, background: 'rgba(34,197,94,0.1)', color: '#22c55e', textTransform: 'uppercase', letterSpacing: '0.06em', flexShrink: 0 }}>Signup</span>
                     <div style={{ flex: 1 }}>
                       <div style={{ fontSize: '0.85rem', fontWeight: 600, color: '#fff', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>{cn} <span style={{ fontSize: '0.5rem', fontWeight: 700, padding: '2px 5px', borderRadius: 999, background: c.active ? 'rgba(34,197,94,0.15)' : 'rgba(255,255,255,0.08)', color: c.active ? '#22c55e' : '#85858d' }}>{c.active ? 'Active' : 'Inactive'}</span></div>
@@ -241,7 +242,7 @@ export default function AdminPage() {
                     <span style={{ fontSize: '0.65rem', color: '#85858d' }}>{timeAgo(c.created_at)}</span>
                     <span style={{ color: '#ff6b35', fontSize: '1rem', transition: 'transform 0.2s', transform: expandedId === id ? 'rotate(45deg)' : 'none', display: 'inline-block' }}>+</span>
                   </div>
-                  {expandedId === id && (
+                  <Drop>{expandedId === id && (
                     <div style={{ background: '#141414', border: '1px solid #ff6b35', borderTop: 'none', borderRadius: '0 0 10px 10px', padding: '1.25rem', animation: 'fadeDown 0.2s ease' }}>
                       <div className="admin-detail-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
                         <DetailRow label="Name" value={cn} />
@@ -256,7 +257,7 @@ export default function AdminPage() {
                         {c.stripe_customer_id && <a href={`https://dashboard.stripe.com/customers/${c.stripe_customer_id}`} target="_blank" style={{ flex: 1, padding: '0.6rem', background: 'transparent', border: '1px solid #2a2a2a', color: '#fff', fontWeight: 600, borderRadius: 8, textDecoration: 'none', fontSize: '0.75rem', textAlign: 'center' }}>Stripe</a>}
                       </div>
                     </div>
-                  )}
+                  )}</Drop>
                 </div>
               )
             }))}
