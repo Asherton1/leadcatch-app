@@ -400,7 +400,12 @@ export default function MobileNav() {
         }
       `}</style>
       <style>{`
-.nav-desktop .rc-menu button.rc-toggle{display:inline-flex;align-items:center;gap:5px;background:none;cursor:pointer;border:0;font-family:inherit;padding-inline:0}
+.nav-desktop > a.nav-link,.nav-desktop > .rc-menu > button.rc-toggle,.nav-desktop > a.nav-phone{
+  display:inline-flex;align-items:center;justify-content:center;
+  box-sizing:border-box;height:40px;line-height:20px;padding-block:0;margin-block:0;white-space:nowrap;
+}
+.nav-desktop > .rc-menu{display:flex;align-items:center}
+.nav-desktop .rc-menu button.rc-toggle{appearance:none;gap:5px;background:none;cursor:pointer;border:0;font-family:inherit;padding-inline:0}
 .rc-toggle svg,.rc-mtoggle span:last-child{transition:transform .4s}
 .rc-toggle[aria-expanded=true] svg{transform:rotate(180deg)}
 .nav-desktop .rc-menu .nav-dropdown-menu{transition:opacity .3s,transform .4s cubic-bezier(.2,.8,.2,1),visibility .3s;background:linear-gradient(150deg,#242326,#111113);border:1px solid #ffffff23;border-radius:13px;min-width:202px;overflow:hidden}
