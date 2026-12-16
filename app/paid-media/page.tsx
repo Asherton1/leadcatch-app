@@ -2,7 +2,7 @@ import Link from 'next/link'
 import BlogNav from '../components/BlogNav'
 import Footer from '../components/Footer'
 import AuditAct from '../components/AuditAct'
-import { Problem, Work, Audit, Software, Cadence } from './ConsultingStudio'
+import { ChannelStudy, Problem, Work, Audit, Software, Cadence } from './ConsultingStudio'
 import { SelfAudit, AuditTotal } from '../components/SelfAudit'
 
 import FitSlats from '../components/FitSlats'
@@ -65,87 +65,6 @@ function Section({
   )
 }
 
-function ChannelStudy() {
-  const channels = [
-    ['Search', 11, 24],
-    ['Social', 4, 19],
-    ['Display', 0, 2],
-    ['Retargeting', 3, 9],
-  ] as const
-  return (
-    <div
-      className="cost-study"
-      role="group"
-      aria-label="Sample account comparison"
-    >
-      <div className="cost-cap">
-        <span>Sample account</span>
-        <span>$13,690 spent</span>
-      </div>
-      <input
-        id="as-sent"
-        type="radio"
-        name="reporting"
-        aria-label="As reported"
-      />
-      <input
-        id="checked"
-        type="radio"
-        name="reporting"
-        aria-label="After audit"
-        defaultChecked
-      />
-      <div className="cost-total">
-        <div>
-          <strong>
-            <span className="cost-was">18</span>
-            <span className="cost-now">54</span>
-          </strong>
-          Recorded conversions
-        </div>
-        <div>
-          <strong>
-            <span className="cost-was">$761</span>
-            <span className="cost-now">$254</span>
-          </strong>
-          Cost per conversion
-        </div>
-      </div>
-      <div className="cost-field">
-        {channels.map(([name, before, after], i) => (
-          <div
-            key={name}
-            className="cost-lane"
-            style={
-              {
-                '--pre': before / 24,
-                '--post': after / 24,
-                '--d': i * 0.11 + 's',
-              } as React.CSSProperties
-            }
-          >
-            <div className="cost-base">
-              <div className="cost-pillar">
-                <b>
-                  <span className="cost-was">{before}</span>
-                  <span className="cost-now">{after}</span>
-                </b>
-                <i />
-                <em />
-              </div>
-            </div>
-            <span>{name}</span>
-          </div>
-        ))}
-      </div>
-      <div className="cost-tabs">
-        <label htmlFor="as-sent">As reported</label>
-        <label htmlFor="checked">After audit</label>
-      </div>
-    </div>
-  )
-}
-
 export default function PaidMediaPage() {
   return (
     <SelfAudit>
@@ -162,40 +81,6 @@ export default function PaidMediaPage() {
 .pmc .pm2-cta-btn:hover{background:#ff955b;color:#100e0b;gap:12px}
 .cost-next{font-size:14px;color:#e9e9ed;text-decoration:none}
 .cost-next:hover{color:#ff915a}
-.cost-study{isolation:isolate;position:relative;border-radius:32px;background:linear-gradient(132deg,#322824aa,#161517 40%,#101012 76%,#201912) padding-box,linear-gradient(130deg,#ffc6a47a,#49403d 28%,#29282a 56%,#ff96546e) border-box;border:1px solid transparent;box-shadow:inset 0 2px 1px #ffffff12,0 38px 70px #0009,0 7px 0 -2px #201b19,0 8px 0 -2px #70412f;padding:clamp(24px,2.55vw,38px);min-width:0;container-type:inline-size}
-.cost-cap,.cost-total,.cost-tabs{display:flex;align-items:center;justify-content:space-between}
-.cost-cap{color:#dbd6d2;font-size:14px;letter-spacing:-.012em;font-weight:490}
-.cost-cap span:first-child{display:flex;align-items:center;gap:9px}
-.cost-cap span:first-child:before{content:'';height:7px;width:7px;background:#ff8646;box-shadow:0 0 12px #ff702d;border-radius:50%}
-.cost-total{margin-block:23px 0;border-top:1px solid #ffffff16;padding-top:21px;gap:4px;color:#bdb9b8;font-size:clamp(11px,3.2cqw,14px);letter-spacing:-.01em}
-.cost-total strong{color:white;display:block;line-height:1.1;letter-spacing:-.06em;font-weight:610;font-size:clamp(34px,11.5cqw,55px);margin-bottom:4px}
-.cost-total div:last-child{text-align:right}
-.cost-total div:last-child strong{color:#ff8548}
-.cost-study input{position:absolute;width:1px;height:1px;clip-path:inset(50%);bottom:38px}
-.cost-study .cost-now,.cost-study #checked:checked~* .cost-was{display:none}
-.cost-study #checked:checked~* .cost-now,.cost-study #as-sent:checked~* .cost-was{display:inline-block;animation:cost-swap .56s ease-out}
-.cost-field{display:grid;grid-template-columns:repeat(4,1fr);margin:60px 0 26px;position:relative}
-.cost-field:before{content:'';position:absolute;inset:0 0 36px;background:linear-gradient(#fff1 1px,transparent 1px) 0 0/100% 25%;mask-image:linear-gradient(to right,transparent,#000 15% 85%,transparent)}
-.cost-lane{text-align:center;min-width:0;color:#c7c5c7;font-size:clamp(10px,3.03cqw,14px);letter-spacing:-.015em}
-.cost-base{position:relative;height:clamp(92px,32cqw,158px);margin:0 auto 20px;width:60%;border-radius:50% / 8%}
-.cost-base:before{position:absolute;content:'';inset:auto -12% -10px;height:20px;border:1px solid #ffa96742;box-shadow:0 0 26px #ff5d2133;border-radius:50%;background:radial-gradient(#ff934e55,#ff621810 65%,transparent)}
-.cost-pillar{position:absolute;inset:auto 0 0;--v:var(--pre);height:calc(var(--v) * 100%);transition:height .9s var(--d) cubic-bezier(.22,.8,.22,1);animation:cost-rise 1.15s var(--d) cubic-bezier(.18,.85,.26,1) backwards}
-#checked:checked~.cost-field .cost-pillar{--v:var(--post)}
-.cost-pillar b{position:absolute;bottom:calc(100% + 12px);width:100%;left:0;font-weight:580;font-size:clamp(14px,4.5cqw,19px);line-height:1;color:#fff}
-.cost-pillar i,.cost-pillar em{position:absolute;display:block;left:0;width:100%}
-.cost-pillar i{inset:0;overflow:hidden;border-radius:0 0 50% 50% / 0 0 8px 8px;box-shadow:inset 0 -2px 3px #ffc092,inset 0 -10px 16px #ff64058a,0 0 27px #ff591838;background:linear-gradient(90deg,#ffa365,#c64019 6%,#ffac566b 15%,#ff48048a 33%,#ff752ca8 63%,#ffcd8790 85%,#b6370f 94%,#ffb773),repeating-linear-gradient(0deg,#ffab613b 0 1px,transparent 1px 8px),linear-gradient(#ff7333,#481304 85%)}
-.cost-pillar i:after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 26%,#ffd8a335 45%,#ffd9acb0 50%,transparent 53%);animation:cost-sheen 4.6s calc(var(--d) * 3) infinite ease-in-out}
-.cost-pillar em{top:-6px;border-radius:50%;height:13px;background:radial-gradient(ellipse,#ff883a,#ffac65 70%);border:1px solid #ffda9a;box-shadow:inset 0 -2px 3px #ff590e,0 0 12px #ff802991}
-#as-sent:checked~.cost-field .cost-lane:nth-child(3) :is(em,i){opacity:0}
-.cost-tabs{border-radius:100px;background:#080809;border:1px solid #ffffff20;padding:4px;position:relative}
-.cost-tabs:before{content:'';position:absolute;inset:4px auto 4px 4px;width:calc(50% - 4px);border-radius:100px;background:linear-gradient(#3b3837,#2b2826);box-shadow:inset 0 1px #ffffff24;transition:transform .4s cubic-bezier(.25,.9,.25,1)}
-#checked:checked~.cost-tabs:before{transform:translateX(100%)}
-.cost-tabs label{position:relative;font-size:14px;cursor:pointer;text-align:center;width:50%;padding:11px 0;line-height:1.4;color:#a7a6ac;font-weight:520;border-radius:100px}
-#checked:checked~.cost-tabs label:last-child,#as-sent:checked~.cost-tabs label:first-child{color:#fff}
-#checked:focus-visible~.cost-tabs label:last-child,#as-sent:focus-visible~.cost-tabs label:first-child{outline:2px solid #ff8747}
-@keyframes cost-swap{from{opacity:.25;transform:translateY(5px)}}
-@keyframes cost-rise{from{height:0}}
-@keyframes cost-sheen{0%,32%{transform:translateY(110%)}75%,100%{transform:translateY(-110%)}}
 .pmc .aa{border-top:1px solid #ffffff14;background:radial-gradient(ellipse at 18% 50%,#22150f,transparent 43%),#09090a}
 .pmc .aa-wrap{max-width:1160px;gap:6%}
 .pmc .aa-num,.pmc .aa-cur{color:#ff884c;font-weight:590}
@@ -255,11 +140,11 @@ export default function PaidMediaPage() {
 .pmc .pm2-eyebrow{margin-bottom:14px}
 .pmc .cost-links{margin-top:23px;justify-content:center}
 .pmc .cost-links .pm2-cta-btn{width:auto;font-size:14px}
-.pmc .cost-study{width:100%;padding:21px;border-radius:24px}
-.pmc .cost-cap{font-size:13px}
-.pmc .cost-total{margin-top:15px;padding-top:15px}
-.pmc .cost-field{margin:46px 0 17px}
-.pmc .cost-tabs label{font-size:13px}
+
+
+
+
+
 .pmc .aa-wrap{gap:0}
 .pmc .aa-stage{top:66px}
 .pmc .aa-finds{padding-block:9vh;gap:50px}
@@ -276,9 +161,9 @@ export default function PaidMediaPage() {
 .pmc .pm2-record{padding:40px 0}
 .pmc .pm2-cta-btn{max-width:400px}
 }
-@media(max-width:420px){.pmc .cost-next{font-size:13px}.pmc .cost-links{gap:12px}.pmc .cost-links .pm2-cta-btn{padding:14px}.pmc .cost-study{padding:17px}.pmc .cost-cap{font-size:12px}.pmc .cost-lane{font-size:10px}}
-@media(prefers-reduced-motion:reduce){.pmc .cost-study *,.pmc .cost-study :before,.pmc .cost-study :after,.pmc .pm2-month-run:after{animation:none!important;transition:none!important}}
-@media(max-width:600px){.pmc .pm2-hero{padding-top:28px}.pmc .pm2-headline{line-height:1.03;margin-bottom:13px}.pmc .pm2-sub{font-size:15px;line-height:1.46}.pmc .cost-links{margin-top:18px}.pmc .pm2-hero .pm2-wrap{gap:24px}.pmc .cost-total{padding-top:12px;margin-top:12px}.pmc .cost-field{margin:41px 0 12px}.pmc .cost-base{height:86px}.pmc .cost-tabs label{padding:10px 0}}
+@media(max-width:420px){.pmc .cost-next{font-size:13px}.pmc .cost-links{gap:12px}.pmc .cost-links .pm2-cta-btn{padding:14px}}
+@media(prefers-reduced-motion:reduce){.pmc .pm2-month-run:after{animation:none!important;transition:none!important}}
+@media(max-width:600px){.pmc .pm2-hero{padding-top:28px}.pmc .pm2-headline{line-height:1.03;margin-bottom:13px}.pmc .pm2-sub{font-size:15px;line-height:1.46}.pmc .cost-links{margin-top:18px}.pmc .pm2-hero .pm2-wrap{gap:24px}}
 .pmc .pm2-grid{grid-template-columns:minmax(0,1fr)}
 .pmc .pm2-col{min-width:0}
 @media(max-width:490px){
