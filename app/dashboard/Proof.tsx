@@ -53,6 +53,9 @@ export default function Proof({rows,period,account,onSave,loading,error,limited}
      const sample=location.hash==='#proof-example'
      if(sample || location.hash==='#proof'){
        links.current.clear();setSamples(sample?example():[]);setDemo(sample);reset();expand(true)
+       if(!sample && new URLSearchParams(location.search).has('invoiceConnection')){
+         try { select(sessionStorage.getItem('proof-return-lead') || '') } catch {}
+       }
        requestAnimationFrame(()=>document.getElementById('proof')?.scrollIntoView({block:'start'}))
      }else{setDemo(false);reset();expand(false)}
    }
@@ -100,7 +103,10 @@ export default function Proof({rows,period,account,onSave,loading,error,limited}
  }
  return <section id="proof" className="rcp" aria-label="Recovery proof">
  <style>{styles}</style>
- {!demo&&typeof window!=='undefined'&&new URLSearchParams(window.location.search).has('invoiceConnection')&&<p role="status">{new URLSearchParams(window.location.search).get('invoiceConnection')==='connected'?'Select an inquiry to check Stripe connection status.':'Connection failed. Review your Stripe settings and try again.'}</p>}
+ {!demo && typeof window !== 'undefined' && (!selected || new URLSearchParams(window.location.search).get('invoiceConnection') !== 'review') && new URLSearchParams(window.location.search).has('invoiceConnection') &&
+  <p role="status">{new URLSearchParams(window.location.search).get('invoiceConnection') === 'review'
+    ? 'Open an inquiry to review the Stripe account within 10 minutes.'
+    : 'No account was saved. Open an inquiry to try again.'}</p>}
  <header><div><b className="eyebrow">ReCapture Proof</b><span className="period">{demo?'Example data':period}</span></div>
  <div className="actions">{demo?<a onClick={navigate} href="#proof">Return to live data</a>:<a onClick={navigate} href="#proof-example">Try example</a>}
  <button type="button" aria-expanded={open} onClick={()=>expand(!open)}>{open?'Close':'View proof'} {open?'−':'+'}</button></div></header>
@@ -197,6 +203,8 @@ const styles=`
 type InvoiceState = {
   disabled?: boolean
   connected?: boolean
+  review?: string
+  merchant?: string
   canConnect?: boolean
   live?: boolean
   link?: { id: string; reference: string; provider: string }
@@ -218,7 +226,10 @@ function InvoicePanel({
   const [provider, choose] = useState('manual')
   const [busy, lock] = useState(true)
   const [error, notify] = useState('')
-  async function run(action: string, signal?: AbortSignal) {
+  const [intro, showIntro] = useState(false)
+  const [notice, inform] = useState('')
+  async function run(action: string, signal?: AbortSignal): Promise<void> {
+    if (action === 'approve' || action === 'discard') inform('')
     lock(true)
     notify('')
     try {
@@ -252,7 +263,7 @@ function InvoicePanel({
           leadId,
           reference: reference.trim(),
           provider,
-          id: state.link?.id,
+          id: action === 'approve' || action === 'discard' ? state.review : state.link?.id,
         }),
       })
       const data = await response.json()
@@ -262,8 +273,17 @@ function InvoicePanel({
         return
       }
       if (data.url) {
+        try { sessionStorage.setItem('proof-return-lead', leadId) } catch {}
         window.location.assign(data.url)
         return
+      }
+      if (data.reviewed) {
+        inform(action === 'approve' ? 'Account saved.' : 'Selection discarded. No account saved in Proof.')
+        showIntro(false)
+        const here = new URL(window.location.href)
+        here.searchParams.delete('invoiceConnection')
+        history.replaceState(history.state, '', here.toString())
+        return await run('read')
       }
       set(data)
       change('')
@@ -290,10 +310,12 @@ function InvoicePanel({
     <form
       onSubmit={(event) => {
         event.preventDefault()
-        if (!busy && !link && !error) void run('link')
+        if (!busy && !link && !error && !state.review && !intro) void run('link')
       }}
     >
       <strong>{demo ? 'Sample invoice' : 'Invoice evidence'}</strong>
+      {notice && <p role="status">{notice}</p>}
+      {!busy && state.merchant && <p style={{overflowWrap:'anywhere'}}>Stripe · {state.live ? 'Live' : 'Test mode'} · {state.merchant}</p>}
       {busy ? (
         <p role="status">Checking invoice…</p>
       ) : error ? (
@@ -302,6 +324,26 @@ function InvoicePanel({
           <button type="button" onClick={() => run('read')}>
             Refresh
           </button>
+        </>
+      ) : state.review ? (
+        <div style={{padding:'16px 0'}} aria-label="Review Stripe account">
+          <strong>Is this the account that issues your invoices?</strong>
+          <p style={{overflowWrap:'anywhere'}}>{state.live ? 'Live account' : 'Test account'} · <b>{state.review}</b></p>
+          <p>Match this ID with the one in your Stripe Dashboard. If Stripe created a new account or the ID differs, discard this selection. You have 10 minutes to confirm.</p>
+          <div className="actions">
+            <button type="button" onClick={() => run('approve')}>Confirm account</button>
+            <button type="button" onClick={() => run('discard')}>Discard selection</button>
+          </div>
+          <p>Discarding leaves Proof unlinked. Manage Stripe permissions separately in Stripe.</p>
+        </div>
+      ) : intro && state.canConnect ? (
+        <>
+          <p>Sign in to the Stripe account that issued your invoices. If Stripe asks you to create a business, return here and check the account ID before confirming.</p>
+          <p>Stripe may request read and write access. Proof checks invoices and payments without changing them.</p>
+          <div className="actions">
+            <button type="button" onClick={() => run('connect')}>Continue to Stripe</button>
+            <button type="button" onClick={() => showIntro(false)}>Cancel</button>
+          </div>
         </>
       ) : link ? (
         <>
@@ -323,6 +365,7 @@ function InvoicePanel({
                     ? 'Fully refunded'
                     : 'No payment verified'}{' '}
                 · {money(e.net)} of {money(e.total)}
+                {e.net > 0 && e.net + e.refunds < e.total ? ' · ' + money(e.total - e.net - e.refunds) + ' outstanding' : ''}
                 {e.refunds > 0 ? ' · ' + money(e.refunds) + ' refunded' : ''}
               </p>
               {e.live && e.net !== logged && (
@@ -381,7 +424,7 @@ function InvoicePanel({
           <div className="actions">
             <button type="submit">Link invoice</button>
             {state.canConnect && (
-              <button type="button" onClick={() => run('connect')}>
+              <button type="button" onClick={() => showIntro(true)}>
                 Connect Stripe{state.live ? '' : ' · Test mode'}
               </button>
             )}
