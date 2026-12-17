@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { type ReactNode, useLayoutEffect, useEffect, useRef, useState } from 'react'
 
 const cases = [
   {
@@ -52,6 +52,23 @@ const icons = [
 ] as const
 const money = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0})
 const duration = 9600
+
+function SceneSwap({chapter,children}:{chapter:number;children:ReactNode}){
+  const last=useRef({chapter,children})
+  const [exit,setExit]=useState<{content:ReactNode;from:number}|null>(null)
+  useLayoutEffect(()=>{
+    const prev=last.current
+    if(prev.chapter!==chapter){
+      setExit(window.matchMedia('(prefers-reduced-motion: reduce)').matches?null:{content:prev.children,from:prev.chapter})
+    }
+    last.current={chapter,children}
+  },[chapter,children])
+  return <div className="rpSwap" data-back={!!exit&&exit.from>chapter}>
+    {exit&&<div key={'old'+chapter} className="rpScene rpOut" aria-hidden="true"
+      onAnimationEnd={e=>{if(e.target===e.currentTarget)setExit(null)}}>{exit.content}</div>}
+    <div key={chapter} className="rpScene rpIn">{children}</div>
+  </div>
+}
 function Film({mode}:{mode:number}){
   const item = cases[mode]
   const [time,seek] = useState(0)
@@ -63,6 +80,23 @@ function Film({mode}:{mode:number}){
   const done = time>=duration
   const chapter = Math.min(3,Math.floor(time/2400))
   const fraction = time/2400-chapter
+  const [manual,setManual]=useState<number|null>(null)
+  useEffect(()=>{
+    if(manual===null)return
+    if(reduced||!paused){setManual(null);return}
+    const index=manual
+    let frame=0
+    const start=performance.now()
+    function draw(now:number){
+      const ms=now-start
+      if(ms>=1180){elapsed.current=index*2400+1850;seek(elapsed.current);setManual(null);return}
+      elapsed.current=index*2400+1850*Math.min(1,ms/1180)
+      seek(elapsed.current)
+      frame=requestAnimationFrame(draw)
+    }
+    frame=requestAnimationFrame(draw)
+    return ()=>cancelAnimationFrame(frame)
+  },[manual,reduced,paused])
   const progress = 1-Math.pow(1-Math.min(1,fraction*2.3),3)
   const jump = (ms:number,stop:boolean)=>{
     elapsed.current=ms
@@ -111,7 +145,7 @@ function Film({mode}:{mode:number}){
   const label=mode===0?'Payment logged':mode===1?['Invoice total','Payment received','Net after refund','Net payment'][chapter]:['Invoice total','First payment','Next installment','Outstanding'][chapter]
   const ratio=mode===0?progress:mode===1?payment/3750:chapter===0?1:payment/1250
   const control=done?'Replay':paused?'Play':'Pause'
-  return <div ref={ref} className="rpMovie" id="rp-card" role="group" aria-label={item.name+' animated example'} data-hold={paused||!visible||done}>
+  return <div ref={ref} className="rpMovie" id="rp-card" role="group" aria-label={item.name+' animated example'} data-hold={(paused&&manual===null)||!visible||done}>
     <div className="rpTop">
       <span><i/> {mode===0?'Sample inquiry':'Stripe preview'}</span>
       <button type="button" aria-label={control+' example'} onClick={()=>done?jump(0,false):pause(!paused)}>
@@ -126,7 +160,7 @@ function Film({mode}:{mode:number}){
           {i%3===0 && <ellipse cx="255" cy="155" rx={206+i*12} ry={88+i*10} pathLength="100" fill="none" stroke="#ffac6d" strokeWidth="2" strokeLinecap="round" strokeDasharray="4 96" strokeDashoffset={-time/75-i*11}/>}
         </g>)}
       </svg>
-      <div className="rpScene" key={mode===0?chapter:chapter===3?3:0}>
+      <SceneSwap chapter={chapter}>
         {mode===0 && chapter===0 ? <div className="rpPaper">
           <div className="rpMini"><Glyph name="form"/>Consultation request</div>
           <div className="rpInput">Sarah Mitchell</div>
@@ -167,15 +201,15 @@ function Film({mode}:{mode:number}){
           <small>{label}</small><strong>{amount}</strong>
           <span>{mode===0?'Consultation client':mode===1?(chapter>1?'−$750 refunded':'Invoice 0002'):(chapter>0?'50% of $1,250':'Two installments')}</span>
         </div>}
-      </div>
+      </SceneSwap>
     </div>
     <div className="rpTimeline" role="group" aria-label="View a step">
-      {chapters[mode].map((s,i)=><button key={s} type="button" aria-pressed={i===chapter} data-past={i<chapter} onClick={()=>jump(i*2400+1850,true)}>
+      {chapters[mode].map((s,i)=><button key={s} type="button" aria-pressed={i===chapter} data-past={i<chapter} onClick={()=>{setManual(reduced?null:i);jump(i*2400+(reduced?1850:0),true)}}>
         <span><i style={{transform:'scaleX('+(i<chapter?1:i===chapter?(paused?1:fraction):0)+')'}}/></span>
         <Glyph name={icons[mode][i]}/>{s}
       </button>)}
     </div>
-    <div className="rpFoot" aria-live="polite"><span>{item.events[chapter][0]}</span><b>{item.events[chapter][1]}</b></div>
+    <div className="rpFoot" key={chapter} aria-live="polite"><span>{item.events[chapter][0]}</span><b>{item.events[chapter][1]}</b></div>
     <p className="rpSR">{item.events.map(e=>e.join(' ')).join('. ')}. {item.note}</p>
     {reduced && <span className="rpSR">Select any step to review it.</span>}
   </div>
@@ -183,9 +217,17 @@ function Film({mode}:{mode:number}){
 export default function RecoveryShowcase() {
   const [active, select] = useState(0)
   const [replay, restart] = useState(0)
+  const [next,setNext]=useState<number|null>(null)
+  useEffect(()=>{
+    if(next===null)return
+    const id=window.setTimeout(()=>{
+      select(next);restart(v=>v+1);setNext(null)
+    },window.matchMedia('(prefers-reduced-motion: reduce)').matches?0:200)
+    return ()=>window.clearTimeout(id)
+  },[next])
   const item = cases[active]
   return (
-    <section id="recovery-proof" aria-labelledby="rp-title" className="rpShow">
+    <section id="recovery-proof" aria-labelledby="rp-title" className="rpShow" data-switching={next!==null}>
       <div className="dir-wrap">
         <div className="rpCopy">
           <p className="dir-eyebrow">Recovery Proof</p>
@@ -193,7 +235,7 @@ export default function RecoveryShowcase() {
           <div className="rpChoices" role="group" aria-label="Choose a sample inquiry">
             {cases.map((c,i) => (
               <button type="button" key={c.name} aria-pressed={i===active} aria-controls="rp-card"
-                onClick={() => { select(i); restart(v=>v+1) }}>
+                onClick={() => { setNext(i) }}>
                 <span>0{i+1}</span>{c.name}<b aria-hidden="true">
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M3 12h18m-7-7 7 7-7 7" />
@@ -202,7 +244,7 @@ export default function RecoveryShowcase() {
               </button>
             ))}
           </div>
-          <div aria-live="polite" className="rpCaption">
+          <div aria-live="polite" className="rpCaption" key={replay}>
             <h3>{item.title}</h3><p>{item.copy}</p>
           </div>
         </div>
@@ -256,7 +298,7 @@ export default function RecoveryShowcase() {
 .rpTheatre{height:clamp(258px,64cqw,324px);position:relative;display:grid;place-items:center;perspective:1000px;overflow:hidden;background:radial-gradient(ellipse at center,#b044167a,transparent 69%)}
 .rpTheatre:before{position:absolute;content:"";inset:0;background:radial-gradient(#ffcda437 .8px,transparent 1px) 0 0/16px 16px;mask-image:linear-gradient(transparent,#000 32%,#000 70%,transparent)}
 .rpOrbits{position:absolute;width:100%;height:100%;inset:0;mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent)}
-.rpScene{position:relative;width:100%;display:grid;place-items:center}
+.rpSwap{position:relative;width:100%;display:grid;place-items:center}.rpScene{grid-area:1/1;position:relative;width:100%;display:grid;place-items:center}
 .rpPaper,.rpChat{width:min(78%,330px);font-size:clamp(13px,3.6cqw,16px)}
 .rpPaper{padding:clamp(15px,5cqw,24px);border:1px solid #ffffff40;border-radius:20px;background:linear-gradient(135deg,#393638,#171719 66%);box-shadow:0 2px 0 #605755,0 6px 0 #292221,0 7px 0 #ff753f80,0 14px 38px #000a,inset 0 1px 0 #ffffff30;transform:rotateX(8deg) rotateZ(-3deg)}
 .rpMini,.rpSlot{gap:9px;font-weight:590}
@@ -308,10 +350,24 @@ export default function RecoveryShowcase() {
 @keyframes rpLift{from{opacity:0;transform:translate3d(0,22px,-90px) rotateX(-14deg)}to{opacity:1;transform:none}}
 @keyframes rpPop{0%{opacity:0;transform:translateY(14px) scale(.76)}75%{transform:scale(1.045)}100%{opacity:1;transform:none}}
 @media(prefers-reduced-motion:no-preference){
-.rpScene{animation:rpLift .44s cubic-bezier(.2,.8,.2,1) both}
+
+.rpSwap{--enter:18%;--leave:-19%}
+.rpSwap[data-back=true]{--enter:-18%;--leave:19%}
+@keyframes rpDepart{to{opacity:0;transform:translateX(var(--leave)) scale(.85) rotate(-3deg)}}
+@keyframes rpArrive{from{opacity:0;transform:translateX(var(--enter)) scale(.89) rotate(2deg)}to{opacity:1;transform:none}}
+@keyframes rpSlideAway{to{opacity:0;transform:translateY(-14px) scale(.975)}}
+.rpOut{animation:rpDepart .32s ease-in both}
+.rpOut *{animation:none!important}
+.rpIn{animation:rpArrive .52s .11s cubic-bezier(.18,.78,.2,1) both}
+.rpFoot,.rpCaption,.rpMovie{animation:rpLift .46s cubic-bezier(.18,.78,.2,1) both}
+.rpShow[data-switching=true] .rpMovie,.rpShow[data-switching=true] .rpCaption{animation:rpSlideAway .2s ease-in both}
+.rpTimeline button{transition:color .3s,background-color .3s}
+.rpTimeline button svg{transition:transform .35s}
+.rpTimeline button[aria-pressed=true] svg{transform:translateY(-2px) scale(1.1)}
+
 .rpChat div+div,.rpSeal,.rpStamp,.rpSlot,.rpWeek div:nth-child(4) b{animation:rpPop .4s ease-out both}
 .rpChat div+div{animation-delay:.34s}.rpSeal{animation-delay:.16s}.rpSlot,.rpStamp{animation-delay:.72s}.rpWeek div:nth-child(4) b{animation-delay:.35s}
-.rpMovie[data-hold=true] .rpScene,.rpMovie[data-hold=true] .rpScene *{animation:none}
+.rpMovie[data-hold=true] .rpIn *{animation:none}
 }
 @media(max-width:800px){
 .rpShow .dir-wrap{grid-template-columns:minmax(0,1fr);gap:22px}
