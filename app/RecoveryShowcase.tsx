@@ -91,12 +91,12 @@ export default function RecoveryShowcase() {
 .rpShow button:focus-visible{outline:2px solid #ff8757;outline-offset:3px}
 .rpShow .rpChoices button{gap:14px;width:100%;font-size:18px;letter-spacing:-.03em;color:#b3b3b8;text-align:left;box-sizing:border-box}
 @media(min-width:801px){
-#recovery-proof .rpChoices{border:1px solid #343436;border-radius:14px;overflow:hidden;background:#111113}
-#recovery-proof .rpChoices button{display:grid;grid-template-columns:22px minmax(0,1fr) 22px;align-items:center;min-height:66px;padding:12px 22px;border:0;border-radius:0;box-shadow:none;line-height:1.35;font-weight:520;background:transparent;transition:color .18s,background-color .18s}
+#recovery-proof .rpChoices{border:1px solid #343436;border-radius:14px!important;overflow:hidden;background:#111113}
+#recovery-proof .rpChoices button{display:grid;grid-template-columns:22px minmax(0,1fr) 22px;align-items:center;min-height:66px;padding:12px 22px;border:0;border-radius:0!important;box-shadow:none!important;line-height:1.35;font-weight:520;background:transparent!important;transition:color .18s,background-color .18s}
 #recovery-proof .rpChoices button+button{border-top:1px solid #323235}
 #recovery-proof .rpChoices button span{font-variant-numeric:tabular-nums;letter-spacing:.08em;color:#99999f}
-#recovery-proof .rpChoices button:hover{background-color:#1d1d20;color:white}
-#recovery-proof .rpChoices button[aria-pressed=true]{color:white;background:linear-gradient(100deg,#331f18,#1e1816)}
+#recovery-proof .rpChoices button:hover{background:#1d1d20!important;color:white}
+#recovery-proof .rpChoices button[aria-pressed=true]{color:white;background:linear-gradient(100deg,#321f18,#201917)!important}
 #recovery-proof .rpChoices button[aria-pressed=true] span{color:#ff8657}
 #recovery-proof .rpChoices button:focus-visible{outline-offset:-4px}
 }
