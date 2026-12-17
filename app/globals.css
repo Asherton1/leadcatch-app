@@ -1525,3 +1525,23 @@ html
     text-align: center;
   }
 }
+
+/* Use the existing gap between the estimator and its final invitation. */
+@media (max-width: 640px) {
+  #estimate:has(> .c5-suite) + .r5-final::before {
+    content: "";
+    display: block;
+    height: 100px;
+    margin: -122px auto 22px;
+    background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20360%20100%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22fade%22%3E%3Cstop%20stop-color%3D%22%23ff702d%22%20stop-opacity%3D%220%22%2F%3E%3Cstop%20offset%3D%22.4%22%20stop-color%3D%22%23ff993f%22%2F%3E%3Cstop%20offset%3D%22.5%22%20stop-color%3D%22%23ffdeab%22%2F%3E%3Cstop%20offset%3D%22.6%22%20stop-color%3D%22%23ff993f%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ff702d%22%20stop-opacity%3D%220%22%2F%3E%3C%2FlinearGradient%3E%3CradialGradient%20id%3D%22sun%22%3E%3Cstop%20stop-color%3D%22%23ff6d27%22%20stop-opacity%3D%22.38%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ff6d27%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Cellipse%20cx%3D%22180%22%20cy%3D%2250%22%20rx%3D%22150%22%20ry%3D%2250%22%20fill%3D%22url(%23sun)%22%2F%3E%3Cg%20stroke%3D%22url(%23fade)%22%20fill%3D%22none%22%3E%3Cpath%20opacity%3D%220.82%22%20d%3D%22M0%2057%20C86%2057%2098%2050%20150%2050%20H210%20C262%2050%20274%2057%20360%2057%22%2F%3E%3Cpath%20opacity%3D%220.82%22%20d%3D%22M0%2043%20C86%2043%2098%2050%20150%2050%20H210%20C262%2050%20274%2043%20360%2043%22%2F%3E%3Cpath%20opacity%3D%220.6799999999999999%22%20d%3D%22M0%2063%20C86%2063%2098%2050%20150%2050%20H210%20C262%2050%20274%2063%20360%2063%22%2F%3E%3Cpath%20opacity%3D%220.6799999999999999%22%20d%3D%22M0%2037%20C86%2037%2098%2050%20150%2050%20H210%20C262%2050%20274%2037%20360%2037%22%2F%3E%3Cpath%20opacity%3D%220.5399999999999999%22%20d%3D%22M0%2069%20C86%2069%2098%2050%20150%2050%20H210%20C262%2050%20274%2069%20360%2069%22%2F%3E%3Cpath%20opacity%3D%220.5399999999999999%22%20d%3D%22M0%2031%20C86%2031%2098%2050%20150%2050%20H210%20C262%2050%20274%2031%20360%2031%22%2F%3E%3Cpath%20opacity%3D%220.3999999999999999%22%20d%3D%22M0%2075%20C86%2075%2098%2050%20150%2050%20H210%20C262%2050%20274%2075%20360%2075%22%2F%3E%3Cpath%20opacity%3D%220.3999999999999999%22%20d%3D%22M0%2025%20C86%2025%2098%2050%20150%2050%20H210%20C262%2050%20274%2025%20360%2025%22%2F%3E%3Cpath%20opacity%3D%220.2599999999999999%22%20d%3D%22M0%2081%20C86%2081%2098%2050%20150%2050%20H210%20C262%2050%20274%2081%20360%2081%22%2F%3E%3Cpath%20opacity%3D%220.2599999999999999%22%20d%3D%22M0%2019%20C86%2019%2098%2050%20150%2050%20H210%20C262%2050%20274%2019%20360%2019%22%2F%3E%3Cpath%20d%3D%22M0%2050H360%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%23ffad72%22%3E%3Ccircle%20cx%3D%22110%22%20cy%3D%2250%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%22250%22%20cy%3D%2250%22%20r%3D%222%22%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%22180%22%20cy%3D%2250%22%20r%3D%2234%22%20fill%3D%22none%22%20stroke%3D%22%23ff914b%22%20stroke-opacity%3D%22.55%22%20stroke-dasharray%3D%221%205%22%2F%3E%3Ccircle%20cx%3D%22180%22%20cy%3D%2250%22%20r%3D%2226%22%20fill%3D%22%23170f0c%22%20stroke%3D%22url(%23fade)%22%2F%3E%3Cpath%20d%3D%22M180%2039V61M169%2050H191%22%20stroke%3D%22%23ff7536%22%20stroke-width%3D%224.5%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E") center / contain no-repeat;
+  }
+}
+@media (max-width: 640px) and (prefers-reduced-motion: no-preference) {
+  #estimate:has(> .c5-suite) + .r5-final::before {
+    animation: roiSignalGlow 3.6s ease-in-out infinite alternate;
+  }
+  @keyframes roiSignalGlow {
+    from { opacity: .78; }
+    to { opacity: 1; }
+  }
+}
