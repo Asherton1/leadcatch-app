@@ -3490,7 +3490,7 @@ function RevenueRescue({rows,visits,review,period,limited,loading,error}:{
   const money=(n:number)=>n.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0})
   return <section id="rescue" aria-label="Revenue Rescue">
     <style>{`
-#rescue{--line:rgba(var(--db-ink),.13);--heat:var(--db-brand,#ff7838);width:100%;min-width:0;scroll-margin-top:100px;margin:20px auto;border:1px solid var(--line);border-radius:20px;background:radial-gradient(ellipse at 0 0,#ff782215,transparent 52%);overflow:hidden;color:rgb(var(--db-ink))}
+#rescue{--line:rgba(var(--db-ink),.13);--heat:var(--db-brand);width:100%;min-width:0;scroll-margin-top:100px;margin:20px auto;border:1px solid var(--line);border-radius:20px;background:radial-gradient(ellipse at 0 0,rgba(var(--db-brand-rgb),.08),transparent 52%);overflow:hidden;color:rgb(var(--db-ink))}
 #rescue button,#rescue a{font:inherit;cursor:pointer;color:inherit;background:none;border:0;padding:0;text-decoration:none}
 #rescue :focus-visible{outline:2px solid var(--heat);outline-offset:-2px}
 #rescue .rr-head,#rescue .rr-bar,#rescue .rr-brief{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
@@ -3503,9 +3503,9 @@ function RevenueRescue({rows,visits,review,period,limited,loading,error}:{
 #rescue .rr-act{font-size:14px;font-weight:600}
 #rescue .rr-tabs{display:flex;gap:6px;flex-wrap:wrap;padding:0 24px 16px}
 #rescue .rr-tabs button{font-size:13px;border:1px solid var(--line);border-radius:9px;padding:9px 12px}
-#rescue button[aria-pressed=true]{color:var(--heat);border-color:#ff78387a;background:#ff783812}
+#rescue button[aria-pressed=true]{color:var(--heat);border-color:rgba(var(--db-brand-rgb),.48);background:rgba(var(--db-brand-rgb),.07)}
 #rescue .rr-row{display:grid;width:100%;grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto 18px;gap:18px;align-items:center;padding:18px 24px;text-align:left;border-top:1px solid var(--line);font-size:14px;line-height:1.5;overflow-wrap:anywhere}
-#rescue .rr-row:hover,#rescue .rr-row[aria-expanded=true],#rescue .rr-brief{background:#ff79200b}
+#rescue .rr-row:hover,#rescue .rr-row[aria-expanded=true],#rescue .rr-brief{background:rgba(var(--db-brand-rgb),.045)}
 #rescue .rr-label{font-size:11px;letter-spacing:.09em;text-transform:uppercase;display:block;font-weight:650;margin-bottom:4px}
 #rescue .rr-brief,#rescue .rr-foot{padding:0 24px 20px;font-size:14px;line-height:1.55}
 #rescue .rr-brief span{max-width:640px}
