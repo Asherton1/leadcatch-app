@@ -9,14 +9,13 @@ import './dashboard.css'
 import Footer from '../components/Footer'
 import '../landing.css'
 import AdminNav from '../components/AdminNav'
-import BreakpointPanel from '../components/BreakpointPanel'
-import InterceptPanel from '@/app/components/InterceptPanel'
-import MeasurementIntegrity, { type CaptureHealth } from '../components/MeasurementIntegrity'
+import { adviseOn } from '@/lib/breakpoint-advice'
+import type { CaptureHealth } from '../components/MeasurementIntegrity'
 import { recordedSale, summarise, footnote, type SummaryInput } from '@/lib/dashboard-summary'
 import Logo from '../components/Logo'
 import ThemeToggle from '../components/ThemeToggle'
 import Proof from './Proof'
-import DashboardRead from '../components/DashboardRead'
+
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -2172,36 +2171,8 @@ export default function Dashboard() {
              <button onClick={()=>setFunnelDrawerOpen(true)}>Marked converted <b>{stats.total_leads?monthCompare.conversionRate+'%':'No data'}</b></button>
             </div>
           </section>:<button className="rcLiveLink" type="button" onClick={()=>setLiveDrawerOpen(true)}>Live visitors <b>{liveVisitors}</b> ›</button>}
-          <details className="axTools"><summary>Tracking &amp; delivery</summary>
-           <div><section className="rcBox">
-            <div className="rcLine"><h2>Ad platform signals</h2><a href="/settings">Settings</a></div>
-            <p>Meta {stats.meta_signals} · Google {stats.google_signals} · Suppressed {stats.suppressed_count}</p>
-            {stats.match_scored>0&&<p>Average match score {stats.match_avg} across {stats.match_scored} records · Missing phone {stats.missing_phone} · Missing email {stats.missing_email}</p>}
-            {isAdmin&&<ApiKeyField value={selectedClient.api_key}/>}
-           </section>
-      {/* ── Measurement integrity ───────────────────────────────────────────── */}
-      <MeasurementIntegrity apiKey={selectedClient?.api_key ?? null} onHealth={setCapture} />
-
-      <BreakpointPanel clientId={selectedClient?.id ?? null} />
-
-      <InterceptPanel clientId={selectedClient?.id ?? null} />
-
-      {/* ── The read ─────────────────────────────────────────────────────────
-          A display panel rather than a hero. One sentence at a time on the
-          readout, cross-fading, with the dots showing how many there are and
-          how long is left on this one. Hovering stops it so a line can be
-          sat with. The sentences come from lib/dashboard-summary.ts. */}
-      <DashboardRead
-        lines={readLines.lines}
-        foot={readLines.foot}
-        periodLabel={monthCompare.periodLabel}
-        range={monthCompare.currentRange}
-        resetKey={(selectedClient?.id ?? 'none') + '|' + momPeriod}
-        settled={readSettled}
-      />
-
-           </div>
-          </details>
+          <Tracking key={selectedClient.id} account={selectedClient} admin={isAdmin} metrics={stats}
+            period={monthCompare.periodLabel} notes={readLines} settled={readSettled} onHealth={setCapture}/>
         </>)}
         {tab==='Inquiries' && <>
       {/* ── Status filter chips ─────────────────────────────────────────────── */}
@@ -3410,6 +3381,291 @@ function EmptyPeriod({period,all}:{period:Period;all:()=>void}){
  </section>
 }
 
+type Severity = 'broken' | 'at_risk' | 'healthy' | 'unknown'
+
+interface Finding { code: string; severity: Severity; says: string }
+
+interface Health {
+  severity: Severity
+  headline: string
+  findings: Finding[]
+  site: string | null
+  checked_pages: string[]
+  visitors_30d: number
+  leads_30d: number
+  real_leads_30d: number
+  last_capture_at: string | null
+  checked_at: string
+  window_days: number
+}
+
+const VERDICT: Record<Severity, string> = {
+  broken: 'Not capturing',
+  at_risk: 'Review needed',
+  healthy: 'Capture active',
+  unknown: 'Could not check',
+}
+
+const CHIP: Record<Severity, string> = {
+  broken: 'Problem',
+  at_risk: 'Worth fixing',
+  healthy: 'All good',
+  unknown: 'Unknown',
+}
+
+function when(iso: string | null): string {
+  if (!iso) return 'never'
+  const ms = Date.now() - new Date(iso).getTime()
+  const mins = Math.round(ms / 60000)
+  if (mins < 1) return 'just now'
+  if (mins < 60) return `${mins} minute${mins === 1 ? '' : 's'} ago`
+  const hrs = Math.round(mins / 60)
+  if (hrs < 24) return `${hrs} hour${hrs === 1 ? '' : 's'} ago`
+  const days = Math.round(hrs / 24)
+  return `${days} day${days === 1 ? '' : 's'} ago`
+}
+
+const trackIcons=[
+ 'M3 4h18v13H3z M8 21h8M12 17v4 M8 10l3 3 5-6',
+ 'M4 19v-3m5 3v-7m5 7V8m5 11V4',
+ 'M3 4h12v5M15 15v5H3V4 M9 12h12m-3-3 3 3-3 3',
+ 'M6 3h3l1 5-3 2q2 5 7 7l2-3 5 1v3q0 3-3 3C10 21 3 14 3 6q0-3 3-3 M15 4q5 0 5 5',
+ 'M4 4h16v16H4z M8 9h8m-8 4h8m-8 4h4'
+]
+const trackViews=['Site check','Ad signals','Form exits','Callback offers','Summary'] as const
+type TrackView=typeof trackViews[number]
+function Tracking({account,admin,metrics,period,notes,settled,onHealth}:{
+ account:Client;admin:boolean;period:string;settled:boolean;onHealth:(h:CaptureHealth|null)=>void
+ metrics:{meta_signals:number;google_signals:number;suppressed_count:number;match_avg:number;match_scored:number;missing_email:number;missing_phone:number}
+ notes:{lines:ReturnType<typeof summarise>;foot:ReturnType<typeof footnote>}
+}){
+ const [expanded,toggle]=useState(false)
+ const [view,select]=useState<TrackView>('Site check')
+ const [health,update]=useState<Health|null>(null)
+ const [cycle,recheck]=useState(0)
+ const [pending,wait]=useState(true)
+ const [error,fail]=useState(false)
+ const key=account.api_key
+ useEffect(()=>{
+   const controller=new AbortController()
+   onHealth(null)
+   if(!key){wait(false);return}
+   wait(true);fail(false)
+   fetch('/api/install-health'+(cycle?'?refresh=1':''),{signal:controller.signal,headers:{'x-recapture-key':key}})
+    .then(r=>{if(!r.ok)throw Error();return r.json()})
+    .then((h:Health)=>{
+      if(controller.signal.aborted)return
+      update(h)
+      onHealth({capturing:h.severity==='healthy'||h.severity==='at_risk',realLeads30d:h.real_leads_30d,
+       daysSinceLastCapture:h.last_capture_at?Math.max(0,Math.round((Date.now()-Date.parse(h.last_capture_at))/DAY_MS)):null})
+    }).catch(()=>{if(!controller.signal.aborted){update(null);fail(true)}})
+    .finally(()=>{if(!controller.signal.aborted)wait(false)})
+   return ()=>controller.abort()
+ },[key,cycle,onHealth])
+ const status=!key?'Setup needed':pending?'Checking site':error||!health?'Check unavailable':VERDICT[health.severity]
+ return <section className="td" aria-label="Tracking and delivery">
+  <button type="button" className="tdTop" aria-expanded={expanded} aria-controls="tdArea" onClick={()=>toggle(!expanded)}>
+   <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true"><path d="M2 13h5l3-9 4 16 3-10 2 3h3"/></svg>
+   <span>Tracking &amp; delivery</span><span className="tdState" data-state={pending?'checking':health?.severity}>{status}</span>
+   <svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" fill="none" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg>
+  </button>
+  <div className="tdDrop" id="tdArea" aria-hidden={!expanded}><div>
+   <div className="tdMenu">{trackViews.map((v,i)=><button type="button" key={v} aria-pressed={view===v} onClick={()=>select(v)}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={trackIcons[i]}/></svg>{v}</button>)}</div>
+   <div className="tdPane" key={view}>
+    {view==='Site check'&&<>
+     <div className="tdHead"><h3>{health?.site||'Website capture'}</h3>
+      {key?<button type="button" disabled={pending} onClick={()=>recheck(n=>n+1)}>{pending?'Checking…':error?'Retry':'Run check'}</button>:<a href="/settings">Open settings</a>}
+     </div>
+     {health?<><p>{health.headline}</p>
+      <div className="tdNumbers">
+       <div>Visitors<b>{health.visitors_30d.toLocaleString()}</b></div>
+       <div>Captured<b>{health.real_leads_30d.toLocaleString()}</b></div>
+       <div>Last capture<b>{when(health.last_capture_at)}</b></div>
+      </div>
+      {health.findings.map(f=><div className="tdIssue" key={f.code}><strong data-state={f.severity}>{CHIP[f.severity]}</strong><span>{f.says}</span></div>)}
+      <small>Last {health.window_days} days · Checked {when(health.checked_at)} · Captures exclude bots</small>
+      {health.checked_pages.length>0&&<details><summary>Pages checked ({health.checked_pages.length})</summary>{health.checked_pages.map((s,i)=><p key={i}>{s}</p>)}</details>}
+     </>:<p role="status">{!key?'Connect your site to start checking form capture.':pending?'Checking the installation and recent activity…':'The site check failed. Retry to get a current reading.'}</p>}
+     {admin&&key&&<details><summary>Installation key</summary><ApiKeyField value={key}/></details>}
+    </>}
+    {view==='Ad signals'&&<>
+     <div className="tdHead"><h3>Conversion events · {period}</h3><a href="/settings">Manage connections</a></div>
+     <p>Counts show inquiries flagged as sent to each platform. One inquiry can appear on both.</p>
+     <div className="tdNumbers">{([['Meta',metrics.meta_signals],['Google',metrics.google_signals],['Suppressed',metrics.suppressed_count]] as const).map(([label,n])=>
+      <div key={label}>{label}<b>{n.toLocaleString()}</b><i><u style={{width:n*100/Math.max(1,metrics.meta_signals,metrics.google_signals,metrics.suppressed_count)+'%'}}/></i></div>)}</div>
+     {metrics.match_scored?<div className="tdIssue"><strong>Match score {metrics.match_avg}</strong><span>{metrics.match_scored} scored · {metrics.missing_phone} missing phone · {metrics.missing_email} missing email</span></div>:<p>No match scores for this period.</p>}
+    </>}
+    {view==='Form exits'&&<FieldReview clientId={account.id}/>}
+    {view==='Callback offers'&&<OfferReview clientId={account.id}/>}
+    {view==='Summary'&&<><div className="tdHead"><h3>Account summary · {period}</h3></div>
+     {!settled?<p>Preparing summary…</p>:notes.lines.length?notes.lines.map(line=><div className="tdIssue" key={line.id}>
+      {line.label&&<strong>{line.label}</strong>}<span>{line.runs.map((r,i)=>r.em?<b key={i}>{r.t}</b>:r.t)}</span></div>):<p>No activity to summarize yet.</p>}
+     {notes.foot&&<small>{notes.foot.map(r=>r.t).join('')}</small>}</>}
+   </div>
+  </div></div>
+ </section>
+}
+function ScopePicker({device,choose}:{device:'all'|'mobile'|'desktop';choose:(d:'all'|'mobile'|'desktop')=>void}){
+ return <div className="tdScope">{(['all','mobile','desktop'] as const).map(d=><button type="button" key={d} aria-pressed={d===device} onClick={()=>choose(d)}>{d}</button>)}</div>
+}
+type FieldReviewRow = {
+  field_order: string[] | null
+  last_field: string | null
+  outcome: string | null
+  device_type: string | null
+}
+
+type FieldStat = {
+  name: string
+  reached: number
+  stoppedHere: number
+  dropRate: number
+}
+
+function prettify(name: string) {
+  return name
+    .replace(/[_-]/g, ' ')
+    .replace(/([a-z])([A-Z])/g, '$1 $2')
+    .replace(/\b\w/g, c => c.toUpperCase())
+}
+
+function FieldReview({ clientId }: { clientId: string | null }) {
+  const [rows, setRows] = useState<FieldReviewRow[]>([])
+  const [loading, setLoading] = useState(true)
+  const [device, setDevice] = useState<'all' | 'mobile' | 'desktop'>('all')
+  
+
+  const [failed,fail]=useState(false)
+  const [attempt,retry]=useState(0)
+  useEffect(() => {
+    fail(false)
+    if (!clientId) return
+    let cancelled = false
+    setLoading(true)
+    ;(async () => {
+      const { data,error } = await supabase
+        .from('form_events')
+        .select('field_order, last_field, outcome, device_type')
+        .eq('client_id', clientId)
+        .order('created_at', { ascending: false })
+        .limit(2000)
+      if (!cancelled) {
+        if(error)fail(true)
+        setRows((data as FieldReviewRow[]) ?? [])
+        setLoading(false)
+      }
+    })().catch(()=>{if(!cancelled){fail(true);setLoading(false)}})
+    return () => { cancelled = true }
+  }, [clientId,attempt])
+
+
+  if(failed)return <div className="tdHead"><p>Activity could not be loaded.</p><button onClick={()=>retry(n=>n+1)}>Retry</button></div>
+  if(loading)return <p role="status">Loading activity…</p>
+  const scoped = rows.filter(r => device === 'all' || r.device_type === device)
+  const total = scoped.length
+
+  // Use the most common field order as the canonical shape of the form.
+
+  const counts=new Map<string,{reached:number;stoppedHere:number}>()
+  for(const r of scoped){
+    const fields=Array.from(new Set(r.field_order||[]))
+    const last=r.outcome==='submitted'?fields.length-1:fields.indexOf(r.last_field||'')
+    for(const field of fields.slice(0,last+1)){
+      const entry=counts.get(field)||{reached:0,stoppedHere:0}
+      entry.reached++
+      if(r.outcome==='abandoned'&&r.last_field===field)entry.stoppedHere++
+      counts.set(field,entry)
+    }
+  }
+  const stats:FieldStat[]=Array.from(counts,([name,v])=>({name,...v,dropRate:Math.round(v.stoppedHere*100/v.reached)}))
+  const worst = stats.reduce<FieldStat | null>(
+    (acc, s) => (s.stoppedHere >= 3 && (!acc || s.dropRate > acc.dropRate) ? s : acc),
+    null
+  )
+
+  // A diagnosis nobody acts on is worth nothing. Name the change, and price
+  // it against their own numbers rather than an industry figure.
+  const advice = adviseOn(stats, worst)
+
+
+  return <><div className="tdHead"><h3>Where visitors stop</h3><ScopePicker device={device} choose={setDevice}/></div>
+   <p>{total} sessions from the latest {rows.length.toLocaleString()} form records across all dates.</p>
+   {total<5||!stats.length?<p>Field comparisons need five sessions and recorded field order.</p>:<>
+    <table><thead><tr><th>Field</th><th>Reached</th><th>Left</th><th>Exit rate</th></tr></thead><tbody>
+    {stats.map(f=><tr key={f.name}><td>{prettify(f.name)}</td><td>{f.reached}</td><td>{f.stoppedHere}</td><td><b>{f.dropRate}%</b></td></tr>)}
+    </tbody></table>
+    {worst&&advice&&<div className="tdGuide"><b>Review {prettify(worst.name)}</b><p>{advice.action} {advice.because}</p>
+      {advice.confident&&advice.recoverable>0&&<small>Estimated gain of {advice.recoverable} completions if exits fall from {advice.thisDrop}% to {advice.typicalDrop}%, the rate on other fields.</small>}</div>}
+   </>}</>
+}
+type OfferReviewRow = {
+  event: string
+  trigger_reason: string | null
+  device_type: string | null
+  fields_completed: number | null
+  created_at: string
+}
+
+function pct(part: number, whole: number) {
+  if (!whole) return 0
+  return Math.round((part / whole) * 100)
+}
+
+function OfferReview({ clientId }: { clientId: string | null }) {
+  const [rows, setRows] = useState<OfferReviewRow[]>([])
+  const [loading, setLoading] = useState(true)
+  const [device, setDevice] = useState<'all' | 'mobile' | 'desktop'>('all')
+
+  const [failed,fail]=useState(false)
+  const [attempt,retry]=useState(0)
+  useEffect(() => {
+    fail(false)
+    if (!clientId) return
+    let cancelled = false
+    setLoading(true)
+    ;(async () => {
+      const { data,error } = await supabase
+        .from('intercept_events')
+        .select('event, trigger_reason, device_type, fields_completed, created_at')
+        .eq('client_id', clientId)
+        .order('created_at', { ascending: false })
+        .limit(2000)
+      if (!cancelled) {
+        if(error)fail(true)
+        setRows((data as OfferReviewRow[]) ?? [])
+        setLoading(false)
+      }
+    })().catch(()=>{if(!cancelled){fail(true);setLoading(false)}})
+    return () => { cancelled = true }
+  }, [clientId,attempt])
+
+  // Still fetching: render nothing rather than flashing an empty state.
+
+  if(failed)return <div className="tdHead"><p>Activity could not be loaded.</p><button onClick={()=>retry(n=>n+1)}>Retry</button></div>
+  if(loading)return <p role="status">Loading activity…</p>
+  const scoped = rows.filter(r => device === 'all' || r.device_type === device)
+  const shown = scoped.filter(r => r.event === 'shown').length
+  const engaged = scoped.filter(r => r.event === 'engaged').length
+  const dismissed = scoped.filter(r => r.event === 'dismissed').length
+  const ignored = Math.max(shown - engaged - dismissed, 0)
+
+  const byTrigger = ['idle', 'exit_intent'].map(t => {
+    const s = scoped.filter(r => r.event === 'shown' && r.trigger_reason === t).length
+    const e = scoped.filter(r => r.event === 'engaged' && r.trigger_reason === t).length
+    return { t, s, e }
+  })
+
+
+  return <><div className="tdHead"><h3>Callback requests</h3><ScopePicker device={device} choose={setDevice}/></div>
+   <p>Latest {rows.length.toLocaleString()} offer events across all dates.</p>
+   {!shown?<p>No offers shown for this selection. <a href="/settings">Review settings</a></p>:<>
+   <div className="tdNumbers"><div>Shown<b>{shown}</b></div><div>Numbers given<b>{engaged}</b></div><div>Response rate<b>{pct(engaged,shown)}%</b></div></div>
+   <table><thead><tr><th>Trigger</th><th>Shown</th><th>Numbers</th><th>Rate</th></tr></thead>
+    <tbody>{byTrigger.map(({t,s,e})=><tr key={t}><td>{t==='idle'?'Paused typing':'Exit intent'}</td><td>{s}</td><td>{e}</td><td>{s?pct(e,s)+'%':'N/A'}</td></tr>)}</tbody></table>
+   <p>{dismissed} dismissed · {ignored} without a recorded response</p></>}
+  </>
+}
+
 const ownerStyles=`.dashboard.rcDesk{max-width:1460px;padding:22px clamp(18px,4vw,56px) 52px;margin:auto;color:var(--db-text-strong);font-family:var(--font-geist-sans),sans-serif;--edge:rgba(var(--db-ink),.125);--accent:var(--db-brand-ink);--dim:var(--db-text-muted)}
 .rcDesk :is(button,select,input,h1,h2,h3,.table-body,.stat-label,.stat-value,.chip,.mom-range,.cs-selected-name){font-family:var(--font-geist-sans),sans-serif}
 .rcDesk :is(.rcContext,.rcLine,.rcHeading,.rcDates,.rcNav,.rcTools){display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
@@ -3565,14 +3821,12 @@ const ownerStyles=`.dashboard.rcDesk{max-width:1460px;padding:22px clamp(18px,4v
 .rcDesk .axNext span{font-size:19px}
 .rcDesk .ax .axRow{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr)) minmax(0,1.4fr) 14px;align-items:center;gap:14px;width:100%;text-align:right;padding:20px 0;border-top:1px solid var(--edge);overflow-wrap:anywhere;font-size:12px;font-variant-numeric:tabular-nums}
 .rcDesk .axRow span:first-child{text-align:left;font-weight:550}
-.rcDesk .axRow strong,.rcDesk .axRow span:last-child,.rcDesk .axRow:hover,.rcDesk .axLead:hover,.rcDesk .axActions button:hover,.rcDesk .axTools a{color:var(--accent)}
 .rcDesk .ax .axLabels{font-size:11px;color:var(--dim);padding:10px 0}
 .rcDesk .axDrop{display:grid;grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .32s,visibility .32s}
 .rcDesk .axDrop[aria-hidden=true]{grid-template-rows:0fr;visibility:hidden}
 .rcDesk .axDrop>div{overflow:hidden}
 .rcDesk .axDrop .axLead{width:100%;padding:13px 16px;background:rgba(var(--db-ink),.035);overflow-wrap:anywhere}
 .rcDesk .axLead span:last-child{flex:none;color:var(--dim)}
-.rcDesk .axBehavior,.rcDesk .axTools{margin-top:24px}
 .rcDesk .rcBox .axHours{width:100%;display:flex;height:100px;gap:1%;margin:10px 0 45px}
 .rcDesk .axHours span{flex:1;position:relative;display:flex;align-items:end}
 .rcDesk .axHours i{display:block;width:100%;border-radius:4px 4px 0 0}
@@ -3580,9 +3834,6 @@ const ownerStyles=`.dashboard.rcDesk{max-width:1460px;padding:22px clamp(18px,4v
 .rcDesk .axActions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 24px}
 .rcDesk .axActions button{padding:16px 0 4px;border-top:1px solid var(--edge);color:var(--dim)}
 .rcDesk .axActions b{display:block;font-size:17px;margin-top:6px;font-weight:550;color:var(--db-text-strong);overflow-wrap:anywhere}
-.rcDesk .axTools summary{padding:18px 0;cursor:pointer;font-weight:600;font-size:14px;border-top:1px solid var(--edge)}
-.rcDesk .axTools>div{display:grid;gap:18px}
-@supports(interpolate-size:allow-keywords){.rcDesk .axTools::details-content{interpolate-size:allow-keywords;transition:height .3s,content-visibility .3s allow-discrete;height:0;overflow:clip}.rcDesk .axTools[open]::details-content{height:auto}}
 @media(max-width:720px){
 .rcDesk .axActions{grid-template-columns:repeat(2,minmax(0,1fr))}
 .rcDesk .ax .axRow{grid-template-columns:minmax(0,1.4fr) .85fr .55fr 1fr 10px;gap:5px;font-size:11px}
@@ -3591,7 +3842,6 @@ const ownerStyles=`.dashboard.rcDesk{max-width:1460px;padding:22px clamp(18px,4v
 .rcDesk .axSources{padding:18px 13px}
 .rcDesk .rcContext{padding-top:10px}
 }
-@media(prefers-reduced-motion:reduce){.rcDesk .axDrop,.rcDesk .axTools::details-content{transition:none}}
 .rcDesk .rcBox.rcEmpty{display:flex;align-items:center;gap:16px;padding:22px 24px;background-image:linear-gradient(105deg,rgba(var(--db-brand-rgb),.055),transparent 45%)}
 .rcDesk .rcEmpty svg{color:var(--accent);flex:none}
 .rcDesk .rcEmpty p{margin:5px 0 0;font-size:12px}
@@ -3600,7 +3850,6 @@ const ownerStyles=`.dashboard.rcDesk{max-width:1460px;padding:22px clamp(18px,4v
 .rcDesk .rcLiveLink{margin-top:14px;color:var(--dim);border:none;background:none;padding:8px 0}
 .rcDesk .rcLiveLink b{color:var(--db-text-strong);margin:0 7px}
 .rcDesk .rcEmpty button:hover,.rcDesk .rcLiveLink:hover{color:var(--db-text-strong);border-color:var(--accent)}
-.rcDesk .axTools{margin-top:14px}
 @media(min-width:921px){
 .dashboard.rcDesk{padding-top:12px}
 .rcDesk .rcContext{margin-top:5px;padding-top:0}
@@ -3640,4 +3889,76 @@ const ownerStyles=`.dashboard.rcDesk{max-width:1460px;padding:22px clamp(18px,4v
 .rcDesk .rcBox.rcEmpty{display:grid;grid-template-columns:22px 1fr;align-items:start;gap:12px;padding:18px}
 .rcDesk .rcEmpty button{grid-column:2;margin-left:0;min-height:44px}
 }
+.rcDesk .td{margin-top:18px;background:var(--db-surface);border:1px solid var(--edge);border-radius:15px;overflow:hidden;color:var(--db-text-strong);font:12px/1.55 var(--font-geist-sans),sans-serif;overflow-wrap:anywhere}
+.td button,.td a,.td summary{cursor:pointer;font:inherit;font-weight:550;color:inherit;background:none;border:0;text-decoration:none}
+.td .tdTop{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:13px;padding:16px 21px;text-align:left;width:100%;font-size:15px;letter-spacing:-.025em}
+.tdTop svg:first-child,.td .tdPane b,.td .tdPane a,.td .tdIssue strong,.td .tdPane summary{color:var(--accent)}
+.tdTop svg:last-child{transition:transform .3s;color:var(--dim)}
+.tdTop[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+.td .tdState{font-size:11px;letter-spacing:0;display:flex;align-items:center;gap:7px;color:var(--dim)}
+.tdState:before{content:"";background:currentColor;width:6px;height:6px;border-radius:100%}
+.td [data-state=healthy]{color:var(--db-good-deep)}
+.td [data-state=broken]{color:var(--db-danger)}
+.td [data-state=at_risk]{color:var(--accent)}
+.tdDrop{display:grid;grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .34s ease,visibility .34s}
+.tdDrop[aria-hidden=true]{grid-template-rows:0fr;visibility:hidden}
+.tdDrop>div{min-height:0;overflow:hidden;display:grid;grid-template-columns:188px minmax(0,1fr)}
+.tdMenu,.tdPane{border-top:1px solid var(--edge)}
+.tdMenu{display:flex;flex-direction:column;gap:4px;background:rgba(var(--db-ink),.018);padding:14px;border-right:1px solid var(--edge)}
+.td .tdMenu button{padding:10px 13px;border-radius:8px;text-align:left;color:var(--dim)}
+.td .tdMenu button[aria-pressed=true],.tdScope button[aria-pressed=true]{background:rgba(var(--db-brand-rgb),.105);color:var(--accent);box-shadow:inset 2px 0 var(--db-brand)}
+.tdPane{padding:19px 25px;min-width:0;animation:tdEnter .24s ease}
+@keyframes tdEnter{from{opacity:.2;transform:translateX(8px)}}
+.tdHead,.tdScope{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tdHead{justify-content:space-between;margin-bottom:10px}
+.rcDesk .td h3{font-size:15px;letter-spacing:-.025em;line-height:1.35;font-weight:600;margin:0;color:inherit}
+.td p,.td small{font:inherit;color:var(--dim);display:block;margin:6px 0}
+.td small{font-size:11px}
+.td .tdHead button,.td .cs-key-btn{padding:7px 12px;border:1px solid var(--edge);border-radius:8px}
+.td .tdHead button:disabled{cursor:wait;opacity:.6}
+.td .tdScope button{text-transform:capitalize;font-size:11px}
+.td button:hover,.td a:hover,.td summary:hover{color:var(--accent)}
+.tdNumbers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:1px solid var(--edge);margin:15px 0;gap:18px;padding:14px 0}
+.tdNumbers>div{color:var(--dim);font-size:11px}
+.rcDesk .tdNumbers b{display:block;font-size:20px;font-weight:600;line-height:1.25;margin-top:6px;letter-spacing:-.035em;color:var(--db-text-strong)}
+.tdNumbers i,.tdNumbers u{display:block;background:var(--edge);border-radius:8px;height:4px;margin-top:10px}
+.tdNumbers u{background:linear-gradient(90deg,var(--db-brand),var(--db-brand-light))}
+.tdIssue{padding:9px 0;display:flex;gap:12px;align-items:baseline}
+.tdIssue strong{font-size:11px;font-weight:550;flex:none}
+.tdIssue+.tdIssue,.td details{border-top:1px solid var(--edge)}
+.td details{margin-top:10px;padding-top:10px}
+.td summary{width:fit-content}
+.td .cs-key{display:flex;flex-wrap:wrap;max-width:100%;margin:10px 0 0;gap:8px}
+.td .cs-key-value{white-space:normal;overflow-wrap:anywhere}
+.td table{width:100%;border-collapse:collapse;font:inherit;font-variant-numeric:tabular-nums}
+.td :is(td,th){text-align:right;padding:10px 4px;border-bottom:1px solid var(--edge)}
+.td :is(td,th):first-child{text-align:left;width:38%;overflow-wrap:anywhere}
+.td th{font-weight:500;color:var(--dim);font-size:11px}
+.tdGuide{margin-top:15px;padding:12px 16px;border-left:2px solid var(--accent);background:rgba(var(--db-brand-rgb),.05)}
+@supports(interpolate-size:allow-keywords){.td details::details-content{interpolate-size:allow-keywords;transition:height .28s,content-visibility .28s allow-discrete;height:0;overflow:clip}.td details[open]::details-content{height:auto}}
+@media(max-width:820px){
+.tdDrop>div{grid-template-columns:minmax(0,1fr)}
+.td .tdTop{padding:15px;grid-template-columns:auto 1fr auto;gap:4px 10px}
+.tdTop svg:last-child{grid-column:3;grid-row:1/3}
+.tdState{grid-column:2}
+.tdMenu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:8px;border-right:0}
+.td .tdMenu button{padding:6px 2px;text-align:center;font-size:11px;min-height:40px}
+.tdPane{padding:16px}
+.tdNumbers{gap:10px}
+.rcDesk .tdNumbers b{font-size:16px}
+.tdIssue{display:block}
+.tdIssue strong{display:block;margin-bottom:4px}
+.td .tdHead button,.td summary{padding-block:10px}
+.td table{table-layout:fixed;font-size:11px}
+.td :is(td,th){padding:9px 2px}
+.td th{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){.tdDrop,.tdTop svg,.tdPane,.td details::details-content{transition:none!important;animation:none}}
+.td .tdMenu button{display:flex;align-items:center;gap:9px}
+.td .tdMenu button svg{flex:none}
+.td summary{display:flex;align-items:center;gap:8px;list-style:none}
+.td summary::-webkit-details-marker{display:none}
+.td summary:before{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);transition:transform .24s}
+.td details[open] summary:before{transform:rotate(45deg)}
+@media(max-width:820px){.td .tdMenu button{justify-content:center}.td .tdMenu button svg{display:none}}
 `
