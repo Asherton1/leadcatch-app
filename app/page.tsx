@@ -9,7 +9,7 @@ import Spotlight from './components/Spotlight'
 import RecoverySequence from './components/RecoverySequence'
 import LiveCaptureDemo from './components/LiveCaptureDemo'
 import LedgerFeed from './components/LedgerFeed'
-import LeakRows from './components/LeakRows'
+import RecoveryShowcase from './RecoveryShowcase'
 import FeatureStudio from './components/FeatureStudio'
 import StepsFlow from './components/StepsFlow'
 import IndustryDrawers from './components/IndustryDrawers'
@@ -46,17 +46,17 @@ export default function LandingPage() {
       <section className="dir-hero">
         <SignalStack />
         <div className="dir-hero-inner">
-          <p className="dir-eyebrow dir-fade">Form recovery &amp; ad attribution</p>
+          <p className="dir-eyebrow dir-fade">Form recovery &amp; revenue tracking</p>
           <h1 className="dir-h1">
-            <span className="ln"><span>Most of your demand</span></span>
-            <span className="ln"><span>is <em>invisible.</em></span></span>
+            <span className="ln"><span>Recover lost leads.</span></span>
+            <span className="ln"><span>See <em>who paid.</em></span></span>
           </h1>
           <p className="dir-sub dir-fade d1">
-            ReCapture saves leads from unfinished forms, connects them to the ads you paid for, and sends conversion signals back to Meta and Google.
+            ReCapture saves contact details from unfinished forms. See which ad brought someone in, follow up, and track what they paid.
           </p>
           <div className="dir-actions dir-fade d2">
             <Link href="/start-trial" className="dir-primary">Start your 7-day free trial</Link>
-            <Link href="/demo" className="dir-ghost">See the live demo</Link>
+            <a href="#recovery-proof" className="dir-ghost">Explore Recovery Proof</a>
           </div>
           <div className="dir-legend dir-fade d3">
             <span><i className="kept" /> One script · 60-second setup</span>
@@ -65,16 +65,18 @@ export default function LandingPage() {
         </div>
       </section>
 
+      <RecoveryShowcase />
+
       <RecoverySequence />
 
       {/* ---------- What it does ---------- */}
       <section className="dir-sec alt fs-sec">
         <div className="dir-wrap">
           <div className="dir-head">
-            <p className="dir-eyebrow">The part nobody else does</p>
+            <p className="dir-eyebrow">Capture, follow-up &amp; ad attribution</p>
             <h2 className="dir-h2">
-              <span className="q">What your CRM misses,</span><br />
-              ReCapture puts to work.
+              <span className="q">Which leads need attention?</span><br />
+              Give your team the next step.
             </h2>
           </div>
           <FeatureStudio />
@@ -86,7 +88,7 @@ export default function LandingPage() {
         <div className="dir-wrap">
           <div className="bench-pair">
           <div className="dir-head">
-            <p className="dir-eyebrow">The proof</p>
+            <p className="dir-eyebrow">Form abandonment benchmarks</p>
             <h2 className="dir-h2">
               What happens before submit?<br />
               <span className="q">Nearly half walk away.</span>
@@ -106,37 +108,6 @@ export default function LandingPage() {
             <EveningReplay />
             <LedgerFeed />
           </div>
-        </div>
-      </section>
-
-      {/* ---------- Where it goes ---------- */}
-      <section className="dir-sec tight">
-        <div className="dir-wrap">
-          <div className="dir-head center">
-            <p className="dir-eyebrow">Where the signal goes</p>
-            <h2 className="dir-h2">Three ways demand disappears.</h2>
-          </div>
-          <LeakRows />
-        </div>
-      </section>
-
-      {/* ---------- Manifesto ---------- */}
-      <section className="dir-sec dir-manifesto">
-        <div className="dir-wrap">
-          <p className="dir-eyebrow">Our position</p>
-          <p className="dir-mf-lead">
-            Form abandonment isn&apos;t a UX problem.
-            <span>It&apos;s a measurement problem.</span>
-          </p>
-          <p className="dir-mf-body">
-            Every prospect who started typing was telling you something. That they were
-            interested. That they needed what you sell. That they were ready, until life
-            interrupted. Your ad platforms never heard a word of it.
-          </p>
-          <p className="dir-mf-pull">
-            You cannot optimize against demand you cannot see.
-          </p>
-          <p className="dir-mf-close">ReCapture makes that demand measurable.</p>
         </div>
       </section>
 
