@@ -9,14 +9,13 @@ import './dashboard.css'
 import Footer from '../components/Footer'
 import '../landing.css'
 import AdminNav from '../components/AdminNav'
-import BreakpointPanel from '../components/BreakpointPanel'
-import InterceptPanel from '@/app/components/InterceptPanel'
-import MeasurementIntegrity, { type CaptureHealth } from '../components/MeasurementIntegrity'
+import { adviseOn } from '@/lib/breakpoint-advice'
+import type { CaptureHealth } from '../components/MeasurementIntegrity'
 import { recordedSale, summarise, footnote, type SummaryInput } from '@/lib/dashboard-summary'
 import Logo from '../components/Logo'
 import ThemeToggle from '../components/ThemeToggle'
 import Proof from './Proof'
-import DashboardRead from '../components/DashboardRead'
+
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -970,7 +969,7 @@ function ClientSelector({
   return (
     <div className="client-bar">
       <span className="client-bar-label">Viewing Client</span>
-      <div className="cs-wrap" ref={ref}>
+      <div className="cs-wrap" ref={ref} onKeyDown={e=>{if(e.key==='Escape'){setOpen(false);ref.current?.querySelector('button')?.focus()}}}>
         <button
           className={`cs-btn${open ? ' open' : ''}`}
           aria-expanded={open} onClick={() => setOpen(v => !v)}
@@ -1011,7 +1010,7 @@ function ClientSelector({
       </div>
 
       <div className="client-bar-right">
-        {selected && <ApiKeyField value={selected.api_key} />}
+
         <ThemeToggle />
       </div>
     </div>
@@ -1051,6 +1050,7 @@ function CountUp({ to, suffix = '' }: { to: number; suffix?: string }) {
 
 export default function Dashboard() {
   const router = useRouter()
+  const {tab,panel,visit}=useWorkspace()
 
   const [authed, setAuthed]                     = useState<boolean | null>(null)
   const [userEmail, setUserEmail]               = useState('')
@@ -1121,7 +1121,7 @@ export default function Dashboard() {
   const [campaignRows, setCampaignRows] = useState<{ session_id: string; utm_source: string | null; utm_medium: string | null; utm_campaign: string | null; gclid: string | null; fbclid: string | null; page_url: string | null }[]>([])
   const [fieldsDrawerOpen, setFieldsDrawerOpen] = useState(false)
   const [pipelineDrawerOpen, setPipelineDrawerOpen] = useState(false)
-  const [attnOpen, setAttnOpen] = useState(false)
+
   const [deviceDrawerOpen, setDeviceDrawerOpen] = useState(false)
   const [funnelDrawerOpen, setFunnelDrawerOpen] = useState(false)
   const [nowTick, setNowTick] = useState(0)
@@ -1345,6 +1345,9 @@ export default function Dashboard() {
             (row as Lead).email_sent !== prev[i]?.email_sent ||
             (row as Lead).id !== prev[i]?.id ||
             recoveredValue(row as Lead) !== recoveredValue(prev[i]) ||
+            row.guard_level !== prev[i]?.guard_level ||
+            row.suppressed_at !== prev[i]?.suppressed_at ||
+            row.estimated_value !== prev[i]?.estimated_value ||
             row.disqualified_at !== prev[i]?.disqualified_at ||
             row.suspected_bot !== prev[i]?.suspected_bot ||
             JSON.stringify(row.proof_events) !== JSON.stringify(prev[i]?.proof_events)
@@ -1880,6 +1883,7 @@ export default function Dashboard() {
   const needsAttention = useMemo(() => {
     const cutoff = Date.now() - 48 * 60 * 60 * 1000
     const rows = leads.filter(l => {
+      if(rescueEligible(l)?.reply!==false)return false
       const recent = new Date(l.created_at).getTime() >= cutoff
       const untouched = !['contacted', 'converted', 'lost'].includes(l.status ?? '')
       const hot = scoreLead(l, rcFor(l)).score >= 70
@@ -2059,137 +2063,49 @@ export default function Dashboard() {
   }
 
   const isLoading = leadsLoading || clientsLoading
+  useEffect(()=>{
+    setConfirmBulk(false)
+    setSelectedIds(new Set())
+    setSelectMode(false)
+  },[selectedClient?.id,tab,momPeriod,statusFilter,search,showBots])
+  useEffect(()=>{
+    setModalLead(null)
+    setStatusFilter('all')
+    setCardFilter('none')
+    setShowBots(false)
+    setSearch('')
+  },[selectedClient?.id,tab])
+  const ownerRows=withinWindow(leads.filter(l=>l.client_id===selectedClient?.id&&!l.suspected_bot&&!l.disqualified_at&&l.status!=='submitted'),momPeriod)
+  const previousPeriod=previousWindowFor(momPeriod)
+  const priorRows=previousPeriod?leads.filter(l=>l.client_id===selectedClient?.id&&!l.suspected_bot&&!l.disqualified_at&&l.status!=='submitted'&&Date.parse(l.created_at)>=previousPeriod.from&&Date.parse(l.created_at)<previousPeriod.to):[]
+  const sessions=new Map(campaignRows.map(v=>[v.session_id,v]))
+
 
   // ── Auth spinner ───────────────────────────────────────────────────────────
   if (authed === null) {
     return (
-      <div style={{ minHeight: '100vh', background: 'var(--db-on-brand)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'Inter, sans-serif' }}>
+      <div style={{ minHeight: '100vh', background: 'var(--db-on-brand)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-geist-sans), sans-serif' }}>
         <div style={{ color: 'var(--db-text-faint)', fontSize: '0.875rem', letterSpacing: '0.05em' }}>Authenticating…</div>
       </div>
     )
   }
 
   return (
-    <div className="dashboard">
 
+    <div className="dashboard rcDesk">
+      <style>{ownerStyles}</style>
       <AdminNav />
-      {/* ── Header ──────────────────────────────────────────────────────────── */}
-      <header className="header">
-        <div className="logo">
-          
-            <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}><Logo /></span>
-        </div>
-        <div className="header-right">
-            <button className="logout-btn" onClick={handleLogout} disabled={loggingOut}>
-            {loggingOut ? 'Signing out…' : 'Sign out'}
-          </button>
-        </div>
-      </header>
-
-      {/* ── Client Selector Bar (admin-only) ─────────────────────────────── */}
-      {isAdmin && (
-        <ClientSelector
-          clients={allClients}
-          selected={selectedClient}
-          onSelect={c => setSelectedClient(c)}
-          loading={clientsLoading}
-        />
-      )}
-
-      {/* ── The read ─────────────────────────────────────────────────────────
-          A display panel rather than a hero. One sentence at a time on the
-          readout, cross-fading, with the dots showing how many there are and
-          how long is left on this one. Hovering stops it so a line can be
-          sat with. The sentences come from lib/dashboard-summary.ts. */}
-      <DashboardRead
-        lines={readLines.lines}
-        foot={readLines.foot}
-        periodLabel={monthCompare.periodLabel}
-        range={monthCompare.currentRange}
-        resetKey={(selectedClient?.id ?? 'none') + '|' + momPeriod}
-        settled={readSettled}
-      />
-
-      {selectedClient && <Proof key={selectedClient.id + '|' + momPeriod}
-        rows={withinWindow(leads.filter(l => l.client_id === selectedClient.id), momPeriod)}
-        account={selectedClient.id} period={monthCompare.periodLabel}
-        limited={leads.length >= 1000} loading={isLoading} error={!!leadsError}
-        onSave={(id, proof_events) => {
-          pausePollUntil.current = Date.now() + 6000
-          setLeads(prev => prev.map(l => l.id === id ? {...l,proof_events} : l))
-        }} />}
-
-      {needsAttention.count > 0 && (
-        <div className={'attn-wrap' + (attnOpen ? ' open' : '')}>
-          <button className="attn-strip" aria-expanded={attnOpen} type="button" onClick={() => setAttnOpen(o => !o)}>
-            <span className="attn-pulse" />
-            <span className="attn-text">
-              <b>{needsAttention.count} hot {needsAttention.count === 1 ? 'inquiry' : 'inquiries'}</b>
-              {' from the last 48 hours '}
-              {needsAttention.count === 1 ? 'has' : 'have'} not been contacted
-              <span className="attn-value">{formatCurrency(needsAttention.value)} in pipeline</span>
-              {needsAttention.waitingMins >= 5 && (
-                <span className="attn-waiting">
-                  Longest wait{' '}
-                  <b>
-                    {needsAttention.waitingMins >= 60
-                      ? `${Math.floor(needsAttention.waitingMins / 60)}h ${needsAttention.waitingMins % 60}m`
-                      : `${needsAttention.waitingMins}m`}
-                  </b>
-                </span>
-              )}
-            </span>
-            <span className="attn-cta">
-              {attnOpen ? 'Hide' : 'Review'}
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ transform: attnOpen ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s ease' }}>
-                <polyline points="6 9 12 15 18 9"/>
-              </svg>
-            </span>
-          </button>
-
-          <Drop>{attnOpen && (
-            <div className="attn-body">
-              {needsAttention.rows.map(l => {
-                const sc = scoreLead(l, rcFor(l))
-                const fr = freshnessOf(l.created_at)
-                return (
-                  <button key={l.id} className={`attn-row attn-fresh-${fr.key}`} type="button" onClick={() => setModalLead(l)}>
-                    <span className="attn-row-main">
-                      <span className="attn-row-name">
-                        {fr.key === 'live' && <span className="attn-pulse" aria-hidden="true" />}
-                        {l.name || 'Unknown'}
-                      </span>
-                      <span className="attn-row-contact">
-                        {(l.phone || l.email)
-                          ? <CopyContact value={(l.phone || l.email) as string} />
-                          : 'No contact captured'}
-                      </span>
-                    </span>
-                    <span className="attn-row-meta">
-                      <span className="attn-row-fresh" style={{ color: fr.color }}>{fr.label}</span>
-                      <span className="attn-row-score" style={{ color: sc.color }}>{sc.label} {sc.score}</span>
-                      <span className="attn-row-time">{formatRelativeTime(l.created_at)}</span>
-                      <span className="attn-row-value">{formatCurrency(l.estimated_value ?? 0)}</span>
-                    </span>
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="attn-row-arrow">
-                      <polyline points="9 18 15 12 9 6"/>
-                    </svg>
-                  </button>
-                )
-              })}
-              <div className="attn-foot">
-                Oldest waiting {needsAttention.oldestAt ? formatRelativeTime(needsAttention.oldestAt) : ''} &middot; open one to log the outcome
-              </div>
-            </div>
-          )}</Drop>
-        </div>
-      )}
-
-      {/* ── Month over month ──────────────────────────────────────────────── */}
-      <div className="mom-band">
-        <div className="mom-head">
-          <div className="mom-head-left">
-            <div className="mom-period-row">
+      <div className="rcContext">
+        <nav className="rcNav" aria-label="Dashboard sections" style={{'--tab':workspaces.indexOf(tab)} as React.CSSProperties}>
+          {workspaces.map(name=><button type="button" key={name} aria-current={tab===name?'page':undefined} onClick={()=>visit(name)}>{name}</button>)}
+        </nav>
+        {isAdmin ? <ClientSelector clients={allClients} selected={selectedClient} loading={clientsLoading}
+          onSelect={c=>{if(c.id!==selectedClient?.id){setLeads([]);setCampaignRows([]);setLeadsLoading(true);setModalLead(null);setSelectedClient(c)}}}/> : <ThemeToggle />}
+      </div>
+      <div className="rcHeading">
+        <div><small>{selectedClient?displayName(selectedClient):'ReCapture'}</small><h1>{workspaceNames[tab]}</h1></div>
+        <div className="rcDates">
+              <span className="mom-range">{monthCompare.currentRange}</span>
               <select
                 className="mom-period"
                 value={momPeriod}
@@ -2203,433 +2119,61 @@ export default function Dashboard() {
                 <option value="month">This month</option>
                 <option value="all">All time</option>
               </select>
-              <span className="mom-range">{monthCompare.currentRange}</span>
-            </div>
-            <div className="mom-sub">
-              {!monthCompare.comparable
-                ? 'Every lead on the account'
-                : monthCompare.hasPrevious
-                  ? 'Compared against ' + monthCompare.previousRange
-                  : 'No activity in the prior period (' + monthCompare.previousRange + ')'}
-            </div>
-          </div>
-          <button className="mom-export" onClick={exportCSV} type="button" title="Download the leads currently shown as CSV">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
-            </svg>
-            Export CSV
-          </button>
-        </div>
 
-        <div className="mom-grid">
-          {[
-            {
-              key: 'captured',
-              value: String(monthCompare.current.count),
-              label: 'Leads Captured',
-              delta: monthCompare.countDelta,
-              prev: String(monthCompare.previous.count),
-              empty: 'No captures yet this month',
-              spark: true,
-            },
-            {
-              key: 'value',
-              value: formatCurrency(monthCompare.current.value),
-              label: 'Pipeline Value',
-              delta: monthCompare.valueDelta,
-              prev: formatCurrency(monthCompare.previous.value),
-              empty: 'Based on your average case value',
-            },
-            {
-              key: 'converted',
-              value: String(monthCompare.current.recovered),
-              label: 'Marked Converted',
-              delta: monthCompare.recoveredDelta,
-              prev: String(monthCompare.previous.recovered),
-              empty: 'Set a lead to Converted to track this',
-              suffix: monthCompare.current.recovered > 0 ? monthCompare.conversionRate + '% of captured' : undefined,
-            },
-            {
-              key: 'emails',
-              value: String(monthCompare.current.emailed),
-              label: 'Recovery Emails',
-              delta: monthCompare.emailedDelta,
-              prev: String(monthCompare.previous.emailed),
-              empty: 'Enable auto-send in Settings',
-            },
-          ].map(m => (
-            <div className="mom-cell" key={m.key}>
-              <div className="mom-metric">{m.value}</div>
-              <div className="mom-label">{m.label}</div>
-
-              {monthCompare.hasPrevious ? (
-                <div className={'mom-delta ' + (m.delta >= 0 ? 'up' : 'down')}>
-                  {m.delta >= 0 ? '\u25b2' : '\u25bc'} {Math.abs(m.delta)}%
-                  <span className="mom-prev">vs {m.prev}</span>
-                </div>
-              ) : m.suffix ? (
-                <div className="mom-note accent">{m.suffix}</div>
-              ) : m.value === '0' || m.value === '$0' ? (
-                <div className="mom-note">{m.empty}</div>
-              ) : (
-                <div className="mom-note">No prior period to compare</div>
-              )}
-
-              {m.spark && monthCompare.daily.length > 1 && (
-                <div className="mom-spark">
-                  {monthCompare.daily.map((v, i) => {
-                    const peak = Math.max(...monthCompare.daily, 1)
-                    return (
-                      <span
-                        key={i}
-                        className={'mom-spark-bar' + (v > 0 ? ' filled' : '')}
-                        style={{ height: Math.max(2, (v / peak) * 22) + 'px' }}
-                      >
-                        <span className="mom-spark-tip">
-                          <b>{v}</b> {v === 1 ? 'lead' : 'leads'}
-                          <em>{monthCompare.dayLabels[i]}</em>
-                        </span>
-                      </span>
-                    )
-                  })}
-                </div>
-              )}
-            </div>
-          ))}
         </div>
       </div>
+      {leads.length>=1000&&<p role="status">Results cover the latest 1,000 loaded inquiries.</p>}
+      <div className="rcViewport"><div className="rcPanel" ref={panel}>
+        {tab==='Overview' && (isLoading?<p role="status">Loading inquiries…</p>:leadsError?<p role="alert">Could not load inquiries. Refresh to retry.</p>:!selectedClient?<p>No account available.</p>:
+          <OwnerOverview rows={ownerRows} earlier={leads.some(l=>l.client_id===selectedClient.id&&!l.suspected_bot&&!l.disqualified_at&&l.status!=='submitted')} all={()=>setMomPeriod('all')} visits={rcFor} review={setModalLead} visit={visit} period={momPeriod}
+            source={l=>{const session=sessions.get(l.visitor_session_id||'');return session?classify(session,null).channel:'Unknown'}}/>)}
+        {tab==='Proof' && <>
 
-      {/* ── Stats (5 cards), 4 are clickable filter shortcuts ─────────────── */}
-      <div className="stats-grid">
+      {selectedClient && <Proof key={selectedClient.id + '|' + momPeriod}
+        rows={withinWindow(leads.filter(l => l.client_id === selectedClient.id), momPeriod)}
+        account={selectedClient.id} period={monthCompare.periodLabel}
+        limited={leads.length >= 1000} loading={isLoading} error={!!leadsError}
+        onSave={(id, proof_events) => {
+          pausePollUntil.current = Date.now() + 6000
+          setLeads(prev => prev.map(l => l.id === id ? {...l,proof_events} : l))
+        }} />}
 
-        {/* ── Row 1 · Activity ─────────────────────────────────────────── */}
-        <button
-          className="stat-card stat-card-live stat-card-clickable"
-          onClick={() => setLiveDrawerOpen(true)}
-          type="button"
-          aria-label="Show live visitors detail"
-        >
-          <div className="stat-header">
-            <div className="stat-label"><span className="live-pulse-dot"></span>Live Visitors</div>
-            <div className="stat-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--db-brand)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></div>
-          </div>
-          <div className="stat-value">{liveVisitors}</div>
-        </button>
+        </>}
+        {tab==='Rescue' && <>
 
-        <button
-          className={`stat-card stat-card-clickable${cardFilter === 'none' && statusFilter === 'all' ? ' active' : ''}`}
-          onClick={() => { setCardFilter('none'); setStatusFilter('all') }}
-          type="button"
-          aria-label="Show all leads"
-        >
-          <div className="stat-header">
-            <div className="stat-label">Leads Captured</div>
-            <div className="stat-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--db-brand)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
-          </div>
-          <div className="stat-value">{isLoading ? '…' : stats.total_leads}</div>
-        </button>
+      {selectedClient && <RevenueRescue key={selectedClient.id+'|'+momPeriod}
+        rows={withinWindow(leads.filter(l=>l.client_id===selectedClient.id),momPeriod)}
+        visits={rcFor} period={monthCompare.periodLabel} review={l=>setModalLead(l)}
+        loading={isLoading} error={!!leadsError} limited={leads.length>=1000} />}
 
-        <button
-          className={`stat-card stat-card-clickable${cardFilter === 'completion-desc' ? ' active' : ''}`}
-          onClick={() => setFieldsDrawerOpen(true)}
-          type="button"
-          aria-label="Show field drop-off breakdown"
-        >
-          <div className="stat-header">
-            <div className="stat-label">Completion Rate</div>
-            <div className="stat-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--db-brand)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
-          </div>
-          <div className="stat-value">{isLoading ? '…' : `${stats.avg_completion_rate}%`}</div>
-        </button>
 
-        <div className="stat-card">
-          <div className="stat-header">
-            <div className="stat-label">Avg. Time on Form</div>
-            <div className="stat-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--db-brand)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
-          </div>
-          <div className="stat-value">{isLoading ? '…' : formatDuration(stats.avg_time_on_form)}</div>
-        </div>
-
-        <button
-          className="stat-card stat-card-clickable"
-          onClick={() => setHoursDrawerOpen(true)}
-          type="button"
-          aria-label="Show inquiry timing breakdown"
-        >
-          <div className="stat-header">
-            <div className="stat-label">Peak Inquiry Hour</div>
-            <div className="stat-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--db-brand)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
-          </div>
-          <div className="stat-value">{isLoading ? '…' : (behavior.peakHour ?? '…')}</div>
-          {behavior.peakCount > 0 && (
-            <div className="stat-sub">{behavior.peakCount} {behavior.peakCount === 1 ? 'lead' : 'leads'}</div>
-          )}
-        </button>
-
-        {/* ── Row 2 · Value ────────────────────────────────────────────── */}
-        <button
-          className={`stat-card stat-card-clickable${cardFilter === 'value-desc' ? ' active' : ''}`}
-          onClick={() => setPipelineDrawerOpen(true)}
-          type="button"
-          aria-label="Show pipeline value breakdown"
-        >
-          <div className="stat-header">
-            <div className="stat-label">Pipeline at Risk</div>
-            <div className="stat-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--db-brand)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
-          </div>
-          <div className="stat-value">{isLoading ? '…' : formatCurrency(stats.total_revenue_lost)}</div>
-        </button>
-
-        <button
-          className="stat-card stat-card-clickable"
-          onClick={() => setFunnelDrawerOpen(true)}
-          type="button"
-          aria-label="Show recovery funnel"
-        >
-          <div className="stat-header">
-            <div className="stat-label">Recovery Rate</div>
-            <div className="stat-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--db-brand)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
-          </div>
-          <div className="stat-value">{isLoading ? '…' : monthCompare.conversionRate + '%'}</div>
-        </button>
-
-        <div className="stat-card">
-          <div className="stat-header">
-            <div className="stat-label">After Hours</div>
-            <div className="stat-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--db-brand)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></div>
-          </div>
-          <div className="stat-value">{isLoading ? '…' : behavior.afterHoursPct + '%'}</div>
-          <div className="stat-sub">before 8am or after 6pm</div>
-        </div>
-
-        <button
-          className="stat-card stat-card-clickable"
-          onClick={() => setDeviceDrawerOpen(true)}
-          type="button"
-          aria-label="Show device breakdown"
-        >
-          <div className="stat-header">
-            <div className="stat-label">On Mobile</div>
-            <div className="stat-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--db-brand)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12" y2="18"/></svg></div>
-          </div>
-          <div className="stat-value">{isLoading ? '…' : behavior.mobilePct + '%'}</div>
-          <div className="stat-sub">of captured inquiries</div>
-        </button>
-
-      </div>
-
-      <div className="signal-row">
-      {/* ── Returning Visitors ──────────────────────────────────────────────── */}
-      {stats.returning_people > 0 && (
-        <div className="returning-panel">
-          <div className="returning-head-row">
-            <span className="returning-eyebrow">Returning Intent</span>
-            <button className="returning-cta" type="button" onClick={() => setReturningDrawerOpen(true)}>
-              View all
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-            </button>
-          </div>
-          <h2 className="returning-title">
-            {stats.returning_people === 1
-              ? 'One person came back and started again.'
-              : `${stats.returning_people} people came back and started again.`}
-          </h2>
-          <p className="returning-sub">
-            {stats.returning_attempts} form starts between them. Nobody counting submissions
-            can see this, because none of them ever finished. Repeat starts are the strongest
-            intent a visitor gives you without becoming a lead.
-          </p>
-          <div className="returning-figures">
-            <div className="returning-figure">
-              <div className="returning-figure-value"><CountUp to={stats.returning_people} /></div>
-              <div className="returning-figure-label">people returned</div>
+        </>}
+        {tab==='Analytics' && (isLoading?<p role="status">Loading analytics…</p>:leadsError?<p role="alert">Could not load analytics.</p>:!selectedClient?<p>No account available.</p>:<>
+          {ownerRows.length>0||priorRows.length>0?<Performance key={selectedClient.id+'|'+momPeriod} rows={ownerRows} prior={priorRows} comparison={monthCompare.previousRange}
+            returns={rcFor} review={setModalLead} visit={visit} period={momPeriod}
+            source={l=>{const v=sessions.get(l.visitor_session_id||'');return v?classify(v,null):{channel:'Unknown',platform:'Unknown',campaign:null}}}/>:null}
+          {!ownerRows.length&&<EmptyPeriod period={momPeriod} all={()=>setMomPeriod('all')}/>}
+          {stats.total_leads>0?<section className="rcBox axBehavior">
+            <div className="rcLine"><h2>Visitor activity</h2><button onClick={()=>setLiveDrawerOpen(true)}>{liveVisitors} live now</button></div>
+            <p>All captured forms in this period, including any later completed or disqualified. Times are local to your browser.</p>
+            {behavior.peakHour&&<button className="axHours" onClick={()=>setHoursDrawerOpen(true)} aria-label={'View hourly activity. Peak at '+behavior.peakHour}>
+              {behavior.hourly.map(h=><span key={h.hour} title={h.label+' · '+h.count}><i style={{height:Math.max(2,h.count/behavior.peakCount*100)+'%',opacity:h.count?1:.12}}/>{h.hour%6===0&&<small>{h.label}</small>}</span>)}
+            </button>}
+            <div className="axActions">
+             <button onClick={()=>setHoursDrawerOpen(true)}>Peak hour <b>{behavior.peakHour||'No data'}</b></button>
+             <button onClick={()=>setDeviceDrawerOpen(true)}>Mobile <b>{stats.total_leads?behavior.mobilePct+'%':'No data'}</b></button>
+             <button onClick={()=>setFieldsDrawerOpen(true)}>Fields completed <b>{stats.total_leads?stats.avg_completion_rate+'%':'No data'}</b></button>
+             <button onClick={()=>setReturningDrawerOpen(true)}>Returning people <b>{stats.returning_people}</b></button>
+             <button onClick={()=>setHoursDrawerOpen(true)}>After hours <b>{stats.total_leads?behavior.afterHoursPct+'%':'No data'}</b></button>
+             <button onClick={()=>setFieldsDrawerOpen(true)}>Avg. time on form <b>{stats.total_leads?formatDuration(stats.avg_time_on_form):'No data'}</b></button>
+             <button onClick={()=>setPipelineDrawerOpen(true)}>Estimated pipeline <b>{formatCurrency(stats.total_revenue_lost)}</b></button>
+             <button onClick={()=>setFunnelDrawerOpen(true)}>Marked converted <b>{stats.total_leads?monthCompare.conversionRate+'%':'No data'}</b></button>
             </div>
-            <div className="returning-figure">
-              <div className="returning-figure-value"><CountUp to={stats.returning_attempts} /></div>
-              <div className="returning-figure-label">total form starts</div>
-            </div>
-            <div className="returning-figure">
-              <div className="returning-figure-value"><CountUp to={stats.most_attempts} suffix="×" /></div>
-              <div className="returning-figure-label">most attempts by one person</div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ── Intent Signals ──────────────────────────────────────────────────── */}
-      {!(stats.meta_signals > 0 || stats.google_signals > 0) && (
-        <div className="intent-signals intent-signals-empty">
-          <div className="intent-signals-head">
-            <span className="intent-signals-eyebrow">Intent Signals</span>
-            <h2 className="intent-signals-title">
-              Your ad platforms are not seeing these people yet
-            </h2>
-            <p className="intent-signals-sub">
-              Meta and Google only learn from visitors who press submit. Everyone captured
-              below started a form and left, so the platforms have no record any of them
-              existed. Connect your pixel and we will send them through as conversion
-              events: hashed, deduplicated, and weighted by how much intent each
-              one showed.
-            </p>
-          </div>
-          <a href="/settings" className="intent-empty-cta">
-            Connect Meta or Google
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-          </a>
-          <p className="intent-signals-note">
-            Takes about two minutes in Settings.
-          </p>
-        </div>
-      )}
-
-      {(stats.meta_signals > 0 || stats.google_signals > 0) && (
-        <div className="intent-signals">
-          <div className="intent-signals-head">
-            <span className="intent-signals-eyebrow">Intent Signals Sent</span>
-            <h2 className="intent-signals-title">
-              Signal your ad platforms could not see
-            </h2>
-            <p className="intent-signals-sub">
-              Meta and Google only learn from people who press submit. Everyone who started
-              and left is invisible to them. ReCapture sends those people through as
-              conversion events, each one weighted by how much intent they actually
-              showed, so the platforms learn hardest from your strongest prospects.
-            </p>
-          </div>
-          <div className="intent-signals-body">
-            {stats.meta_signals > 0 && (
-              <div className="intent-signal">
-                <div className="intent-signal-value"><CountUp to={stats.meta_signals} /></div>
-                <div className="intent-signal-label">sent to Meta Conversions API</div>
-              </div>
-            )}
-            {stats.returning_people > 0 && (
-              <div className="intent-signal">
-                <div className="intent-signal-value"><CountUp to={stats.returning_attempts} /></div>
-                <div className="intent-signal-label">sent at elevated intent weight</div>
-              </div>
-            )}
-            {stats.suppressed_count > 0 && (
-              <div className="intent-signal">
-                <div className="intent-signal-value"><CountUp to={stats.suppressed_count} /></div>
-                <div className="intent-signal-label">excluded from further ad spend</div>
-              </div>
-            )}
-            {stats.google_signals > 0 && (
-              <div className="intent-signal">
-                <div className="intent-signal-value"><CountUp to={stats.google_signals} /></div>
-                <div className="intent-signal-label">sent to Google Ads</div>
-              </div>
-            )}
-          </div>
-          {stats.match_scored > 0 && (
-            <div className="match-quality">
-              <div className="match-quality-head">
-                <span className="match-quality-value">{stats.match_avg}%</span>
-                <span className="match-quality-label">average match strength</span>
-              </div>
-              <div className="match-quality-bar">
-                <span className="match-quality-fill" style={{ width: `${Math.min(100, stats.match_avg)}%` }} />
-              </div>
-              <p className="match-quality-note">
-                {stats.missing_phone > 0
-                  ? `${stats.missing_phone} of ${stats.match_scored} events went without a phone number. Phone is the second strongest identifier after email, capturing it earlier in the form is the single biggest lift available to your match rate.`
-                  : stats.missing_email > 0
-                    ? `${stats.missing_email} of ${stats.match_scored} events went without an email address. Email is the strongest identifier the platforms resolve against.`
-                    : 'Every event carried both an email and a phone number. That is as resolvable as a server-side event gets.'}
-              </p>
-            </div>
-          )}
-          <p className="intent-signals-note">
-            Deduplicated against your existing pixel.
-          </p>
-        </div>
-      )}
-      </div>
-
-      {/* ── Attribution ─────────────────────────────────────────────────────── */}
-      {attribution.channels.length > 0 && (
-        <div className="camp-panel">
-          <div className="camp-head">
-            <span className="camp-eyebrow">Where Your Inquiries Come From</span>
-            <h2 className="camp-title">Including the ones that never submitted</h2>
-            <p className="camp-sub">
-              Every inquiry captured, attributed back to the channel that produced it: 
-              paid search, paid social, organic, referral, or direct. Your ad platforms only
-              ever see the people who pressed submit. This is all of them.
-            </p>
-          </div>
-
-          <div className="camp-table">
-            <div className="camp-row camp-row-head">
-              <span>Channel</span>
-              <span>Inquiries</span>
-              <span>Share</span>
-              <span>Avg score</span>
-              <span>Pipeline</span>
-              <span>Recovered</span>
-            </div>
-            {attribution.channels.map(c => (
-              <div className="camp-row" key={c.name}>
-                <span className="camp-name">{c.name}</span>
-                <span className="camp-num">{c.count}</span>
-                <span className="camp-num">
-                  {attribution.total > 0 ? Math.round((c.count / attribution.total) * 100) : 0}%
-                </span>
-                <span className="camp-num">{c.avgScore}</span>
-                <span className="camp-num">{formatCurrency(c.pipeline)}</span>
-                <span className="camp-num camp-rec">{c.recovered > 0 ? formatCurrency(c.recovered) : '–'}</span>
-              </div>
-            ))}
-          </div>
-
-          {attribution.campaigns.length > 0 && (
-            <>
-              <div className="camp-divider" />
-              <div className="camp-subhead">By campaign</div>
-              <div className="camp-table">
-                <div className="camp-row camp-row-head camp-row-c">
-                  <span>Campaign</span>
-                  <span>Platform</span>
-                  <span>Inquiries</span>
-                  <span>Avg score</span>
-                  <span>Pipeline</span>
-                  <span>Recovered</span>
-                </div>
-                {attribution.campaigns.map(c => (
-                  <div className="camp-row camp-row-c" key={c.platform + c.name}>
-                    <span className="camp-name">{c.name}</span>
-                    <span className={'camp-plat camp-plat-' + c.platform.toLowerCase().replace(/[^a-z]/g, '')}>{c.platform}</span>
-                    <span className="camp-num">{c.count}</span>
-                    <span className="camp-num">{c.avgScore}</span>
-                    <span className="camp-num">{formatCurrency(c.pipeline)}</span>
-                    <span className="camp-num camp-rec">{c.recovered > 0 ? formatCurrency(c.recovered) : '–'}</span>
-                  </div>
-                ))}
-              </div>
-              <p className="camp-foot">
-                Untagged paid traffic still appears here. Local Services Ads and campaigns
-                without UTM parameters are grouped by platform rather than dropped.
-              </p>
-            </>
-          )}
-        </div>
-      )}
-
-      {/* ── Measurement integrity ───────────────────────────────────────────── */}
-      <MeasurementIntegrity apiKey={selectedClient?.api_key ?? null} onHealth={setCapture} />
-
-      <BreakpointPanel clientId={selectedClient?.id ?? null} />
-
-      <InterceptPanel clientId={selectedClient?.id ?? null} />
-
-      {/* ── Everything above is analytics. Everything below is the lead list. ── */}
-      <div className="dash-split">
-        <span className="dash-split-rule" />
-        <span className="dash-split-label">Your leads</span>
-        <span className="dash-split-rule" />
-      </div>
-
+          </section>:<button className="rcLiveLink" type="button" onClick={()=>setLiveDrawerOpen(true)}>Live visitors <b>{liveVisitors}</b> ›</button>}
+          <Tracking key={selectedClient.id} account={selectedClient} admin={isAdmin} metrics={stats}
+            period={monthCompare.periodLabel} notes={readLines} settled={readSettled} onHealth={setCapture}/>
+        </>)}
+        {tab==='Inquiries' && <>
       {/* ── Status filter chips ─────────────────────────────────────────────── */}
       <div className="status-chips">
         {([
@@ -2652,11 +2196,8 @@ export default function Dashboard() {
         ))}
       </div>
 
-      {/* ── Controls ────────────────────────────────────────────────────────── */}
-      {/* The date chips that used to live here were a second, hidden control:
-          they drove the stat cards and the attribution table from the bottom
-          of the page while the dropdown at the top drove everything else.
-          One control now governs the whole page. */}
+
+        <div className="rcTools">
       <div className="controls">
         <div className="filters">
           <span className="filter-scope">
@@ -2675,6 +2216,14 @@ export default function Dashboard() {
         </div>
       </div>
 
+          <button className="mom-export" onClick={exportCSV} type="button" title="Download the leads currently shown as CSV">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            Export CSV
+          </button>
+
+        </div>
       {/* ── Leads Table ─────────────────────────────────────────────────────── */}
       <div className="table-container">
 
@@ -2763,8 +2312,8 @@ export default function Dashboard() {
           {isLoading && <div className="state-row">Loading leads…</div>}
           {leadsError && <div className="state-row" style={{ color: 'var(--db-danger-light)' }}>Error: {leadsError}</div>}
           {!isLoading && !leadsError && filteredLeads.length === 0 && (
-            search ? (
-              <div className="state-row">No leads match your search.</div>
+            search || statusFilter!=='all' ? (
+              <div className="state-row">No inquiries match your filters.</div>
             ) : (
               <div className="empty-state">
                 <div className="empty-pulse">
@@ -2884,6 +2433,9 @@ export default function Dashboard() {
         </div>
       </div>
 
+
+        </>}
+      </div></div>
       {/* ── Lead Detail Modal ────────────────────────────────────────────────── */}
       {modalLead && (
         <LeadModal
@@ -3472,3 +3024,973 @@ export default function Dashboard() {
     </div>
   )
 }
+function rescueEligible(lead:Lead){
+  if(lead.suppressed_at || lead.disqualified_at || lead.suspected_bot ||
+    !['open','abandoned','contacted'].includes(lead.status) || !(lead.email?.trim()||lead.phone?.trim())) return null
+  const events=Array.isArray(lead.proof_events)?[...lead.proof_events].reverse():[]
+  const has=(kind:string)=>events.find(e=>e?.kind===kind)?.voided===false
+  return has('payment')||has('booking')?null:{reply:has('reply')}
+}
+type RescueItem = {
+  id:string
+  name:string
+  category:number
+  age:string
+  reason:string
+  next:string
+  value:number
+  lead?:Lead
+}
+const rescueTabs=['All','Needs response','Replied','Follow up']
+const rescueExamples:RescueItem[]=[
+  {id:'a',name:'Maya Ellis',category:1,age:'18m',reason:'Response Guard escalated this inquiry. Only an automated email is logged.',next:'Check the inbox and call log. If nobody has responded, assign a personal follow-up.',value:1450},
+  {id:'b',name:'Jordan Bell',category:2,age:'1h',reason:'A reply is logged in Proof. No booking is recorded.',next:'Read the reply and check the calendar before offering two appointment times.',value:950},
+  {id:'c',name:'Sam Rivera',category:1,age:'32m',reason:'High interest. No human response is recorded.',next:'Review the request and confirm who will respond.',value:800},
+  {id:'d',name:'Drew Taylor',category:3,age:'3d',reason:'Contacted inquiry, open for over 48 hours. No booking is recorded.',next:'Check the latest conversation for a promised next step.',value:1200},
+]
+function rescueQueue(rows:Lead[], now:number, visits:(lead:Lead)=>number):RescueItem[]{
+  const queue: (RescueItem & {rank:number;time:number})[]=[]
+  for(const lead of rows){
+    const state=rescueEligible(lead)
+    if(!state)continue
+    const time=Date.parse(lead.created_at), minutes=Math.floor((now-time)/60000)
+    if(!Number.isFinite(minutes)||minutes<0)continue
+    const reply=state.reply,contacted=lead.status==='contacted'
+    if(!reply && contacted && minutes<2880)continue
+    const urgent=!reply&&!contacted&&(lead.guard_level??0)>0
+    const hot=scoreLead(lead,visits(lead)).score>=70
+    const category=reply?2:contacted?3:1
+    const reason=reply?'A reply is logged in Proof. No booking is recorded.':
+      contacted?'Contacted inquiry, open for over 48 hours. No booking is recorded.':
+      (urgent?'Response Guard escalated this inquiry. ':hot?'High interest. ':'')+
+      (lead.email_sent_at?'An automated email went out. ':'')+'No human response is recorded.'
+    queue.push({id:lead.id,lead,name:lead.name?.trim()||lead.email||lead.phone||'Inquiry',
+      category,reason,value:Math.max(0,Number(lead.estimated_value)||0),
+      age:minutes<60?minutes+'m':minutes<1440?Math.floor(minutes/60)+'h':Math.floor(minutes/1440)+'d',
+      next:reply?'Read the reply and check the calendar before offering a time.':
+        contacted?'Review the latest conversation for a promised next step.':
+        'Check the inbox and call log. Confirm who will respond and log the outcome.',
+      rank:urgent?0:reply?1:contacted?4:hot?2:3,time})
+  }
+  return queue.sort((a,b)=>a.rank-b.rank||a.time-b.time)
+}
+
+function RevenueRescue({rows,visits,review,period,limited,loading,error}:{
+  rows:Lead[];visits:(lead:Lead)=>number;review:(lead:Lead)=>void;period:string;limited:boolean;loading:boolean;error:boolean
+}){
+  const [demo,setDemo]=useState(false),[open,setOpen]=useState(true)
+  const [filter,setFilter]=useState(0),[focus,setFocus]=useState(''),[limit,setLimit]=useState(5)
+  const [now,tick]=useState(Date.now)
+  function reset(i:number){setFilter(i);setFocus('');setLimit(5)}
+  useEffect(()=>{
+    const timer=window.setInterval(()=>tick(Date.now()),60000)
+    function sync(){
+      const sample=location.hash==='#rescue-example'
+      setDemo(sample)
+      if(sample||location.hash==='#rescue'){
+        setOpen(true);reset(0)
+
+      }else{reset(0)}
+    }
+    sync();window.addEventListener('hashchange',sync)
+    return ()=>{clearInterval(timer);window.removeEventListener('hashchange',sync)}
+  },[])
+  const pending=!demo&&(loading||error)
+  const items=demo?rescueExamples:pending?[]:rescueQueue(rows,now,visits)
+  const list=items.filter(item=>!filter||item.category===filter)
+  const value=items.reduce((n,item)=>n+item.value,0)
+  const money=(n:number)=>n.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0})
+  return <section id="rescue" aria-label="Revenue Rescue">
+    <style>{`
+#rescue{--line:rgba(var(--db-ink),.13);--heat:var(--db-brand);width:100%;min-width:0;scroll-margin-top:100px;margin:20px auto;border:1px solid var(--line);border-radius:20px;background:radial-gradient(ellipse at 0 0,rgba(var(--db-brand-rgb),.08),transparent 52%);overflow:hidden;color:rgb(var(--db-ink))}
+#rescue button,#rescue a{font:inherit;cursor:pointer;color:inherit;background:none;border:0;padding:0;text-decoration:none}
+#rescue :focus-visible{outline:2px solid var(--heat);outline-offset:-2px}
+#rescue .rr-head,#rescue .rr-bar,#rescue .rr-brief{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+#rescue .rr-head{padding:22px 24px 12px;font-size:13px}
+#rescue .rr-title{font-size:19px;letter-spacing:-.04em;display:flex;align-items:center;gap:10px}
+#rescue .rr-title svg,#rescue a,#rescue .rr-act,#rescue .rr-label{color:var(--heat)}
+#rescue .rr-bar{width:100%;text-align:left;padding:8px 24px 22px}
+#rescue .rr-count{font-size:clamp(24px,2.4vw,36px);letter-spacing:-.05em;font-weight:650}
+#rescue small{display:block;font-size:13px;line-height:1.55;color:var(--db-text-muted);margin-top:5px}
+#rescue .rr-act{font-size:14px;font-weight:600}
+#rescue .rr-tabs{display:flex;gap:6px;flex-wrap:wrap;padding:0 24px 16px}
+#rescue .rr-tabs button{font-size:13px;border:1px solid var(--line);border-radius:9px;padding:9px 12px}
+#rescue button[aria-pressed=true]{color:var(--heat);border-color:rgba(var(--db-brand-rgb),.48);background:rgba(var(--db-brand-rgb),.07)}
+#rescue .rr-row{display:grid;width:100%;grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto 18px;gap:18px;align-items:center;padding:18px 24px;text-align:left;border-top:1px solid var(--line);font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+#rescue .rr-row:hover,#rescue .rr-row[aria-expanded=true],#rescue .rr-brief{background:rgba(var(--db-brand-rgb),.045)}
+#rescue .rr-label{font-size:11px;letter-spacing:.09em;text-transform:uppercase;display:block;font-weight:650;margin-bottom:4px}
+#rescue .rr-brief,#rescue .rr-foot{padding:0 24px 20px;font-size:14px;line-height:1.55}
+#rescue .rr-brief span{max-width:640px}
+#rescue .rr-foot{padding-top:14px;border-top:1px solid var(--line)}
+@media(max-width:680px){
+#rescue .rr-row{grid-template-columns:minmax(0,1fr) auto 14px;gap:10px;padding:16px}
+#rescue .rr-reason{grid-row:2;grid-column:1/-1}
+#rescue .rr-head,#rescue .rr-tabs,#rescue .rr-brief,#rescue .rr-bar,#rescue .rr-foot{padding-inline:16px}
+#rescue .rr-tabs{display:grid;grid-template-columns:1fr 1fr}
+#rescue .rr-tabs button{padding:10px 3px;font-size:12px}
+}`}</style>
+    <div className="rr-head"><strong className="rr-title"><svg width="26" height="24" viewBox="0 0 26 24" fill="none" aria-hidden="true"><path d="M1 13h6l4-10 4 18 4-12 2 4h4" stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round"/></svg>Revenue Rescue</strong>
+      <a href={demo?'#rescue':'#rescue-example'}>{demo?'Return to live data':'Try example'}</a></div>
+    <button type="button" className="rr-bar" aria-expanded={open} onClick={()=>setOpen(v=>!v)}>
+      <span><span className="rr-count">{pending?(error?'Could not load inquiries':'Loading inquiries…'):items.length?items.length+(items.length===1?' inquiry to review':' inquiries to review'):'No follow-ups flagged'}</span>
+      <small>{demo?'Example data':period}{!pending&&value>0?' · '+money(value)+' estimated pipeline':''}{!demo&&limited?' · Limited to loaded records':''}</small></span>
+      <span className="rr-act">{open?'Hide queue −':'Review queue +'}</span>
+    </button>
+    <Drop>{open&&!pending&&<div>
+      <div className="rr-tabs">{rescueTabs.map((label,i)=><button key={label} type="button" aria-pressed={filter===i} onClick={()=>reset(i)}>{label} · {i?items.filter(x=>x.category===i).length:items.length}</button>)}</div>
+      {list.slice(0,limit).map((item,i)=><div key={item.id}>
+        <button type="button" className="rr-row" aria-expanded={focus===item.id} onClick={()=>setFocus(focus===item.id?'':item.id)}>
+          <span><span className="rr-label">{!i&&!filter?'Review first':rescueTabs[item.category]}</span><strong>{item.name}</strong></span>
+          <span className="rr-reason">{item.reason}</span>
+          <span>{item.value?money(item.value)+' est.':'No estimate'}<small>Opened {item.age} ago</small></span>
+          <b className="rr-act">{focus===item.id?'−':'+'}</b>
+        </button>
+        <Drop>{focus===item.id&&<div className="rr-brief"><span><b>Next step</b> · {item.next}</span>
+          {item.lead?<button className="rr-act" type="button" onClick={()=>{if(item.lead)review(item.lead)}}>Open inquiry →</button>:<small>Example only · No messages sent</small>}
+        </div>}</Drop>
+      </div>)}
+      <div className="rr-foot">{list.length>limit&&<button type="button" className="rr-act" onClick={()=>setLimit(n=>n+5)}>Show more +</button>}
+        {!list.length&&'No inquiries in this group.'}
+        <small>Based on recorded activity. Follow up includes contacted inquiries opened at least 48 hours ago. Estimates are separate from collected revenue.</small>
+      </div>
+    </div>}</Drop>
+  </section>
+}
+
+
+const workspaces=['Overview','Rescue','Inquiries','Proof','Analytics'] as const
+type Workspace=typeof workspaces[number]
+const workspaceNames={Overview:'Overview',Rescue:'Revenue Rescue',Inquiries:'Inquiries',Proof:'Recovery Proof',Analytics:'Analytics'}
+function workspaceFromHash(){
+  const tab=window.location.hash.slice(1).split('-')[0]
+  return workspaces.find(s=>s.toLowerCase()===tab)??'Overview'
+}
+function useWorkspace(){
+  const [tab,select]=useState<Workspace>('Overview')
+  const previous=useRef<Workspace>('Overview')
+  const panel=useRef<HTMLDivElement>(null)
+  useEffect(()=>{
+    const sync=()=>select(workspaceFromHash())
+    sync()
+    window.addEventListener('hashchange',sync)
+    window.addEventListener('popstate',sync)
+    return ()=>{window.removeEventListener('hashchange',sync);window.removeEventListener('popstate',sync)}
+  },[])
+  useEffect(()=>{
+    const direction=Math.sign(workspaces.indexOf(tab)-workspaces.indexOf(previous.current))
+    previous.current=tab
+    if(direction) window.scrollTo({top:0,behavior:"instant"})
+    if(!direction||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return
+    const motion=panel.current?.animate?.([
+      {opacity:0,transform:'translateX('+direction*Math.min(84,window.innerWidth*.105)+'px)'},
+      {opacity:1,transform:'translateX(0)'}
+    ],{duration:380,easing:'cubic-bezier(.2,.72,.22,1)'})
+    return ()=>motion?.cancel()
+  },[tab])
+  function visit(next:Workspace){
+    if(next===tab)return
+    window.history.pushState(null,'','#'+next.toLowerCase())
+    select(next)
+    window.scrollTo(0,0)
+  }
+  return {tab,panel,visit}
+}
+
+function workspaceOutcome(l:Lead,kind:'booking'|'payment'|'reply'){
+  const events=Array.isArray(l.proof_events)?l.proof_events:[]
+  for(let i=events.length-1;i>=0;i--){
+    const event=events[i]
+    if(event?.kind===kind&&Number.isFinite(Date.parse(event.at))&&Number.isSafeInteger(event.cents)&&event.cents>=0)
+      return event.voided?null:event
+  }
+  return null
+}
+
+const dollars=(value:number)=>value.toLocaleString('en-US',{style:'currency',currency:'USD',minimumFractionDigits:0,maximumFractionDigits:2})
+const paidCents=(l:Lead)=>workspaceOutcome(l,'payment')?.cents??0
+function Trend({rows,period}:{rows:Lead[];period:Period}){
+  const [volume,setVolume]=useState(false)
+  const [focus,inspect]=useState<number|null>(null)
+  const {from,to}=windowFor(period)
+  const start=period==='all'&&!rows.length?windowFor('7d').from:period==='all'?rows.reduce((a,r)=>Math.min(a,Date.parse(r.created_at)),to-1):from
+  const n=Math.min(14,Math.max(1,Math.ceil((to-start)/DAY_MS)))
+  const width=(to-start)/n
+  const values=Array<number>(n).fill(0)
+  for(const r of rows){
+    const index=Math.floor((Date.parse(r.created_at)-start)/width)
+    if(index>=0&&index<n)values[index]+=volume?1:paidCents(r)
+  }
+  const fmt=(v:number)=>volume?String(v):dollars(v/100)
+  const max=Math.max(volume?4:400,Math.ceil(Math.max(...values)/4)*4)
+  const short=(v:number)=>v>=100000?(volume?'':'$')+Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:1}).format(volume?v:v/100):fmt(v)
+  const label=(i:number)=>new Date(start+width*(i+1)-1).toLocaleDateString('en-US',{month:'short',day:'numeric'})
+  const points=values.map((v,i)=>({x:n===1?340:74+525*i/(n-1),y:181-v*151/max}))
+  const path=points.map(({x,y},i)=>{
+    if(!i)return 'M'+x+' '+y
+    const prev=points[i-1],mid=(prev.x+x)/2
+    return 'C'+mid+' '+prev.y+' '+mid+' '+y+' '+x+' '+y
+  }).join(' ')
+  const selected=focus!==null&&focus<n?focus:null
+  return <section className="rcBox rcChart">
+    <div className="rcLine"><h2>{volume?'Inquiry volume':'Cash collected'}</h2>
+      <select className="rcSelect" aria-label="Chart metric" value={volume?'volume':'payments'} onChange={e=>{inspect(null);setVolume(e.target.value==='volume')}}>
+        <option value="payments">Payments</option><option value="volume">Inquiries</option>
+      </select></div>
+    <svg className={rows.length?undefined:"ovZero"} viewBox="0 0 640 226" aria-label="Activity grouped by inquiry date" onMouseLeave={()=>inspect(null)}>
+      <defs><linearGradient id="rcArea" x2="0" y2="1"><stop stopColor="var(--db-brand)" stopOpacity=".38"/><stop offset="1" stopColor="var(--db-brand)" stopOpacity="0"/></linearGradient></defs>
+      {[0,1,2,3,4].map(i=><g key={i} transform={'translate(0 '+(181-i*151/4)+')'}>
+        <path d="M74 0H600" stroke="var(--db-line-solid)" strokeDasharray="3 4"/><text x="0" y="4">{!rows.length&&i>0?'':short(max*i/4)}</text></g>)}
+      {n>1&&<><path d={path+'V181H74Z'} fill="url(#rcArea)"/><path d={path} stroke="var(--db-brand)" strokeWidth="3" fill="none"/></>}
+      {points.map(({x,y},i)=><g key={i}>
+        <circle cx={x} cy={y} r={i===selected?7:4.5} fill="var(--db-surface)" stroke="var(--db-brand)" strokeWidth="2.5"/>
+        <circle cx={x} cy={y} r="18" fill="transparent" tabIndex={0} aria-label={label(i)+' '+fmt(values[i])} onFocus={()=>inspect(i)} onBlur={()=>inspect(null)} onMouseEnter={()=>inspect(i)} onClick={()=>inspect(i)}/>
+        {(i===n-1||(i%Math.ceil(n/7)===0&&n-1-i>=Math.ceil(n/7)))&&<text className={i%2&&i!==n-1?'rcTick':''} textAnchor="middle" x={x} y="210">{label(i)}</text>}
+      </g>)}
+    </svg>
+    {!rows.length&&selected===null?<div className="rcNote"><strong>{period==='all'?'Last 7 days':'By inquiry date'}</strong>{volume?'New inquiries appear here as they come in.':'Record a payment in Proof to see it on this chart.'}</div>:
+    <div className="rcNote"><strong>{selected===null?'By inquiry date':'Through '+label(selected)}</strong> {selected===null?(volume?'Each inquiry counts once.':rows.filter(r=>paidCents(r)>0).length+' of '+rows.length+' inquiries have a recorded payment. Estimates excluded.'):fmt(values[selected])+(volume?' inquiries':' collected')}</div>}
+  </section>
+}
+const statIcons=['M12 2v20m5-16H9a3 3 0 0 0 0 6h6a3 3 0 0 1 0 6H6','M3 5h18v14H3z M3 12h5l2 3h4l2-3h5','M2 12h5l3-9 4 18 3-9h5','M3 5h18v16H3zM3 10h18M8 3v4m8-4v4m-8 8 3 3 5-5']
+function OwnerOverview({rows,visits,source,period,visit,review,earlier,all}:{
+  earlier:boolean;all:()=>void;
+  rows:Lead[];visits:(lead:Lead)=>number;source:(lead:Lead)=>string;period:Period;visit:(tab:Workspace)=>void;review:(lead:Lead)=>void
+}){
+  const [now,tick]=useState(Date.now)
+  useEffect(()=>{const id=setInterval(()=>tick(Date.now()),60000);return ()=>clearInterval(id)},[])
+  const queue=rescueQueue(rows,now,visits)
+  const estimate=dollars(queue.reduce((a,r)=>a+r.value,0))
+  const paid=rows.filter(l=>paidCents(l)>0)
+  const booked=rows.filter(l=>!paidCents(l)&&workspaceOutcome(l,'booking'))
+  const metrics=[
+    ['Collected',dollars(paid.reduce((a,r)=>a+paidCents(r),0)/100),paid.length+' paid inquiries','Proof'],
+    ['Inquiries',rows.length,'Unfinished forms','Inquiries'],
+    ['Needs attention',queue.length,estimate+' estimated','Rescue'],
+    ['Booked or paid',booked.length+paid.length,booked.length+' booked without payment','Proof']
+  ] as const
+  const first=queue[0]?.lead
+  return <>
+    <div className="rcMetrics">{metrics.map(([name,value,note,target],i)=>
+      <button key={name} type="button" onClick={()=>visit(target)}>
+        <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={statIcons[i]}/></svg>{name}</span>
+        <b>{value}</b><small>{note}</small>
+      </button>)}</div>
+    <div className="rcColumns">
+      <Trend rows={rows} period={period}/>
+      <section className="rcBox rcPriority">
+        {!rows.length?<div className="ovGuide">
+          <div className="rcLine"><h2>Revenue Rescue</h2><button type="button" onClick={()=>visit('Rescue')}>Open queue ›</button></div>
+          <p>{earlier?'No inquiries in this date range.':'Here’s how your team can follow up on an unfinished form.'}</p>
+          <div className="ovSteps">
+           <div><b>01</b><span>Capture<small>See the contact details a visitor left behind.</small></span></div>
+           <div><b>02</b><span>Follow up<small>Review unanswered inquiries and choose who to contact.</small></span></div>
+           <div><b>03</b><span>Confirm the outcome<small>Log replies, bookings and payments in Proof.</small></span></div>
+          </div>
+          {earlier?<button type="button" className="rcPrimary" onClick={all}>View all time <span>›</span></button>:<a className="rcPrimary" href="#rescue-example">Explore a sample queue <span>›</span></a>}
+        </div>:<>
+        <div className="rcLine"><h2>Revenue Rescue</h2><button type="button" onClick={()=>visit('Rescue')}>View all {queue.length} <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" style={{verticalAlign:"middle"}}><path d="M3 13L13 3M4 3H13V12" fill="none" stroke="currentColor" strokeWidth="1.7"/></svg></button></div>
+        <p>{estimate} in estimated opportunities</p>
+        {queue.slice(0,3).map((r,i)=><button className="rcCall" key={r.id} type="button" onClick={()=>{if(r.lead)review(r.lead)}}>
+          <span>0{i+1}</span><span><b>{r.name}</b><small>{r.category===2?'Replied · No booking logged':r.category===3?'Open over 48h · Check progress':(r.lead?.guard_level??0)>0?'Escalated · No human response':'Awaiting a human response'}</small></span>
+          <span><b>{r.value?dollars(r.value):'No estimate'}</b><small>{r.age} ago</small></span>
+        </button>)}
+        {first?<button className="rcPrimary" type="button" onClick={()=>review(first)}>Review {first.name?.trim().split(/\s+/)[0]||'inquiry'} first <span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" style={{verticalAlign:"middle"}}><path d="M3 13L13 3M4 3H13V12" fill="none" stroke="currentColor" strokeWidth="1.7"/></svg></span></button>:<p>No follow-ups flagged for this period.</p>}
+        </>}
+      </section>
+    </div>
+    <section className="rcBox rcRecent">
+      <div className="rcLine"><h2>Recent inquiries</h2><button type="button" onClick={()=>visit('Inquiries')}>All inquiries <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" style={{verticalAlign:"middle"}}><path d="M3 13L13 3M4 3H13V12" fill="none" stroke="currentColor" strokeWidth="1.7"/></svg></button></div>
+      {rows.length>0&&<div className="rcEntry rcLegend" aria-hidden="true"><span>Name</span><span>Source</span><span>Status</span><span>Opened</span><span>Value</span><span/></div>}
+      {rows.slice(0,5).map(l=>{
+        const name=l.name?.trim()||l.email||l.phone||'Inquiry'
+        const cash=paidCents(l)
+        const status=cash?'Paid':l.status==='lost'?'Lost':l.status==='converted'?'Converted':workspaceOutcome(l,'booking')?'Booked':workspaceOutcome(l,'reply')?'Replied':l.status==='contacted'?'Contacted':l.suppressed_at?'Suppressed':'Open'
+        return <button className="rcEntry" type="button" key={l.id} onClick={()=>review(l)}>
+          <span><b>{name}</b><small>{l.device_type||'Unknown device'} · {l.fields_completed}/{l.total_fields} fields</small></span>
+          <span>{source(l)}</span><span className="rcBadge" data-stage={status}>{status}</span><span>{formatRelativeTime(l.created_at)}</span>
+          <span>{cash?dollars(cash/100)+' paid':l.estimated_value?dollars(l.estimated_value)+' est.':'No estimate'}</span><span>›</span>
+        </button>})}
+      {!rows.length&&<div className="ovInbox">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" aria-hidden="true"><path d="M3 13l4-8h10l4 8v6H3zM3 13h6l1 3h4l1-3h6"/></svg>
+        <div><b>{earlier?'No inquiries in this period':'Your first inquiry will appear here'}</b><small>{earlier?'Expand the date range to see past activity.':'See who reached out, where they came from and what happened next.'}</small></div>
+        {earlier?<button type="button" onClick={all}>View all time ›</button>:<a href="#proof-example">See a sample outcome ›</a>}
+      </div>}
+    </section>
+  </>
+}
+function Performance({rows,prior,comparison,source,visit,review,returns,period}:{
+ rows:Lead[];prior:Lead[];comparison:string;source:(r:Lead)=>{channel:string;platform:string;campaign:string|null};
+ visit:(t:Workspace)=>void;review:(l:Lead)=>void;returns:(l:Lead)=>number;period:Period
+}){
+ const [split,group]=useState('Channel')
+ const [expanded,open]=useState('')
+ const [more,show]=useState(false)
+ const roll=(items:Lead[])=>{
+   const paid=items.filter(r=>paidCents(r)>0)
+   const cash=paid.reduce((n,r)=>n+paidCents(r),0)
+   const booked=items.filter(r=>workspaceOutcome(r,'booking')).length
+   return {cash,booked,count:items.length,paid:paid.length}
+ }
+ const now=roll(rows),before=roll(prior)
+ const pct=(n:number,d:number)=>d?Math.round(n/d*100)+'%':'No data'
+ const queue=rescueQueue(rows,Date.now(),returns)
+ const buckets=new Map<string,Lead[]>()
+ for(const l of rows){
+   const s=source(l)
+   const name=split==='Channel'?s.channel:split==='Platform'?s.platform:(s.campaign||'Untagged')+' · '+s.platform
+   const bucket=buckets.get(name)||[]
+   bucket.push(l)
+   buckets.set(name,bucket)
+ }
+ const list=Array.from(buckets,([name,items])=>({name,items,...roll(items)})).sort((a,b)=>b.cash-a.cash||b.count-a.count)
+ const fmt=(n:number)=>dollars(n/100)
+ const cards=[
+   ['Collected',now.cash,before.cash,'Proof'],['Inquiries',now.count,before.count,'Inquiries'],
+   ['Booked',now.booked,before.booked,'Proof'],['Paid',now.paid,before.paid,'Proof']
+ ] as const
+ return <div className="ax">
+   <div className="rcMetrics">{cards.map(([label,n,old,target],i)=>
+    <button type="button" key={label} onClick={()=>visit(target)}><span>{label}</span><b>{i?n:fmt(n)}</b>
+    <small>{prior.length?'Previously '+(i?old:fmt(old)):comparison?'No prior inquiries':'All time'}</small></button>)}</div>
+   <div className="axHint">Grouped by inquiry date{comparison?' · Prior period '+comparison:''}. Bookings and payments can overlap.</div>
+   {rows.length>0&&<>
+   <div className="rcColumns">
+    <Trend rows={rows} period={period}/>
+    <section className="rcBox axRates">
+     <div className="rcLine"><h2>Recorded outcomes</h2><button onClick={()=>visit('Proof')}>View Proof</button></div>
+     <p>Share of {now.count} inquiries with each outcome.</p>
+     {([['Reply',rows.filter(l=>workspaceOutcome(l,'reply')).length],['Booking',now.booked],['Payment',now.paid]] as const).map(([name,n])=>
+       <div className="axRate" key={name}><div>{name}<strong>{n} <small>{pct(n,now.count)}</small></strong></div>
+       <i><u style={{width:now.count?100*n/now.count+'%':'0%'}}/></i></div>)}
+     <button className="axNext" onClick={()=>visit('Rescue')}>{queue.length?queue.length+' to review in Rescue':'Open Revenue Rescue'} <span>›</span></button>
+    </section>
+   </div>
+   <section className="rcBox axSources">
+    <div className="rcLine"><h2>Where payments came from</h2>
+     <select aria-label="Group sources by" className="rcSelect" value={split} onChange={e=>{group(e.target.value);open('');show(false)}}>
+      {['Channel','Platform','Campaign'].map(x=><option key={x}>{x}</option>)}</select></div>
+    <p>Ranked by amount collected. Select a row to see its inquiries.</p>
+    {!list.length?<p>No inquiries in this period.</p>:<>
+     <div className="axRow axLabels"><span>{split}</span><span>Inquiries</span><span>Booked</span><span>Paid</span><span>Collected</span><span/></div>
+     {list.slice(0,more?list.length:5).map(r=><div key={r.name}>
+      <button className="axRow" aria-expanded={expanded===r.name} onClick={()=>open(expanded===r.name?'':r.name)}>
+       <span>{r.name}<i><u style={{width:now.cash?r.cash*100/now.cash+'%':'0%'}}/></i></span>
+       <span>{r.count}</span><span>{r.booked}</span><span>{r.paid}</span><strong>{fmt(r.cash)}</strong><span>{expanded===r.name?'−':'+'}</span>
+      </button>
+      <div className="axDrop" aria-hidden={expanded!==r.name}><div>{r.items.map(l=>
+       <button className="axLead" key={l.id} onClick={()=>review(l)}><span>{l.name||l.email||'Inquiry'}</span>
+       <span>{paidCents(l)?fmt(paidCents(l))+' paid':workspaceOutcome(l,'booking')?'Booked':'No payment'} ›</span></button>)}</div></div>
+     </div>)}
+     {list.length>5&&<button className="axNext" onClick={()=>show(!more)}>{more?'Show fewer':'Show all '+list.length+' sources'}</button>}
+    </>}
+   </section>
+   </>}
+ </div>
+}
+
+function EmptyPeriod({period,all}:{period:Period;all:()=>void}){
+ return <section className="rcBox rcEmpty">
+  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 6h8"/></svg>
+  <div><h2>{period==='all'?'No unfinished inquiries yet':'No unfinished inquiries in this period'}</h2>
+  <p>{period==='all'?'New inquiries will appear here when a visitor leaves a form unfinished.':'Choose a different date range to check earlier activity.'}</p></div>
+  {period!=='all'&&<button type="button" onClick={all}>View all time</button>}
+ </section>
+}
+
+type Severity = 'broken' | 'at_risk' | 'healthy' | 'unknown'
+
+interface Finding { code: string; severity: Severity; says: string }
+
+interface Health {
+  severity: Severity
+  headline: string
+  findings: Finding[]
+  site: string | null
+  checked_pages: string[]
+  visitors_30d: number
+  leads_30d: number
+  real_leads_30d: number
+  last_capture_at: string | null
+  checked_at: string
+  window_days: number
+}
+
+const VERDICT: Record<Severity, string> = {
+  broken: 'Not capturing',
+  at_risk: 'Review needed',
+  healthy: 'Capture active',
+  unknown: 'Could not check',
+}
+
+const CHIP: Record<Severity, string> = {
+  broken: 'Problem',
+  at_risk: 'Worth fixing',
+  healthy: 'All good',
+  unknown: 'Unknown',
+}
+
+function when(iso: string | null): string {
+  if (!iso) return 'never'
+  const ms = Date.now() - new Date(iso).getTime()
+  const mins = Math.round(ms / 60000)
+  if (mins < 1) return 'just now'
+  if (mins < 60) return `${mins} minute${mins === 1 ? '' : 's'} ago`
+  const hrs = Math.round(mins / 60)
+  if (hrs < 24) return `${hrs} hour${hrs === 1 ? '' : 's'} ago`
+  const days = Math.round(hrs / 24)
+  return `${days} day${days === 1 ? '' : 's'} ago`
+}
+
+const trackIcons=[
+ 'M3 4h18v13H3z M8 21h8M12 17v4 M8 10l3 3 5-6',
+ 'M4 19v-3m5 3v-7m5 7V8m5 11V4',
+ 'M3 4h12v5M15 15v5H3V4 M9 12h12m-3-3 3 3-3 3',
+ 'M6 3h3l1 5-3 2q2 5 7 7l2-3 5 1v3q0 3-3 3C10 21 3 14 3 6q0-3 3-3 M15 4q5 0 5 5',
+ 'M4 4h16v16H4z M8 9h8m-8 4h8m-8 4h4'
+]
+const trackViews=['Site check','Ad signals','Form exits','Callback offers','Summary'] as const
+type TrackView=typeof trackViews[number]
+function Tracking({account,admin,metrics,period,notes,settled,onHealth}:{
+ account:Client;admin:boolean;period:string;settled:boolean;onHealth:(h:CaptureHealth|null)=>void
+ metrics:{meta_signals:number;google_signals:number;suppressed_count:number;match_avg:number;match_scored:number;missing_email:number;missing_phone:number}
+ notes:{lines:ReturnType<typeof summarise>;foot:ReturnType<typeof footnote>}
+}){
+ const [expanded,toggle]=useState(false)
+ const [view,select]=useState<TrackView>('Site check')
+ const [health,update]=useState<Health|null>(null)
+ const [cycle,recheck]=useState(0)
+ const [pending,wait]=useState(true)
+ const [error,fail]=useState(false)
+ const key=account.api_key
+ useEffect(()=>{
+   const controller=new AbortController()
+   onHealth(null)
+   if(!key){wait(false);return}
+   wait(true);fail(false)
+   fetch('/api/install-health'+(cycle?'?refresh=1':''),{signal:controller.signal,headers:{'x-recapture-key':key}})
+    .then(r=>{if(!r.ok)throw Error();return r.json()})
+    .then((h:Health)=>{
+      if(controller.signal.aborted)return
+      update(h)
+      onHealth({capturing:h.severity==='healthy'||h.severity==='at_risk',realLeads30d:h.real_leads_30d,
+       daysSinceLastCapture:h.last_capture_at?Math.max(0,Math.round((Date.now()-Date.parse(h.last_capture_at))/DAY_MS)):null})
+    }).catch(()=>{if(!controller.signal.aborted){update(null);fail(true)}})
+    .finally(()=>{if(!controller.signal.aborted)wait(false)})
+   return ()=>controller.abort()
+ },[key,cycle,onHealth])
+ const status=!key?'Setup needed':pending?'Checking site':error||!health?'Check unavailable':VERDICT[health.severity]
+ return <section className="td" aria-label="Tracking and delivery">
+  <button type="button" className="tdTop" aria-expanded={expanded} aria-controls="tdArea" onClick={()=>toggle(!expanded)}>
+   <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true"><path d="M2 13h5l3-9 4 16 3-10 2 3h3"/></svg>
+   <span>Tracking &amp; delivery</span><span className="tdState" data-state={pending?'checking':health?.severity}>{status}</span>
+   <svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" fill="none" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg>
+  </button>
+  <div className="tdDrop" id="tdArea" aria-hidden={!expanded}><div>
+   <div className="tdMenu">{trackViews.map((v,i)=><button type="button" key={v} aria-pressed={view===v} onClick={()=>select(v)}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={trackIcons[i]}/></svg>{v}</button>)}</div>
+   <div className="tdPane" key={view}>
+    {view==='Site check'&&<>
+     <div className="tdHead"><h3>{health?.site||'Website capture'}</h3>
+      {key?<button type="button" disabled={pending} onClick={()=>recheck(n=>n+1)}>{pending?'Checking…':error?'Retry':'Run check'}</button>:<a href="/settings">Open settings</a>}
+     </div>
+     {health?<><p>{health.headline}</p>
+      <div className="tdNumbers">
+       <div>Visitors<b>{health.visitors_30d.toLocaleString()}</b></div>
+       <div>Captured<b>{health.real_leads_30d.toLocaleString()}</b></div>
+       <div>Last capture<b>{when(health.last_capture_at)}</b></div>
+      </div>
+      {health.findings.map(f=><div className="tdIssue" key={f.code}><strong data-state={f.severity}>{CHIP[f.severity]}</strong><span>{f.says}</span></div>)}
+      <small>Last {health.window_days} days · Checked {when(health.checked_at)} · Captures exclude bots</small>
+      {health.checked_pages.length>0&&<details><summary>Pages checked ({health.checked_pages.length})</summary>{health.checked_pages.map((s,i)=><p key={i}>{s}</p>)}</details>}
+     </>:<p role="status">{!key?'Connect your site to start checking form capture.':pending?'Checking the installation and recent activity…':'The site check failed. Retry to get a current reading.'}</p>}
+     {admin&&key&&<details><summary>Installation key</summary><ApiKeyField value={key}/></details>}
+    </>}
+    {view==='Ad signals'&&<>
+     <div className="tdHead"><h3>Conversion events · {period}</h3><a href="/settings">Manage connections</a></div>
+     <p>Counts show inquiries flagged as sent to each platform. One inquiry can appear on both.</p>
+     <div className="tdNumbers">{([['Meta',metrics.meta_signals],['Google',metrics.google_signals],['Suppressed',metrics.suppressed_count]] as const).map(([label,n])=>
+      <div key={label}>{label}<b>{n.toLocaleString()}</b><i><u style={{width:n*100/Math.max(1,metrics.meta_signals,metrics.google_signals,metrics.suppressed_count)+'%'}}/></i></div>)}</div>
+     {metrics.match_scored?<div className="tdIssue"><strong>Match score {metrics.match_avg}</strong><span>{metrics.match_scored} scored · {metrics.missing_phone} missing phone · {metrics.missing_email} missing email</span></div>:<p>No match scores for this period.</p>}
+    </>}
+    {view==='Form exits'&&<FieldReview clientId={account.id}/>}
+    {view==='Callback offers'&&<OfferReview clientId={account.id}/>}
+    {view==='Summary'&&<><div className="tdHead"><h3>Account summary · {period}</h3></div>
+     {!settled?<p>Preparing summary…</p>:notes.lines.length?notes.lines.map(line=><div className="tdIssue" key={line.id}>
+      {line.label&&<strong>{line.label}</strong>}<span>{line.runs.map((r,i)=>r.em?<b key={i}>{r.t}</b>:r.t)}</span></div>):<p>No activity to summarize yet.</p>}
+     {notes.foot&&<small>{notes.foot.map(r=>r.t).join('')}</small>}</>}
+   </div>
+  </div></div>
+ </section>
+}
+function ScopePicker({device,choose}:{device:'all'|'mobile'|'desktop';choose:(d:'all'|'mobile'|'desktop')=>void}){
+ return <div className="tdScope">{(['all','mobile','desktop'] as const).map(d=><button type="button" key={d} aria-pressed={d===device} onClick={()=>choose(d)}>{d}</button>)}</div>
+}
+type FieldReviewRow = {
+  field_order: string[] | null
+  last_field: string | null
+  outcome: string | null
+  device_type: string | null
+}
+
+type FieldStat = {
+  name: string
+  reached: number
+  stoppedHere: number
+  dropRate: number
+}
+
+function prettify(name: string) {
+  return name
+    .replace(/[_-]/g, ' ')
+    .replace(/([a-z])([A-Z])/g, '$1 $2')
+    .replace(/\b\w/g, c => c.toUpperCase())
+}
+
+function FieldReview({ clientId }: { clientId: string | null }) {
+  const [rows, setRows] = useState<FieldReviewRow[]>([])
+  const [loading, setLoading] = useState(true)
+  const [device, setDevice] = useState<'all' | 'mobile' | 'desktop'>('all')
+  
+
+  const [failed,fail]=useState(false)
+  const [attempt,retry]=useState(0)
+  useEffect(() => {
+    fail(false)
+    if (!clientId) return
+    let cancelled = false
+    setLoading(true)
+    ;(async () => {
+      const { data,error } = await supabase
+        .from('form_events')
+        .select('field_order, last_field, outcome, device_type')
+        .eq('client_id', clientId)
+        .order('created_at', { ascending: false })
+        .limit(2000)
+      if (!cancelled) {
+        if(error)fail(true)
+        setRows((data as FieldReviewRow[]) ?? [])
+        setLoading(false)
+      }
+    })().catch(()=>{if(!cancelled){fail(true);setLoading(false)}})
+    return () => { cancelled = true }
+  }, [clientId,attempt])
+
+
+  if(failed)return <div className="tdHead"><p>Activity could not be loaded.</p><button onClick={()=>retry(n=>n+1)}>Retry</button></div>
+  if(loading)return <p role="status">Loading activity…</p>
+  const scoped = rows.filter(r => device === 'all' || r.device_type === device)
+  const total = scoped.length
+
+  // Use the most common field order as the canonical shape of the form.
+
+  const counts=new Map<string,{reached:number;stoppedHere:number}>()
+  for(const r of scoped){
+    const fields=Array.from(new Set(r.field_order||[]))
+    const last=r.outcome==='submitted'?fields.length-1:fields.indexOf(r.last_field||'')
+    for(const field of fields.slice(0,last+1)){
+      const entry=counts.get(field)||{reached:0,stoppedHere:0}
+      entry.reached++
+      if(r.outcome==='abandoned'&&r.last_field===field)entry.stoppedHere++
+      counts.set(field,entry)
+    }
+  }
+  const stats:FieldStat[]=Array.from(counts,([name,v])=>({name,...v,dropRate:Math.round(v.stoppedHere*100/v.reached)}))
+  const worst = stats.reduce<FieldStat | null>(
+    (acc, s) => (s.stoppedHere >= 3 && (!acc || s.dropRate > acc.dropRate) ? s : acc),
+    null
+  )
+
+  // A diagnosis nobody acts on is worth nothing. Name the change, and price
+  // it against their own numbers rather than an industry figure.
+  const advice = adviseOn(stats, worst)
+
+
+  return <><div className="tdHead"><h3>Where visitors stop</h3><ScopePicker device={device} choose={setDevice}/></div>
+   <p>{total} sessions from the latest {rows.length.toLocaleString()} form records across all dates.</p>
+   {total<5||!stats.length?<p>Field comparisons need five sessions and recorded field order.</p>:<>
+    <table><thead><tr><th>Field</th><th>Reached</th><th>Left</th><th>Exit rate</th></tr></thead><tbody>
+    {stats.map(f=><tr key={f.name}><td>{prettify(f.name)}</td><td>{f.reached}</td><td>{f.stoppedHere}</td><td><b>{f.dropRate}%</b></td></tr>)}
+    </tbody></table>
+    {worst&&advice&&<div className="tdGuide"><b>Review {prettify(worst.name)}</b><p>{advice.action} {advice.because}</p>
+      {advice.confident&&advice.recoverable>0&&<small>Estimated gain of {advice.recoverable} completions if exits fall from {advice.thisDrop}% to {advice.typicalDrop}%, the rate on other fields.</small>}</div>}
+   </>}</>
+}
+type OfferReviewRow = {
+  event: string
+  trigger_reason: string | null
+  device_type: string | null
+  fields_completed: number | null
+  created_at: string
+}
+
+function pct(part: number, whole: number) {
+  if (!whole) return 0
+  return Math.round((part / whole) * 100)
+}
+
+function OfferReview({ clientId }: { clientId: string | null }) {
+  const [rows, setRows] = useState<OfferReviewRow[]>([])
+  const [loading, setLoading] = useState(true)
+  const [device, setDevice] = useState<'all' | 'mobile' | 'desktop'>('all')
+
+  const [failed,fail]=useState(false)
+  const [attempt,retry]=useState(0)
+  useEffect(() => {
+    fail(false)
+    if (!clientId) return
+    let cancelled = false
+    setLoading(true)
+    ;(async () => {
+      const { data,error } = await supabase
+        .from('intercept_events')
+        .select('event, trigger_reason, device_type, fields_completed, created_at')
+        .eq('client_id', clientId)
+        .order('created_at', { ascending: false })
+        .limit(2000)
+      if (!cancelled) {
+        if(error)fail(true)
+        setRows((data as OfferReviewRow[]) ?? [])
+        setLoading(false)
+      }
+    })().catch(()=>{if(!cancelled){fail(true);setLoading(false)}})
+    return () => { cancelled = true }
+  }, [clientId,attempt])
+
+  // Still fetching: render nothing rather than flashing an empty state.
+
+  if(failed)return <div className="tdHead"><p>Activity could not be loaded.</p><button onClick={()=>retry(n=>n+1)}>Retry</button></div>
+  if(loading)return <p role="status">Loading activity…</p>
+  const scoped = rows.filter(r => device === 'all' || r.device_type === device)
+  const shown = scoped.filter(r => r.event === 'shown').length
+  const engaged = scoped.filter(r => r.event === 'engaged').length
+  const dismissed = scoped.filter(r => r.event === 'dismissed').length
+  const ignored = Math.max(shown - engaged - dismissed, 0)
+
+  const byTrigger = ['idle', 'exit_intent'].map(t => {
+    const s = scoped.filter(r => r.event === 'shown' && r.trigger_reason === t).length
+    const e = scoped.filter(r => r.event === 'engaged' && r.trigger_reason === t).length
+    return { t, s, e }
+  })
+
+
+  return <><div className="tdHead"><h3>Callback requests</h3><ScopePicker device={device} choose={setDevice}/></div>
+   <p>Latest {rows.length.toLocaleString()} offer events across all dates.</p>
+   {!shown?<p>No offers shown for this selection. <a href="/settings">Review settings</a></p>:<>
+   <div className="tdNumbers"><div>Shown<b>{shown}</b></div><div>Numbers given<b>{engaged}</b></div><div>Response rate<b>{pct(engaged,shown)}%</b></div></div>
+   <table><thead><tr><th>Trigger</th><th>Shown</th><th>Numbers</th><th>Rate</th></tr></thead>
+    <tbody>{byTrigger.map(({t,s,e})=><tr key={t}><td>{t==='idle'?'Paused typing':'Exit intent'}</td><td>{s}</td><td>{e}</td><td>{s?pct(e,s)+'%':'N/A'}</td></tr>)}</tbody></table>
+   <p>{dismissed} dismissed · {ignored} without a recorded response</p></>}
+  </>
+}
+
+const ownerStyles=`.dashboard.rcDesk{max-width:1460px;padding:22px clamp(18px,4vw,56px) 52px;margin:auto;color:var(--db-text-strong);font-family:var(--font-geist-sans),sans-serif;--edge:rgba(var(--db-ink),.125);--accent:var(--db-brand-ink);--dim:var(--db-text-muted)}
+.rcDesk :is(button,select,input,h1,h2,h3,.table-body,.stat-label,.stat-value,.chip,.mom-range,.cs-selected-name){font-family:var(--font-geist-sans),sans-serif}
+.rcDesk :is(.rcContext,.rcLine,.rcHeading,.rcDates,.rcNav,.rcTools){display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.rcDesk .rcContext{border-bottom:1px solid var(--edge);margin:18px 0 0;position:relative;z-index:35}
+.rcDesk .rcNav{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:0;min-width:min(100%,535px)}
+.rcNav:after{content:"";position:absolute;width:17%;height:3px;left:calc(var(--tab) * 20% + 1.5%);bottom:-1px;background:var(--db-brand);border-radius:6px;transition:left .34s cubic-bezier(.22,.76,.3,1)}
+.rcDesk .rcNav button{padding:24px 10px;background:none;color:var(--dim);font-weight:550;font-size:11.25px;cursor:pointer;border:0}
+.rcDesk .rcNav button:is([aria-current],:hover){color:var(--db-text-strong)}
+.rcDesk .client-bar{flex-direction:row;align-items:center;padding:0;margin:0;background:none;box-shadow:none;border:none;gap:18px;flex-wrap:nowrap;width:auto}
+.rcDesk .client-bar-label{display:none}
+.rcDesk .client-bar-right{width:auto;flex:none}
+.rcDesk .cs-btn{width:auto;min-width:210px;max-width:min(340px,63vw);padding:0 18px;gap:16px;min-height:48px;border-radius:12px;border-color:var(--edge);font-weight:550}
+.rcDesk .cs-wrap{min-width:0}
+.rcDesk .cs-menu{left:auto;right:0;min-width:100%;width:max-content;max-width:min(80vw,385px)}
+.rcDesk .cs-item{padding:15px 18px}
+.rcDesk .cs-item-name{white-space:normal;overflow-wrap:anywhere}
+.rcDesk .rcHeading{margin:38px 0 30px}
+.rcDesk .rcHeading h1{margin:0;font-size:clamp(27px,2.7vw,39px);font-weight:670;line-height:1.13;letter-spacing:-.052em;color:var(--db-text-strong)}
+.rcDesk .rcHeading small,.rcDesk .rcLegend{font:500 11px/1.5 var(--font-geist-mono),monospace;letter-spacing:.11em;text-transform:uppercase}
+.rcDesk .rcHeading small{display:block;color:var(--accent);margin-bottom:9px;overflow-wrap:anywhere}
+.rcDesk .rcDates{justify-content:flex-end;gap:20px}
+.rcDesk .rcDates .mom-range{color:var(--dim);font-size:11px}
+.rcDesk .rcSelect,.rcDesk .rcDates .mom-period{min-height:44px;appearance:none;background:var(--db-surface) url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M4 6l4 4 4-4' stroke='gray' stroke-width='1.6' fill='none'/%3E%3C/svg%3E") right 14px center no-repeat;color:var(--db-text-strong);padding:10px 44px 10px 15px;border:1px solid var(--edge);border-radius:11px;cursor:pointer;font-size:11px;line-height:1.4}
+.rcDesk .rcViewport{overflow-x:clip;overflow-clip-margin:8px}
+.rcDesk .rcPanel{display:flow-root;min-width:0}
+.rcDesk :is(.rcBox,.rcMetrics,.mom-band,.table-container,.stat-card,#proof,#rescue){border-radius:20px;border:1px solid var(--edge);background-color:var(--db-surface);min-width:0;box-shadow:inset 0 1px rgba(var(--db-ink),.035)}
+.rcDesk :is(#proof,#rescue){margin-top:0;scroll-margin-top:200px}
+.rcDesk .rcPanel :is(.rr-row,.rr-brief,.rr-head,.rr-bar){padding-inline:clamp(18px,2.1vw,32px)!important}
+.rcDesk #rescue .rr-row{padding-block:22px;font-size:11.25px}
+.rcDesk #rescue .rr-tabs button{padding:12px 16px}
+.rcDesk .rcBox{padding:clamp(22px,2.2vw,34px)}
+.rcDesk .rcBox h2{color:inherit;letter-spacing:-.035em;font-size:16.5px;font-weight:640;margin:0;line-height:1.25}
+.rcDesk .rcBox p,.rcDesk .rcNote{font-size:11px;line-height:1.55;color:var(--dim);margin:12px 0 22px}
+.rcDesk .rcMetrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:hidden}
+.rcDesk :is(.rcMetrics,.rcBox) button{color:inherit;cursor:pointer;background:none;text-align:left;border:0;padding:0;line-height:1.45;font-size:11.25px;min-width:0}
+.rcDesk .rcMetrics button{border-left:1px solid var(--edge);padding:clamp(20px,2.15vw,32px);display:flex;flex-direction:column;gap:6px;overflow-wrap:anywhere}
+.rcDesk .rcMetrics button:first-child{border:0;background:radial-gradient(ellipse at 0 0,rgba(var(--db-brand-rgb),.11),transparent 80%)}
+.rcDesk .rcMetrics button span{display:flex;align-items:center;gap:9px;color:var(--dim);font-weight:500}
+.rcDesk .rcMetrics b{font-size:clamp(21.75px,2.1vw,33px);font-weight:640;line-height:1.14;letter-spacing:-.05em;margin-top:7px;max-width:100%}
+.rcDesk .rcMetrics button:first-child b,.rcDesk .rcMetrics svg,.rcDesk .rcNote strong,.rcDesk .rcLine button{color:var(--accent)}
+.rcDesk :is(.rcMetrics,.rcBox) small{display:block;color:var(--dim);font-size:11px;line-height:1.5}
+.rcDesk .rcLine button{font-size:11px;font-weight:600}
+.rcDesk .rcLine button:hover{text-decoration:underline}
+.rcDesk .rcColumns{display:grid;grid-template-columns:1.46fr minmax(408px,1fr);gap:24px;margin:24px 0}
+.rcDesk .rcChart{display:flex;flex-direction:column;justify-content:space-between}
+.rcDesk .rcChart svg{width:100%;height:auto;margin:26px 0;overflow:visible}
+.rcDesk .rcChart text{fill:var(--dim);font:12px var(--font-geist-mono),monospace}
+.rcDesk .rcNote{margin:0;border-top:1px solid var(--edge);padding-top:20px}
+.rcDesk .rcNote strong{margin-right:12px}
+.rcDesk .rcPriority{background-image:radial-gradient(ellipse 75% 160px at 0 0,rgba(var(--db-brand-rgb),.08),transparent)}
+.rcDesk .rcBox :is(.rcCall,.rcEntry){display:grid;align-items:center;gap:16px;border-top:1px solid var(--edge);padding:20px 0;width:100%;overflow-wrap:anywhere}
+.rcDesk .rcCall{grid-template-columns:32px minmax(0,1fr) auto}
+.rcDesk .rcCall span:first-child{display:grid;place-items:center;font:12px var(--font-geist-mono),monospace;border:1px solid var(--edge);border-radius:10px;height:32px;color:var(--dim)}
+.rcDesk .rcCall:first-of-type span:first-child{color:var(--accent);background:rgba(var(--db-brand-rgb),.065)}
+.rcDesk .rcCall span:last-child{text-align:right}
+.rcDesk .rcBox b{font-weight:580}
+.rcDesk .rcBox small{margin-top:4px}
+.rcDesk .rcBox .rcPrimary{display:flex;align-items:center;justify-content:space-between;width:100%;padding:14px 20px;margin-top:12px;background:var(--db-brand);color:var(--db-on-brand);font-weight:650;border-radius:12px;overflow-wrap:anywhere}
+.rcDesk .rcMetrics button:hover,.rcDesk .rcBox button:is(.rcCall,.rcEntry):hover{background-color:rgba(var(--db-ink),.04)}
+.rcDesk .rcEntry{grid-template-columns:1.4fr 1fr 1fr .8fr .8fr 18px}
+.rcDesk .rcBox .rcLegend{margin-top:12px;border:0;color:var(--dim)}
+.rcDesk .rcBadge{width:fit-content;padding:5px 10px;background:rgba(var(--db-ink),.06);font-size:11px;border-radius:8px}
+.rcDesk .rcBadge[data-stage=Paid]{color:var(--db-good-deep)}
+.rcDesk .rcBadge[data-stage=Open]{color:var(--accent)}
+.rcDesk .rcBox .rcEntry:last-child{padding-bottom:5px}
+.rcDesk .rcTools{margin:0 0 22px}
+.rcDesk .rcTools .controls{margin:0;flex:1}
+.rcDesk .rcTools .filters{display:none}
+.rcDesk .rcPanel .table-row{padding-block:20px}
+.rcDesk .rcPanel .table-body{max-height:none;overflow:visible}
+.rcDesk .rcPanel .stats-grid{gap:18px}
+.rcDesk .rcPanel .stat-card{padding:22px}
+.rcDesk .rcPanel .mom-band{margin-top:22px}
+.rcDesk :focus-visible{outline:2px solid var(--db-brand);outline-offset:-2px}
+@media(max-width:1070px){
+.rcDesk .rcColumns{grid-template-columns:1fr 1fr;gap:18px}
+.rcDesk .rcNav{min-width:min(470px,100%)}
+.rcDesk .rcNav button{font-size:11px}
+.rcDesk .rcChart text{font-size:12px}
+.rcDesk .rcCall{grid-template-columns:1fr auto}
+.rcDesk .rcCall span:first-child{display:none}
+.rcDesk .rcMetrics button{padding:20px}
+}
+@media(max-width:920px){
+.rcDesk .rcColumns{grid-template-columns:1fr}
+.rcDesk .rcPriority{order:-1}
+.rcDesk .rcMetrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+.rcDesk .rcMetrics button:nth-child(3){border-left:0}
+.rcDesk .rcMetrics button:nth-child(n+3){border-top:1px solid var(--edge)}
+.rcDesk .rcContext{gap:4px}
+.rcDesk .rcNav{width:100%;order:2}
+.rcDesk .client-bar{width:100%;justify-content:space-between}
+.rcDesk .cs-menu{right:auto;left:0}
+.rcDesk .rcDates{width:100%;justify-content:space-between}
+.rcDesk .rcHeading{margin:26px 0 20px}
+.rcDesk .rcBox .rcLegend,.rcDesk .rcEntry span:is(:nth-child(2),:nth-child(4)){display:none}
+.rcDesk .rcEntry{grid-template-columns:1fr auto 14px}
+.rcDesk .rcEntry span:first-child{grid-row:1/3}
+.rcDesk .rcEntry span:nth-child(3){grid-row:1;grid-column:2;justify-self:end}
+.rcDesk .rcEntry span:nth-child(5){grid-row:2;grid-column:2;text-align:right;font-size:11px}
+.rcDesk .rcEntry span:last-child{grid-row:1/3;grid-column:3}
+.rcDesk .rcBox .rcEntry{gap:6px 10px}
+.rcDesk .rcRecent .rcLine{margin-bottom:16px}
+}
+@media(max-width:560px){
+.dashboard.rcDesk{padding:14px 4% 42px}
+.rcDesk .rcNav{display:flex;flex-wrap:nowrap;gap:4px;min-width:0}
+.rcDesk .rcNav button{font-size:clamp(11px,2.4375vw,11px);padding:19px 0}
+.rcDesk .rcNav:after{display:none}
+.rcDesk .rcNav button[aria-current]{box-shadow:inset 0 -2px var(--db-brand)}
+.rcDesk .rcDates,.rcDesk .rcLine{gap:8px}
+.rcDesk .rcDates .mom-period,.rcDesk .rcSelect{padding-left:11px;padding-right:30px;background-position:right 8px center;font-size:11px}
+.rcDesk .rcDates .mom-range{font-size:11px}
+.rcDesk .rcMetrics button{padding:18px 14px}
+.rcDesk .rcMetrics button span{font-size:11px;gap:6px}
+.rcDesk .rcMetrics b{font-size:clamp(16.5px,5.175vw,23.25px)}
+.rcDesk .rcBox{padding:18px}
+.rcDesk .rcBox h2{font-size:13.5px}
+.rcDesk .rcBox button{font-size:11px}
+.rcDesk .rcBox .rcLine button{font-size:11px}
+.rcDesk .rcBox small,.rcDesk .rcMetrics small{font-size:11px}
+.rcDesk .rcColumns{margin:17px 0;gap:17px}
+.rcDesk .rcBox .rcCall{gap:10px}
+.rcDesk .rcChart text{font-size:13.5px}
+.rcDesk .rcTick{display:none}
+.rcDesk .rcTools .controls{flex-basis:100%}
+.rcDesk .rcTools .search-box{width:100%}
+}
+@media(max-width:380px){.rcDesk .rcMetrics svg{display:none}.rcDesk .cs-btn{min-width:0;width:65vw}.rcDesk .rcBox .rcLine{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){.rcDesk .rcNav:after{transition:none}}
+@media(prefers-reduced-motion:reduce){.rcDesk .rcPanel .table-row{animation:none}}
+.rcDesk .rcContext{position:sticky;top:0;z-index:35;background:var(--db-bg);padding-top:6px}
+.rcDesk .rcPanel #proof{scroll-margin-block-start:100vh!important;width:100%;max-width:none;font-size:12px}
+.rcDesk .rcPanel #proof .amount{font-size:clamp(27px,3vw,43.5px)}
+.rcDesk #proof .stages b{font-size:19.5px}
+.rcDesk #proof .entry span{font-size:12px}
+.rcDesk #proof h3{font-size:18px}
+.rcDesk #proof :is(button,p,label,time,small,.context,.overview strong),.rcDesk #rescue :is(.rr-tabs button,.rr-brief,.rr-foot,.rr-act){font-size:11px}
+.rcDesk #rescue .rr-count{font-size:clamp(18px,1.8vw,27px)}
+.rcDesk #rescue .rr-title{font-size:14.25px}
+.rcDesk .rcPanel,.rcDesk .rcHeading,.rcDesk .rcContext{font-size:12px}
+.rcDesk .rcContext .cs-selected-name,.rcDesk .rcPanel :is(.lead-name,.stat-label,.filter-btn,.export-btn,.table-row,.table-header,.lead-email,.table-row button){font-size:11px}
+.rcDesk .rcBox .rcLegend,.rcDesk .rcHeading small{font-size:10px}
+.rcDesk .axHint{margin:14px 0;color:var(--dim);font-size:11px}
+.rcDesk .axRates{background-image:radial-gradient(ellipse at 100% 0,rgba(var(--db-brand-rgb),.09),transparent 68%);display:flex;flex-direction:column}
+.rcDesk .axRate{margin:10px 0 18px}
+.rcDesk .axRate div,.rcDesk .axLead,.rcDesk .axNext{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.rcDesk .axRate small{display:inline-block;margin-left:10px;min-width:38px;text-align:right}
+.rcDesk .ax i,.rcDesk .ax u{display:block;height:6px;border-radius:6px}
+.rcDesk .ax i{background:rgba(var(--db-ink),.08);margin-top:10px}
+.rcDesk .ax u,.rcDesk .axHours i{background:linear-gradient(95deg,var(--db-brand),var(--db-brand-light))}
+.rcDesk .rcBox .axNext{color:var(--accent);border-top:1px solid var(--edge);margin-top:auto;padding:16px 0 0;width:100%;font-weight:600}
+.rcDesk .axNext span{font-size:19px}
+.rcDesk .ax .axRow{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr)) minmax(0,1.4fr) 14px;align-items:center;gap:14px;width:100%;text-align:right;padding:20px 0;border-top:1px solid var(--edge);overflow-wrap:anywhere;font-size:12px;font-variant-numeric:tabular-nums}
+.rcDesk .axRow span:first-child{text-align:left;font-weight:550}
+.rcDesk .ax .axLabels{font-size:11px;color:var(--dim);padding:10px 0}
+.rcDesk .axDrop{display:grid;grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .32s,visibility .32s}
+.rcDesk .axDrop[aria-hidden=true]{grid-template-rows:0fr;visibility:hidden}
+.rcDesk .axDrop>div{overflow:hidden}
+.rcDesk .axDrop .axLead{width:100%;padding:13px 16px;background:rgba(var(--db-ink),.035);overflow-wrap:anywhere}
+.rcDesk .axLead span:last-child{flex:none;color:var(--dim)}
+.rcDesk .rcBox .axHours{width:100%;display:flex;height:100px;gap:1%;margin:10px 0 45px}
+.rcDesk .axHours span{flex:1;position:relative;display:flex;align-items:end}
+.rcDesk .axHours i{display:block;width:100%;border-radius:4px 4px 0 0}
+.rcDesk .axHours small{position:absolute;top:108%;white-space:nowrap}
+.rcDesk .axActions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 24px}
+.rcDesk .axActions button{padding:16px 0 4px;border-top:1px solid var(--edge);color:var(--dim)}
+.rcDesk .axActions b{display:block;font-size:17px;margin-top:6px;font-weight:550;color:var(--db-text-strong);overflow-wrap:anywhere}
+@media(max-width:720px){
+.rcDesk .axActions{grid-template-columns:repeat(2,minmax(0,1fr))}
+.rcDesk .ax .axRow{grid-template-columns:minmax(0,1.4fr) .85fr .55fr 1fr 10px;gap:5px;font-size:11px}
+.rcDesk .ax .axRow>:nth-child(3){display:none}
+.rcDesk .ax .axLabels{font-size:10px}
+.rcDesk .axSources{padding:18px 13px}
+.rcDesk .rcContext{padding-top:10px}
+}
+.rcDesk .rcBox.rcEmpty{display:flex;align-items:center;gap:16px;padding:22px 24px;background-image:linear-gradient(105deg,rgba(var(--db-brand-rgb),.055),transparent 45%)}
+.rcDesk .rcEmpty svg{color:var(--accent);flex:none}
+.rcDesk .rcEmpty p{margin:5px 0 0;font-size:12px}
+.rcDesk .rcEmpty button,.rcDesk .rcLiveLink{border:1px solid var(--edge);padding:10px 15px;border-radius:9px;color:var(--accent);font-weight:550;cursor:pointer;background:var(--db-bg);font-size:12px}
+.rcDesk .rcEmpty button{margin-left:auto;white-space:nowrap}
+.rcDesk .rcLiveLink{margin-top:14px;color:var(--dim);border:none;background:none;padding:8px 0}
+.rcDesk .rcLiveLink b{color:var(--db-text-strong);margin:0 7px}
+.rcDesk .rcEmpty button:hover,.rcDesk .rcLiveLink:hover{color:var(--db-text-strong);border-color:var(--accent)}
+@media(min-width:921px){
+.dashboard.rcDesk{padding-top:12px}
+.rcDesk .rcContext{margin-top:5px;padding-top:0}
+.rcDesk .rcNav button{padding-block:17px}
+.rcDesk .cs-btn{min-height:36px}
+.rcDesk .rcHeading{margin:20px 0 17px}
+.rcDesk .rcHeading small{margin-bottom:4px}
+.rcDesk .rcHeading h1{font-size:28px}
+.rcDesk .rcDates .mom-period,.rcDesk .rcSelect{min-height:34px;padding-block:7px}
+.rcDesk :is(.rcBox,.rcMetrics,#proof,#rescue){border-radius:14px}
+.rcDesk .rcMetrics button{gap:3px;padding:14px 21px}
+.rcDesk .rcMetrics b{font-size:24px;margin-top:2px}
+.rcDesk .rcMetrics button span svg{width:15px;height:15px}
+.rcDesk .rcBox{padding:18px 21px}
+.rcDesk .rcBox h2{font-size:15px}
+.rcDesk .rcBox p{margin:6px 0 12px}
+.rcDesk .rcBox.rcEmpty p{margin-bottom:0}
+.rcDesk .rcColumns{gap:16px;margin:15px 0}
+.rcDesk .axHint{margin:8px 0}
+.rcDesk .axRate{margin:5px 0 10px}
+.rcDesk .ax i{margin-top:6px;height:4px}
+.rcDesk .ax u{height:4px}
+.rcDesk .rcBox .axNext{padding-top:9px}
+.rcDesk .rcChart svg{max-height:222px;margin:10px auto}
+.rcDesk .rcChart text{font-size:13px}
+.rcDesk .rcNote{padding-top:11px}
+.rcDesk .ax .axRow{padding:12px 0}
+.rcDesk .ax .axLabels{padding:8px 0}
+.rcDesk .axBehavior{margin-top:16px}
+.rcDesk .axActions{gap:8px 18px}
+.rcDesk .axActions button{padding:10px 0 2px}
+.rcDesk .rcBox :is(.rcCall,.rcEntry){padding:11px 0}
+.rcDesk .rcBox .rcPrimary{padding:10px 14px;margin-top:6px}
+.rcDesk .rcPanel .table-row,.rcDesk #rescue .rr-row{padding-block:14px}
+}
+@media(max-width:600px){
+.rcDesk .rcBox.rcEmpty{display:grid;grid-template-columns:22px 1fr;align-items:start;gap:12px;padding:18px}
+.rcDesk .rcEmpty button{grid-column:2;margin-left:0;min-height:44px}
+}
+.rcDesk .td{margin-top:18px;background:var(--db-surface);border:1px solid var(--edge);border-radius:15px;overflow:hidden;color:var(--db-text-strong);font:12px/1.55 var(--font-geist-sans),sans-serif;overflow-wrap:anywhere}
+.td button,.td a,.td summary{cursor:pointer;font:inherit;font-weight:550;color:inherit;background:none;border:0;text-decoration:none}
+.td .tdTop{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:13px;padding:16px 21px;text-align:left;width:100%;font-size:15px;letter-spacing:-.025em}
+.tdTop svg:first-child,.td .tdPane b,.td .tdPane a,.td .tdIssue strong,.td .tdPane summary{color:var(--accent)}
+.tdTop svg:last-child{transition:transform .3s;color:var(--dim)}
+.tdTop[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+.td .tdState{font-size:11px;letter-spacing:0;display:flex;align-items:center;gap:7px;color:var(--dim)}
+.tdState:before{content:"";background:currentColor;width:6px;height:6px;border-radius:100%}
+.td [data-state=healthy]{color:var(--db-good-deep)}
+.td [data-state=broken]{color:var(--db-danger)}
+.td [data-state=at_risk]{color:var(--accent)}
+.tdDrop{display:grid;grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .34s ease,visibility .34s}
+.tdDrop[aria-hidden=true]{grid-template-rows:0fr;visibility:hidden}
+.tdDrop>div{min-height:0;overflow:hidden;display:grid;grid-template-columns:188px minmax(0,1fr)}
+.tdMenu,.tdPane{border-top:1px solid var(--edge)}
+.tdMenu{display:flex;flex-direction:column;gap:4px;background:rgba(var(--db-ink),.018);padding:14px;border-right:1px solid var(--edge)}
+.td .tdMenu button{padding:10px 13px;border-radius:8px;text-align:left;color:var(--dim)}
+.td .tdMenu button[aria-pressed=true],.tdScope button[aria-pressed=true]{background:rgba(var(--db-brand-rgb),.105);color:var(--accent);box-shadow:inset 2px 0 var(--db-brand)}
+.tdPane{padding:19px 25px;min-width:0;animation:tdEnter .24s ease}
+@keyframes tdEnter{from{opacity:.2;transform:translateX(8px)}}
+.tdHead,.tdScope{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tdHead{justify-content:space-between;margin-bottom:10px}
+.rcDesk .td h3{font-size:15px;letter-spacing:-.025em;line-height:1.35;font-weight:600;margin:0;color:inherit}
+.td p,.td small{font:inherit;color:var(--dim);display:block;margin:6px 0}
+.td small{font-size:11px}
+.td .tdHead button,.td .cs-key-btn{padding:7px 12px;border:1px solid var(--edge);border-radius:8px}
+.td .tdHead button:disabled{cursor:wait;opacity:.6}
+.td .tdScope button{text-transform:capitalize;font-size:11px}
+.td button:hover,.td a:hover,.td summary:hover{color:var(--accent)}
+.tdNumbers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:1px solid var(--edge);margin:15px 0;gap:18px;padding:14px 0}
+.tdNumbers>div{color:var(--dim);font-size:11px}
+.rcDesk .tdNumbers b{display:block;font-size:20px;font-weight:600;line-height:1.25;margin-top:6px;letter-spacing:-.035em;color:var(--db-text-strong)}
+.tdNumbers i,.tdNumbers u{display:block;background:var(--edge);border-radius:8px;height:4px;margin-top:10px}
+.tdNumbers u{background:linear-gradient(90deg,var(--db-brand),var(--db-brand-light))}
+.tdIssue{padding:9px 0;display:flex;gap:12px;align-items:baseline}
+.tdIssue strong{font-size:11px;font-weight:550;flex:none}
+.tdIssue+.tdIssue,.td details{border-top:1px solid var(--edge)}
+.td details{margin-top:10px;padding-top:10px}
+.td summary{width:fit-content}
+.td .cs-key{display:flex;flex-wrap:wrap;max-width:100%;margin:10px 0 0;gap:8px}
+.td .cs-key-value{white-space:normal;overflow-wrap:anywhere}
+.td table{width:100%;border-collapse:collapse;font:inherit;font-variant-numeric:tabular-nums}
+.td :is(td,th){text-align:right;padding:10px 4px;border-bottom:1px solid var(--edge)}
+.td :is(td,th):first-child{text-align:left;width:38%;overflow-wrap:anywhere}
+.td th{font-weight:500;color:var(--dim);font-size:11px}
+.tdGuide{margin-top:15px;padding:12px 16px;border-left:2px solid var(--accent);background:rgba(var(--db-brand-rgb),.05)}
+@supports(interpolate-size:allow-keywords){.td details::details-content{interpolate-size:allow-keywords;transition:height .28s,content-visibility .28s allow-discrete;height:0;overflow:clip}.td details[open]::details-content{height:auto}}
+@media(max-width:820px){
+.tdDrop>div{grid-template-columns:minmax(0,1fr)}
+.td .tdTop{padding:15px;grid-template-columns:auto 1fr auto;gap:4px 10px}
+.tdTop svg:last-child{grid-column:3;grid-row:1/3}
+.tdState{grid-column:2}
+.tdMenu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:8px;border-right:0}
+.td .tdMenu button{padding:6px 2px;text-align:center;font-size:11px;min-height:40px}
+.tdPane{padding:16px}
+.tdNumbers{gap:10px}
+.rcDesk .tdNumbers b{font-size:16px}
+.tdIssue{display:block}
+.tdIssue strong{display:block;margin-bottom:4px}
+.td .tdHead button,.td summary{padding-block:10px}
+.td table{table-layout:fixed;font-size:11px}
+.td :is(td,th){padding:9px 2px}
+.td th{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){.tdDrop,.tdTop svg,.tdPane,.td details::details-content{transition:none!important;animation:none}}
+.td .tdMenu button{display:flex;align-items:center;gap:9px}
+.td .tdMenu button svg{flex:none}
+.td summary{display:flex;align-items:center;gap:8px;list-style:none}
+.td summary::-webkit-details-marker{display:none}
+.td summary:before{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);transition:transform .24s}
+.td details[open] summary:before{transform:rotate(45deg)}
+@media(max-width:820px){.td .tdMenu button{justify-content:center}.td .tdMenu button svg{display:none}}
+
+.rcDesk .ovGuide{display:flex;flex-direction:column;height:100%}
+.rcDesk .ovSteps{flex:1;display:grid;gap:0}
+.rcDesk .ovSteps>div,.rcDesk .ovInbox{display:flex;align-items:center;gap:14px;border-top:1px solid var(--edge);padding:11px 0}
+.rcDesk .ovSteps b{display:grid;place-items:center;flex:none;width:30px;height:30px;background:rgba(var(--db-brand-rgb),.075);border:1px solid rgba(var(--db-brand-rgb),.18);color:var(--accent);font-size:11px;border-radius:9px}
+.rcDesk .ovSteps span{font-size:12px;font-weight:600}
+.rcDesk .ovSteps small,.rcDesk .ovInbox small{margin-top:2px;font-weight:400}
+.rcDesk .ovGuide a.rcPrimary{font-size:12px;text-decoration:none;line-height:1.5}
+.rcDesk .ovGuide .rcPrimary:hover{filter:brightness(1.08)}
+.rcDesk .ovInbox{padding:16px 0 4px;margin-top:14px}
+.rcDesk .ovInbox svg{color:var(--accent);flex:none}
+.rcDesk .ovInbox :is(a,button){margin-left:auto;color:var(--accent);font-weight:550;text-decoration:none;font-size:12px}
+.rcDesk .ovInbox :is(a,button):hover{text-decoration:underline}
+.rcDesk .ovZero g>path{stroke:var(--edge)}
+@media(prefers-reduced-motion:no-preference){.rcDesk .ovZero>path[stroke]{stroke-dasharray:530;animation:ovDraw .85s ease-out both}@keyframes ovDraw{from{stroke-dashoffset:530}to{stroke-dashoffset:0}}}
+@media(max-width:640px){.rcDesk .ovInbox{display:grid;grid-template-columns:26px 1fr}.rcDesk .ovInbox :is(a,button){grid-column:2;margin-left:0}.rcDesk .ovGuide .rcPrimary{min-height:44px}}
+`
