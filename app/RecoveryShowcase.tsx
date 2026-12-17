@@ -126,7 +126,7 @@ function Film({mode}:{mode:number}){
           {i%3===0 && <ellipse cx="255" cy="155" rx={206+i*12} ry={88+i*10} pathLength="100" fill="none" stroke="#ffac6d" strokeWidth="2" strokeLinecap="round" strokeDasharray="4 96" strokeDashoffset={-time/75-i*11}/>}
         </g>)}
       </svg>
-      <div className="rpScene" key={chapter}>
+      <div className="rpScene" key={mode===0?chapter:chapter===3?3:0}>
         {mode===0 && chapter===0 ? <div className="rpPaper">
           <div className="rpMini"><Glyph name="form"/>Consultation request</div>
           <div className="rpInput">Sarah Mitchell</div>
@@ -139,6 +139,24 @@ function Film({mode}:{mode:number}){
           <div className="rpMini"><Glyph name="date"/>Consultation booked</div>
           <div className="rpWeek">{['M','T','W','T','F'].map((day,i)=><div key={i}>{day}<b>{i+15}</b></div>)}</div>
           <div className="rpSlot"><Glyph name="check"/>Thursday · 10:30 AM</div>
+        </div>
+        :mode===1&&chapter<3?<div className="rpLedger">
+          <div className="rpMini"><Glyph name={step}/>{['Original sale','Payment received','Refund issued'][chapter]}</div>
+          <strong>{amount}</strong>
+          <div className="rpTrack"><i style={{transform:'scaleX('+(chapter===0?progress:ratio)+')'}}/></div>
+          <div className="rpEntry"><span>Original sale</span><b>$3,750</b></div>
+          <div className="rpEntry" key={chapter}><span>{['Payment','Payment','Refund'][chapter]}</span>
+            <b>{chapter===0?'Pending':chapter===1?'Paid':'−'+money.format(3750-Math.round(payment))}</b>
+          </div>
+        </div>:mode===2&&chapter<3?<div className="rpLedger">
+          <div className="rpMini"><Glyph name={step}/>{label}</div>
+          <strong>{amount}</strong>
+          <div className="rpSplit">
+            {['First','Second'].map((part,i)=><div key={part} data-paid={i===0&&chapter>0} data-due={i===1&&chapter===2}>
+              <i style={{transform:'scaleX('+(i===1||chapter===0?0:chapter===1?progress:1)+')'}}/>
+              <span>{chapter===0?part:i===0?'Paid':'Pending'}</span><b>$625</b>
+            </div>)}
+          </div>
         </div>:<div className="rpDial">
           <svg viewBox="0 0 260 260" className="rpRing">
             <circle cx="130" cy="130" r="121" fill="none" stroke="#ffffff20" strokeDasharray="1.2 5.14" strokeWidth="6"/>
@@ -270,6 +288,23 @@ export default function RecoveryShowcase() {
 .rpFoot{border-top:1px solid #ffffff1c;min-height:61px;gap:6px;font-size:clamp(12px,3.3cqw,14px);color:#c3c2c9}
 .rpFoot b{font-weight:570;color:white;white-space:nowrap}
 .rpSR{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+.rpLedger{width:min(82%,340px);padding:clamp(15px,5cqw,24px);border-radius:19px;border:1px solid #ffffff38;background:linear-gradient(140deg,#363132,#151517 72%);box-shadow:0 15px 36px #0009,0 3px 0 #4f3930;font-size:clamp(13px,3.6cqw,16px);text-align:left}
+.rpLedger strong{display:block;font-size:clamp(36px,10cqw,52px);letter-spacing:-.055em;line-height:1.15;margin:9px 0 14px}
+.rpTrack{background:repeating-linear-gradient(115deg,#ffac772b 0 3px,#ffac7766 3px 5px);height:9px;border-radius:8px;overflow:hidden;margin-bottom:12px}
+.rpTrack i,.rpSplit i{display:block;height:100%;background:linear-gradient(100deg,#ff7136,#ffab77);transform-origin:left}
+.rpEntry{display:flex;justify-content:space-between;line-height:1.8;color:#cfccca}
+.rpEntry b{color:white}.rpEntry:last-child b{color:#ff9967}
+.rpSplit{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rpSplit div{border-radius:11px;overflow:hidden;position:relative;padding:10px 12px;background:#ffffff0a;box-shadow:inset 0 0 0 1px #ffffff30}
+.rpSplit i{position:absolute;inset:0}
+.rpSplit span,.rpSplit b{display:block;position:relative;line-height:1.4}
+.rpSplit b{font-size:1.3em}
+.rpSplit [data-paid=true] {color:#161416;background:#ffc5a7}
+.rpSplit [data-due=true] {box-shadow:inset 0 0 0 1px #ff8a50;color:#ffac80}
+@media(prefers-reduced-motion:no-preference){
+.rpEntry:last-child,.rpSplit [data-due=true]{animation:rpPop .38s ease-out both}
+}
 @keyframes rpLift{from{opacity:0;transform:translate3d(0,22px,-90px) rotateX(-14deg)}to{opacity:1;transform:none}}
 @keyframes rpPop{0%{opacity:0;transform:translateY(14px) scale(.76)}75%{transform:scale(1.045)}100%{opacity:1;transform:none}}
 @media(prefers-reduced-motion:no-preference){
