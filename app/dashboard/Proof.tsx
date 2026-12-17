@@ -12,10 +12,20 @@ const labels={reply:'Customer replied',booking:'Appointment booked',payment:'Pay
 const kinds=Object.keys(labels) as Kind[]
 const money=(n:number)=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:n%100?2:0}).format(n/100)
 const date=(s:string)=>new Date(s).toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'})
+function comparison(l:Row){
+ const sale=saleCents(l), paid=paidCents(l)
+ if(!sale&&!paid)return null
+ if(!paid)return 'No payment logged'
+ if(!sale)return 'No sale amount'
+ if(sale===paid)return 'Amounts match'
+ return paid<sale?'Payment below sale':'Payment above sale'
+}
 function report(rows:Row[]){
  const leads=rows.filter(eligibleInquiry)
  const paid=leads.filter(l=>paidCents(l)>0)
- return {leads,paid,reply:leads.filter(l=>current(l,'reply')),booking:leads.filter(l=>current(l,'booking')),
+ const sales=leads.filter(l=>saleCents(l)>0)
+ const review=leads.filter(l=>saleCents(l)!==paidCents(l))
+ return {leads,paid,sales,review,reply:leads.filter(l=>current(l,'reply')),booking:leads.filter(l=>current(l,'booking')),
  total:paid.reduce((sum,l)=>sum+paidCents(l),0),
  recorded:leads.reduce((sum,l)=>sum+saleCents(l),0),
  estimate:leads.reduce((sum,l)=>sum+pipelineCents(l),0)}
@@ -61,10 +71,11 @@ export default function Proof({rows,period,account,onSave,loading,error,limited}
    }
  },[])
  const summary=report(demo?samples:rows)
- const groups=[summary.leads,summary.reply,summary.booking,summary.paid]
- const titles=['Unfinished','Replied','Booked','Paid']
+ const groups=[summary.leads,summary.reply,summary.booking,summary.paid,summary.sales,summary.review]
+ const titles=['Unfinished','Replied','Booked','Paid','Recorded sales','Review amounts']
  const matches=groups[index].filter(l=>[l.name,l.email].some(s=>s?.toLowerCase().includes(query.trim().toLowerCase()))||!query.trim())
  const lead=summary.leads.find(l=>l.id===selected)
+ const trail=lead?historyOf(lead):[]
  const unavailable=!demo&&(loading||error)
  function pick(k:Kind){setKind(k);setSource(sources[k][0]);setAmount('');note('')}
  async function save(l:Row,voided=false){
@@ -94,19 +105,28 @@ export default function Proof({rows,period,account,onSave,loading,error,limited}
  {unavailable?<p>{error?'Could not load outcomes. Refresh to retry.':'Loading outcomes…'}</p>:<>
  <div className="overview">
  <div><div className="amount">{money(summary.total)}</div><strong>Collected from {summary.paid.length} {summary.paid.length===1?'inquiry':'inquiries'}</strong></div>
- <div className="stages">{groups.map((g,i)=><button key={i} aria-pressed={open&&index===i} type="button" onClick={()=>{reset();choose(i);expand(true)}}>
+ <div className="stages">{groups.slice(0,4).map((g,i)=><button key={i} aria-pressed={open&&index===i} type="button" onClick={()=>{reset();choose(i);expand(true)}}>
  <b>{g.length}</b><span>{titles[i]}</span><i><u style={{width:(100*g.length/Math.max(1,summary.leads.length))+'%'}}/></i></button>)}</div>
  </div>
  {!demo&&limited&&<p role="status">Partial results. Only the latest loaded inquiries are included.</p>}
  <Drop>{open&&<>
- <div className="context"><div>Recorded sales <b>{money(summary.recorded)}</b></div><div>Open pipeline estimate <b>{money(summary.estimate)}</b></div></div>
- <p>{demo?'Sample account. Changes reset when you leave. ':''}Grouped by inquiry date. Each outcome counts once per inquiry and stands on its own. A team member confirms replies, bookings and payments. These totals don’t establish how much extra revenue ReCapture caused.</p>
+ <div className="context">
+ <button type="button" aria-pressed={index===4} onClick={()=>{reset();choose(4)}}>Recorded sales <b>{money(summary.recorded)}</b></button>
+ <div>Open pipeline estimate <b>{money(summary.estimate)}</b></div>
+ <button type="button" aria-pressed={index===5} onClick={()=>{reset();choose(5)}}>Review amounts <b>{summary.review.length}</b></button>
+ </div>
+ <p>{demo?'Sample account. Changes reset when you leave. ':''}Grouped by inquiry date. Each outcome counts once per inquiry and stands on its own. Your team logs payments manually. ReCapture does not verify bank deposits or measure incremental revenue here.</p>
  {lead?<div className="receipt"><button type="button" onClick={()=>select('')}>← Back to inquiries</button>
  <h3>{lead.name||lead.email||'Unnamed inquiry'}</h3>
+ <div className="proofAmounts">
+ <div>Recorded sale<strong>{saleCents(lead)?money(saleCents(lead)):'No amount'}</strong></div>
+ <div>Payment logged<strong>{paidCents(lead)?money(paidCents(lead)):'None logged'}</strong></div>
+ </div>
+ {comparison(lead)&&<p>{comparison(lead)}{saleCents(lead)>0&&paidCents(lead)>0&&saleCents(lead)!==paidCents(lead)?' · '+money(Math.abs(saleCents(lead)-paidCents(lead)))+' difference':''}</p>}
  <div className="trail">
  <div>Unfinished inquiry captured <time>{date(lead.created_at)}</time></div>
  {lead.email_sent_at&&<div>Recovery email sent <time>{date(lead.email_sent_at)}</time></div>}
- {historyOf(lead).map((e,i)=><div key={i}><span>{e.voided?'Withdrawn · ':''}{labels[e.kind]} {e.cents?money(e.cents):''} · {e.source}</span><time>Logged {date(e.at)}</time></div>)}
+ {trail.map((e,i)=><div key={i}><span>{e.voided?'Withdrawn · ':trail.slice(i+1).some(later=>later.kind===e.kind)?'Superseded · ':'Current · '}{labels[e.kind]} {e.cents?money(e.cents):''} · {e.source}</span><time>Logged {date(e.at)}</time></div>)}
  </div>
  <form onSubmit={e=>{e.preventDefault();save(lead)}}>
  <strong>Confirm an outcome</strong>
@@ -120,10 +140,11 @@ export default function Proof({rows,period,account,onSave,loading,error,limited}
  {current(lead,kind)&&<button type="button" disabled={busy} onClick={()=>save(lead,true)}>Withdraw confirmation</button>}</div>
  <span role="status">{message}</span>
  </form></div>:summary.leads.length?<>
+  {index===5&&<p>These inquiries have a sale or payment on only one side, or the amounts differ. Check the invoice or receipt before updating a total. A difference may reflect a partial payment.</p>}
  <div className="filter"><strong>{titles[index]} · {matches.length}</strong><input type="search" aria-label="Find inquiry" placeholder="Search name or email" value={query} onChange={e=>{search(e.target.value);more(6)}}/></div>
- {matches.slice(0,count).map(l=><button type="button" className="entry" key={l.id} onClick={()=>{select(l.id);pick(kinds.find(k=>!current(l,k))||'payment')}}>
- <span>{l.name||l.email||'Unnamed inquiry'}<small>{date(l.created_at)}</small></span><b>{current(l,'payment')?money(current(l,'payment')!.cents):current(l,'booking')?'Booked':current(l,'reply')?'Replied':'Review'} ›</b></button>)}
- {!matches.length&&<p>No matching inquiries. Select Unfinished to review every eligible inquiry.</p>}
+ {matches.slice(0,count).map(l=><button type="button" className="entry" key={l.id} onClick={()=>{select(l.id);pick(index>=4?'payment':kinds.find(k=>!current(l,k))||'payment')}}>
+ <span>{l.name||l.email||'Unnamed inquiry'}<small>{date(l.created_at)}</small></span>{index>=4?<span className="proofComparison">{comparison(l)}<small>{saleCents(l)?'Sale '+money(saleCents(l)):'No sale amount'} · {paidCents(l)?'Paid '+money(paidCents(l)):'No payment logged'}</small></span>:<b>{current(l,'payment')?money(current(l,'payment')!.cents):current(l,'booking')?'Booked':current(l,'reply')?'Replied':'Review'} ›</b>}</button>)}
+ {!matches.length&&<p>{index===5&&!query.trim()?'No differences to review for this period.':'No matching inquiries. Select Unfinished to review every eligible inquiry.'}</p>}
  {matches.length>count&&<button type="button" onClick={()=>more(count+12)}>Show more</button>}
  </>:<p>No eligible inquiries in this period. Change the dashboard period or <a onClick={navigate} href="#proof-example">explore an example</a>.</p>}
  </>}</Drop>
@@ -150,6 +171,10 @@ const styles=`
 .rcp .stages i,.rcp .stages u{display:block;height:5px;border-radius:6px;background:#ffffff19;margin-top:10px}
 .rcp .stages u{background:linear-gradient(90deg,#ff662d,#ffb476);transition:width .35s}
 .rcp .context,.rcp .filter,.rcp .receipt,.rcp form{margin-top:22px;border-top:1px solid var(--edge);padding:20px 0 0}
+.rcp .proofAmounts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;color:var(--muted);font-size:12px}
+.rcp .proofAmounts strong{display:block;color:var(--ink);font-size:20px;letter-spacing:-.035em;margin-top:4px;overflow-wrap:anywhere}
+.rcp .proofAmounts div:last-child strong,.rcp .entry .proofComparison{color:var(--hot)}
+.rcp .entry .proofComparison{font-size:13px}
 .rcp .context b{color:var(--ink);margin-left:5px}
 .rcp p{margin:10px 0}
 .rcp input,.rcp select{color-scheme:dark;min-height:44px;font:inherit;font-size:16px;background:#0c0c0e;color:var(--ink);border:1px solid #ffffff38;border-radius:9px;padding:9px;width:100%;max-width:100%}

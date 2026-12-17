@@ -73,3 +73,22 @@ test('invalid sources cannot override valid evidence or suppress pipeline',()=>{
  assert.equal(summary.pipelineCents(r),85000)
  assert.equal(report([r]).estimate,85000)
 })
+test('Review amounts compares each inquiry even when opposite differences cancel',()=>{
+ const payment=first.proof_events.find(e=>e.kind==='payment')
+ const sale={...first,converted_value:100,proof_events:[]}
+ const receipt={...first,id:'receipt',converted_value:null,proof_events:[{...payment,cents:10000}]}
+ const match={...receipt,id:'match',converted_value:100}
+ const x=report([sale,receipt,match,{...sale,suspected_bot:true}])
+ assert.equal(x.total,x.recorded)
+ assert.deepEqual(x.review,[sale,receipt])
+ assert.deepEqual(x.sales,[sale,match])
+})
+test('Corrections, withdrawals and estimates do not create extra receipts',()=>{
+ const payment=first.proof_events.find(e=>e.kind==='payment')
+ const matched={...first,converted_value:120,proof_events:[payment,{...payment,cents:12000}]}
+ assert.equal(report([matched]).review.length,0)
+ const voided={...matched,proof_events:[...matched.proof_events,{...payment,cents:0,voided:true}]}
+ const open={...first,id:'open',status:'open',proof_events:[],converted_value:null}
+ assert.deepEqual(report([voided,open]).review,[voided])
+ assert.equal(report([voided]).total,0)
+})
