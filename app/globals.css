@@ -1472,3 +1472,27 @@ html
     animation: none !important;
   }
 }
+
+/* Public page introductions only. Keep demo controls and records aligned independently. */
+@media (max-width: 640px) {
+  .connect9 .title10 > div:first-child { width: 100%; }
+  .rs-box > .rs-meta { flex-wrap: wrap; }
+  .rs-box > .rs-meta > h2 { flex: 0 0 100%; }
+  .ps .ps-section .ps-wrap > :is(.ps-eyebrow, h2),
+  .ps .ps-section .ps-twin > div:first-child > :is(p, h2),
+  .tour8 .r5-part :is(.r5-k, h2),
+  .tour8 .heading8 > p,
+  .tour8 .split8 > div:first-child > p,
+  .connect9 .title10 > div:first-child > :is(.r5-k, h2),
+  .ash-hero-copy,
+  .ash-hero-copy > :is(.ab-eyebrow, h1, p),
+  .ash-intro :is(.ab-eyebrow, h2, .ab-proof-lede),
+  .ash-grid :is(.ab-eyebrow, .ab-principles-headline, .ab-person-body p),
+  .rs-meta > h2,
+  .rs-written > :is(.rs-topic, h3),
+  .rs-values .rs-box > :is(.rs-topic, h2) {
+    text-align: center !important;
+    margin-inline: auto !important;
+    text-wrap: balance;
+  }
+}
