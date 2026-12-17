@@ -505,7 +505,7 @@ const reports8 = [
   [
     'Recovery',
     'Where does follow-up stall?',
-    'Trace inquiries from capture to conversion. A wide gap before contact points to a different problem than a drop after the first conversation.',
+    'Each mark represents one inquiry. Of the 24 people contacted, 5 became clients. The biggest drop came after the first conversation.',
   ],
   [
     'Leak Map',
@@ -655,6 +655,11 @@ function useCycle9(n: number, delay: number) {
   }, [n, delay, frame])
   return [frame.i, (i: number) => move({ i })] as const
 }
+function ActionArrow({direction='right'}:{direction?:'right'|'down'|'out'|'reset'}){
+  return <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="white" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{display:'inline-block',verticalAlign:'middle',flexShrink:0}}>
+    {direction==='reset' ? <path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/> : <path transform={'rotate(' + (direction==='down'?90:direction==='out'?-45:0) + ' 12 12)'} d="M3 12h17m-7-7 7 7-7 7"/>}
+  </svg>
+}
 function ReportArt9({
   mode,
   values,
@@ -707,13 +712,7 @@ function ReportArt9({
           <stop offset=".21" stopColor="#ff964e" />
           <stop offset="1" stopColor="#e23e04" stopOpacity=".19" />
         </linearGradient>
-        <linearGradient id="copper9">
-          <stop stopColor="#883810" />
-          <stop offset=".16" stopColor="#ff9451" />
-          <stop offset=".44" stopColor="#ff661f" />
-          <stop offset=".86" stopColor="#ffb474" />
-          <stop offset="1" stopColor="#912502" />
-        </linearGradient>
+        <linearGradient id="recoveryAmber" x2="0" y2="1"><stop stopColor="#ffc082"/><stop offset="1" stopColor="#ff6828"/></linearGradient>
         <radialGradient id="pool9">
           <stop stopColor="#ff782d" stopOpacity=".42" />
           <stop offset="1" stopColor="#fb5104" stopOpacity="0" />
@@ -867,65 +866,28 @@ function ReportArt9({
           ))}
         </g>
       ) : mode === 3 ? (
-        <g>
+        <g className="recoverySteps">
           {values.map((v, i) => {
-            const r = 130 - i * 27
+            const prior = i ? values[i - 1] : values[0]
+            const gap = prior - v
             return (
-              <g key={i} transform={'translate(150 ' + (41 + i * 66) + ')'}>
-                <g
-                  className="float9"
-                  style={{ animationDelay: -i * 0.65 + 's' }}
-                >
-                  <path
-                    d={
-                      'M-' +
-                      r +
-                      ' 0 Q0 42 ' +
-                      r +
-                      ' 0 L' +
-                      (r - 21) +
-                      ' 34 Q0 67 -' +
-                      (r - 21) +
-                      ' 34Z'
-                    }
-                    fill="url(#copper9)"
-                    opacity={1 - i * 0.12}
-                  />
-                  <ellipse
-                    rx={r}
-                    ry="19"
-                    stroke="#ffb784"
-                    strokeWidth="1.4"
-                    fill="#622208"
-                  />
-                  <ellipse rx={r - 4} ry="17" fill="url(#pool9)" />
-                  <ellipse
-                    rx={r}
-                    ry="19"
-                    stroke="#fff1cf"
-                    strokeWidth="2.5"
-                    pathLength="100"
-                    className="runner9"
-                    fill="none"
-                  />
-                </g>
-                <path
-                  d={'M' + (r + 8) + ' 8H153'}
-                  stroke="#ffffff55"
-                  strokeDasharray="2 4"
-                />
-                <text x="164" y="15" fontSize="20">
-                  {keys8[i]}
-                </text>
-                <text
-                  x="337"
-                  y="16"
-                  fontSize="26"
-                  textAnchor="end"
-                  fill="#ffb583"
-                >
-                  {v}
-                </text>
+              <g key={keys8[i]} transform={'translate(8 ' + (i * 75 + 3) + ')'}>
+                <text x="0" y="24" fontSize="21">{keys8[i]}</text>
+                {gap > 0 && (
+                  <text x="410" y="23" fill="#cfb9ab" textAnchor="end" fontSize="17">
+                    {gap} fewer
+                  </text>
+                )}
+                <text x="482" y="25" textAnchor="end" fontSize="27" fontWeight="650" fill="#ffaa70">{v}</text>
+                {Array.from({length: values[0]}, (_, j) => (
+                  <g key={j} transform={'translate(' + (484 * j / values[0]) + ' 37)'}>
+                    <rect width="7.7" height="21" rx="3" fill="#ffffff12"/>
+                    {j < prior && <rect className={j < v ? 'stepLit' : 'stepLost'}
+                      style={{animationDelay:(i * 420 + j * 10) + 'ms'}}
+                      width="7.7" height="21" rx="3"
+                      fill={j < v ? 'url(#recoveryAmber)' : '#f98d532e'}/>}
+                  </g>
+                ))}
               </g>
             )
           })}
@@ -1146,10 +1108,10 @@ export default function GuidedDashboard() {
               })
             }}
           >
-            Explore the dashboard <span aria-hidden="true">↓</span>
+            Explore the dashboard <span aria-hidden="true"><ActionArrow direction="down"/></span>
           </a>
           <a className="demo8" href="/demo">
-            Try the live demo ↗
+            Try the live demo <ActionArrow direction="out"/>
           </a>
         </div>
         <div className="device8">
@@ -1242,7 +1204,7 @@ export default function GuidedDashboard() {
               <p>{metrics[metric][2]}</p>
             </div>
             <button className="export8" onClick={download}>
-              Export sample CSV ↓
+              Export sample CSV <ActionArrow direction="down"/>
             </button>
           </div>
         </div>
@@ -1342,7 +1304,7 @@ export default function GuidedDashboard() {
                 <Number8 n={total} money />
               </h3>
             </div>
-            <button onClick={() => mark([])}>Reset example ↺</button>
+            <button onClick={() => mark([])}>Reset example <ActionArrow direction="reset"/></button>
           </div>
           {people8.map((p, i) => (
             <div
@@ -1408,6 +1370,9 @@ export default function GuidedDashboard() {
 .task8.active9:before{content:'';position:absolute;inset:0 auto 0 0;width:2px;background:#ff883f;animation:r5-rise .48s both}
 .tour8 .chartDeck8{position:relative;min-height:0!important;aspect-ratio:5/3;width:100%}
 .chartDeck8>div{position:absolute;inset:0;animation:art9 .64s cubic-bezier(.24,.82,.2,1) both}
+@media(prefers-reduced-motion:no-preference){.recoverySteps .stepLit,.recoverySteps .stepLost{transform-box:fill-box;transform-origin:center bottom;animation:rcFollow .45s cubic-bezier(.22,.8,.22,1) backwards}.recoverySteps .stepLost{animation-name:rcFadeStep}}
+@keyframes rcFollow{from{opacity:0;transform:scaleY(.08)}to{opacity:1;transform:scaleY(1)}}
+@keyframes rcFadeStep{0%{opacity:0}30%{fill:#ffb479}100%{fill:#f98d532e}}
 .graphic9{display:block;width:100%;height:100%;overflow:visible;fill:#fff;font-weight:545;letter-spacing:-.025em}
 .runner9{stroke-dasharray:5 95;animation:run9 4.4s linear infinite}
 @keyframes run9{to{stroke-dashoffset:-100}}
@@ -1671,7 +1636,7 @@ export default function GuidedDashboard() {
           recover.
         </p>
         <a className="r5-btn" href="/signup?plan=pro">
-          Start your 7-day free trial →
+          Start your 7-day free trial <ActionArrow/>
         </a>
         <a className="demo8" href="/form-audit">
           Run a free form audit
