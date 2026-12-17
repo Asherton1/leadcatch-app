@@ -1496,3 +1496,25 @@ html
     text-wrap: balance;
   }
 }
+
+/* Center mobile section copy without changing form fields, tables or demos. */
+@media (max-width: 640px) {
+  .r5:has(> .r5-config) .r5-sides > div:first-child,
+  .r5:has(> .r5-config) .r5-sides > div:first-child > :is(p, h2),
+  .r5:has(> .r5-config) .r5-part > :is(.r5-k, h2),
+  .rcm-intro :is(.rcm-k, h2),
+  .rcm-intro > p,
+  .rcm-worktext > :is(.rcm-k, h2, h2 + p),
+  .pm2-grid > .pm2-label,
+  .pm2-col > .pm2-h2,
+  .pm2-band :is(.pm2-band-label, .pm2-band-h, .pm2-band-note),
+  .rcm.rcm-soft > .pm2-wrap > :is(.rcm-k, h2, h2 + p),
+  .c5-suite > * > .r5-k,
+  .c5-side > :is(h3, p),
+  .r5:has(.a5-list) .r5-pair > div:has(> h2) > :is(p, h2),
+  .r5:has(.a5-list) .r5-pair > .r5-paper > .r5-k {
+    text-align: center !important;
+    margin-inline: auto !important;
+    text-wrap: balance;
+  }
+}
