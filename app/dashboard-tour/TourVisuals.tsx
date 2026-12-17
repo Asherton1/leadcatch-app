@@ -476,7 +476,7 @@ function Number8({ n, money = false }: { n: number; money?: boolean }) {
     }
     let id = 0
     function step(t: number) {
-      const q = Math.min(1, (t - start) / 750)
+      const q = Math.max(0, Math.min(1, (t - start) / 750))
       current.current = Math.round(from + (n - from) * (1 - (1 - q) ** 4))
       put(current.current)
       if (q < 1) id = requestAnimationFrame(step)
@@ -645,15 +645,17 @@ function Lines8({ n }: { n: number }) {
 }
 function useCycle9(n: number, delay: number) {
   const [frame, move] = useState({ i: 0 })
+  const [manual,hold]=useState(false)
   useEffect(() => {
+    if(manual)return
     const mode = matchMedia('(prefers-reduced-motion: reduce)')
     const timer = setInterval(() => {
       if (!mode.matches && !document.hidden)
         move((prev) => ({ i: (prev.i + 1) % n }))
     }, delay)
     return () => clearInterval(timer)
-  }, [n, delay, frame])
-  return [frame.i, (i: number) => move({ i })] as const
+  }, [n, delay, frame, manual])
+  return [frame.i, (i: number) => {hold(true);move({ i })}] as const
 }
 function ReportArt9({
   mode,
@@ -989,6 +991,87 @@ function ReportArt9({
   )
 }
 
+
+const practiceLeads = [
+  {name:'Sarah M.',source:'Google Ads',detail:'Consultation request',age:'12 min',score:96,price:5000,part:1250},
+  {name:'Jordan L.',source:'Instagram',detail:'Private showing',age:'38 min',score:92,price:8000,part:4000},
+  {name:'Alex R.',source:'Organic search',detail:'New patient visit',age:'2 hr',score:87,price:400,part:100}
+]
+const milestones=['Captured','Contacted','Sold','Part paid','Paid']
+function PracticeDesk(){
+  const [who,pickLead]=useState(0)
+  const [steps,update]=useState([0,0,0])
+  const [playing,play]=useState(false)
+  const [seen,show]=useState(false)
+  const panel=useRef<HTMLDivElement>(null)
+  const lead=practiceLeads[who], step=steps[who]
+  const sold=step>=2?lead.price:0
+  const paid=step===4?sold:step===3?lead.part:0
+  const amount=step===0?lead.score:step===1?lead.price:step===2?sold:paid
+  const titles=['Intent score','Estimated value','Sale recorded','Payment logged','Paid in full']
+  const descriptions=[
+    'Left the form '+lead.age+' ago. Check the source and decide who to call.',
+    'Contacted. The estimate stays out of recorded sales until the lead converts.',
+    'The sale is on the books. No payment has been logged yet.',
+    dollars8(paid)+' received. The outstanding balance is '+dollars8(sold-paid)+'.',
+    'Balance cleared. The payments count toward one sale from '+lead.source+'.'
+  ]
+  const actions=['Mark contacted','Record '+dollars8(lead.price)+' sale','Log '+dollars8(lead.part)+' payment','Collect '+dollars8(sold-paid)+' balance','Next inquiry']
+  useEffect(()=>{
+    const media=matchMedia('(prefers-reduced-motion: reduce)')
+    const sync=()=>play(!media.matches)
+    sync()
+    const node=panel.current
+    let inView=false
+    const view=()=>show(inView&&!document.hidden)
+    const obs=new IntersectionObserver(([entry])=>{inView=entry.intersectionRatio>=.35;view()},{threshold:[0,.35]})
+    if(node)obs.observe(node)
+    document.addEventListener('visibilitychange',view)
+    media.addEventListener('change',sync)
+    return ()=>{obs.disconnect();document.removeEventListener('visibilitychange',view);media.removeEventListener('change',sync)}
+  },[])
+  useEffect(()=>{
+    if(!playing||!seen)return
+    const timer=window.setTimeout(()=>{
+      if(step===4){
+        const next=(who+1)%practiceLeads.length
+        pickLead(next)
+        update(prev=>prev.map((v,i)=>i===next?0:v))
+      }else update(prev=>prev.map((v,i)=>i===who?step+1:v))
+    },3600)
+    return ()=>window.clearTimeout(timer)
+  },[playing,seen,step,who])
+  function jump(n:number){
+    play(false)
+    update(prev=>prev.map((v,i)=>i===who?n:v))
+  }
+  function choose(i:number){play(false);pickLead(i)}
+  const frac=[lead.score/100,.5,0,lead.part/lead.price,1][step]
+  return <div id="practice" ref={panel} data-recapture="ignore" role="group" aria-label="Interactive sample dashboard">
+    <div className="pdHead"><span><i/>Sample workspace</span><div>
+      <button onClick={()=>{play(false);pickLead(0);update([0,0,0])}}>Reset</button>
+      <button onClick={()=>play(!playing)} aria-label={playing?'Pause tour':'Play tour'}><svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d={playing?'M3 2h3v12H3zM10 2h3v12h-3z':'M3 1l11 7-11 7z'}/></svg>{playing?'Pause':'Play'}</button>
+    </div></div>
+    <div className="pdPeople" role="group" aria-label="Choose an inquiry">{practiceLeads.map((p,i)=><button key={p.name} aria-pressed={who===i} onClick={()=>choose(i)}>{p.name}<small>{p.source}</small></button>)}</div>
+    <div className="pdCenter">
+      <div className="pdDial">
+        <svg viewBox="0 0 180 180" aria-hidden="true">
+          <circle cx="90" cy="90" r="85" fill="none" stroke="#ffffff36" strokeWidth="4" strokeDasharray="1 5"/>
+          <circle cx="90" cy="90" r="75" fill="none" stroke="#ffffff13" strokeWidth="4"/>
+          <circle cx="90" cy="90" r="75" fill="none" stroke="#ff7944" strokeWidth="4" pathLength="100" strokeDasharray="100" strokeDashoffset={100*(1-frac)} strokeLinecap="round" transform="rotate(-90 90 90)"/>
+        </svg>
+        <strong key={who+'-'+(step===0?'score':'price')}><Number8 n={amount} money={step!==0}/></strong>
+        <small>{['Intent / 100','Potential sale','0% collected',Math.round(frac*100)+'% collected','Collected'][step]}</small>
+      </div>
+      <div className="pdCopy" key={who+'-'+step}><small>{lead.detail}</small><h3>{titles[step]}</h3><p>{descriptions[step]}</p></div>
+    </div>
+    <div className="pdPath" role="group" aria-label="Select a stage">{milestones.map((s,i)=><button key={s} aria-pressed={i===step} data-lit={i<=step} onClick={()=>jump(i)}>{s}</button>)}</div>
+    <div className="pdTotals" aria-live={playing?'off':'polite'}>{['Recorded sale','Collected','Balance'].map((label,i)=><div key={label}><small>{label}</small><b><Number8 money n={[sold,paid,sold-paid][i]}/></b></div>)}</div>
+    <button className="pdNext" onClick={()=>step===4?choose((who+1)%3):jump(step+1)}>{actions[step]}<span aria-hidden="true">→</span></button>
+    <small className="pdNote">Simulation only. No calls, messages or payments are sent.</small>
+  </div>
+}
+
 export default function GuidedDashboard() {
   const [period, select] = useState(2),
     [metric, pick] = useState(1),
@@ -1002,16 +1085,6 @@ export default function GuidedDashboard() {
     [focus9, (focus9 + 1) % 3, (focus9 + 2) % 3].find(
       (n) => !done.includes(n),
     ) ?? -1
-  const [auto, tick] = useState(0)
-  const root8 = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    const media = matchMedia('(prefers-reduced-motion: reduce)')
-    const timer = setInterval(() => {
-      if (document.hidden || media.matches) return
-      tick((n) => (n + 1) % 3)
-    }, 4200)
-    return () => clearInterval(timer)
-  }, [])
   const count = [12, 23, 47, 135, 32][period],
     converted = [1, 2, 5, 17, 4][period]
   const saleAmount = 8000, openEstimate = 2200
@@ -1123,68 +1196,88 @@ export default function GuidedDashboard() {
     setTimeout(() => URL.revokeObjectURL(url), 1000)
   }
   return (
-    <div className="r5 tour8" ref={root8}>
+    <div className="r5 tour8">
+      <style>{`
+.tour8 .opening8{display:grid;grid-template-columns:minmax(0,.88fr) minmax(510px,1.12fr);padding:clamp(126px,8vw,158px) 0 72px;gap:5%;text-align:left}
+.tour8 .opening8 h1{font-size:clamp(44px,4.75vw,68px)!important;line-height:1.06!important}
+.tour8 .opening8 h1 span,.tour8 .r5-k,.tour8 h2 span{background:none;color:#ff7645}
+.tour8 h2{font-size:clamp(32px,3.7vw,50px)!important;line-height:1.09!important}
+.tour8 .opening8 h1+p{font-size:clamp(17px,1.38vw,20px);max-width:40ch;margin-inline:0}
+.tour8 .opening8 .r5-btn,.tour8 .r5-final .r5-btn{border-radius:12px;background:linear-gradient(#ff9058,#ff6b32);color:#160c08}
+.tour8 .opening8 .demo8{display:inline-flex!important;margin:16px 0 0 18px!important}
+.tour8 :is(button,a,select):focus-visible{outline:2px solid #ff9058;outline-offset:3px}
+#practice{background:linear-gradient(150deg,#1c1c20,#0f0f11 62%);border:1px solid #38383b;border-radius:24px;isolation:isolate;position:relative;box-shadow:0 24px 65px #0007,0 0 100px #ff702110;min-width:0;padding:0 clamp(18px,2.3vw,32px) 21px;font-variant-numeric:tabular-nums;container-type:inline-size}
+#practice button{font:inherit;background:none;border:0;box-shadow:none;min-height:44px;padding:0;color:#c4c3ca;font-size:14px;transition:color .22s,background .22s}
+#practice button:hover{color:white}
+#practice .pdHead,.pdHead>div,.pdHead button,.pdHead>span{display:flex;align-items:center;gap:8px}
+#practice .pdHead{justify-content:space-between;border-bottom:1px solid #ffffff20;padding:8px 0}
+.pdHead>span,.pdCopy small{font-size:11px;font-weight:620;letter-spacing:.11em;text-transform:uppercase}
+.pdHead i{width:7px;height:7px;border-radius:50%;background:#ff7645;box-shadow:0 0 14px #ff7645}
+#practice .pdHead button{font-size:13px;padding:0 6px;gap:5px}
+.pdPeople,.pdTotals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:20px}
+.pdPeople{border:1px solid #38383b;background:#111113;border-radius:13px}
+#practice .pdPeople button{padding:13px 5px;border-radius:12px;font-size:clamp(14px,3cqw,17px);font-weight:580;letter-spacing:-.025em}
+#practice .pdPeople button[aria-pressed=true]{background:linear-gradient(115deg,#392016,#261b18);color:white;box-shadow:0 0 0 1px #ff794478}
+#practice .pdPeople button[aria-pressed=true] small{color:#ff9264}
+#practice .pdPeople small{font-size:12px;margin-top:5px;font-weight:450}
+.pdCenter{display:grid;grid-template-columns:40% 1fr;gap:6%;align-items:center;min-height:253px;position:relative}
+.pdCenter:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(#ff9e631f .9px,transparent 1px) 0 0/15px 15px,radial-gradient(ellipse at 20% 50%,#fe601636,transparent 58%);mask-image:linear-gradient(transparent,#000 24%,#000 76%,transparent)}
+.pdDial{width:100%;aspect-ratio:1;display:flex;justify-content:center;align-items:center;flex-direction:column;position:relative;border-radius:50%;background:radial-gradient(ellipse at 50% 24%,#3c241a,#131315 60%);box-shadow:0 9px 24px #0007}
+.pdDial svg{width:100%;height:100%;position:absolute;inset:0}
+.pdDial circle:last-child{transition:stroke-dashoffset .85s cubic-bezier(.2,.78,.2,1);filter:drop-shadow(0 0 4px #ff702789)}
+.pdDial strong{font-size:clamp(24px,7.7cqw,44px);letter-spacing:-.06em;font-weight:620}
+#practice .pdDial small{font-size:clamp(11px,2.55cqw,14px);color:#ffad87;margin-top:4px}
+#practice .pdCopy small{color:#ff9163;font-size:11px}
+#practice .pdCopy h3{margin:10px 0;font-size:clamp(22px,5.55cqw,32px);letter-spacing:-.045em}
+#practice .pdCopy p{color:#bbbcc3;font-size:clamp(14px,3cqw,16px);line-height:1.5;max-width:30ch}
+.pdPath{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+#practice .pdPath button{position:relative;font-size:clamp(11px,2.6cqw,14px);letter-spacing:-.02em}
+.pdPath button:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:#353538;border-radius:5px;transition:background .38s}
+#practice .pdPath button[data-lit=true]:before{background:#ff7944}
+#practice .pdPath button[aria-pressed=true]{color:#ff9667;font-weight:620}
+.pdTotals{margin:8px 0 18px;padding-top:17px;border-top:1px solid #ffffff1c;text-align:center}
+.pdTotals>div+div{border-left:1px solid #ffffff1c}
+#practice .pdTotals small{font-size:clamp(11px,2.6cqw,14px)}
+.pdTotals b{display:block;margin-top:4px;font-size:clamp(19px,5.1cqw,28px);letter-spacing:-.046em;font-weight:590}
+#practice .pdNext{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;background:linear-gradient(#ff9058,#ff6b32);color:#180c06;border-radius:12px;min-height:50px;font-size:16px;font-weight:620;letter-spacing:-.02em}
+#practice .pdNext:hover{filter:brightness(1.1)}
+.pdNext span{font-size:22px}
+#practice .pdNote{margin-top:13px;font-size:12px;text-align:center;line-height:1.5}
+.tour8 .pdNav{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:center;padding:16px 0;border-top:1px solid #ffffff1c}
+.tour8 .pdNav a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;color:#c3c3c9;font-size:15px}
+.tour8 .pdNav a:hover{color:#ff8757}
+@keyframes pdRise{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:no-preference){.pdCopy,.pdDial strong,#practice,.tour8 .opening8>div:first-child{animation:pdRise .5s cubic-bezier(.18,.78,.2,1) both}}
+@media(max-width:1030px){.tour8 .opening8{grid-template-columns:1fr;gap:30px;max-width:640px;padding:112px 0 52px}.tour8 .opening8 h1{font-size:clamp(36px,9vw,55px)!important}.tour8 .opening8 .r5-btn{margin-top:20px}}
+@container(max-width:415px){
+.pdHead>span{font-size:10px;letter-spacing:.06em}
+#practice .pdHead button{font-size:12px;padding:0 2px}
+#practice .pdPeople small{font-size:11px}
+.pdCenter{grid-template-columns:1fr;justify-items:center;text-align:center;gap:12px;padding:18px 0;min-height:316px;align-content:center}
+.pdDial{width:152px}
+.pdDial strong{font-size:30px}
+.pdCenter:before{background:radial-gradient(ellipse at 50% 29%,#fe601633,transparent 53%)}
+#practice .pdCopy h3{margin:5px 0}
+#practice .pdCopy p{min-height:63px}
+#practice .pdNext{font-size:14px}
+.pdPath{gap:3px;margin:0 -6px}
+#practice .pdPath button{font-size:clamp(10px,3.45cqw,12px)}
+}
+@media(max-width:500px){.tour8 .r5-wrap{width:calc(100% - 36px)}.tour8 .opening8 .demo8{display:flex!important;margin:16px 0 0!important;justify-content:center}.tour8 .opening8 .r5-btn{width:100%;justify-content:center}.tour8 .pdNav{gap:0 16px}#practice{border-radius:20px;padding-inline:14px}}
+`}</style>
       <section className="opening8 r5-wrap">
         <div>
-          <p className="r5-k">Dashboard tour</p>
-          <h1>
-            Who needs a call <span>right now?</span>
-          </h1>
-          <p>
-            See who left a form unfinished, which ad brought them in, and how
-            much business your team recovered.
-          </p>
-          <a
-            className="r5-btn"
-            href="#overview8"
-            onClick={(e) => {
-              e.preventDefault()
-              document.getElementById('overview8')?.scrollIntoView({
-                behavior: matchMedia('(prefers-reduced-motion: reduce)').matches
-                  ? 'instant'
-                  : 'smooth',
-              })
-            }}
-          >
-            Explore the dashboard <span aria-hidden="true">↓</span>
-          </a>
-          <a className="demo8" href="/demo">
-            Try the live demo ↗
-          </a>
+          <p className="r5-k">Interactive dashboard tour</p>
+          <h1>Pick a lead.<span>Follow the money.</span></h1>
+          <p>Choose a sample inquiry. Mark it contacted, record a sale and log a payment. Watch the balance change as you go.</p>
+          <a className="r5-btn" href="#overview8">Explore the reports <span aria-hidden="true">↓</span></a>
+          <a className="demo8" href="/demo">Try the live demo ↗</a>
         </div>
-        <div className="device8">
-          <div className="glass8">
-            <div className="row8">
-              <strong>
-                <em>+</em> ReCapture
-              </strong>
-              <small>Sample · 30 days</small>
-            </div>
-            <div className="heroStats8">
-              <div>
-                <small>Leads captured</small>
-                <b>47</b>
-              </div>
-              <div>
-                <small>Recorded sales</small>
-                <b>$40,000</b>
-              </div>
-            </div>
-            <Lines8 n={0} />
-            <div className="row8">
-              <small>Inquiries</small>
-              <small>3 awaiting contact</small>
-            </div>
-            {people8.map((p, i) => (
-              <div className={'person8 ' + (auto === i ? 'lit8' : '')} key={p}>
-                <b>{p}</b>
-                <span>{channels8[i]}</span>
-                <strong>{score8[i]} / 100</strong>
-              </div>
-            ))}
-          </div>
-        </div>
+        <PracticeDesk/>
       </section>
+      <nav className="pdNav r5-wrap" aria-label="Dashboard tour sections">
+        {['Overview','Call list','Reports','Attribution','Agency console'].map((s,i)=><a key={s} href={'#'+['overview8','queue-tour','reports-tour','source-tour','agency-tour'][i]}>{s}</a>)}
+      </nav>
       <section className="r5-part r5-wrap" id="overview8">
         <div className="heading8">
           <div>
@@ -1196,7 +1289,7 @@ export default function GuidedDashboard() {
             </h2>
           </div>
           <p>
-            Change the reporting window, then select a metric to see what it
+            Explore a separate sample month. Change the date range and select a metric to see what it
             tells you. The visitor count always reflects the present.
           </p>
         </div>
@@ -1251,7 +1344,7 @@ export default function GuidedDashboard() {
           dashboard exports 19 columns using the filters you select.
         </p>
       </section>
-      <section className="r5-wrap r5-part split8">
+      <section id="queue-tour" className="r5-wrap r5-part split8">
         <div>
           <p className="r5-k">02 / Needs attention</p>
           <h2>
@@ -1379,7 +1472,7 @@ export default function GuidedDashboard() {
           ))}
         </div>
       </section>
-      <section className="r5-wrap r5-part">
+      <section id="reports-tour" className="r5-wrap r5-part">
         <p className="r5-k">03 / Reports</p>
         <h2>
           Find the point <span>people leave.</span>
@@ -1485,7 +1578,7 @@ export default function GuidedDashboard() {
           </div>
         </div>
       </section>
-      <section className="r5-wrap r5-part flow9">
+      <section id="source-tour" className="r5-wrap r5-part flow9">
         <div className="heading8">
           <div>
             <p className="r5-k">04 / Attribution</p>
@@ -1611,7 +1704,7 @@ export default function GuidedDashboard() {
           is worth $8,000 in this example.
         </p>
       </section>
-      <section className="r5-wrap r5-part split8">
+      <section id="agency-tour" className="r5-wrap r5-part split8">
         <div>
           <p className="r5-k">05 / Agency console</p>
           <h2>
@@ -1670,7 +1763,7 @@ export default function GuidedDashboard() {
           Connect your existing forms to see which inquiries your team could
           recover.
         </p>
-        <a className="r5-btn" href="/signup?plan=pro">
+        <a className="r5-btn" href="/start-trial">
           Start your 7-day free trial →
         </a>
         <a className="demo8" href="/form-audit">
