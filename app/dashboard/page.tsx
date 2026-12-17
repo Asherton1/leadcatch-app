@@ -1121,7 +1121,7 @@ export default function Dashboard() {
   const [campaignRows, setCampaignRows] = useState<{ session_id: string; utm_source: string | null; utm_medium: string | null; utm_campaign: string | null; gclid: string | null; fbclid: string | null; page_url: string | null }[]>([])
   const [fieldsDrawerOpen, setFieldsDrawerOpen] = useState(false)
   const [pipelineDrawerOpen, setPipelineDrawerOpen] = useState(false)
-  const [attnOpen, setAttnOpen] = useState(false)
+
   const [deviceDrawerOpen, setDeviceDrawerOpen] = useState(false)
   const [funnelDrawerOpen, setFunnelDrawerOpen] = useState(false)
   const [nowTick, setNowTick] = useState(0)
@@ -1880,6 +1880,7 @@ export default function Dashboard() {
   const needsAttention = useMemo(() => {
     const cutoff = Date.now() - 48 * 60 * 60 * 1000
     const rows = leads.filter(l => {
+      if(rescueEligible(l)?.reply!==false)return false
       const recent = new Date(l.created_at).getTime() >= cutoff
       const untouched = !['contacted', 'converted', 'lost'].includes(l.status ?? '')
       const hot = scoreLead(l, rcFor(l)).score >= 70
@@ -2119,71 +2120,10 @@ export default function Dashboard() {
           setLeads(prev => prev.map(l => l.id === id ? {...l,proof_events} : l))
         }} />}
 
-      {needsAttention.count > 0 && (
-        <div className={'attn-wrap' + (attnOpen ? ' open' : '')}>
-          <button className="attn-strip" aria-expanded={attnOpen} type="button" onClick={() => setAttnOpen(o => !o)}>
-            <span className="attn-pulse" />
-            <span className="attn-text">
-              <b>{needsAttention.count} hot {needsAttention.count === 1 ? 'inquiry' : 'inquiries'}</b>
-              {' from the last 48 hours '}
-              {needsAttention.count === 1 ? 'has' : 'have'} not been contacted
-              <span className="attn-value">{formatCurrency(needsAttention.value)} in pipeline</span>
-              {needsAttention.waitingMins >= 5 && (
-                <span className="attn-waiting">
-                  Longest wait{' '}
-                  <b>
-                    {needsAttention.waitingMins >= 60
-                      ? `${Math.floor(needsAttention.waitingMins / 60)}h ${needsAttention.waitingMins % 60}m`
-                      : `${needsAttention.waitingMins}m`}
-                  </b>
-                </span>
-              )}
-            </span>
-            <span className="attn-cta">
-              {attnOpen ? 'Hide' : 'Review'}
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ transform: attnOpen ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s ease' }}>
-                <polyline points="6 9 12 15 18 9"/>
-              </svg>
-            </span>
-          </button>
-
-          <Drop>{attnOpen && (
-            <div className="attn-body">
-              {needsAttention.rows.map(l => {
-                const sc = scoreLead(l, rcFor(l))
-                const fr = freshnessOf(l.created_at)
-                return (
-                  <button key={l.id} className={`attn-row attn-fresh-${fr.key}`} type="button" onClick={() => setModalLead(l)}>
-                    <span className="attn-row-main">
-                      <span className="attn-row-name">
-                        {fr.key === 'live' && <span className="attn-pulse" aria-hidden="true" />}
-                        {l.name || 'Unknown'}
-                      </span>
-                      <span className="attn-row-contact">
-                        {(l.phone || l.email)
-                          ? <CopyContact value={(l.phone || l.email) as string} />
-                          : 'No contact captured'}
-                      </span>
-                    </span>
-                    <span className="attn-row-meta">
-                      <span className="attn-row-fresh" style={{ color: fr.color }}>{fr.label}</span>
-                      <span className="attn-row-score" style={{ color: sc.color }}>{sc.label} {sc.score}</span>
-                      <span className="attn-row-time">{formatRelativeTime(l.created_at)}</span>
-                      <span className="attn-row-value">{formatCurrency(l.estimated_value ?? 0)}</span>
-                    </span>
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="attn-row-arrow">
-                      <polyline points="9 18 15 12 9 6"/>
-                    </svg>
-                  </button>
-                )
-              })}
-              <div className="attn-foot">
-                Oldest waiting {needsAttention.oldestAt ? formatRelativeTime(needsAttention.oldestAt) : ''} &middot; open one to log the outcome
-              </div>
-            </div>
-          )}</Drop>
-        </div>
-      )}
+      {selectedClient && <RevenueRescue key={selectedClient.id+'|'+momPeriod}
+        rows={withinWindow(leads.filter(l=>l.client_id===selectedClient.id),momPeriod)}
+        visits={rcFor} period={monthCompare.periodLabel} review={l=>setModalLead(l)}
+        loading={isLoading} error={!!leadsError} limited={leads.length>=1000} />}
 
       {/* ── Month over month ──────────────────────────────────────────────── */}
       <div className="mom-band">
@@ -3471,4 +3411,136 @@ export default function Dashboard() {
       <Footer />
     </div>
   )
+}
+function rescueEligible(lead:Lead){
+  if(lead.suppressed_at || lead.disqualified_at || lead.suspected_bot ||
+    !['open','abandoned','contacted'].includes(lead.status) || !(lead.email?.trim()||lead.phone?.trim())) return null
+  const events=Array.isArray(lead.proof_events)?[...lead.proof_events].reverse():[]
+  const has=(kind:string)=>events.find(e=>e?.kind===kind)?.voided===false
+  return has('payment')||has('booking')?null:{reply:has('reply')}
+}
+type RescueItem = {
+  id:string
+  name:string
+  category:number
+  age:string
+  reason:string
+  next:string
+  value:number
+  lead?:Lead
+}
+const rescueTabs=['All','Needs response','Replied','Follow up']
+const rescueExamples:RescueItem[]=[
+  {id:'a',name:'Maya Ellis',category:1,age:'18m',reason:'Response Guard escalated this inquiry. Only an automated email is logged.',next:'Check the inbox and call log. If nobody has responded, assign a personal follow-up.',value:1450},
+  {id:'b',name:'Jordan Bell',category:2,age:'1h',reason:'A reply is logged in Proof. No booking is recorded.',next:'Read the reply and check the calendar before offering two appointment times.',value:950},
+  {id:'c',name:'Sam Rivera',category:1,age:'32m',reason:'High interest. No human response is recorded.',next:'Review the request and confirm who will respond.',value:800},
+  {id:'d',name:'Drew Taylor',category:3,age:'3d',reason:'Contacted inquiry, open for over 48 hours. No booking is recorded.',next:'Check the latest conversation for a promised next step.',value:1200},
+]
+function rescueQueue(rows:Lead[], now:number, visits:(lead:Lead)=>number):RescueItem[]{
+  const queue: (RescueItem & {rank:number;time:number})[]=[]
+  for(const lead of rows){
+    const state=rescueEligible(lead)
+    if(!state)continue
+    const time=Date.parse(lead.created_at), minutes=Math.floor((now-time)/60000)
+    if(!Number.isFinite(minutes)||minutes<0)continue
+    const reply=state.reply,contacted=lead.status==='contacted'
+    if(!reply && contacted && minutes<2880)continue
+    const urgent=!reply&&!contacted&&(lead.guard_level??0)>0
+    const hot=scoreLead(lead,visits(lead)).score>=70
+    const category=reply?2:contacted?3:1
+    const reason=reply?'A reply is logged in Proof. No booking is recorded.':
+      contacted?'Contacted inquiry, open for over 48 hours. No booking is recorded.':
+      (urgent?'Response Guard escalated this inquiry. ':hot?'High interest. ':'')+
+      (lead.email_sent_at?'An automated email went out. ':'')+'No human response is recorded.'
+    queue.push({id:lead.id,lead,name:lead.name?.trim()||lead.email||lead.phone||'Inquiry',
+      category,reason,value:Math.max(0,Number(lead.estimated_value)||0),
+      age:minutes<60?minutes+'m':minutes<1440?Math.floor(minutes/60)+'h':Math.floor(minutes/1440)+'d',
+      next:reply?'Read the reply and check the calendar before offering a time.':
+        contacted?'Review the latest conversation for a promised next step.':
+        'Check the inbox and call log. Confirm who will respond and log the outcome.',
+      rank:urgent?0:reply?1:contacted?4:hot?2:3,time})
+  }
+  return queue.sort((a,b)=>a.rank-b.rank||a.time-b.time)
+}
+
+function RevenueRescue({rows,visits,review,period,limited,loading,error}:{
+  rows:Lead[];visits:(lead:Lead)=>number;review:(lead:Lead)=>void;period:string;limited:boolean;loading:boolean;error:boolean
+}){
+  const [demo,setDemo]=useState(false),[open,setOpen]=useState(false)
+  const [filter,setFilter]=useState(0),[focus,setFocus]=useState(''),[limit,setLimit]=useState(5)
+  const [now,tick]=useState(Date.now)
+  function reset(i:number){setFilter(i);setFocus('');setLimit(5)}
+  useEffect(()=>{
+    const timer=window.setInterval(()=>tick(Date.now()),60000)
+    function sync(){
+      const sample=location.hash==='#rescue-example'
+      setDemo(sample)
+      if(sample||location.hash==='#rescue'){
+        setOpen(true);reset(0)
+        requestAnimationFrame(()=>document.getElementById('rescue')?.scrollIntoView({block:'start'}))
+      }else{setOpen(false);reset(0)}
+    }
+    sync();window.addEventListener('hashchange',sync)
+    return ()=>{clearInterval(timer);window.removeEventListener('hashchange',sync)}
+  },[])
+  const pending=!demo&&(loading||error)
+  const items=demo?rescueExamples:pending?[]:rescueQueue(rows,now,visits)
+  const list=items.filter(item=>!filter||item.category===filter)
+  const value=items.reduce((n,item)=>n+item.value,0)
+  const money=(n:number)=>n.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0})
+  return <section id="rescue" aria-label="Revenue Rescue">
+    <style>{`
+#rescue{--line:rgba(var(--db-ink),.13);--heat:var(--db-brand,#ff7838);width:100%;min-width:0;scroll-margin-top:100px;margin:20px auto;border:1px solid var(--line);border-radius:20px;background:radial-gradient(ellipse at 0 0,#ff782215,transparent 52%);overflow:hidden;color:rgb(var(--db-ink))}
+#rescue button,#rescue a{font:inherit;cursor:pointer;color:inherit;background:none;border:0;padding:0;text-decoration:none}
+#rescue :focus-visible{outline:2px solid var(--heat);outline-offset:-2px}
+#rescue .rr-head,#rescue .rr-bar,#rescue .rr-brief{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+#rescue .rr-head{padding:22px 24px 12px;font-size:13px}
+#rescue .rr-title{font-size:19px;letter-spacing:-.04em;display:flex;align-items:center;gap:10px}
+#rescue .rr-title svg,#rescue a,#rescue .rr-act,#rescue .rr-label{color:var(--heat)}
+#rescue .rr-bar{width:100%;text-align:left;padding:8px 24px 22px}
+#rescue .rr-count{font-size:clamp(24px,2.4vw,36px);letter-spacing:-.05em;font-weight:650}
+#rescue small{display:block;font-size:13px;line-height:1.55;color:var(--db-text-muted);margin-top:5px}
+#rescue .rr-act{font-size:14px;font-weight:600}
+#rescue .rr-tabs{display:flex;gap:6px;flex-wrap:wrap;padding:0 24px 16px}
+#rescue .rr-tabs button{font-size:13px;border:1px solid var(--line);border-radius:9px;padding:9px 12px}
+#rescue button[aria-pressed=true]{color:var(--heat);border-color:#ff78387a;background:#ff783812}
+#rescue .rr-row{display:grid;width:100%;grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto 18px;gap:18px;align-items:center;padding:18px 24px;text-align:left;border-top:1px solid var(--line);font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+#rescue .rr-row:hover,#rescue .rr-row[aria-expanded=true],#rescue .rr-brief{background:#ff79200b}
+#rescue .rr-label{font-size:11px;letter-spacing:.09em;text-transform:uppercase;display:block;font-weight:650;margin-bottom:4px}
+#rescue .rr-brief,#rescue .rr-foot{padding:0 24px 20px;font-size:14px;line-height:1.55}
+#rescue .rr-brief span{max-width:640px}
+#rescue .rr-foot{padding-top:14px;border-top:1px solid var(--line)}
+@media(max-width:680px){
+#rescue .rr-row{grid-template-columns:minmax(0,1fr) auto 14px;gap:10px;padding:16px}
+#rescue .rr-reason{grid-row:2;grid-column:1/-1}
+#rescue .rr-head,#rescue .rr-tabs,#rescue .rr-brief,#rescue .rr-bar,#rescue .rr-foot{padding-inline:16px}
+#rescue .rr-tabs{display:grid;grid-template-columns:1fr 1fr}
+#rescue .rr-tabs button{padding:10px 3px;font-size:12px}
+}`}</style>
+    <div className="rr-head"><strong className="rr-title"><svg width="26" height="24" viewBox="0 0 26 24" fill="none" aria-hidden="true"><path d="M1 13h6l4-10 4 18 4-12 2 4h4" stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round"/></svg>Revenue Rescue</strong>
+      <a href={demo?'#rescue':'#rescue-example'}>{demo?'Return to live data':'Try example'}</a></div>
+    <button type="button" className="rr-bar" aria-expanded={open} onClick={()=>setOpen(v=>!v)}>
+      <span><span className="rr-count">{pending?(error?'Could not load inquiries':'Loading inquiries…'):items.length?items.length+(items.length===1?' inquiry to review':' inquiries to review'):'No follow-ups flagged'}</span>
+      <small>{demo?'Example data':period}{!pending&&value>0?' · '+money(value)+' estimated pipeline':''}{!demo&&limited?' · Limited to loaded records':''}</small></span>
+      <span className="rr-act">{open?'Hide queue −':'Review queue +'}</span>
+    </button>
+    <Drop>{open&&!pending&&<div>
+      <div className="rr-tabs">{rescueTabs.map((label,i)=><button key={label} type="button" aria-pressed={filter===i} onClick={()=>reset(i)}>{label} · {i?items.filter(x=>x.category===i).length:items.length}</button>)}</div>
+      {list.slice(0,limit).map((item,i)=><div key={item.id}>
+        <button type="button" className="rr-row" aria-expanded={focus===item.id} onClick={()=>setFocus(focus===item.id?'':item.id)}>
+          <span><span className="rr-label">{!i&&!filter?'Review first':rescueTabs[item.category]}</span><strong>{item.name}</strong></span>
+          <span className="rr-reason">{item.reason}</span>
+          <span>{item.value?money(item.value)+' est.':'No estimate'}<small>Opened {item.age} ago</small></span>
+          <b className="rr-act">{focus===item.id?'−':'+'}</b>
+        </button>
+        <Drop>{focus===item.id&&<div className="rr-brief"><span><b>Next step</b> · {item.next}</span>
+          {item.lead?<button className="rr-act" type="button" onClick={()=>{if(item.lead)review(item.lead)}}>Open inquiry →</button>:<small>Example only · No messages sent</small>}
+        </div>}</Drop>
+      </div>)}
+      <div className="rr-foot">{list.length>limit&&<button type="button" className="rr-act" onClick={()=>setLimit(n=>n+5)}>Show more +</button>}
+        {!list.length&&'No inquiries in this group.'}
+        <small>Based on recorded activity. Follow up includes contacted inquiries opened at least 48 hours ago. Estimates are separate from collected revenue.</small>
+      </div>
+    </div>}</Drop>
+  </section>
 }
