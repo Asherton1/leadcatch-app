@@ -58,10 +58,12 @@ test('growth and decline are both stated against the prior period', () => {
   assert.match(down.text[0].s, /down from 20\.$/)
 })
 
-test('money closed outranks money sitting there', () => {
+test('recorded sales outrank open estimates without implying a cash receipt', () => {
   const r = run({ ...base, captured: 6, pipeline: 8000, recovered: 5000, converted: 2, emailed: 6 })
-  assert.equal(r.text[1].s, '$5,000 has been recovered from them.')
+  assert.equal(r.text[1].s, '$5,000 in recorded sales.')
   assert.equal(r.text[2].s, '2 of them have closed so far.')
+  const open = run({ ...base, captured: 6, pipeline: 1450.25, recovered: 0, converted: 0, emailed: 6 })
+  assert.equal(open.text[1].s, '$1,450.25 in estimated open pipeline.')
 })
 
 test('a broken snippet outranks everything else in the last slot', () => {
