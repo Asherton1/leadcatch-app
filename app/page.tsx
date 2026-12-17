@@ -40,7 +40,58 @@ export default function LandingPage() {
         <MobileNav />
       </nav>
 
-      <div className="dir-stage signal-home">
+      <div id="rc-home" className="dir-stage signal-home">
+      <style>{`
+/* Shared homepage styles. Keep the demo frame fixed while content changes. */
+#rc-home{--rc-accent:#ff7645;--rc-line:#343436;--rc-copy:#b3b3bb;--rc-frame:24px;--rc-ease:cubic-bezier(.18,.78,.2,1);--rc-gutter:clamp(20px,4vw,54px)}
+#rc-home :is(.dir-sec,.rpShow){padding-inline:var(--rc-gutter)}
+#rc-home :is(.dir-eyebrow,.rseq-eyebrow,.dir-h2 em,.dir-final h2 em,.st-foot small,.dir-h1 em){color:var(--rc-accent)!important;font-style:normal}
+#rc-home :is(.dir-h2,.dir-final h2,.rpShow h2,.rseq-title){text-wrap:balance;line-height:1.09!important;letter-spacing:-.058em!important}
+#rc-home :is(.dir-sub,.dir-lede,.dir-price-note,.st-copy p,.rpCaption p,.dir-list,.dir-final p){color:var(--rc-copy);text-wrap:pretty;line-height:1.6}
+#rc-home :is(.studio,.lcd-grid,.ts-card,.wins,.dir-window,.rpMovie){border:1px solid var(--rc-line);border-radius:var(--rc-frame)!important;background:linear-gradient(145deg,#1a1a1d,#0e0e10 67%);box-shadow:0 24px 62px #0005}
+#rc-home :is(.sfl-card,.ind-card){border-radius:18px!important;border-color:var(--rc-line)}
+#rc-home :is(.sfl-card,.ind-card):has(button[aria-expanded=true]){border-color:#ff764578;background-color:#1c1614}
+#rc-home :is(.st-actions button,.ts-arrow){width:44px;height:44px;min-width:44px;min-height:44px;display:grid;place-items:center;border:1px solid #ffffff30!important;background:#1b1b1e!important;color:white;padding:0!important;border-radius:12px!important;line-height:1}
+#rc-home :is(.st-actions button,.ts-arrow):hover{color:var(--rc-accent);border-color:var(--rc-accent)!important}
+#rc-home :is(a,button,input):focus-visible{outline:2px solid #ff976d!important;outline-offset:3px}
+#rc-home #feature-index{background:#111113;border-radius:0!important}
+#rc-home #feature-index button{display:grid;grid-template-columns:22px minmax(0,1fr) 22px;align-items:center;gap:14px;text-align:left;padding:12px 22px!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;color:var(--rc-copy);font-weight:520;letter-spacing:-.03em}
+#rc-home #feature-index button+button{border-top:1px solid var(--rc-line)}
+#rc-home #feature-index button span{grid-area:1/1;margin:0;font-variant-numeric:tabular-nums;font-size:11px;letter-spacing:.12em;font-weight:620}
+#rc-home #feature-index button svg{grid-area:1/3;width:22px;height:22px}
+#rc-home #feature-index button:hover{background:#1d1d20!important;color:white}
+#rc-home #feature-index button[aria-pressed=true]{color:white;background:linear-gradient(100deg,#321f18,#201917)!important}
+#rc-home #feature-index button[aria-pressed=true] :is(span,svg){color:var(--rc-accent)}
+#rc-home :is(#feature-index,.rpChoices) button:focus-visible{outline-offset:-4px}
+#rc-home .st-foot>div:first-child{min-width:0}
+#rc-home .st-actions{flex:none;gap:6px}
+#rc-home .st-stage{background-image:radial-gradient(ellipse at center,#ff682017,transparent 68%)}
+#rc-home .dir-sec{scroll-margin-top:78px}
+@keyframes rcEnter{from{opacity:0;transform:translate3d(0,16px,0) scale(.98)}to{opacity:1;transform:none}}
+@keyframes rcExit{to{opacity:0;transform:translate3d(0,-12px,0) scale(.98)}}
+@media(prefers-reduced-motion:no-preference){
+#rc-home :is(.st-stage,.st-copy,.st-foot p,.ts-anim){animation:rcEnter .52s var(--rc-ease) both}
+#rc-home .st-stage{animation-delay:.09s}
+#rc-home .studio[data-switching=true] :is(.st-stage,.st-copy,.st-foot p){animation:rcExit .2s ease-in both}
+#rc-home :is(.ind-card,.sfl-card,.st-actions button,.ts-arrow){transition:background-color .25s,border-color .25s,box-shadow .25s,transform .35s var(--rc-ease)}
+#rc-home :is(.sfl-card,.ind-card):has(button[aria-expanded=true]) :is(.ind-drawer-inner,.sfl-body){animation:rcEnter .4s var(--rc-ease) both}
+}
+@media(max-width:800px){
+#rc-home{--rc-frame:20px}
+#rc-home :is(.dir-sec,.rpShow){padding-block:56px}
+#rc-home :is(.dir-sec .dir-h2,.dir-final h2,.rpShow #rp-title){font-size:clamp(28px,8.7vw,42px)!important}
+#rc-home #feature-index button{min-height:50px;padding:11px 16px!important;font-size:15px;gap:10px}
+#rc-home .st-foot{gap:8px;padding:14px}
+#rc-home .st-select{border-radius:0!important}
+}
+@media(max-width:540px){
+#rc-home .st-foot{display:grid;grid-template-columns:1fr;gap:12px;text-align:center;justify-items:center}
+#rc-home .st-foot>div:first-child{min-height:58px}
+#rc-home .st-actions{gap:10px}
+}
+@media(prefers-reduced-motion:reduce){
+#rc-home :is(.st-copy,.st-stage,.st-foot p,.ts-anim,.ind-drawer,.sfl-card,.ind-card){animation:none!important;transition:none!important}
+}`}</style>
 
       {/* ---------- Hero ---------- */}
       <section className="dir-hero">
@@ -52,7 +103,7 @@ export default function LandingPage() {
             <span className="ln"><span>See <em>who paid.</em></span></span>
           </h1>
           <p className="dir-sub dir-fade d1">
-            ReCapture saves contact details from unfinished forms. See which ad brought someone in, follow up, and track what they paid.
+            Recover contact details from unfinished forms. Follow up with each lead and see which ads brought in paying clients.
           </p>
           <div className="dir-actions dir-fade d2">
             <Link href="/start-trial" className="dir-primary">Start your 7-day free trial</Link>
@@ -70,13 +121,13 @@ export default function LandingPage() {
       <RecoverySequence />
 
       {/* ---------- What it does ---------- */}
-      <section className="dir-sec alt fs-sec">
+      <section id="features" className="dir-sec alt fs-sec">
         <div className="dir-wrap">
           <div className="dir-head">
-            <p className="dir-eyebrow">Capture, follow-up &amp; ad attribution</p>
+            <p className="dir-eyebrow">Follow-up &amp; ad attribution</p>
             <h2 className="dir-h2">
-              <span className="q">Which leads need attention?</span><br />
-              Give your team the next step.
+              Know who to call.<br />
+              <em>See which ads worked.</em>
             </h2>
           </div>
           <FeatureStudio />
@@ -90,11 +141,11 @@ export default function LandingPage() {
           <div className="dir-head">
             <p className="dir-eyebrow">Form abandonment benchmarks</p>
             <h2 className="dir-h2">
-              What happens before submit?<br />
-              <span className="q">Nearly half walk away.</span>
+              Nearly half leave<br />
+              <em>before they submit.</em>
             </h2>
             <p className="dir-lede">
-              Zuko’s 2025 form benchmarks cover 93 million sessions. Across all devices, 48% of people who start a form leave it unfinished. On mobile, that rises to 52%.
+              Across 93 million sessions in Zuko’s 2025 benchmarks, 48% of people who started a form left it unfinished. On mobile, that rose to 52%.
             </p>
           </div>
 
@@ -103,7 +154,7 @@ export default function LandingPage() {
           <div className="dir-window">
             <div className="dir-window-bar">
               <i /><i /><i />
-              <span className="dir-window-label">Your dashboard, tonight</span>
+              <span className="dir-window-label">Sample recovery dashboard</span>
             </div>
             <EveningReplay />
             <LedgerFeed />
@@ -115,14 +166,13 @@ export default function LandingPage() {
       <section className="dir-sec lcd">
         <div className="dir-wrap">
           <div className="dir-head center">
-            <p className="dir-eyebrow">Try it on yourself</p>
+            <p className="dir-eyebrow">Interactive demo</p>
             <h2 className="dir-h2">
-              <span className="q">Start the form.</span><br />
-              Leave before you hit submit.
+              Leave the form unfinished.<br />
+              <em>See what gets saved.</em>
             </h2>
             <p className="dir-lede">
-              Use sample details or fill in a contact field. Leave the form to see
-              what your team would have received.
+              Choose “Use sample” and then “Leave form” to see the record your team would receive.
             </p>
           </div>
           <LiveCaptureDemo />
@@ -134,7 +184,7 @@ export default function LandingPage() {
         <div className="dir-wrap">
           <div className="dir-head center">
             <p className="dir-eyebrow">Setup</p>
-            <h2 className="dir-h2">From install to first capture.</h2>
+            <h2 className="dir-h2">From setup to <em>first capture.</em></h2>
             <p className="dir-lede">Three steps. No development team required.</p>
           </div>
           <StepsFlow />
@@ -147,11 +197,10 @@ export default function LandingPage() {
       <section className="dir-sec">
         <div className="dir-wrap">
           <div className="dir-head">
-            <p className="dir-eyebrow">Who it is for</p>
-            <h2 className="dir-h2">What’s one more client worth to you?</h2>
+            <p className="dir-eyebrow">Industries</p>
+            <h2 className="dir-h2">What’s one more <em>client worth?</em></h2>
             <p className="dir-lede">
-              ReCapture is not a generic form tool. Every feature was designed around
-              high-ticket enquiries.
+              Choose your industry to see what a recovered inquiry could mean for your business.
             </p>
           </div>
           <IndustryDrawers />
@@ -163,10 +212,9 @@ export default function LandingPage() {
         <div className="dir-wrap">
           <div className="dir-head center">
             <p className="dir-eyebrow">Integrations</p>
-            <h2 className="dir-h2">Works with the tools you already use.</h2>
+            <h2 className="dir-h2">Keep the tools <em>you already use.</em></h2>
             <p className="dir-lede">
-              Recovered leads flow straight into your existing stack. No rip and replace,
-              no manual imports.
+              Send recovered leads to your CRM, alert your team, and share results with your ad platforms.
             </p>
           </div>
           <IntegrationMarquee />
@@ -180,8 +228,8 @@ export default function LandingPage() {
       <section className="dir-sec">
         <div className="dir-wrap">
           <div className="dir-head center">
-            <p className="dir-eyebrow">Proof</p>
-            <h2 className="dir-h2">In our customers’ words.</h2>
+            <p className="dir-eyebrow">Customer stories</p>
+            <h2 className="dir-h2">In our <em>customers’ words.</em></h2>
           </div>
           <TestimonialSpotlight />
         </div>
@@ -191,7 +239,7 @@ export default function LandingPage() {
       <section className="dir-sec dir-pricing">
         <div className="dir-wrap">
           <div>
-          <p className="dir-eyebrow">Simple, transparent pricing</p>
+          <p className="dir-eyebrow">Monthly pricing</p>
           <p className="dir-price">$397<small> / month</small></p>
           <p className="dir-price-note">
             One website, every page and form included. 7-day free trial. Cancel anytime.
@@ -210,7 +258,7 @@ export default function LandingPage() {
         <div className="dir-wrap">
           <div className="dir-concierge-grid">
             <div>
-              <p className="dir-eyebrow">Or skip the form entirely</p>
+              <p className="dir-eyebrow">Talk to ReCapture</p>
               <a href="tel:+18886060630" className="dir-phone">(888) 606-0630</a>
               <p className="dir-lede">
                 Talk to Marissa, our AI concierge. No hold music, no queue, and nobody
@@ -218,9 +266,9 @@ export default function LandingPage() {
               </p>
             </div>
             <ul className="dir-list">
-              <li>Answers what ReCapture does, how it installs, and what it will and will not do</li>
-              <li>Works out which plan fits your number of locations, and quotes that one</li>
-              <li>Texts you a page built around what you told her, before you hang up</li>
+              <li>Ask how ReCapture works with your forms.</li>
+              <li>Get a quote for your number of locations.</li>
+              <li>Get a personalized page by text before you hang up.</li>
             </ul>
           </div>
         </div>
@@ -230,8 +278,8 @@ export default function LandingPage() {
       <section className="dir-sec dir-final">
         <Threads />
         <div className="dir-wrap">
-          <h2>Stop losing revenue.<br />Start recovering leads.</h2>
-          <p>7-day free trial. If you&apos;re losing leads, you&apos;ll know within 48 hours.</p>
+          <h2>Recover the inquiry.<br /><em>Track the payment.</em></h2>
+          <p>Try ReCapture on your own forms for seven days. Cancel anytime.</p>
           <div className="dir-actions" style={{ justifyContent: 'center' }}>
             <Link href="/start-trial" className="dir-primary">Start your 7-day free trial</Link>
           </div>
