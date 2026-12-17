@@ -18,7 +18,7 @@ function load(path, imports = {}, expose = '') {
   new Function('exports', 'require', code)(api, (key) => imports[key] || {})
   return api
 }
-import { randomUUID } from 'node:crypto'
+import { createHmac, randomUUID } from 'node:crypto'
 function sandbox() {
   const records = {
     leads: [
@@ -103,8 +103,13 @@ function sandbox() {
       },
     },
   ).outputText
+  const jar = new Map()
+  const cookies = {
+    set(name, value) { if (value) jar.set(name, value); else jar.delete(name) },
+    get(name) { return { value: jar.get(name) } },
+  }
   const imports = {
-    'node:crypto': { randomUUID },
+    'node:crypto': { createHmac, randomUUID },
     '@/lib/lead-auth': {
       authorizeLead: async (token) => ({
         ok: ['a', 'b', 'admin'].includes(token),
@@ -115,10 +120,10 @@ function sandbox() {
     '@/lib/supabase-admin': { supabaseAdmin: db },
     'next/server': {
       NextResponse: {
-        json: (body, o) => ({ ...body, ...o, cookies: { set() {} } }),
+        json: (body, o) => ({ ...body, ...o, cookies }),
         redirect: (url) => ({
           url,
-          cookies: { set() {} },
+          cookies,
           headers: { set() {} },
         }),
       },
@@ -140,6 +145,7 @@ function sandbox() {
   )
   const send = (action, extra = {}, user = 'a', site = origin) =>
     api.POST({
+      cookies,
       json: async () => ({
         leadId: user === 'b' ? '2' : '1',
         action,
@@ -147,14 +153,14 @@ function sandbox() {
       }),
       headers: { get: (k) => (k === 'origin' ? site : 'Bearer ' + user) },
     })
-  const finish = (state, cookie = state) =>
+  const finish = (state, cookie = state, code = 'example') =>
     api.GET({
       nextUrl: {
-        searchParams: new URLSearchParams({ state, code: 'example' }),
+        searchParams: new URLSearchParams({ state, code }),
       },
       cookies: { get: () => ({ value: cookie }) },
     })
-  return { send, finish, records, calls }
+  return { send, finish, records, calls, jar }
 }
 test('A cannot read, write or remove B invoice even with a known link id', async () => {
   const { send } = sandbox()
@@ -188,7 +194,17 @@ test('callback requires a matching browser cookie and consumes its state once', 
   const state = new URL((await send('connect')).url).searchParams.get('state')
   assert.match((await finish(state, 'wrong')).url, /failed/)
   assert.equal(calls.length, 0)
-  assert.match((await finish(state)).url, /connected/)
+  assert.match((await finish(state)).url, /review/)
+  assert.equal(records.proof_connections.length, 0)
+  assert.equal((await send('read')).review, 'acct_example')
+  assert.equal((await send('read', {}, 'b')).review, null)
+  assert.equal((await send('approve', { id: 'acct_wrong' })).status, 409)
+  assert.equal((await send('approve', { id: 'acct_example' }, 'admin')).status, 409)
+  assert.equal((await send('approve', { id: 'acct_example' }, 'a', 'https://other.example')).status, 409)
+  assert.equal(records.proof_connections.length, 0)
+  assert.equal((await send('approve', { id: 'acct_example' })).reviewed, true)
+  assert.equal((await send('approve', { id: 'acct_example' })).status, 409)
+  assert.equal(records.proof_connections.length, 1)
   assert.match((await finish(state)).url, /failed/)
   assert.equal(calls.length, 1)
   assert.equal(records.proof_connections[0].client_id, 'A')
@@ -204,4 +220,31 @@ test('expired requests and ownership changes block the exchange', async () => {
     assert.match((await finish(state)).url, /failed/)
     assert.equal(calls.length, 0)
   }
+})
+test('discard, expiry, merchant tampering and ownership changes cannot save a connection', async () => {
+  for (const mode of ['discard', 'expiry', 'tamper', 'owner']) {
+    const { send, finish, records, jar } = sandbox()
+    const state = new URL((await send('connect')).url).searchParams.get('state')
+    await finish(state)
+    const saved = jar.get('__Host-proof-review')
+    assert.ok(saved)
+    if (mode === 'discard') {
+      assert.equal((await send('discard', { id: 'acct_example' })).reviewed, true)
+      jar.set('__Host-proof-review', saved)
+    }
+    if (mode === 'expiry') records.proof_requests[0].expires_at = new Date(0).toISOString()
+    if (mode === 'tamper') jar.set('__Host-proof-review', saved.replace('acct_example', 'acct_other'))
+    if (mode === 'owner') records.clients[0].user_id = 'other'
+    assert.equal((await send('approve', { id: mode === 'tamper' ? 'acct_other' : 'acct_example' })).status, 409)
+    assert.equal(records.proof_connections.length, 0)
+  }
+})
+
+test('denied consent consumes the request without exchanging a code', async () => {
+  const { send, finish, records, calls } = sandbox()
+  const state = new URL((await send('connect')).url).searchParams.get('state')
+  assert.match((await finish(state, state, '')).url, /cancelled/)
+  assert.match((await finish(state)).url, /failed/)
+  assert.equal(calls.length, 0)
+  assert.equal(records.proof_connections.length, 0)
 })
