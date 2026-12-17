@@ -1,6 +1,6 @@
 'use client'
 
-import { type ReactNode, useLayoutEffect, useEffect, useRef, useState } from 'react'
+import { type ReactNode, useCallback, useLayoutEffect, useEffect, useRef, useState } from 'react'
 
 const cases = [
   {
@@ -69,7 +69,7 @@ function SceneSwap({chapter,children}:{chapter:number;children:ReactNode}){
     <div key={chapter} className="rpScene rpIn">{children}</div>
   </div>
 }
-function Film({mode}:{mode:number}){
+function Film({mode,advance}:{mode:number;advance:()=>void}){
   const item = cases[mode]
   const [time,seek] = useState(0)
   const [visible,setVisible] = useState(false)
@@ -144,12 +144,19 @@ function Film({mode}:{mode:number}){
   const amount=money.format(Math.round(payment))
   const label=mode===0?'Payment logged':mode===1?['Invoice total','Payment received','Net after refund','Net payment'][chapter]:['Invoice total','First payment','Next installment','Outstanding'][chapter]
   const ratio=mode===0?progress:mode===1?payment/3750:chapter===0?1:payment/1250
-  const control=done?'Replay':paused?'Play':'Pause'
+  // Keep the final result readable. Pausing or leaving the viewport cancels the handoff.
+  useEffect(()=>{
+    if(!done||paused||!visible||reduced)return
+    const timer=window.setTimeout(advance,1400)
+    return ()=>window.clearTimeout(timer)
+  },[done,paused,visible,reduced,advance])
+  const replayOnly=done&&reduced
+  const control=replayOnly?'Replay':paused?'Play':'Pause'
   return <div ref={ref} className="rpMovie" id="rp-card" role="group" aria-label={item.name+' animated example'} data-hold={(paused&&manual===null)||!visible||done}>
     <div className="rpTop">
       <span><i/> {mode===0?'Sample inquiry':'Stripe preview'}</span>
-      <button type="button" aria-label={control+' example'} onClick={()=>done?jump(0,false):pause(!paused)}>
-        <Glyph name={done?'replay':paused?'play':'pause'}/>{control}
+      <button type="button" aria-label={control+' example'} onClick={()=>replayOnly?jump(0,false):pause(!paused)}>
+        <Glyph name={replayOnly?'replay':paused?'play':'pause'}/>{control}
       </button>
     </div>
     <div className="rpIdentity"><span>{mode===2?'JE':'SM'}</span><strong>{item.buyer}</strong><small>{item.source}</small></div>
@@ -209,7 +216,7 @@ function Film({mode}:{mode:number}){
         <Glyph name={icons[mode][i]}/>{s}
       </button>)}
     </div>
-    <div className="rpFoot" key={chapter} aria-live="polite"><span>{item.events[chapter][0]}</span><b>{item.events[chapter][1]}</b></div>
+    <div className="rpFoot" key={chapter} aria-live={paused?"polite":"off"}><span>{item.events[chapter][0]}</span><b>{item.events[chapter][1]}</b></div>
     <p className="rpSR">{item.events.map(e=>e.join(' ')).join('. ')}. {item.note}</p>
     {reduced && <span className="rpSR">Select any step to review it.</span>}
   </div>
@@ -225,7 +232,9 @@ export default function RecoveryShowcase() {
     },window.matchMedia('(prefers-reduced-motion: reduce)').matches?0:200)
     return ()=>window.clearTimeout(id)
   },[next])
-  const item = cases[active]
+  const advance=useCallback(()=>{
+    setNext(pending=>pending??((active+1)%cases.length))
+  },[active])
   return (
     <section id="recovery-proof" aria-labelledby="rp-title" className="rpShow" data-switching={next!==null}>
       <div className="dir-wrap">
@@ -244,11 +253,11 @@ export default function RecoveryShowcase() {
               </button>
             ))}
           </div>
-          <div aria-live="polite" className="rpCaption" key={replay}>
-            <h3>{item.title}</h3><p>{item.copy}</p>
+          <div className="rpCaption" key={replay}>
+            {cases.map((item,i)=><div key={item.name} aria-hidden={i!==active} style={{gridArea:"1/1",visibility:i===active?"visible":"hidden"}}><h3>{item.title}</h3><p>{item.copy}</p></div>)}
           </div>
         </div>
-        <Film key={active+"-"+replay} mode={active}/>
+        <Film key={active+"-"+replay} mode={active} advance={advance}/>
       </div>
       <style>{`
 .rpShow{background:#0a0a0b;color:#fafafa;padding:clamp(64px,8vw,124px) clamp(20px,4vw,54px);scroll-margin-top:66px;position:relative;isolation:isolate;overflow:hidden;border-block:1px solid #222}
@@ -277,7 +286,7 @@ export default function RecoveryShowcase() {
 .rpShow .rpChoices button:is([aria-pressed=true],:hover){color:white}
 .rpChoices button[aria-pressed=true] :is(span,b){color:#ff7645}
 .rpChoices button[aria-pressed=true] b svg{transform:rotate(0deg)}
-.rpCaption{margin-top:28px;min-height:130px}
+.rpCaption{display:grid;align-items:start;margin-top:28px;min-height:130px}
 .rpCaption h3{font-size:21px;letter-spacing:-.035em;line-height:1.25;font-weight:590;color:white;margin:0 0 9px}
 .rpCaption p{font-size:16px;line-height:1.6;color:#aeafb6;margin:0;max-width:46ch}
 .rpMovie{position:relative;isolation:isolate;min-width:0;overflow:hidden;border-radius:24px!important;border:1px solid #ffffff26;background:linear-gradient(155deg,#1b1b1e,#0e0e10 60%);box-shadow:0 28px 70px #0008,0 0 80px #ff600008;color:white;font-variant-numeric:tabular-nums;container-type:inline-size}
