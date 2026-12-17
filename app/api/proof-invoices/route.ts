@@ -9,14 +9,27 @@ const {
   PROOF_CONNECT_ID: app,
   PROOF_ORIGIN: origin,
 } = process.env
-const enabled = process.env.PROOF_INVOICES_ENABLED === 'true'
-const ready = !!(
-  key &&
-  /^sk_(test|live)_/.test(key) &&
-  app &&
-  origin?.startsWith('https://')
-)
+// Keep credentials and data in their own deployment. Live access also
+// requires a deliberate release switch, independent of the feature flag.
+const production = process.env.VERCEL_ENV === 'production'
 const live = key?.startsWith('sk_live_') === true
+const enabled = process.env.PROOF_INVOICES_ENABLED === 'true' &&
+  (production
+    ? live && process.env.PROOF_LIVE_ENABLED === 'true'
+    : !live && process.env.PROOF_LIVE_ENABLED !== 'true')
+function validOrigin(value?: string) {
+  if (!value) return false
+  try {
+    const url = new URL(value)
+    return url.protocol === 'https:' && url.origin === value
+  } catch {
+    return false
+  }
+}
+const ready = !!(
+  enabled && key && /^sk_(test|live)_[a-zA-Z0-9]+$/.test(key) &&
+  app && /^ca_[a-zA-Z0-9]+$/.test(app) && validOrigin(origin)
+)
 const cookie = '__Host-proof-nonce'
 const reviewCookie = '__Host-proof-review'
 const reviewOptions = { path: '/', secure: true, httpOnly: true, sameSite: 'lax' as const }
@@ -34,7 +47,7 @@ const fail = (status = 400) =>
   json({ error: 'Unable to complete this request.' }, status)
 
 export async function GET(req: NextRequest) {
-  if (!enabled || !ready) return fail(404)
+  if (!enabled || !ready || req.nextUrl.origin !== origin) return fail(404)
   const finish = (status = 'failed', review = '') => {
     const r = NextResponse.redirect(
       origin +
@@ -104,7 +117,8 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  if (!enabled) return json({ disabled: true })
+  if (!enabled || !validOrigin(origin) || (production && !ready)) return json({ disabled: true })
+  if (req.headers.get('origin') !== origin) return fail(403)
   try {
     const { leadId, action, reference, provider, id } = await req.json()
     const token = req.headers.get('authorization')?.match(/^Bearer (.+)$/)?.[1]
