@@ -2125,8 +2125,7 @@ export default function Dashboard() {
       {leads.length>=1000&&<p role="status">Results cover the latest 1,000 loaded inquiries.</p>}
       <div className="rcViewport"><div className="rcPanel" ref={panel}>
         {tab==='Overview' && (isLoading?<p role="status">Loading inquiries…</p>:leadsError?<p role="alert">Could not load inquiries. Refresh to retry.</p>:!selectedClient?<p>No account available.</p>:
-          !ownerRows.length?<EmptyPeriod period={momPeriod} all={()=>setMomPeriod('all')}/>:
-          <OwnerOverview rows={ownerRows} visits={rcFor} review={setModalLead} visit={visit} period={momPeriod}
+          <OwnerOverview rows={ownerRows} earlier={leads.some(l=>l.client_id===selectedClient.id&&!l.suspected_bot&&!l.disqualified_at&&l.status!=='submitted')} all={()=>setMomPeriod('all')} visits={rcFor} review={setModalLead} visit={visit} period={momPeriod}
             source={l=>{const session=sessions.get(l.visitor_session_id||'');return session?classify(session,null).channel:'Unknown'}}/>)}
         {tab==='Proof' && <>
 
@@ -3213,7 +3212,7 @@ function Trend({rows,period}:{rows:Lead[];period:Period}){
   const [volume,setVolume]=useState(false)
   const [focus,inspect]=useState<number|null>(null)
   const {from,to}=windowFor(period)
-  const start=period==='all'?rows.reduce((a,r)=>Math.min(a,Date.parse(r.created_at)),to-1):from
+  const start=period==='all'&&!rows.length?windowFor('7d').from:period==='all'?rows.reduce((a,r)=>Math.min(a,Date.parse(r.created_at)),to-1):from
   const n=Math.min(14,Math.max(1,Math.ceil((to-start)/DAY_MS)))
   const width=(to-start)/n
   const values=Array<number>(n).fill(0)
@@ -3237,22 +3236,24 @@ function Trend({rows,period}:{rows:Lead[];period:Period}){
       <select className="rcSelect" aria-label="Chart metric" value={volume?'volume':'payments'} onChange={e=>{inspect(null);setVolume(e.target.value==='volume')}}>
         <option value="payments">Payments</option><option value="volume">Inquiries</option>
       </select></div>
-    {rows.length?<svg viewBox="0 0 640 226" aria-label="Activity grouped by inquiry date" onMouseLeave={()=>inspect(null)}>
+    <svg className={rows.length?undefined:"ovZero"} viewBox="0 0 640 226" aria-label="Activity grouped by inquiry date" onMouseLeave={()=>inspect(null)}>
       <defs><linearGradient id="rcArea" x2="0" y2="1"><stop stopColor="var(--db-brand)" stopOpacity=".38"/><stop offset="1" stopColor="var(--db-brand)" stopOpacity="0"/></linearGradient></defs>
       {[0,1,2,3,4].map(i=><g key={i} transform={'translate(0 '+(181-i*151/4)+')'}>
-        <path d="M74 0H600" stroke="var(--db-line-solid)" strokeDasharray="3 4"/><text x="0" y="4">{short(max*i/4)}</text></g>)}
+        <path d="M74 0H600" stroke="var(--db-line-solid)" strokeDasharray="3 4"/><text x="0" y="4">{!rows.length&&i>0?'':short(max*i/4)}</text></g>)}
       {n>1&&<><path d={path+'V181H74Z'} fill="url(#rcArea)"/><path d={path} stroke="var(--db-brand)" strokeWidth="3" fill="none"/></>}
       {points.map(({x,y},i)=><g key={i}>
         <circle cx={x} cy={y} r={i===selected?7:4.5} fill="var(--db-surface)" stroke="var(--db-brand)" strokeWidth="2.5"/>
         <circle cx={x} cy={y} r="18" fill="transparent" tabIndex={0} aria-label={label(i)+' '+fmt(values[i])} onFocus={()=>inspect(i)} onBlur={()=>inspect(null)} onMouseEnter={()=>inspect(i)} onClick={()=>inspect(i)}/>
         {(i===n-1||(i%Math.ceil(n/7)===0&&n-1-i>=Math.ceil(n/7)))&&<text className={i%2&&i!==n-1?'rcTick':''} textAnchor="middle" x={x} y="210">{label(i)}</text>}
       </g>)}
-    </svg>:<p>No inquiries in this period.</p>}
-    <div className="rcNote"><strong>{selected===null?'By inquiry date':'Through '+label(selected)}</strong> {selected===null?(volume?'Each inquiry counts once.':rows.filter(r=>paidCents(r)>0).length+' of '+rows.length+' inquiries have a recorded payment. Estimates excluded.'):fmt(values[selected])+(volume?' inquiries':' collected')}</div>
+    </svg>
+    {!rows.length&&selected===null?<div className="rcNote"><strong>{period==='all'?'Last 7 days':'By inquiry date'}</strong>{volume?'New inquiries appear here as they come in.':'Record a payment in Proof to see it on this chart.'}</div>:
+    <div className="rcNote"><strong>{selected===null?'By inquiry date':'Through '+label(selected)}</strong> {selected===null?(volume?'Each inquiry counts once.':rows.filter(r=>paidCents(r)>0).length+' of '+rows.length+' inquiries have a recorded payment. Estimates excluded.'):fmt(values[selected])+(volume?' inquiries':' collected')}</div>}
   </section>
 }
 const statIcons=['M12 2v20m5-16H9a3 3 0 0 0 0 6h6a3 3 0 0 1 0 6H6','M3 5h18v14H3z M3 12h5l2 3h4l2-3h5','M2 12h5l3-9 4 18 3-9h5','M3 5h18v16H3zM3 10h18M8 3v4m8-4v4m-8 8 3 3 5-5']
-function OwnerOverview({rows,visits,source,period,visit,review}:{
+function OwnerOverview({rows,visits,source,period,visit,review,earlier,all}:{
+  earlier:boolean;all:()=>void;
   rows:Lead[];visits:(lead:Lead)=>number;source:(lead:Lead)=>string;period:Period;visit:(tab:Workspace)=>void;review:(lead:Lead)=>void
 }){
   const [now,tick]=useState(Date.now)
@@ -3277,6 +3278,16 @@ function OwnerOverview({rows,visits,source,period,visit,review}:{
     <div className="rcColumns">
       <Trend rows={rows} period={period}/>
       <section className="rcBox rcPriority">
+        {!rows.length?<div className="ovGuide">
+          <div className="rcLine"><h2>Revenue Rescue</h2><button type="button" onClick={()=>visit('Rescue')}>Open queue ›</button></div>
+          <p>{earlier?'No inquiries in this date range.':'Here’s how your team can follow up on an unfinished form.'}</p>
+          <div className="ovSteps">
+           <div><b>01</b><span>Capture<small>See the contact details a visitor left behind.</small></span></div>
+           <div><b>02</b><span>Follow up<small>Review unanswered inquiries and choose who to contact.</small></span></div>
+           <div><b>03</b><span>Confirm the outcome<small>Log replies, bookings and payments in Proof.</small></span></div>
+          </div>
+          {earlier?<button type="button" className="rcPrimary" onClick={all}>View all time <span>›</span></button>:<a className="rcPrimary" href="#rescue-example">Explore a sample queue <span>›</span></a>}
+        </div>:<>
         <div className="rcLine"><h2>Revenue Rescue</h2><button type="button" onClick={()=>visit('Rescue')}>View all {queue.length} <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" style={{verticalAlign:"middle"}}><path d="M3 13L13 3M4 3H13V12" fill="none" stroke="currentColor" strokeWidth="1.7"/></svg></button></div>
         <p>{estimate} in estimated opportunities</p>
         {queue.slice(0,3).map((r,i)=><button className="rcCall" key={r.id} type="button" onClick={()=>{if(r.lead)review(r.lead)}}>
@@ -3284,11 +3295,12 @@ function OwnerOverview({rows,visits,source,period,visit,review}:{
           <span><b>{r.value?dollars(r.value):'No estimate'}</b><small>{r.age} ago</small></span>
         </button>)}
         {first?<button className="rcPrimary" type="button" onClick={()=>review(first)}>Review {first.name?.trim().split(/\s+/)[0]||'inquiry'} first <span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" style={{verticalAlign:"middle"}}><path d="M3 13L13 3M4 3H13V12" fill="none" stroke="currentColor" strokeWidth="1.7"/></svg></span></button>:<p>No follow-ups flagged for this period.</p>}
+        </>}
       </section>
     </div>
     <section className="rcBox rcRecent">
       <div className="rcLine"><h2>Recent inquiries</h2><button type="button" onClick={()=>visit('Inquiries')}>All inquiries <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" style={{verticalAlign:"middle"}}><path d="M3 13L13 3M4 3H13V12" fill="none" stroke="currentColor" strokeWidth="1.7"/></svg></button></div>
-      <div className="rcEntry rcLegend" aria-hidden="true"><span>Name</span><span>Source</span><span>Status</span><span>Opened</span><span>Value</span><span/></div>
+      {rows.length>0&&<div className="rcEntry rcLegend" aria-hidden="true"><span>Name</span><span>Source</span><span>Status</span><span>Opened</span><span>Value</span><span/></div>}
       {rows.slice(0,5).map(l=>{
         const name=l.name?.trim()||l.email||l.phone||'Inquiry'
         const cash=paidCents(l)
@@ -3298,7 +3310,11 @@ function OwnerOverview({rows,visits,source,period,visit,review}:{
           <span>{source(l)}</span><span className="rcBadge" data-stage={status}>{status}</span><span>{formatRelativeTime(l.created_at)}</span>
           <span>{cash?dollars(cash/100)+' paid':l.estimated_value?dollars(l.estimated_value)+' est.':'No estimate'}</span><span>›</span>
         </button>})}
-      {!rows.length&&<p>No inquiries in the selected period.</p>}
+      {!rows.length&&<div className="ovInbox">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" aria-hidden="true"><path d="M3 13l4-8h10l4 8v6H3zM3 13h6l1 3h4l1-3h6"/></svg>
+        <div><b>{earlier?'No inquiries in this period':'Your first inquiry will appear here'}</b><small>{earlier?'Expand the date range to see past activity.':'See who reached out, where they came from and what happened next.'}</small></div>
+        {earlier?<button type="button" onClick={all}>View all time ›</button>:<a href="#proof-example">See a sample outcome ›</a>}
+      </div>}
     </section>
   </>
 }
@@ -3961,4 +3977,20 @@ const ownerStyles=`.dashboard.rcDesk{max-width:1460px;padding:22px clamp(18px,4v
 .td summary:before{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);transition:transform .24s}
 .td details[open] summary:before{transform:rotate(45deg)}
 @media(max-width:820px){.td .tdMenu button{justify-content:center}.td .tdMenu button svg{display:none}}
+
+.rcDesk .ovGuide{display:flex;flex-direction:column;height:100%}
+.rcDesk .ovSteps{flex:1;display:grid;gap:0}
+.rcDesk .ovSteps>div,.rcDesk .ovInbox{display:flex;align-items:center;gap:14px;border-top:1px solid var(--edge);padding:11px 0}
+.rcDesk .ovSteps b{display:grid;place-items:center;flex:none;width:30px;height:30px;background:rgba(var(--db-brand-rgb),.075);border:1px solid rgba(var(--db-brand-rgb),.18);color:var(--accent);font-size:11px;border-radius:9px}
+.rcDesk .ovSteps span{font-size:12px;font-weight:600}
+.rcDesk .ovSteps small,.rcDesk .ovInbox small{margin-top:2px;font-weight:400}
+.rcDesk .ovGuide a.rcPrimary{font-size:12px;text-decoration:none;line-height:1.5}
+.rcDesk .ovGuide .rcPrimary:hover{filter:brightness(1.08)}
+.rcDesk .ovInbox{padding:16px 0 4px;margin-top:14px}
+.rcDesk .ovInbox svg{color:var(--accent);flex:none}
+.rcDesk .ovInbox :is(a,button){margin-left:auto;color:var(--accent);font-weight:550;text-decoration:none;font-size:12px}
+.rcDesk .ovInbox :is(a,button):hover{text-decoration:underline}
+.rcDesk .ovZero g>path{stroke:var(--edge)}
+@media(prefers-reduced-motion:no-preference){.rcDesk .ovZero>path[stroke]{stroke-dasharray:530;animation:ovDraw .85s ease-out both}@keyframes ovDraw{from{stroke-dashoffset:530}to{stroke-dashoffset:0}}}
+@media(max-width:640px){.rcDesk .ovInbox{display:grid;grid-template-columns:26px 1fr}.rcDesk .ovInbox :is(a,button){grid-column:2;margin-left:0}.rcDesk .ovGuide .rcPrimary{min-height:44px}}
 `
