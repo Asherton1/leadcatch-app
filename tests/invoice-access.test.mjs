@@ -19,7 +19,7 @@ function load(path, imports = {}, expose = '') {
   return api
 }
 import { createHmac, randomUUID } from 'node:crypto'
-function sandbox() {
+function sandbox(settings = {}) {
   const records = {
     leads: [
       { client_id: 'A', id: '1' },
@@ -92,6 +92,7 @@ function sandbox() {
     PROOF_ORIGIN: origin,
     PROOF_CONNECT_ID: 'ca_example',
     PROOF_STRIPE_SECRET: 'sk_' + 'test_fixture',
+    ...settings,
   }
   const api = {}
   const code = ts.transpileModule(
@@ -153,9 +154,10 @@ function sandbox() {
       }),
       headers: { get: (k) => (k === 'origin' ? site : 'Bearer ' + user) },
     })
-  const finish = (state, cookie = state, code = 'example') =>
+  const finish = (state, cookie = state, code = 'example', callbackOrigin = origin) =>
     api.GET({
       nextUrl: {
+        origin: callbackOrigin,
         searchParams: new URLSearchParams({ state, code }),
       },
       cookies: { get: () => ({ value: cookie }) },
@@ -200,7 +202,7 @@ test('callback requires a matching browser cookie and consumes its state once', 
   assert.equal((await send('read', {}, 'b')).review, null)
   assert.equal((await send('approve', { id: 'acct_wrong' })).status, 409)
   assert.equal((await send('approve', { id: 'acct_example' }, 'admin')).status, 409)
-  assert.equal((await send('approve', { id: 'acct_example' }, 'a', 'https://other.example')).status, 409)
+  assert.equal((await send('approve', { id: 'acct_example' }, 'a', 'https://other.example')).status, 403)
   assert.equal(records.proof_connections.length, 0)
   assert.equal((await send('approve', { id: 'acct_example' })).reviewed, true)
   assert.equal((await send('approve', { id: 'acct_example' })).status, 409)
@@ -247,4 +249,39 @@ test('denied consent consumes the request without exchanging a code', async () =
   assert.match((await finish(state)).url, /failed/)
   assert.equal(calls.length, 0)
   assert.equal(records.proof_connections.length, 0)
+})
+
+test('Stripe mode must match deployment and live access requires explicit release', async () => {
+  const production = { VERCEL_ENV: 'production', PROOF_LIVE_ENABLED: 'true' }
+  const liveKey = { PROOF_STRIPE_SECRET: 'sk_' + 'live_fixture' }
+  for (const settings of [
+    liveKey,
+    { VERCEL_ENV: 'preview', ...liveKey },
+    { VERCEL_ENV: 'preview', ...liveKey, PROOF_LIVE_ENABLED: 'true' },
+    { VERCEL_ENV: 'production', ...liveKey },
+    production,
+    { PROOF_INVOICES_ENABLED: 'false' },
+    { PROOF_ORIGIN: 'https://example.org/redirect' },
+    { PROOF_ORIGIN: 'https://example.org@another.example' },
+    { PROOF_ORIGIN: 'invalid' },
+  ]) {
+    const { send, records, calls } = sandbox(settings)
+    assert.equal((await send('connect')).disabled, true)
+    assert.equal(records.proof_requests.length, 0)
+    assert.equal(calls.length, 0)
+  }
+  const { send } = sandbox({ ...production, ...liveKey })
+  assert.equal((await send('read')).live, true)
+  assert.equal((await send('read')).canConnect, true)
+})
+
+test('different origin cannot initiate invoice writes or exchange the callback', async () => {
+  const { send, finish, records, calls } = sandbox({ VERCEL_ENV: 'preview' })
+  const other = 'https://other.example'
+  assert.equal((await send('link', {reference: 'INV-1', provider: 'manual'}, 'a', other)).status, 403)
+  assert.equal(records.proof_invoices.length, 0)
+  const state = new URL((await send('connect')).url).searchParams.get('state')
+  assert.equal((await finish(state, state, 'example', other)).status, 404)
+  assert.equal(calls.length, 0)
+  assert.match((await finish(state)).url, /review/)
 })
