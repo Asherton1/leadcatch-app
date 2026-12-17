@@ -230,8 +230,8 @@ export function RecoveryFunnel() {
   const { ref, seen } = useInView<HTMLDivElement>()
   const steps = [
     { name: 'Captured', pct: 100, count: '47 of 47', note: 'Started but never submitted' },
-    { name: 'Recovery email sent', pct: 89, count: '42 of 47', note: 'Follow-up delivered' },
-    { name: 'Contacted', pct: 34, count: '16 of 47', note: 'Your team reached out' },
+    { name: 'Recovery email sent', pct: 83, count: '39 of 47', note: 'Follow-up delivered' },
+    { name: 'Contacted', pct: 51, count: '24 of 47', note: 'Your team reached out' },
     { name: 'Converted', pct: 11, count: '5 of 47', note: 'Became a client' },
   ]
   return (
@@ -347,7 +347,7 @@ export function ReportingWindow() {
       <div className="tv-rep-export">
         <span className="tv-rep-export-label">Export</span>
         <span className="tv-rep-export-file">leads_{windows[active].toLowerCase()}.csv</span>
-        <span className="tv-rep-export-cols">16 columns</span>
+        <span className="tv-rep-export-cols">19 columns</span>
       </div>
     </div>
   )
@@ -1247,8 +1247,8 @@ export default function GuidedDashboard() {
           </div>
         </div>
         <p className="note8">
-          Illustrative data throughout. The sample CSV includes six fields. Your
-          dashboard exports 16 columns using the filters you select.
+          Illustrative data throughout. The sample CSV includes seven fields. Your
+          dashboard exports 19 columns using the filters you select.
         </p>
       </section>
       <section className="r5-wrap r5-part split8">
