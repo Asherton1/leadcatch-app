@@ -11,7 +11,7 @@ import '../landing.css'
 import AdminNav from '../components/AdminNav'
 import { adviseOn } from '@/lib/breakpoint-advice'
 import type { CaptureHealth } from '../components/MeasurementIntegrity'
-import { recordedSale, summarise, footnote, type SummaryInput } from '@/lib/dashboard-summary'
+import { eligibleInquiry, currentOutcome as workspaceOutcome, paidCents, saleCents, pipelineCents, isOpenPipeline, sumDollars, recordedSale, summarise, footnote, type SummaryInput } from '@/lib/dashboard-summary'
 import Logo from '../components/Logo'
 import ThemeToggle from '../components/ThemeToggle'
 import Proof from './Proof'
@@ -74,10 +74,12 @@ function displayName(c: Client): string {
     || c.name || 'Unknown'
 }
 
-function formatCurrency(n: number) {
-  if (n >= 1_000_000) return `$${(n / 1_000_000).toFixed(1)}M`
-  if (n >= 1000) return `$${(n / 1000).toFixed(1)}k`
-  return `$${n.toLocaleString()}`
+function formatCurrency(n:number){
+  return n.toLocaleString('en-US',{style:'currency',currency:'USD',minimumFractionDigits:Number.isInteger(n)?0:2,maximumFractionDigits:2})
+}
+function inquiryValue(l:Lead){
+  const paid=paidCents(l),sale=saleCents(l),estimate=pipelineCents(l)
+  return paid?formatCurrency(paid/100)+' paid':sale?formatCurrency(sale/100)+' sale':estimate?formatCurrency(estimate/100)+' est.':isOpenPipeline(l)?'No estimate':'Closed or excluded'
 }
 
 function formatRelativeTime(dateStr: string) {
@@ -571,8 +573,8 @@ function LeadModal({
         {/* ── Mini metrics row ──────────────────────────────────────────── */}
         <div className="modal-mini-metrics">
           <div className="modal-mini-card">
-            <div className="modal-mini-label">Est. Value</div>
-            <div className="modal-mini-value accent">{formatCurrency(lead.estimated_value)}</div>
+            <div className="modal-mini-label">Value</div>
+            <div className="modal-mini-value accent">{inquiryValue(lead)}</div>
           </div>
           <div className="modal-mini-card">
             <div className="modal-mini-label">Time on Form</div>
@@ -635,7 +637,7 @@ function LeadModal({
                 <span className="modal-info-val">{deviceLabel(lead.device_type)}</span>
               </div>
               <div className="modal-info-row">
-                <span className="modal-info-key">Est. Value</span>
+                <span className="modal-info-key">Original estimate</span>
                 <span className="modal-info-val modal-value">{formatCurrency(lead.estimated_value)}</span>
               </div>
             </div>
@@ -1074,7 +1076,7 @@ export default function Dashboard() {
     return () => clearTimeout(t)
   }, [])
   const pausePollUntil = useRef<number>(0)
-  const [momPeriod, setMomPeriod] = useState<Period>('7d')
+  const [chosenPeriod, setMomPeriod] = useState<Period | null>(null)
 
   // dashboard.css only exists on this route, so the theme tokens and the
   // light-mode overrides cannot leak onto the marketing pages.
@@ -1412,6 +1414,18 @@ export default function Dashboard() {
     [leads, showBots],
   )
 
+
+  // Resolve the automatic range from the account, independent of tab and search filters.
+  const momPeriod = useMemo<Period>(() => {
+    if (chosenPeriod) return chosenPeriod
+    const { from, to } = windowFor('7d')
+    const active = leads.some(lead => {
+      if (lead.client_id !== selectedClient?.id || !eligibleInquiry(lead)) return false
+      const date = Date.parse(lead.created_at)
+      return date >= from && date < to
+    })
+    return active ? '7d' : 'all'
+  }, [chosenPeriod, leads, selectedClient?.id])
   const filteredLeads = useMemo(() => {
     let rows = withinWindow(realLeads, momPeriod)
     if (search.trim()) {
@@ -1442,7 +1456,7 @@ export default function Dashboard() {
         return bPct - aPct
       })
     } else if (cardFilter === 'value-desc') {
-      rows = [...rows].sort((a, b) => (b.estimated_value ?? 0) - (a.estimated_value ?? 0))
+      rows = [...rows].sort((a, b) => pipelineCents(b) - pipelineCents(a))
     } else if (cardFilter === 'emails-only') {
       rows = rows.filter(l => l.email_sent === true)
     }
@@ -1452,7 +1466,7 @@ export default function Dashboard() {
   const stats = useMemo(() => {
     const total_leads        = filteredLeads.length
     const emails_deployed    = filteredLeads.filter(l => l.email_sent).length
-    const total_revenue_lost = filteredLeads.reduce((s, l) => s + (l.estimated_value ?? 0), 0)
+    const openPipeline = sumDollars(filteredLeads,pipelineCents)
     const avg_completion_rate = total_leads > 0
       ? Math.round(filteredLeads.reduce((s, l) => s + (l.total_fields > 0 ? l.fields_completed / l.total_fields : 0), 0) / total_leads * 100)
       : 0
@@ -1484,7 +1498,7 @@ export default function Dashboard() {
     const returning_attempts = [...identityMap.values()].filter(n => n > 1).reduce((a, b) => a + b, 0)
     const most_attempts      = identityMap.size > 0 ? Math.max(...identityMap.values()) : 0
 
-    return { total_leads, emails_deployed, total_revenue_lost, avg_completion_rate, avg_time_on_form, meta_signals, google_signals, returning_people, returning_attempts, most_attempts, suppressed_count, match_avg, match_scored, missing_phone, missing_email }
+    return { total_leads, emails_deployed, openPipeline, avg_completion_rate, avg_time_on_form, meta_signals, google_signals, returning_people, returning_attempts, most_attempts, suppressed_count, match_avg, match_scored, missing_phone, missing_email }
   }, [filteredLeads])
 
   // Return count per identity, used to weight lead scoring.
@@ -1603,12 +1617,12 @@ export default function Dashboard() {
     }
 
     const shape = (leadsIn: Lead[]) => {
-      const converted = leadsIn.filter(l => l.status === 'converted')
+      const converted = leadsIn.filter(l => eligibleInquiry(l) && l.status === 'converted')
       return {
         count: leadsIn.length,
         avgScore: leadsIn.length ? Math.round(leadsIn.reduce((a, l) => a + scoreLead(l, rcFor(l)).score, 0) / leadsIn.length) : 0,
-        recovered: converted.reduce((a, l) => a + recoveredValue(l), 0),
-        pipeline: leadsIn.reduce((a, l) => a + (l.estimated_value ?? 0), 0),
+        recovered: sumDollars(converted,saleCents),
+        pipeline: sumDollars(leadsIn,pipelineCents),
       }
     }
 
@@ -1659,7 +1673,7 @@ export default function Dashboard() {
           bestFields,
           totalFields: last.total_fields ?? 0,
           interests,
-          value: last.estimated_value ?? 0,
+          value: pipelineCents(last)/100,
           firstSeen: first.created_at,
           lastSeen: last.created_at,
           leads: sorted,
@@ -1682,13 +1696,14 @@ export default function Dashboard() {
 
     const bucket = (from: number, to: number) => {
       const rows = realLeads.filter(l => {
+        if(!eligibleInquiry(l))return false
         const t = new Date(l.created_at).getTime()
         return t >= from && t < to
       })
       return {
         count: rows.length,
-        value: rows.reduce((sum, l) => sum + (l.estimated_value ?? 0), 0),
-        recovered: rows.filter(l => l.status === 'converted').length,
+        value: sumDollars(rows,pipelineCents),
+        recovered: rows.filter(l => eligibleInquiry(l) && l.status === 'converted').length,
         emailed: rows.filter(l => l.email_sent).length,
       }
     }
@@ -1745,10 +1760,10 @@ export default function Dashboard() {
   }, [realLeads, momPeriod])
 
   const periodRecovered = useMemo(() => {
-    const rows = withinWindow(realLeads, momPeriod).filter(l => l.status === 'converted')
+    const rows = withinWindow(realLeads, momPeriod).filter(l => eligibleInquiry(l) && l.status === 'converted')
     return {
       count: rows.length,
-      value: rows.reduce((sum, l) => sum + recoveredValue(l), 0),
+      value: sumDollars(rows,saleCents),
     }
   }, [realLeads, momPeriod])
 
@@ -1854,20 +1869,20 @@ export default function Dashboard() {
 
   // ── Pipeline value by score band ─────────────────────────────────────────
   const pipelineBands = useMemo(() => {
-    const rows = filteredLeads
+    const rows = filteredLeads.filter(isOpenPipeline)
     const bands = [
       { key: 'hot',  label: 'Hot',  color: 'var(--db-danger)', min: 70, max: 101 },
       { key: 'warm', label: 'Warm', color: 'var(--db-warn)', min: 50, max: 70 },
       { key: 'cold', label: 'Cold', color: 'var(--db-text-muted)', min: 0,  max: 50 },
     ]
-    const total = rows.reduce((sum, l) => sum + (l.estimated_value ?? 0), 0)
+    const total = sumDollars(rows,pipelineCents)
 
     const out = bands.map(b => {
       const matched = rows.filter(l => {
         const sc = scoreLead(l, rcFor(l)).score
         return sc >= b.min && sc < b.max
       })
-      const value = matched.reduce((sum, l) => sum + (l.estimated_value ?? 0), 0)
+      const value = sumDollars(matched,pipelineCents)
       return {
         ...b,
         count: matched.length,
@@ -1882,7 +1897,7 @@ export default function Dashboard() {
   // ── Needs attention: hot, recent, still untouched ─────────────────────────
   const needsAttention = useMemo(() => {
     const cutoff = Date.now() - 48 * 60 * 60 * 1000
-    const rows = leads.filter(l => {
+    const rows = withinWindow(leads,momPeriod).filter(l => {
       if(rescueEligible(l)?.reply!==false)return false
       const recent = new Date(l.created_at).getTime() >= cutoff
       const untouched = !['contacted', 'converted', 'lost'].includes(l.status ?? '')
@@ -1901,13 +1916,13 @@ export default function Dashboard() {
 
     return {
       count: rows.length,
-      value: rows.reduce((sum, l) => sum + (l.estimated_value ?? 0), 0),
+      value: sumDollars(rows,pipelineCents),
       waitingMins,
       escalated,
       oldestAt: oldest ? oldest.created_at : null,
       rows: [...rows].sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime()),
     }
-  }, [leads])
+  }, [leads, momPeriod, returnCounts])
 
   // ── Device + after-hours crossover ───────────────────────────────────────
   const deviceBreak = useMemo(() => {
@@ -1984,11 +1999,11 @@ export default function Dashboard() {
 
   // ── Recovery funnel ──────────────────────────────────────────────────────
   const recoveryFunnel = useMemo(() => {
-    const rows = filteredLeads
+    const rows = filteredLeads.filter(eligibleInquiry)
     const captured = rows.length
     const emailed = rows.filter(l => l.email_sent).length
     const contacted = rows.filter(l => ['contacted', 'converted'].includes(l.status ?? '')).length
-    const converted = rows.filter(l => l.status === 'converted').length
+    const converted = rows.filter(l => eligibleInquiry(l) && l.status === 'converted').length
     const lost = rows.filter(l => l.status === 'lost').length
     const open = captured - contacted - lost
 
@@ -2000,7 +2015,7 @@ export default function Dashboard() {
       contactedPct: pct(contacted),
       convertedPct: pct(converted),
       openPct: pct(open),
-      convertedValue: rows.reduce((sum, l) => sum + recoveredValue(l), 0),
+      convertedValue: sumDollars(rows,saleCents),
       unpriced: rows.filter(l => l.status === 'converted' && !recoveredValue(l)).length,
       contactToConvert: contacted > 0 ? Math.round((converted / contacted) * 100) : 0,
     }
@@ -2017,7 +2032,7 @@ export default function Dashboard() {
       'Captured At', 'Name', 'Email', 'Phone', 'Lead Score', 'Score Band',
       'Status', 'Fields Completed', 'Total Fields', 'Completion %',
       'Time on Form (sec)', 'Device', 'Estimated Value', 'Recovery Email Sent',
-      'Recovery Email Sent At', 'Session ID',
+      'Recovery Email Sent At', 'Session ID', 'Open Pipeline', 'Recorded Sale', 'Collected',
     ]
 
     const rows = filteredLeads.map(l => {
@@ -2041,7 +2056,7 @@ export default function Dashboard() {
         l.estimated_value ?? 0,
         l.email_sent ? 'Yes' : 'No',
         l.email_sent_at ? new Date(l.email_sent_at).toLocaleString('en-US', { timeZone: 'America/Chicago' }) : '',
-        l.session_id ?? '',
+        l.session_id ?? '', (pipelineCents(l)/100).toFixed(2), (saleCents(l)/100).toFixed(2), (paidCents(l)/100).toFixed(2),
       ].map(esc).join(',')
     })
 
@@ -2075,9 +2090,9 @@ export default function Dashboard() {
     setShowBots(false)
     setSearch('')
   },[selectedClient?.id,tab])
-  const ownerRows=withinWindow(leads.filter(l=>l.client_id===selectedClient?.id&&!l.suspected_bot&&!l.disqualified_at&&l.status!=='submitted'),momPeriod)
+  const ownerRows=withinWindow(leads.filter(l=>l.client_id===selectedClient?.id&&eligibleInquiry(l)),momPeriod)
   const previousPeriod=previousWindowFor(momPeriod)
-  const priorRows=previousPeriod?leads.filter(l=>l.client_id===selectedClient?.id&&!l.suspected_bot&&!l.disqualified_at&&l.status!=='submitted'&&Date.parse(l.created_at)>=previousPeriod.from&&Date.parse(l.created_at)<previousPeriod.to):[]
+  const priorRows=previousPeriod?leads.filter(l=>l.client_id===selectedClient?.id&&eligibleInquiry(l)&&Date.parse(l.created_at)>=previousPeriod.from&&Date.parse(l.created_at)<previousPeriod.to):[]
   const sessions=new Map(campaignRows.map(v=>[v.session_id,v]))
 
 
@@ -2100,7 +2115,7 @@ export default function Dashboard() {
           {workspaces.map(name=><button type="button" key={name} aria-current={tab===name?'page':undefined} onClick={()=>visit(name)}>{name}</button>)}
         </nav>
         {isAdmin ? <ClientSelector clients={allClients} selected={selectedClient} loading={clientsLoading}
-          onSelect={c=>{if(c.id!==selectedClient?.id){setLeads([]);setCampaignRows([]);setLeadsLoading(true);setModalLead(null);setSelectedClient(c)}}}/> : <ThemeToggle />}
+          onSelect={c=>{if(c.id!==selectedClient?.id){setMomPeriod(null);setLeads([]);setCampaignRows([]);setLeadsLoading(true);setModalLead(null);setSelectedClient(c)}}}/> : <ThemeToggle />}
       </div>
       <div className="rcHeading">
         <div><small>{selectedClient?displayName(selectedClient):'ReCapture'}</small><h1>{workspaceNames[tab]}</h1></div>
@@ -2125,7 +2140,7 @@ export default function Dashboard() {
       {leads.length>=1000&&<p role="status">Results cover the latest 1,000 loaded inquiries.</p>}
       <div className="rcViewport"><div className="rcPanel" ref={panel}>
         {tab==='Overview' && (isLoading?<p role="status">Loading inquiries…</p>:leadsError?<p role="alert">Could not load inquiries. Refresh to retry.</p>:!selectedClient?<p>No account available.</p>:
-          <OwnerOverview rows={ownerRows} earlier={leads.some(l=>l.client_id===selectedClient.id&&!l.suspected_bot&&!l.disqualified_at&&l.status!=='submitted')} all={()=>setMomPeriod('all')} visits={rcFor} review={setModalLead} visit={visit} period={momPeriod}
+          <OwnerOverview rows={ownerRows} earlier={leads.some(l=>l.client_id===selectedClient.id&&eligibleInquiry(l))} all={()=>setMomPeriod('all')} visits={rcFor} review={setModalLead} visit={visit} period={momPeriod}
             source={l=>{const session=sessions.get(l.visitor_session_id||'');return session?classify(session,null).channel:'Unknown'}}/>)}
         {tab==='Proof' && <>
 
@@ -2166,7 +2181,7 @@ export default function Dashboard() {
              <button onClick={()=>setReturningDrawerOpen(true)}>Returning people <b>{stats.returning_people}</b></button>
              <button onClick={()=>setHoursDrawerOpen(true)}>After hours <b>{stats.total_leads?behavior.afterHoursPct+'%':'No data'}</b></button>
              <button onClick={()=>setFieldsDrawerOpen(true)}>Avg. time on form <b>{stats.total_leads?formatDuration(stats.avg_time_on_form):'No data'}</b></button>
-             <button onClick={()=>setPipelineDrawerOpen(true)}>Estimated pipeline <b>{formatCurrency(stats.total_revenue_lost)}</b></button>
+             <button onClick={()=>setPipelineDrawerOpen(true)}>Open pipeline estimate <b>{formatCurrency(stats.openPipeline)}</b></button>
              <button onClick={()=>setFunnelDrawerOpen(true)}>Marked converted <b>{stats.total_leads?monthCompare.conversionRate+'%':'No data'}</b></button>
             </div>
           </section>:<button className="rcLiveLink" type="button" onClick={()=>setLiveDrawerOpen(true)}>Live visitors <b>{liveVisitors}</b> ›</button>}
@@ -2293,7 +2308,7 @@ export default function Dashboard() {
           <div className="table-header-cell">Fields Completed</div>
           <div className="table-header-cell">Time on Form</div>
           <div className="table-header-cell">Device</div>
-          <div className="table-header-cell">Est. Value</div>
+          <div className="table-header-cell">Value</div>
           <div className="table-header-cell"></div>
         </div>
 
@@ -2418,7 +2433,7 @@ export default function Dashboard() {
                 <div><div className="device-badge">{deviceLabel(lead.device_type)}</div></div>
 
                 <div>
-                  <div className="est-value">{formatCurrency(lead.estimated_value)}</div>
+                  <div className="est-value">{inquiryValue(lead)}</div>
                   {lead.email_sent && (
                     <div className="email-sent-badge">sent</div>
                   )}
@@ -2627,7 +2642,7 @@ export default function Dashboard() {
 
             <div className="live-drawer-header">
               <div className="live-drawer-title">
-                Pipeline at Risk
+                Open pipeline estimate
                 <span className="live-drawer-count">{formatCurrency(pipelineBands.total)}</span>
               </div>
               <button className="live-drawer-close" onClick={() => setPipelineDrawerOpen(false)} type="button" aria-label="Close">
@@ -2637,13 +2652,12 @@ export default function Dashboard() {
             <div className="live-drawer-body">
               {pipelineBands.count === 0 ? (
                 <div className="live-drawer-empty">
-                  No captured inquiries yet.<br/>
-                  <span className="live-drawer-empty-sub">Value breakdown appears once inquiries start coming in.</span>
+                  No open inquiries in this period.
                 </div>
               ) : (
                 <>
                   <p className="drop-intro">
-                    Estimated value of captured inquiries, split by how engaged the visitor was before leaving.
+                    Unpaid open inquiries by engagement. Bookings stay open until paid or closed. Suppressed inquiries are excluded.
                   </p>
                   <div className="band-list">
                     {pipelineBands.bands.map(b => (
@@ -3027,9 +3041,8 @@ export default function Dashboard() {
 function rescueEligible(lead:Lead){
   if(lead.suppressed_at || lead.disqualified_at || lead.suspected_bot ||
     !['open','abandoned','contacted'].includes(lead.status) || !(lead.email?.trim()||lead.phone?.trim())) return null
-  const events=Array.isArray(lead.proof_events)?[...lead.proof_events].reverse():[]
-  const has=(kind:string)=>events.find(e=>e?.kind===kind)?.voided===false
-  return has('payment')||has('booking')?null:{reply:has('reply')}
+  if(!isOpenPipeline(lead)||workspaceOutcome(lead,'booking'))return null
+  return {reply:!!workspaceOutcome(lead,'reply')}
 }
 type RescueItem = {
   id:string
@@ -3065,7 +3078,7 @@ function rescueQueue(rows:Lead[], now:number, visits:(lead:Lead)=>number):Rescue
       (urgent?'Response Guard escalated this inquiry. ':hot?'High interest. ':'')+
       (lead.email_sent_at?'An automated email went out. ':'')+'No human response is recorded.'
     queue.push({id:lead.id,lead,name:lead.name?.trim()||lead.email||lead.phone||'Inquiry',
-      category,reason,value:Math.max(0,Number(lead.estimated_value)||0),
+      category,reason,value:pipelineCents(lead)/100,
       age:minutes<60?minutes+'m':minutes<1440?Math.floor(minutes/60)+'h':Math.floor(minutes/1440)+'d',
       next:reply?'Read the reply and check the calendar before offering a time.':
         contacted?'Review the latest conversation for a promised next step.':
@@ -3098,8 +3111,8 @@ function RevenueRescue({rows,visits,review,period,limited,loading,error}:{
   const pending=!demo&&(loading||error)
   const items=demo?rescueExamples:pending?[]:rescueQueue(rows,now,visits)
   const list=items.filter(item=>!filter||item.category===filter)
-  const value=items.reduce((n,item)=>n+item.value,0)
-  const money=(n:number)=>n.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0})
+  const value=items.reduce((n,item)=>n+Math.round(item.value*100),0)/100
+  const money=formatCurrency
   return <section id="rescue" aria-label="Revenue Rescue">
     <style>{`
 #rescue{--line:rgba(var(--db-ink),.13);--heat:var(--db-brand);width:100%;min-width:0;scroll-margin-top:100px;margin:20px auto;border:1px solid var(--line);border-radius:20px;background:radial-gradient(ellipse at 0 0,rgba(var(--db-brand-rgb),.08),transparent 52%);overflow:hidden;color:rgb(var(--db-ink))}
@@ -3196,18 +3209,7 @@ function useWorkspace(){
   return {tab,panel,visit}
 }
 
-function workspaceOutcome(l:Lead,kind:'booking'|'payment'|'reply'){
-  const events=Array.isArray(l.proof_events)?l.proof_events:[]
-  for(let i=events.length-1;i>=0;i--){
-    const event=events[i]
-    if(event?.kind===kind&&Number.isFinite(Date.parse(event.at))&&Number.isSafeInteger(event.cents)&&event.cents>=0)
-      return event.voided?null:event
-  }
-  return null
-}
-
-const dollars=(value:number)=>value.toLocaleString('en-US',{style:'currency',currency:'USD',minimumFractionDigits:0,maximumFractionDigits:2})
-const paidCents=(l:Lead)=>workspaceOutcome(l,'payment')?.cents??0
+const dollars=formatCurrency
 function Trend({rows,period}:{rows:Lead[];period:Period}){
   const [volume,setVolume]=useState(false)
   const [focus,inspect]=useState<number|null>(null)
@@ -3259,7 +3261,7 @@ function OwnerOverview({rows,visits,source,period,visit,review,earlier,all}:{
   const [now,tick]=useState(Date.now)
   useEffect(()=>{const id=setInterval(()=>tick(Date.now()),60000);return ()=>clearInterval(id)},[])
   const queue=rescueQueue(rows,now,visits)
-  const estimate=dollars(queue.reduce((a,r)=>a+r.value,0))
+  const estimate=dollars(queue.reduce((a,r)=>a+Math.round(r.value*100),0)/100)
   const paid=rows.filter(l=>paidCents(l)>0)
   const booked=rows.filter(l=>!paidCents(l)&&workspaceOutcome(l,'booking'))
   const metrics=[
@@ -3289,7 +3291,7 @@ function OwnerOverview({rows,visits,source,period,visit,review,earlier,all}:{
           {earlier?<button type="button" className="rcPrimary" onClick={all}>View all time <span>›</span></button>:<a className="rcPrimary" href="#rescue-example">Explore a sample queue <span>›</span></a>}
         </div>:<>
         <div className="rcLine"><h2>Revenue Rescue</h2><button type="button" onClick={()=>visit('Rescue')}>View all {queue.length} <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" style={{verticalAlign:"middle"}}><path d="M3 13L13 3M4 3H13V12" fill="none" stroke="currentColor" strokeWidth="1.7"/></svg></button></div>
-        <p>{estimate} in estimated opportunities</p>
+        <p>{estimate} in estimated follow-ups</p>
         {queue.slice(0,3).map((r,i)=><button className="rcCall" key={r.id} type="button" onClick={()=>{if(r.lead)review(r.lead)}}>
           <span>0{i+1}</span><span><b>{r.name}</b><small>{r.category===2?'Replied · No booking logged':r.category===3?'Open over 48h · Check progress':(r.lead?.guard_level??0)>0?'Escalated · No human response':'Awaiting a human response'}</small></span>
           <span><b>{r.value?dollars(r.value):'No estimate'}</b><small>{r.age} ago</small></span>
@@ -3308,7 +3310,7 @@ function OwnerOverview({rows,visits,source,period,visit,review,earlier,all}:{
         return <button className="rcEntry" type="button" key={l.id} onClick={()=>review(l)}>
           <span><b>{name}</b><small>{l.device_type||'Unknown device'} · {l.fields_completed}/{l.total_fields} fields</small></span>
           <span>{source(l)}</span><span className="rcBadge" data-stage={status}>{status}</span><span>{formatRelativeTime(l.created_at)}</span>
-          <span>{cash?dollars(cash/100)+' paid':l.estimated_value?dollars(l.estimated_value)+' est.':'No estimate'}</span><span>›</span>
+          <span>{inquiryValue(l)}</span><span>›</span>
         </button>})}
       {!rows.length&&<div className="ovInbox">
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" aria-hidden="true"><path d="M3 13l4-8h10l4 8v6H3zM3 13h6l1 3h4l1-3h6"/></svg>

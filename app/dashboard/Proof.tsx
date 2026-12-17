@@ -3,28 +3,22 @@
 import Drop from '../Drop'
 import {useState,useEffect} from 'react'
 import {supabase} from '@/lib/supabase'
-import {recordedSale} from '@/lib/dashboard-summary'
+import {saleCents,pipelineCents,paidCents,eligibleInquiry,currentOutcome as current,historyOf,outcomeSources as sources} from '@/lib/dashboard-summary'
 
 type Kind='reply'|'booking'|'payment'
 type Evidence={kind:Kind;at:string;source:string;cents:number;voided:boolean}
-type Row={id:string;name:string|null;email:string|null;created_at:string;email_sent_at:string|null;status:string;estimated_value:number; converted_value?:number|null;suspected_bot?:boolean|null;disqualified_at?:string|null;proof_events?:Evidence[]|null}
+type Row={id:string;name:string|null;email:string|null;created_at:string;email_sent_at:string|null;status:string;estimated_value:number;suppressed_at?:string|null; converted_value?:number|null;suspected_bot?:boolean|null;disqualified_at?:string|null;proof_events?:Evidence[]|null}
 const labels={reply:'Customer replied',booking:'Appointment booked',payment:'Payment collected'}
-const sources={reply:['Email','Phone','Text message','CRM'],booking:['Calendar','Booking system','CRM'],payment:['Paid invoice','Payment processor','Receipt']}
 const kinds=Object.keys(labels) as Kind[]
 const money=(n:number)=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:n%100?2:0}).format(n/100)
 const date=(s:string)=>new Date(s).toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'})
-const historyOf=(l:Row)=>Array.isArray(l.proof_events)?l.proof_events.filter(e=>e&&kinds.includes(e.kind)&&sources[e.kind].includes(e.source)&&Number.isFinite(Date.parse(e.at))&&Number.isSafeInteger(e.cents)&&e.cents>=0&&typeof e.voided==='boolean'):[]
-function current(l:Row,k:Kind){
- const event=historyOf(l).reverse().find(e=>e.kind===k)
- return event&&!event.voided?event:null
-}
 function report(rows:Row[]){
- const leads=rows.filter(l=>!l.suspected_bot&&!l.disqualified_at&&l.status!=='submitted')
- const paid=leads.filter(l=>(current(l,'payment')?.cents??0)>0)
+ const leads=rows.filter(eligibleInquiry)
+ const paid=leads.filter(l=>paidCents(l)>0)
  return {leads,paid,reply:leads.filter(l=>current(l,'reply')),booking:leads.filter(l=>current(l,'booking')),
- total:paid.reduce((sum,l)=>sum+current(l,'payment')!.cents,0),
- recorded:leads.reduce((sum,l)=>sum+Math.round(100*recordedSale(l)),0),
- estimate:leads.filter(l=>['abandoned','open','contacted'].includes(l.status)).reduce((sum,l)=>sum+Math.max(0,Math.round(100*Number(l.estimated_value||0))),0)}
+ total:paid.reduce((sum,l)=>sum+paidCents(l),0),
+ recorded:leads.reduce((sum,l)=>sum+saleCents(l),0),
+ estimate:leads.reduce((sum,l)=>sum+pipelineCents(l),0)}
 }
 function example(){
  return ['Alex Morgan','Jordan Ellis','Sam Rivera','Casey Quinn','Taylor Reed','Parker Lee','Avery Bell','Remy Blake'].map((name,i):Row=>{

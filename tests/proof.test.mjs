@@ -45,3 +45,31 @@ test('Payment alone never invents an appointment and bad amounts are ignored',()
  const x=report([{...first,proof_events:[payment,{...payment,cents:-1}]}])
  assert.deepEqual([x.reply.length,x.booking.length,x.total],[0,0,185000])
 })
+
+test('an open inquiry with a receipt cannot also carry pipeline value',()=>{
+ const payment={...first.proof_events.at(-1),cents:85000}
+ const row={...first,status:'open',estimated_value:1450,converted_value:null,proof_events:[payment]}
+ const view=()=>{const x=report([row]);return [x.total,x.estimate,x.recorded,summary.pipelineCents(row)]}
+ assert.deepEqual(view(),[85000,0,0,0])
+ row.proof_events.push({...payment,cents:50025})
+ assert.deepEqual(view(),[50025,0,0,0])
+ row.proof_events.push({...payment,cents:0,voided:true})
+ assert.deepEqual(view(),[0,145000,0,145000])
+ row.status='converted'
+ row.converted_value=850
+ assert.deepEqual(view(),[0,0,85000,0])
+})
+test('open pipeline excludes closed, suppressed and ineligible records',()=>{
+ const l={...first,status:'contacted',estimated_value:38.59,proof_events:[first.proof_events.find(e=>e.kind==='booking')]}
+ for(const patch of [{status:'lost'},{status:'converted'},{status:'submitted'},{suppressed_at:'today'},{suspected_bot:true},{disqualified_at:'today'},{estimated_value:-1},{estimated_value:Infinity}]){
+  assert.equal(report([{...l,...patch}]).estimate,0)
+ }
+ assert.equal(report([l]).estimate,3859)
+ assert.equal(summary.sumDollars([l,l],summary.pipelineCents),77.18)
+})
+test('invalid sources cannot override valid evidence or suppress pipeline',()=>{
+ const r={...first,status:'open',proof_events:[{...first.proof_events.at(-1),source:'invalid'}]}
+ assert.equal(summary.paidCents(r),0)
+ assert.equal(summary.pipelineCents(r),85000)
+ assert.equal(report([r]).estimate,85000)
+})
