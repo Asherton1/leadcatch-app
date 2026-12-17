@@ -1475,6 +1475,9 @@ html
 
 /* Public page introductions only. Keep demo controls and records aligned independently. */
 @media (max-width: 640px) {
+  .connect9 .title10 > div:first-child { width: 100%; }
+  .rs-box > .rs-meta { flex-wrap: wrap; }
+  .rs-box > .rs-meta > h2 { flex: 0 0 100%; }
   .ps .ps-section .ps-wrap > :is(.ps-eyebrow, h2),
   .ps .ps-section .ps-twin > div:first-child > :is(p, h2),
   .tour8 .r5-part :is(.r5-k, h2),
