@@ -1518,3 +1518,10 @@ html
     text-wrap: balance;
   }
 }
+
+@media (max-width: 640px) {
+  .aa-stage .aa-stage-in > .aa-eyebrow {
+    justify-content: center;
+    text-align: center;
+  }
+}
