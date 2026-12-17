@@ -88,7 +88,7 @@ function fixture() {
     './supabase-admin': { supabaseAdmin: db },
     '@/lib/supabase-admin': { supabaseAdmin: db },
     './unsubscribe-token': { signUnsubscribeToken: () => 'fixture' },
-    'retell-sdk': class {},
+    'retell-sdk': class { call = { list: async () => f.calls ?? [] } },
     resend: {
       Resend: class {
         emails = {
@@ -102,6 +102,7 @@ function fixture() {
   }
   const env = {
     CRON_SECRET: 'fixture',
+    RETELL_API_KEY: 'fixture',
     RESEND_API_KEY: 'test',
     GOOGLE_ADS_DEVELOPER_TOKEN: 'test',
     GOOGLE_OAUTH_CLIENT_ID: 'test',
@@ -282,4 +283,38 @@ test('A closed lead clears the guard without sending an escalation', async () =>
   await f.cron('response-guard')
   assert.ok(f.lead.guard_cleared_at)
   assert.equal(f.events.length, 0)
+})
+test('Weekly reports keep cash, open estimates and sales separate and scope callbacks to their account', async () => {
+  const f = fixture()
+  const row = f.lead
+  f.weeks = [[
+    { ...row, estimated_value: 73.19 },
+    { ...row, status: 'converted', converted_value: 15.35 },
+    { ...row, status: 'converted' },
+    { ...row, status: 'lost' },
+    { ...row, suppressed_at: 'today' },
+    { ...row, status: 'converted', converted_value: 700, disqualified_at: 'today' },
+    { ...row, proof_events: [{ kind:'payment', source:'Receipt', cents:300, at:'2026-01-01', voided:false }] },
+  ], []]
+  f.calls = ['c1', 'c2', null].map(id => ({
+    metadata: id ? { recapture_client_id: id } : undefined,
+    start_timestamp: Date.now() - 1000,
+    call_analysis: {call_summary: 'summary-for-' + id},
+  }))
+  await f.cron('weekly-report')
+  const report = f.reports[0]
+  assert.match(report.subject, /6 leads captured, \$73\.19 estimated pipeline/)
+  assert.match(report.html, /\$15\.35\s*</)
+  assert.match(report.html, /1 unpriced/)
+  assert.match(report.html, /summary-for-c1/)
+  assert.doesNotMatch(report.html, /summary-for-(c2|null)/)
+  assert.match(f.reports[1].subject, /\$0\/mo estimated MRR/)
+})
+
+test('Monday briefing counts a subscribed group account at its plan price', async () => {
+  const f = fixture()
+  Object.assign(f.client, { stripe_subscription_id: 'sub_fixture', plan: 'group' })
+  f.weeks = [[f.lead], []]
+  await f.cron('weekly-report')
+  assert.match(f.reports[1].subject, /\$897\/mo estimated MRR/)
 })
