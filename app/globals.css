@@ -1278,7 +1278,7 @@ body .lc-nav.lc-nav {
 
 /* Public typography. The About page defines the scale. */
 :root {
-  --rc-type: var(--font-geist-sans), sans-serif;
+  --rc-type: "ReCapture Arrows", var(--font-geist-sans), sans-serif;
   --rc-display: clamp(48px, 5.65vw, 79px);
   --rc-section: clamp(38px, 4.5vw, 65px);
   --rc-copy: clamp(16px, 1.37vw, 19px);
@@ -1578,4 +1578,18 @@ html
     background-image: none !important;
     padding-right: 8px !important;
   }
+}
+/* Original white vector arrows. Only the listed symbols use this face.
+   Keep all lettering in the existing brand typeface. */
+@font-face {
+  font-family: "ReCapture Arrows";
+  src: url(data:font/woff;base64,d09GRgABAAAAAAUoAAwAAAAACfAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAABDT0xSAAAEvAAAAFgAAACQAUEA/UNQQUwAAAUUAAAAEgAAABIAAQAPT1MvMgAAAYwAAAAxAAAAYOU47cJjbWFwAAAB5AAAAFoAAABmkvSEkmdseWYAAAJ4AAABNgAABHwJJfdLaGVhZAAAARwAAAA2AAAANjHPFFBoaGVhAAABVAAAAB8AAAAkB3gEAmhtdHgAAAHAAAAAJAAAADgOTAoobG9jYQAAAkAAAAA4AAAAOA7dD/xtYXhwAAABdAAAABgAAAAgAB0AC25hbWUAAAOwAAAAfgAAANiazgQ3cG9zdAAABDAAAACLAAABdhURsJIAAQAAAAEAAAzyQ99fDzz1AAMD6AAAAADnSehQAAAAAOdJ6FAAcv/IA7IDCAAAAAMAAgAAAAAAAHicY2BkYGAO+p/FwMCiwlDEUMS8iQEoggIYAVmBA4MAeJxjYGRgYJBm4GQA0QwMTAxoAAAEMgApeJxjYGZRYZzAwMrAwkAANEBIBRjfHggYGBQs1ecxB/3PYmBgDmKYhqYFqBYABKIGyQAAAHicY1FhYGAoAsIqIDwKhaeg8BMEMjYCYTJjMlgdFAIAyWcQfXicY2BgYGJgYGAGYhEgyQimWRiCgDQXAwdQjknBSnGy4kz1ef//MzAoWCpOUJymPgfEhgJGoDoeBiEGCSBbmEEQaAYrUIydgZ+Bk4GbgZdBlEGcQRIAOxwKlQAAAAAAAAAXAC4ARgBeAHUAjACkALwA0gDoAP8BFgEtAUQBWgFwAYEBkgGjAbQBywHiAfkCEAInAj54nNXTMUsDMRgG4O9NKNdJCKIZXBqkBDpWJB1uUW5w6R/o4qFCKTh1dDo3f4K7m1NpcS0oFaSDOBVu9Se4N/W7Kz069g4cnPJBno+87xACDelIPosXqhPtG+sA68xQJGmErp9E6TLBYxr5STZTWX3HerzWMDoAdGDkeJlkBN0oFQk62Wo2UwX/vvqQl5IyX1OBBQKr8L0Rne1cFfQX63qeRTkNOK3E+aacrG+nogp+Tg3ZFg+ZdzCnRh0rzDHzn1jEPrzBLPYttH1Y3l6wHeU5oE4Uc2CvIGLkQz5bMWbl9Q/r3kabA8MLkL2CiFsfxlhwrEq6wTrv2AQX5AXIw4I0irrlLO5pIF5Fn2r8iA6ss3hbrc6mU9HPj53ENYuntWhapwMtrvKrwRrsIv70n/1L/QvX8mJqAAB4nG2KMQ7CMBAEx4kVoAE6OuSKf0SReIDFB1yYNJESHbHyfS44ilywxd3u7AJH3hhWGa6/u6rioCl7W/CGCzdqjD0pcTw2X3HmuXlb8IY7Lx+7MM1JomtFxuXjY5+GIDvOFE+kIzAxkxBNjla/MLKQ+16bQTfyZ11sv0GYIIgAAHicfcy5DoJQGEThe3DBDfeddzAsCXBLIzyKiTRWGl/fwin4G6c5yVeMC9z/xc4R0KPPgCEhI8ZMmDIjYs6CJSvWbNiyY8+BIyfOxOH72WapzyL18nm0r7s0kSZGU2lqNJfmRktpabSSVka91BstpEVHk/waqUa9tPtQ+lukGq2ltdFG2vz0C/t0WCQAeJwtzVkSgzAMBNEWq8OeENazcf9z0EXx8caWpZKBHhh0eQvPIFdQkpn1U30ozNa3cKoyRzvBl2TO9oOFxtycCg46M3NboUpJjbr3t0k//bVq1wk3pAQCPwAAAAEAAQABAAAADgAA/////wAA) format("woff");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+2190-2193, U+2196-2199, U+2039-203A, U+279C-279E;
+}
+html body :is(a,button,[role="button"],summary):not(:where(.lc-nav *,code *,pre *)),
+html body :is(a,button,[role="button"],summary) :is(span,b,i,em):not(:where(.lc-nav *,code *,pre *,[class*="logo" i],[class*="brand" i])) {
+  font-family: "ReCapture Arrows", var(--font-geist-sans), sans-serif !important;
+  font-variant-emoji: text;
 }
