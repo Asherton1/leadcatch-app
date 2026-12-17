@@ -1,11 +1,11 @@
 'use client'
 import { useState, useEffect, useRef } from 'react'
 
-const chapters = [
+const demos = [
   {
     name: 'Intent Signals',
     title: 'A third visit means more than a click.',
-    copy: 'ReCapture weighs repeat visits and form activity, then sends hashed, deduplicated events to Meta and Google. See which campaign earned the inquiry, even if the visitor never pressed submit.',
+    copy: 'Spot people who come back and start a form. Connect each inquiry to its campaign and send Meta and Google a single event for each action.',
     notes: [
       'First visit from Google Ads',
       'A third visit raises the score',
@@ -37,7 +37,7 @@ const chapters = [
   },
   {
     name: 'Finish Anywhere',
-    title: 'One reply finishes the form.',
+    title: 'One text can finish the form.',
     copy: 'With SMS consent in place, ask for the missing detail by text. The reply goes straight into the original lead record, with no second visit or retyping.',
     notes: [
       'One answer missing',
@@ -59,7 +59,7 @@ const chapters = [
   },
   {
     name: 'Response Guard',
-    title: 'Put a clock on the first call.',
+    title: 'See who’s still waiting for a call.',
     copy: 'See the value of unanswered inquiries. Reminders escalate after 5, 15 and 30 business minutes. The clock stops when your team marks the lead contacted.',
     notes: [
       '5 minutes · First reminder',
@@ -455,6 +455,10 @@ function IntegrityDemo({ beat }: { beat: number }) {
   )
 }
 
+// Lead with recovery and follow-up, then show diagnosis and measurement.
+const order = [3,5,0,2,4,1,6]
+const chapters = order.map(id=>demos[id])
+
 export default function FeatureStudio() {
   const [index, pick] = useState(0),
     [beat, setBeat] = useState(0),
@@ -466,6 +470,20 @@ export default function FeatureStudio() {
   const [open, expand] = useState(false)
   const trigger = useRef<HTMLButtonElement>(null)
   const current = chapters[index]
+  const [pending,queue] = useState<number|null>(null)
+  const [hold,holdPlayback] = useState(false)
+  useEffect(()=>{
+    if(pending===null)return
+    const timer=window.setTimeout(()=>{
+      const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+      contact(false)
+      pick(pending)
+      restart(v=>v+1)
+      setBeat(reduced||hold?2:0)
+      queue(null)
+    },matchMedia('(prefers-reduced-motion: reduce)').matches?0:200)
+    return ()=>window.clearTimeout(timer)
+  },[pending,hold])
   useEffect(() => {
     const media = matchMedia('(prefers-reduced-motion: reduce)')
     function sync() {
@@ -488,36 +506,29 @@ export default function FeatureStudio() {
       expand(false)
       trigger.current?.focus({ preventScroll: true })
     }
-    contact(false)
-    pick((i + 7) % 7)
-    restart((v) => v + 1)
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
-    setBeat(reduced ? 2 : 0)
-    pause(reduced)
+    queue((i + chapters.length) % chapters.length)
   }
   useEffect(() => {
-    if (paused || !seen) return
+    if (paused || hold || open || pending!==null || !seen) return
     const timer = setTimeout(
       () => {
         if (beat < 2) setBeat(beat + 1)
         else {
-          contact(false)
-          pick((index + 1) % chapters.length)
-          setBeat(0)
+          queue((index + 1) % chapters.length)
         }
       },
       beat === 2 ? 4700 : 2900,
     )
     return () => clearTimeout(timer)
-  }, [paused, seen, beat, index, cycle])
+  }, [paused, hold, open, pending, seen, beat, index, cycle])
   return (
     <div
       className={
         'studio' +
-        (!seen || paused ? ' st-paused' : '') +
+        (!seen || paused || hold ? ' st-paused' : '') +
         (open ? ' st-open' : '')
       }
-      ref={root}
+      ref={root} data-switching={pending!==null}
       onKeyDown={(e) => {
         if (open && e.key === 'Escape') {
           expand(false)
@@ -571,13 +582,13 @@ export default function FeatureStudio() {
             <i key={i} className={beat >= i ? 'st-lit' : ''} />
           ))}
         </div>
-        <div className="st-copy" key={index}>
+        <div className="st-copy" key={index+":"+cycle}>
           <h3>{current.title}</h3>
           <p>{current.copy}</p>
         </div>
         <div className="st-stage" key={index + '-' + cycle}>
           <Demo
-            index={index}
+            index={order[index]}
             beat={beat}
             done={done}
             contact={(v) => {
@@ -585,7 +596,7 @@ export default function FeatureStudio() {
                 contact(true)
                 setBeat(2)
                 restart((v) => v + 1)
-              } else select(5)
+              } else select(order.indexOf(5))
             }}
           />
         </div>
@@ -595,19 +606,22 @@ export default function FeatureStudio() {
             <p key={index + '-' + beat}>
               {done
                 ? 'Contacted · Reminders stopped'
-                : index === 2 && beat === 2
+                : order[index] === 2 && beat === 2
                   ? 'Compare the Phone field by device'
                   : current.notes[beat]}
             </p>
           </div>
           <div className="st-actions">
+            {!paused && <button type="button" aria-label={hold?'Play features':'Pause features'} onClick={()=>holdPlayback(v=>!v)}>
+              <svg width="17" height="17" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d={hold?'M5 2L18 10L5 18Z':'M4 3h4v14H4zM12 3h4v14h-4z'}/></svg>
+            </button>}
             <button
               aria-label="Previous feature"
-              onClick={() => select(index - 1)}
+              onClick={() => select((pending??index) - 1)}
             >
               ←
             </button>
-            <button aria-label="Next feature" onClick={() => select(index + 1)}>
+            <button aria-label="Next feature" onClick={() => select((pending??index) + 1)}>
               →
             </button>
           </div>
