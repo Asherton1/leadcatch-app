@@ -459,9 +459,9 @@ export const outcomeSources:Record<OutcomeKind,string[]> = {
   booking:['Calendar','Booking system','CRM'],
   payment:['Paid invoice','Payment processor','Receipt'],
 }
-type RevenueRow = {
-  status:string; suspected_bot?:boolean|null; disqualified_at?:string|null
-  suppressed_at?:string|null; estimated_value:number; converted_value?:number|null
+export type RevenueRow = {
+  status:string|null; suspected_bot?:boolean|null; disqualified_at?:string|null
+  suppressed_at?:string|null; estimated_value:number|null; converted_value?:number|null
   proof_events?:Outcome[]|null
 }
 export function eligibleInquiry(l:RevenueRow){
@@ -484,7 +484,7 @@ export function saleCents(l:RevenueRow){
   return eligibleInquiry(l)?Math.round(recordedSale(l)*100):0
 }
 export function isOpenPipeline(l:RevenueRow){
-  return eligibleInquiry(l)&&!l.suppressed_at&&['open','abandoned','contacted'].includes(l.status)&&!paidCents(l)
+  return eligibleInquiry(l)&&!l.suppressed_at&&['open','abandoned','contacted'].includes(l.status ?? '')&&!paidCents(l)
 }
 export function pipelineCents(l:RevenueRow){
   if(!isOpenPipeline(l))return 0
@@ -493,4 +493,14 @@ export function pipelineCents(l:RevenueRow){
 }
 export function sumDollars(rows:RevenueRow[],cents:(l:RevenueRow)=>number){
   return rows.reduce((n,l)=>n+cents(l),0)/100
+}
+
+// This is list-price MRR, not a payment or invoice total.
+const monthlyPrices: Record<string, number> = { essentials: 197, pro: 397, group: 897, enterprise: 1997 }
+export function subscriptionMRR(rows: Array<{active:boolean|null;stripe_subscription_id?:string|null;plan?:string|null}>) {
+  return rows.reduce((total, row) => {
+    const plan = (row.plan ?? '').toLowerCase()
+    if (!row.active || !row.stripe_subscription_id || !Object.prototype.hasOwnProperty.call(monthlyPrices, plan)) return total
+    return total + monthlyPrices[plan]
+  }, 0)
 }
