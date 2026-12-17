@@ -79,7 +79,11 @@ export async function checkInvoice(
     Number.isSafeInteger(gross) &&
       gross === inv.amount_paid &&
       gross <= inv.total &&
-      inv.total > 0,
+      Number.isSafeInteger(inv.total) &&
+      inv.total > 0 &&
+      Number.isSafeInteger(inv.amount_remaining) &&
+      inv.amount_remaining >= 0 &&
+      (inv.status !== 'paid' || inv.amount_remaining === 0),
   )
-  return { net: gross - refunds, refunds, total: inv.total, live }
+  return { net: gross - refunds, refunds, total: inv.total, remaining: inv.amount_remaining, live }
 }
