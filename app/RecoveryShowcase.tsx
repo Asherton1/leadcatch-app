@@ -69,8 +69,38 @@ function SceneSwap({chapter,children}:{chapter:number;children:ReactNode}){
     <div key={chapter} className="rpScene rpIn">{children}</div>
   </div>
 }
-function Film({mode,advance}:{mode:number;advance:()=>void}){
-  const item = cases[mode]
+
+const exampleFirm = {
+  ...cases[0], name:'Legal intake', source:'Google Ads',
+  events:[['Form left unfinished','Sun · 9:47 PM'],['Replied to intake','Mon · 8:26 AM'],['Consultation booked','Mon · 8:40 AM'],['Agreement signed','Thursday']],
+  note:'Fictional example. The retainer is the amount agreed, not a payment receipt.'
+}
+export function IntakeStory(){
+  const [cycle,setCycle]=useState(0)
+  const advance=useCallback(()=>setCycle(n=>n+1),[])
+  return <div className="rpShow lawStory" data-recapture="ignore">
+    <Film mode={0} legal key={cycle} advance={advance}/>
+    <ProofStyles/>
+  </div>
+}
+
+export function FirmMath(){
+  const [profit,setProfit]=useState(2500)
+  const [matters,setMatters]=useState(2)
+  const fee=397*12
+  const net=profit*matters-fee
+  return <div className="lfMath" data-recapture="ignore">
+    <label htmlFor="lfProfit">Profit per new matter <b>{money.format(profit)}</b></label>
+    <input id="lfProfit" type="range" min="250" max="20000" step="250" value={profit} aria-valuetext={money.format(profit)} onChange={e=>setProfit(Number(e.target.value))}/>
+    <label htmlFor="lfMatters">Extra matters per year <b>{matters}</b></label>
+    <input id="lfMatters" type="range" min="0" max="12" value={matters} onChange={e=>setMatters(Number(e.target.value))}/>
+    <div className="lfRow">Additional profit <strong>{money.format(profit*matters)}</strong></div>
+    <div className="lfRow">Annual subscription <strong>−{money.format(fee)}</strong></div>
+    <div className="lfTotal" aria-live="polite">Estimated annual impact <strong key={net}>{money.format(net)}</strong></div>
+  </div>
+}
+function Film({mode,advance,legal=false}:{mode:number;advance:()=>void;legal?:boolean}){
+  const item = legal?exampleFirm:cases[mode]
   const [time,seek] = useState(0)
   const [visible,setVisible] = useState(false)
   const [paused,pause] = useState(false)
@@ -138,11 +168,11 @@ function Film({mode,advance}:{mode:number;advance:()=>void}){
     return ()=>cancelAnimationFrame(frame)
   },[visible,paused,done])
   const step=icons[mode][chapter]
-  const payment=mode===0?3750*progress:mode===1?
+  const payment=mode===0?(legal?5000:3750)*progress:mode===1?
     (chapter<2?3750:chapter===2?3750-750*progress:3000):
     (chapter===0?1250:chapter===1?625*progress:625)
   const amount=money.format(Math.round(payment))
-  const label=mode===0?'Payment logged':mode===1?['Invoice total','Payment received','Net after refund','Net payment'][chapter]:['Invoice total','First payment','Next installment','Outstanding'][chapter]
+  const label=legal?'Retainer agreed':mode===0?'Payment logged':mode===1?['Invoice total','Payment received','Net after refund','Net payment'][chapter]:['Invoice total','First payment','Next installment','Outstanding'][chapter]
   const ratio=mode===0?progress:mode===1?payment/3750:chapter===0?1:payment/1250
   // Keep the final result readable. Pausing or leaving the viewport cancels the handoff.
   useEffect(()=>{
@@ -154,7 +184,7 @@ function Film({mode,advance}:{mode:number;advance:()=>void}){
   const control=replayOnly?'Replay':paused?'Play':'Pause'
   return <div ref={ref} className="rpMovie" id="rp-card" role="group" aria-label={item.name+' animated example'} data-hold={(paused&&manual===null)||!visible||done}>
     <div className="rpTop">
-      <span><i/> {mode===0?'Sample inquiry':'Stripe preview'}</span>
+      <span><i/> {legal?'Sample intake':mode===0?'Sample inquiry':'Stripe preview'}</span>
       <button type="button" aria-label={control+' example'} onClick={()=>replayOnly?jump(0,false):pause(!paused)}>
         <Glyph name={replayOnly?'replay':paused?'play':'pause'}/>{control}
       </button>
@@ -206,12 +236,12 @@ function Film({mode,advance}:{mode:number;advance:()=>void}){
           </svg>
           <div className="rpSeal"><Glyph name={step}/></div>
           <small>{label}</small><strong>{amount}</strong>
-          <span>{mode===0?'Consultation client':mode===1?(chapter>1?'−$750 refunded':'Invoice 0002'):(chapter>0?'50% of $1,250':'Two installments')}</span>
+          <span>{legal?'Agreement signed':mode===0?'Consultation client':mode===1?(chapter>1?'−$750 refunded':'Invoice 0002'):(chapter>0?'50% of $1,250':'Two installments')}</span>
         </div>}
       </SceneSwap>
     </div>
     <div className="rpTimeline" role="group" aria-label="View a step">
-      {chapters[mode].map((s,i)=><button key={s} type="button" aria-pressed={i===chapter} data-past={i<chapter} onClick={()=>{setManual(reduced?null:i);jump(i*2400+(reduced?1850:0),true)}}>
+      {(legal?['Intake','Reply','Booked','Signed']:chapters[mode]).map((s,i)=><button key={s} type="button" aria-pressed={i===chapter} data-past={i<chapter} onClick={()=>{setManual(reduced?null:i);jump(i*2400+(reduced?1850:0),true)}}>
         <span><i style={{transform:'scaleX('+(i<chapter?1:i===chapter?(paused?1:fraction):0)+')'}}/></span>
         <Glyph name={icons[mode][i]}/>{s}
       </button>)}
@@ -259,7 +289,13 @@ export default function RecoveryShowcase() {
         </div>
         <Film key={active+"-"+replay} mode={active} advance={advance}/>
       </div>
-      <style>{`
+      <ProofStyles/>
+    </section>
+  )
+}
+
+function ProofStyles(){
+  return <style>{`
 .rpShow{background:#0a0a0b;color:#fafafa;padding:clamp(64px,8vw,124px) clamp(20px,4vw,54px);scroll-margin-top:66px;position:relative;isolation:isolate;overflow:hidden;border-block:1px solid #222}
 .rpShow .dir-wrap{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(34px,7vw,106px)}
 .rpShow .rpCopy,.rpShow .rpMovie{min-width:0}
@@ -389,6 +425,4 @@ export default function RecoveryShowcase() {
 .rpCaption p{font-size:15px}
 }
       `}</style>
-    </section>
-  )
 }
