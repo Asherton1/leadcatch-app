@@ -17,7 +17,7 @@ export default function IndustryLanding({data:d}:{data:Industry}){
     {question:'How should I read the calculator?',answer:'Multiply your estimated profit per additional '+d.unit+' by the number of extra '+d.plural+' you expect in a year. Subtract twelve monthly payments of $397. Actual outcomes depend on your costs and conversion rate.'}]
   return <>
     <BlogNav/>
-    <main id="firm" style={{fontFamily:'var(--font-geist-sans), sans-serif'}}>
+    <main id="firm" data-figures={String(d.story.amount).length} style={{fontFamily:'var(--font-geist-sans), sans-serif'}}>
       <section className="lfHero lfWrap">
         <div>
           <div className="lfTag">ReCapture for {d.audience}</div>
@@ -37,7 +37,7 @@ export default function IndustryLanding({data:d}:{data:Industry}){
       <section className="lfWrap lfSplit" id="firm-math">
         <div><div className="lfTag">Break-even calculator</div>
         <h2>What would it take <em>to break even?</em></h2>
-        <p>At $397 per month, a year costs $4,764. At the starting values, {needed} additional {needed===1?d.unit:d.plural} at ${d.profit.toLocaleString('en-US')} profit each would cover that cost.</p>
+        <p>At $397 per month, a year costs $4,764. With ${d.profit.toLocaleString('en-US')} in profit per {d.unit}, you’d need {needed} more {needed===1?d.unit:d.plural} a year to cover that cost.</p>
         <p>Try your own numbers. Use profit after direct costs and before the subscription.</p>
         <Link href="/pricing" className="lfLink">Compare plans →</Link></div>
         <FirmMath unit={d.unit} plural={d.plural} initial={d.profit} count={d.count}/>
@@ -113,6 +113,8 @@ export default function IndustryLanding({data:d}:{data:Industry}){
 #firm .lfNote{max-width:32ch}
 }
 
+#firm[data-figures="7"] .rpDial strong{font-size:clamp(30px,7.5cqw,39px)}
+#firm[data-figures="5"] .rpDial strong{font-size:clamp(38px,9.5cqw,49px)}
 #firm small a,#firm .lfSafety a{color:var(--ember);text-decoration:none}#firm .lfWrap p.lfSafety{margin:24px 0 0;max-width:86ch;font-size:14px}#firm .lfMath label{line-height:1.3}#firm .rpDial small{text-align:center} @media(max-width:420px){#firm .rpChat div{font-size:13px;padding:12px 14px}#firm .rpMini{font-size:13px}}
 `}</style>
   </>
