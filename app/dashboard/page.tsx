@@ -2077,6 +2077,8 @@ export default function Dashboard() {
     setSearch('')
   },[selectedClient?.id,tab])
   const ownerRows=withinWindow(leads.filter(l=>l.client_id===selectedClient?.id&&!l.suspected_bot&&!l.disqualified_at&&l.status!=='submitted'),momPeriod)
+  const previousPeriod=previousWindowFor(momPeriod)
+  const priorRows=previousPeriod?leads.filter(l=>l.client_id===selectedClient?.id&&!l.suspected_bot&&!l.disqualified_at&&l.status!=='submitted'&&Date.parse(l.created_at)>=previousPeriod.from&&Date.parse(l.created_at)<previousPeriod.to):[]
   const sessions=new Map(campaignRows.map(v=>[v.session_id,v]))
 
 
@@ -2147,8 +2149,41 @@ export default function Dashboard() {
 
 
         </>}
-        {tab==='Analytics' && <>
-          {isAdmin&&selectedClient&&<div className="rcTools"><ApiKeyField value={selectedClient.api_key}/></div>}
+        {tab==='Analytics' && (isLoading?<p role="status">Loading analytics…</p>:leadsError?<p role="alert">Could not load analytics.</p>:!selectedClient?<p>No account available.</p>:<>
+          <Performance key={selectedClient.id+'|'+momPeriod} rows={ownerRows} prior={priorRows} comparison={monthCompare.previousRange}
+            returns={rcFor} review={setModalLead} visit={visit} period={momPeriod}
+            source={l=>{const v=sessions.get(l.visitor_session_id||'');return v?classify(v,null):{channel:'Unknown',platform:'Unknown',campaign:null}}}/>
+          <section className="rcBox axBehavior">
+            <div className="rcLine"><h2>Visitor activity</h2><button onClick={()=>setLiveDrawerOpen(true)}>{liveVisitors} live now</button></div>
+            <p>All captured forms in this period, including any later completed or disqualified. Times are local to your browser.</p>
+            {behavior.peakHour&&<button className="axHours" onClick={()=>setHoursDrawerOpen(true)} aria-label={'View hourly activity. Peak at '+behavior.peakHour}>
+              {behavior.hourly.map(h=><span key={h.hour} title={h.label+' · '+h.count}><i style={{height:Math.max(2,h.count/behavior.peakCount*100)+'%',opacity:h.count?1:.12}}/>{h.hour%6===0&&<small>{h.label}</small>}</span>)}
+            </button>}
+            <div className="axActions">
+             <button onClick={()=>setHoursDrawerOpen(true)}>Peak hour <b>{behavior.peakHour||'No data'}</b></button>
+             <button onClick={()=>setDeviceDrawerOpen(true)}>Mobile <b>{stats.total_leads?behavior.mobilePct+'%':'No data'}</b></button>
+             <button onClick={()=>setFieldsDrawerOpen(true)}>Fields completed <b>{stats.total_leads?stats.avg_completion_rate+'%':'No data'}</b></button>
+             <button onClick={()=>setReturningDrawerOpen(true)}>Returning people <b>{stats.returning_people}</b></button>
+             <button onClick={()=>setHoursDrawerOpen(true)}>After hours <b>{stats.total_leads?behavior.afterHoursPct+'%':'No data'}</b></button>
+             <button onClick={()=>setFieldsDrawerOpen(true)}>Avg. time on form <b>{stats.total_leads?formatDuration(stats.avg_time_on_form):'No data'}</b></button>
+             <button onClick={()=>setPipelineDrawerOpen(true)}>Estimated pipeline <b>{formatCurrency(stats.total_revenue_lost)}</b></button>
+             <button onClick={()=>setFunnelDrawerOpen(true)}>Marked converted <b>{stats.total_leads?monthCompare.conversionRate+'%':'No data'}</b></button>
+            </div>
+          </section>
+          <details className="axTools"><summary>Tracking &amp; delivery</summary>
+           <div><section className="rcBox">
+            <div className="rcLine"><h2>Ad platform signals</h2><a href="/settings">Settings</a></div>
+            <p>Meta {stats.meta_signals} · Google {stats.google_signals} · Suppressed {stats.suppressed_count}</p>
+            {stats.match_scored>0&&<p>Average match score {stats.match_avg} across {stats.match_scored} records · Missing phone {stats.missing_phone} · Missing email {stats.missing_email}</p>}
+            {isAdmin&&<ApiKeyField value={selectedClient.api_key}/>}
+           </section>
+      {/* ── Measurement integrity ───────────────────────────────────────────── */}
+      <MeasurementIntegrity apiKey={selectedClient?.api_key ?? null} onHealth={setCapture} />
+
+      <BreakpointPanel clientId={selectedClient?.id ?? null} />
+
+      <InterceptPanel clientId={selectedClient?.id ?? null} />
+
       {/* ── The read ─────────────────────────────────────────────────────────
           A display panel rather than a hero. One sentence at a time on the
           readout, cross-fading, with the dots showing how many there are and
@@ -2162,424 +2197,10 @@ export default function Dashboard() {
         resetKey={(selectedClient?.id ?? 'none') + '|' + momPeriod}
         settled={readSettled}
       />
-      {/* ── Month over month ──────────────────────────────────────────────── */}
-      <div className="mom-band">
-        <div className="mom-head">
-          <div className="mom-head-left">
-            <div className="mom-sub">
-              {!monthCompare.comparable
-                ? 'Every lead on the account'
-                : monthCompare.hasPrevious
-                  ? 'Compared against ' + monthCompare.previousRange
-                  : 'No activity in the prior period (' + monthCompare.previousRange + ')'}
-            </div>
-          </div>
-        </div>
 
-        <div className="mom-grid">
-          {[
-            {
-              key: 'captured',
-              value: String(monthCompare.current.count),
-              label: 'Leads Captured',
-              delta: monthCompare.countDelta,
-              prev: String(monthCompare.previous.count),
-              empty: 'No captures yet this month',
-              spark: true,
-            },
-            {
-              key: 'value',
-              value: formatCurrency(monthCompare.current.value),
-              label: 'Pipeline Value',
-              delta: monthCompare.valueDelta,
-              prev: formatCurrency(monthCompare.previous.value),
-              empty: 'Based on your average case value',
-            },
-            {
-              key: 'converted',
-              value: String(monthCompare.current.recovered),
-              label: 'Marked Converted',
-              delta: monthCompare.recoveredDelta,
-              prev: String(monthCompare.previous.recovered),
-              empty: 'Set a lead to Converted to track this',
-              suffix: monthCompare.current.recovered > 0 ? monthCompare.conversionRate + '% of captured' : undefined,
-            },
-            {
-              key: 'emails',
-              value: String(monthCompare.current.emailed),
-              label: 'Recovery Emails',
-              delta: monthCompare.emailedDelta,
-              prev: String(monthCompare.previous.emailed),
-              empty: 'Enable auto-send in Settings',
-            },
-          ].map(m => (
-            <div className="mom-cell" key={m.key}>
-              <div className="mom-metric">{m.value}</div>
-              <div className="mom-label">{m.label}</div>
-
-              {monthCompare.hasPrevious ? (
-                <div className={'mom-delta ' + (m.delta >= 0 ? 'up' : 'down')}>
-                  {m.delta >= 0 ? '\u25b2' : '\u25bc'} {Math.abs(m.delta)}%
-                  <span className="mom-prev">vs {m.prev}</span>
-                </div>
-              ) : m.suffix ? (
-                <div className="mom-note accent">{m.suffix}</div>
-              ) : m.value === '0' || m.value === '$0' ? (
-                <div className="mom-note">{m.empty}</div>
-              ) : (
-                <div className="mom-note">No prior period to compare</div>
-              )}
-
-              {m.spark && monthCompare.daily.length > 1 && (
-                <div className="mom-spark">
-                  {monthCompare.daily.map((v, i) => {
-                    const peak = Math.max(...monthCompare.daily, 1)
-                    return (
-                      <span
-                        key={i}
-                        className={'mom-spark-bar' + (v > 0 ? ' filled' : '')}
-                        style={{ height: Math.max(2, (v / peak) * 22) + 'px' }}
-                      >
-                        <span className="mom-spark-tip">
-                          <b>{v}</b> {v === 1 ? 'lead' : 'leads'}
-                          <em>{monthCompare.dayLabels[i]}</em>
-                        </span>
-                      </span>
-                    )
-                  })}
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* ── Stats (5 cards), 4 are clickable filter shortcuts ─────────────── */}
-      <div className="stats-grid">
-
-        {/* ── Row 1 · Activity ─────────────────────────────────────────── */}
-        <button
-          className="stat-card stat-card-live stat-card-clickable"
-          onClick={() => setLiveDrawerOpen(true)}
-          type="button"
-          aria-label="Show live visitors detail"
-        >
-          <div className="stat-header">
-            <div className="stat-label"><span className="live-pulse-dot"></span>Live Visitors</div>
-            <div className="stat-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--db-brand)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></div>
-          </div>
-          <div className="stat-value">{liveVisitors}</div>
-        </button>
-
-        <button
-          className={`stat-card stat-card-clickable${cardFilter === 'none' && statusFilter === 'all' ? ' active' : ''}`}
-          onClick={() => { setCardFilter('none'); setStatusFilter('all'); visit('Inquiries') }}
-          type="button"
-          aria-label="Show all leads"
-        >
-          <div className="stat-header">
-            <div className="stat-label">Leads Captured</div>
-            <div className="stat-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--db-brand)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
-          </div>
-          <div className="stat-value">{isLoading ? '…' : stats.total_leads}</div>
-        </button>
-
-        <button
-          className={`stat-card stat-card-clickable${cardFilter === 'completion-desc' ? ' active' : ''}`}
-          onClick={() => setFieldsDrawerOpen(true)}
-          type="button"
-          aria-label="Show field drop-off breakdown"
-        >
-          <div className="stat-header">
-            <div className="stat-label">Completion Rate</div>
-            <div className="stat-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--db-brand)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
-          </div>
-          <div className="stat-value">{isLoading ? '…' : `${stats.avg_completion_rate}%`}</div>
-        </button>
-
-        <div className="stat-card">
-          <div className="stat-header">
-            <div className="stat-label">Avg. Time on Form</div>
-            <div className="stat-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--db-brand)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
-          </div>
-          <div className="stat-value">{isLoading ? '…' : formatDuration(stats.avg_time_on_form)}</div>
-        </div>
-
-        <button
-          className="stat-card stat-card-clickable"
-          onClick={() => setHoursDrawerOpen(true)}
-          type="button"
-          aria-label="Show inquiry timing breakdown"
-        >
-          <div className="stat-header">
-            <div className="stat-label">Peak Inquiry Hour</div>
-            <div className="stat-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--db-brand)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
-          </div>
-          <div className="stat-value">{isLoading ? '…' : (behavior.peakHour ?? '…')}</div>
-          {behavior.peakCount > 0 && (
-            <div className="stat-sub">{behavior.peakCount} {behavior.peakCount === 1 ? 'lead' : 'leads'}</div>
-          )}
-        </button>
-
-        {/* ── Row 2 · Value ────────────────────────────────────────────── */}
-        <button
-          className={`stat-card stat-card-clickable${cardFilter === 'value-desc' ? ' active' : ''}`}
-          onClick={() => setPipelineDrawerOpen(true)}
-          type="button"
-          aria-label="Show pipeline value breakdown"
-        >
-          <div className="stat-header">
-            <div className="stat-label">Pipeline at Risk</div>
-            <div className="stat-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--db-brand)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
-          </div>
-          <div className="stat-value">{isLoading ? '…' : formatCurrency(stats.total_revenue_lost)}</div>
-        </button>
-
-        <button
-          className="stat-card stat-card-clickable"
-          onClick={() => setFunnelDrawerOpen(true)}
-          type="button"
-          aria-label="Show recovery funnel"
-        >
-          <div className="stat-header">
-            <div className="stat-label">Recovery Rate</div>
-            <div className="stat-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--db-brand)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
-          </div>
-          <div className="stat-value">{isLoading ? '…' : monthCompare.conversionRate + '%'}</div>
-        </button>
-
-        <div className="stat-card">
-          <div className="stat-header">
-            <div className="stat-label">After Hours</div>
-            <div className="stat-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--db-brand)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></div>
-          </div>
-          <div className="stat-value">{isLoading ? '…' : behavior.afterHoursPct + '%'}</div>
-          <div className="stat-sub">before 8am or after 6pm</div>
-        </div>
-
-        <button
-          className="stat-card stat-card-clickable"
-          onClick={() => setDeviceDrawerOpen(true)}
-          type="button"
-          aria-label="Show device breakdown"
-        >
-          <div className="stat-header">
-            <div className="stat-label">On Mobile</div>
-            <div className="stat-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--db-brand)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12" y2="18"/></svg></div>
-          </div>
-          <div className="stat-value">{isLoading ? '…' : behavior.mobilePct + '%'}</div>
-          <div className="stat-sub">of captured inquiries</div>
-        </button>
-
-      </div>
-
-      <div className="signal-row">
-      {/* ── Returning Visitors ──────────────────────────────────────────────── */}
-      {stats.returning_people > 0 && (
-        <div className="returning-panel">
-          <div className="returning-head-row">
-            <span className="returning-eyebrow">Returning Intent</span>
-            <button className="returning-cta" type="button" onClick={() => setReturningDrawerOpen(true)}>
-              View all
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-            </button>
-          </div>
-          <h2 className="returning-title">
-            {stats.returning_people === 1
-              ? 'One person came back and started again.'
-              : `${stats.returning_people} people came back and started again.`}
-          </h2>
-          <p className="returning-sub">
-            {stats.returning_attempts} form starts between them. Nobody counting submissions
-            can see this, because none of them ever finished. Repeat starts are the strongest
-            intent a visitor gives you without becoming a lead.
-          </p>
-          <div className="returning-figures">
-            <div className="returning-figure">
-              <div className="returning-figure-value"><CountUp to={stats.returning_people} /></div>
-              <div className="returning-figure-label">people returned</div>
-            </div>
-            <div className="returning-figure">
-              <div className="returning-figure-value"><CountUp to={stats.returning_attempts} /></div>
-              <div className="returning-figure-label">total form starts</div>
-            </div>
-            <div className="returning-figure">
-              <div className="returning-figure-value"><CountUp to={stats.most_attempts} suffix="×" /></div>
-              <div className="returning-figure-label">most attempts by one person</div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ── Intent Signals ──────────────────────────────────────────────────── */}
-      {!(stats.meta_signals > 0 || stats.google_signals > 0) && (
-        <div className="intent-signals intent-signals-empty">
-          <div className="intent-signals-head">
-            <span className="intent-signals-eyebrow">Intent Signals</span>
-            <h2 className="intent-signals-title">
-              Your ad platforms are not seeing these people yet
-            </h2>
-            <p className="intent-signals-sub">
-              Meta and Google only learn from visitors who press submit. Everyone captured
-              below started a form and left, so the platforms have no record any of them
-              existed. Connect your pixel and we will send them through as conversion
-              events: hashed, deduplicated, and weighted by how much intent each
-              one showed.
-            </p>
-          </div>
-          <a href="/settings" className="intent-empty-cta">
-            Connect Meta or Google
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-          </a>
-          <p className="intent-signals-note">
-            Takes about two minutes in Settings.
-          </p>
-        </div>
-      )}
-
-      {(stats.meta_signals > 0 || stats.google_signals > 0) && (
-        <div className="intent-signals">
-          <div className="intent-signals-head">
-            <span className="intent-signals-eyebrow">Intent Signals Sent</span>
-            <h2 className="intent-signals-title">
-              Signal your ad platforms could not see
-            </h2>
-            <p className="intent-signals-sub">
-              Meta and Google only learn from people who press submit. Everyone who started
-              and left is invisible to them. ReCapture sends those people through as
-              conversion events, each one weighted by how much intent they actually
-              showed, so the platforms learn hardest from your strongest prospects.
-            </p>
-          </div>
-          <div className="intent-signals-body">
-            {stats.meta_signals > 0 && (
-              <div className="intent-signal">
-                <div className="intent-signal-value"><CountUp to={stats.meta_signals} /></div>
-                <div className="intent-signal-label">sent to Meta Conversions API</div>
-              </div>
-            )}
-            {stats.returning_people > 0 && (
-              <div className="intent-signal">
-                <div className="intent-signal-value"><CountUp to={stats.returning_attempts} /></div>
-                <div className="intent-signal-label">sent at elevated intent weight</div>
-              </div>
-            )}
-            {stats.suppressed_count > 0 && (
-              <div className="intent-signal">
-                <div className="intent-signal-value"><CountUp to={stats.suppressed_count} /></div>
-                <div className="intent-signal-label">excluded from further ad spend</div>
-              </div>
-            )}
-            {stats.google_signals > 0 && (
-              <div className="intent-signal">
-                <div className="intent-signal-value"><CountUp to={stats.google_signals} /></div>
-                <div className="intent-signal-label">sent to Google Ads</div>
-              </div>
-            )}
-          </div>
-          {stats.match_scored > 0 && (
-            <div className="match-quality">
-              <div className="match-quality-head">
-                <span className="match-quality-value">{stats.match_avg}%</span>
-                <span className="match-quality-label">average match strength</span>
-              </div>
-              <div className="match-quality-bar">
-                <span className="match-quality-fill" style={{ width: `${Math.min(100, stats.match_avg)}%` }} />
-              </div>
-              <p className="match-quality-note">
-                {stats.missing_phone > 0
-                  ? `${stats.missing_phone} of ${stats.match_scored} events went without a phone number. Phone is the second strongest identifier after email, capturing it earlier in the form is the single biggest lift available to your match rate.`
-                  : stats.missing_email > 0
-                    ? `${stats.missing_email} of ${stats.match_scored} events went without an email address. Email is the strongest identifier the platforms resolve against.`
-                    : 'Every event carried both an email and a phone number. That is as resolvable as a server-side event gets.'}
-              </p>
-            </div>
-          )}
-          <p className="intent-signals-note">
-            Deduplicated against your existing pixel.
-          </p>
-        </div>
-      )}
-      </div>
-
-      {/* ── Attribution ─────────────────────────────────────────────────────── */}
-      {attribution.channels.length > 0 && (
-        <div className="camp-panel">
-          <div className="camp-head">
-            <span className="camp-eyebrow">Where Your Inquiries Come From</span>
-            <h2 className="camp-title">Including the ones that never submitted</h2>
-            <p className="camp-sub">
-              Every inquiry captured, attributed back to the channel that produced it: 
-              paid search, paid social, organic, referral, or direct. Your ad platforms only
-              ever see the people who pressed submit. This is all of them.
-            </p>
-          </div>
-
-          <div className="camp-table">
-            <div className="camp-row camp-row-head">
-              <span>Channel</span>
-              <span>Inquiries</span>
-              <span>Share</span>
-              <span>Avg score</span>
-              <span>Pipeline</span>
-              <span>Recovered</span>
-            </div>
-            {attribution.channels.map(c => (
-              <div className="camp-row" key={c.name}>
-                <span className="camp-name">{c.name}</span>
-                <span className="camp-num">{c.count}</span>
-                <span className="camp-num">
-                  {attribution.total > 0 ? Math.round((c.count / attribution.total) * 100) : 0}%
-                </span>
-                <span className="camp-num">{c.avgScore}</span>
-                <span className="camp-num">{formatCurrency(c.pipeline)}</span>
-                <span className="camp-num camp-rec">{c.recovered > 0 ? formatCurrency(c.recovered) : '–'}</span>
-              </div>
-            ))}
-          </div>
-
-          {attribution.campaigns.length > 0 && (
-            <>
-              <div className="camp-divider" />
-              <div className="camp-subhead">By campaign</div>
-              <div className="camp-table">
-                <div className="camp-row camp-row-head camp-row-c">
-                  <span>Campaign</span>
-                  <span>Platform</span>
-                  <span>Inquiries</span>
-                  <span>Avg score</span>
-                  <span>Pipeline</span>
-                  <span>Recovered</span>
-                </div>
-                {attribution.campaigns.map(c => (
-                  <div className="camp-row camp-row-c" key={c.platform + c.name}>
-                    <span className="camp-name">{c.name}</span>
-                    <span className={'camp-plat camp-plat-' + c.platform.toLowerCase().replace(/[^a-z]/g, '')}>{c.platform}</span>
-                    <span className="camp-num">{c.count}</span>
-                    <span className="camp-num">{c.avgScore}</span>
-                    <span className="camp-num">{formatCurrency(c.pipeline)}</span>
-                    <span className="camp-num camp-rec">{c.recovered > 0 ? formatCurrency(c.recovered) : '–'}</span>
-                  </div>
-                ))}
-              </div>
-              <p className="camp-foot">
-                Untagged paid traffic still appears here. Local Services Ads and campaigns
-                without UTM parameters are grouped by platform rather than dropped.
-              </p>
-            </>
-          )}
-        </div>
-      )}
-
-      {/* ── Measurement integrity ───────────────────────────────────────────── */}
-      <MeasurementIntegrity apiKey={selectedClient?.api_key ?? null} onHealth={setCapture} />
-
-      <BreakpointPanel clientId={selectedClient?.id ?? null} />
-
-      <InterceptPanel clientId={selectedClient?.id ?? null} />
-
-
-        </>}
+           </div>
+          </details>
+        </>)}
         {tab==='Inquiries' && <>
       {/* ── Status filter chips ─────────────────────────────────────────────── */}
       <div className="status-chips">
@@ -3586,6 +3207,7 @@ function useWorkspace(){
   useEffect(()=>{
     const direction=Math.sign(workspaces.indexOf(tab)-workspaces.indexOf(previous.current))
     previous.current=tab
+    if(direction) window.scrollTo({top:0,behavior:"instant"})
     if(!direction||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return
     const motion=panel.current?.animate?.([
       {opacity:0,transform:'translateX('+direction*Math.min(84,window.innerWidth*.105)+'px)'},
@@ -3707,6 +3329,73 @@ function OwnerOverview({rows,visits,source,period,visit,review}:{
     </section>
   </>
 }
+function Performance({rows,prior,comparison,source,visit,review,returns,period}:{
+ rows:Lead[];prior:Lead[];comparison:string;source:(r:Lead)=>{channel:string;platform:string;campaign:string|null};
+ visit:(t:Workspace)=>void;review:(l:Lead)=>void;returns:(l:Lead)=>number;period:Period
+}){
+ const [split,group]=useState('Channel')
+ const [expanded,open]=useState('')
+ const [more,show]=useState(false)
+ const roll=(items:Lead[])=>{
+   const paid=items.filter(r=>paidCents(r)>0)
+   const cash=paid.reduce((n,r)=>n+paidCents(r),0)
+   const booked=items.filter(r=>workspaceOutcome(r,'booking')).length
+   return {cash,booked,count:items.length,paid:paid.length}
+ }
+ const now=roll(rows),before=roll(prior)
+ const pct=(n:number,d:number)=>d?Math.round(n/d*100)+'%':'No data'
+ const queue=rescueQueue(rows,Date.now(),returns)
+ const buckets=new Map<string,Lead[]>()
+ for(const l of rows){
+   const s=source(l)
+   const name=split==='Channel'?s.channel:split==='Platform'?s.platform:(s.campaign||'Untagged')+' · '+s.platform
+   const bucket=buckets.get(name)||[]
+   bucket.push(l)
+   buckets.set(name,bucket)
+ }
+ const list=Array.from(buckets,([name,items])=>({name,items,...roll(items)})).sort((a,b)=>b.cash-a.cash||b.count-a.count)
+ const fmt=(n:number)=>dollars(n/100)
+ const cards=[
+   ['Collected',now.cash,before.cash,'Proof'],['Inquiries',now.count,before.count,'Inquiries'],
+   ['Booked',now.booked,before.booked,'Proof'],['Paid',now.paid,before.paid,'Proof']
+ ] as const
+ return <div className="ax">
+   <div className="rcMetrics">{cards.map(([label,n,old,target],i)=>
+    <button type="button" key={label} onClick={()=>visit(target)}><span>{label}</span><b>{i?n:fmt(n)}</b>
+    <small>{prior.length?'Previously '+(i?old:fmt(old)):comparison?'No prior inquiries':'All time'}</small></button>)}</div>
+   <div className="axHint">Grouped by inquiry date{comparison?' · Prior period '+comparison:''}. Bookings and payments can overlap.</div>
+   <div className="rcColumns">
+    <Trend rows={rows} period={period}/>
+    <section className="rcBox axRates">
+     <div className="rcLine"><h2>Recorded outcomes</h2><button onClick={()=>visit('Proof')}>View Proof</button></div>
+     <p>Share of {now.count} inquiries with each outcome.</p>
+     {([['Reply',rows.filter(l=>workspaceOutcome(l,'reply')).length],['Booking',now.booked],['Payment',now.paid]] as const).map(([name,n])=>
+       <div className="axRate" key={name}><div>{name}<strong>{n} <small>{pct(n,now.count)}</small></strong></div>
+       <i><u style={{width:now.count?100*n/now.count+'%':'0%'}}/></i></div>)}
+     <button className="axNext" onClick={()=>visit('Rescue')}>{queue.length?queue.length+' to review in Rescue':'Open Revenue Rescue'} <span>›</span></button>
+    </section>
+   </div>
+   <section className="rcBox axSources">
+    <div className="rcLine"><h2>Where payments came from</h2>
+     <select aria-label="Group sources by" className="rcSelect" value={split} onChange={e=>{group(e.target.value);open('');show(false)}}>
+      {['Channel','Platform','Campaign'].map(x=><option key={x}>{x}</option>)}</select></div>
+    <p>Ranked by amount collected. Select a row to see its inquiries.</p>
+    {!list.length?<p>No inquiries in this period.</p>:<>
+     <div className="axRow axLabels"><span>{split}</span><span>Inquiries</span><span>Booked</span><span>Paid</span><span>Collected</span><span/></div>
+     {list.slice(0,more?list.length:5).map(r=><div key={r.name}>
+      <button className="axRow" aria-expanded={expanded===r.name} onClick={()=>open(expanded===r.name?'':r.name)}>
+       <span>{r.name}<i><u style={{width:now.cash?r.cash*100/now.cash+'%':'0%'}}/></i></span>
+       <span>{r.count}</span><span>{r.booked}</span><span>{r.paid}</span><strong>{fmt(r.cash)}</strong><span>{expanded===r.name?'−':'+'}</span>
+      </button>
+      <div className="axDrop" aria-hidden={expanded!==r.name}><div>{r.items.map(l=>
+       <button className="axLead" key={l.id} onClick={()=>review(l)}><span>{l.name||l.email||'Inquiry'}</span>
+       <span>{paidCents(l)?fmt(paidCents(l))+' paid':workspaceOutcome(l,'booking')?'Booked':'No payment'} ›</span></button>)}</div></div>
+     </div>)}
+     {list.length>5&&<button className="axNext" onClick={()=>show(!more)}>{more?'Show fewer':'Show all '+list.length+' sources'}</button>}
+    </>}
+   </section>
+ </div>
+}
 
 const ownerStyles=`.dashboard.rcDesk{max-width:1460px;padding:22px clamp(18px,4vw,56px) 52px;margin:auto;color:var(--db-text-strong);font-family:var(--font-geist-sans),sans-serif;--edge:rgba(var(--db-ink),.125);--accent:var(--db-brand-ink);--dim:var(--db-text-muted)}
 .rcDesk :is(button,select,input,h1,h2,h3,.table-body,.stat-label,.stat-value,.chip,.mom-range,.cs-selected-name){font-family:var(--font-geist-sans),sans-serif}
@@ -3714,7 +3403,7 @@ const ownerStyles=`.dashboard.rcDesk{max-width:1460px;padding:22px clamp(18px,4v
 .rcDesk .rcContext{border-bottom:1px solid var(--edge);margin:18px 0 0;position:relative;z-index:35}
 .rcDesk .rcNav{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:0;min-width:min(100%,535px)}
 .rcNav:after{content:"";position:absolute;width:17%;height:3px;left:calc(var(--tab) * 20% + 1.5%);bottom:-1px;background:var(--db-brand);border-radius:6px;transition:left .34s cubic-bezier(.22,.76,.3,1)}
-.rcDesk .rcNav button{padding:24px 10px;background:none;color:var(--dim);font-weight:550;font-size:15px;cursor:pointer;border:0}
+.rcDesk .rcNav button{padding:24px 10px;background:none;color:var(--dim);font-weight:550;font-size:11.25px;cursor:pointer;border:0}
 .rcDesk .rcNav button:is([aria-current],:hover){color:var(--db-text-strong)}
 .rcDesk .client-bar{flex-direction:row;align-items:center;padding:0;margin:0;background:none;box-shadow:none;border:none;gap:18px;flex-wrap:nowrap;width:auto}
 .rcDesk .client-bar-label{display:none}
@@ -3725,31 +3414,31 @@ const ownerStyles=`.dashboard.rcDesk{max-width:1460px;padding:22px clamp(18px,4v
 .rcDesk .cs-item{padding:15px 18px}
 .rcDesk .cs-item-name{white-space:normal;overflow-wrap:anywhere}
 .rcDesk .rcHeading{margin:38px 0 30px}
-.rcDesk .rcHeading h1{margin:0;font-size:clamp(36px,3.6vw,52px);font-weight:670;line-height:1.13;letter-spacing:-.052em;color:var(--db-text-strong)}
+.rcDesk .rcHeading h1{margin:0;font-size:clamp(27px,2.7vw,39px);font-weight:670;line-height:1.13;letter-spacing:-.052em;color:var(--db-text-strong)}
 .rcDesk .rcHeading small,.rcDesk .rcLegend{font:500 11px/1.5 var(--font-geist-mono),monospace;letter-spacing:.11em;text-transform:uppercase}
 .rcDesk .rcHeading small{display:block;color:var(--accent);margin-bottom:9px;overflow-wrap:anywhere}
 .rcDesk .rcDates{justify-content:flex-end;gap:20px}
-.rcDesk .rcDates .mom-range{color:var(--dim);font-size:14px}
-.rcDesk .rcSelect,.rcDesk .rcDates .mom-period{min-height:44px;appearance:none;background:var(--db-surface) url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M4 6l4 4 4-4' stroke='gray' stroke-width='1.6' fill='none'/%3E%3C/svg%3E") right 14px center no-repeat;color:var(--db-text-strong);padding:10px 44px 10px 15px;border:1px solid var(--edge);border-radius:11px;cursor:pointer;font-size:14px;line-height:1.4}
+.rcDesk .rcDates .mom-range{color:var(--dim);font-size:11px}
+.rcDesk .rcSelect,.rcDesk .rcDates .mom-period{min-height:44px;appearance:none;background:var(--db-surface) url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M4 6l4 4 4-4' stroke='gray' stroke-width='1.6' fill='none'/%3E%3C/svg%3E") right 14px center no-repeat;color:var(--db-text-strong);padding:10px 44px 10px 15px;border:1px solid var(--edge);border-radius:11px;cursor:pointer;font-size:11px;line-height:1.4}
 .rcDesk .rcViewport{overflow-x:clip;overflow-clip-margin:8px}
 .rcDesk .rcPanel{display:flow-root;min-width:0}
 .rcDesk :is(.rcBox,.rcMetrics,.mom-band,.table-container,.stat-card,#proof,#rescue){border-radius:20px;border:1px solid var(--edge);background-color:var(--db-surface);min-width:0;box-shadow:inset 0 1px rgba(var(--db-ink),.035)}
 .rcDesk :is(#proof,#rescue){margin-top:0;scroll-margin-top:200px}
 .rcDesk .rcPanel :is(.rr-row,.rr-brief,.rr-head,.rr-bar){padding-inline:clamp(18px,2.1vw,32px)!important}
-.rcDesk #rescue .rr-row{padding-block:22px;font-size:15px}
+.rcDesk #rescue .rr-row{padding-block:22px;font-size:11.25px}
 .rcDesk #rescue .rr-tabs button{padding:12px 16px}
 .rcDesk .rcBox{padding:clamp(22px,2.2vw,34px)}
-.rcDesk .rcBox h2{color:inherit;letter-spacing:-.035em;font-size:22px;font-weight:640;margin:0;line-height:1.25}
-.rcDesk .rcBox p,.rcDesk .rcNote{font-size:14px;line-height:1.55;color:var(--dim);margin:12px 0 22px}
+.rcDesk .rcBox h2{color:inherit;letter-spacing:-.035em;font-size:16.5px;font-weight:640;margin:0;line-height:1.25}
+.rcDesk .rcBox p,.rcDesk .rcNote{font-size:11px;line-height:1.55;color:var(--dim);margin:12px 0 22px}
 .rcDesk .rcMetrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:hidden}
-.rcDesk :is(.rcMetrics,.rcBox) button{color:inherit;cursor:pointer;background:none;text-align:left;border:0;padding:0;line-height:1.45;font-size:15px;min-width:0}
+.rcDesk :is(.rcMetrics,.rcBox) button{color:inherit;cursor:pointer;background:none;text-align:left;border:0;padding:0;line-height:1.45;font-size:11.25px;min-width:0}
 .rcDesk .rcMetrics button{border-left:1px solid var(--edge);padding:clamp(20px,2.15vw,32px);display:flex;flex-direction:column;gap:6px;overflow-wrap:anywhere}
 .rcDesk .rcMetrics button:first-child{border:0;background:radial-gradient(ellipse at 0 0,rgba(var(--db-brand-rgb),.11),transparent 80%)}
 .rcDesk .rcMetrics button span{display:flex;align-items:center;gap:9px;color:var(--dim);font-weight:500}
-.rcDesk .rcMetrics b{font-size:clamp(29px,2.8vw,44px);font-weight:640;line-height:1.14;letter-spacing:-.05em;margin-top:7px;max-width:100%}
+.rcDesk .rcMetrics b{font-size:clamp(21.75px,2.1vw,33px);font-weight:640;line-height:1.14;letter-spacing:-.05em;margin-top:7px;max-width:100%}
 .rcDesk .rcMetrics button:first-child b,.rcDesk .rcMetrics svg,.rcDesk .rcNote strong,.rcDesk .rcLine button{color:var(--accent)}
-.rcDesk :is(.rcMetrics,.rcBox) small{display:block;color:var(--dim);font-size:13px;line-height:1.5}
-.rcDesk .rcLine button{font-size:14px;font-weight:600}
+.rcDesk :is(.rcMetrics,.rcBox) small{display:block;color:var(--dim);font-size:11px;line-height:1.5}
+.rcDesk .rcLine button{font-size:11px;font-weight:600}
 .rcDesk .rcLine button:hover{text-decoration:underline}
 .rcDesk .rcColumns{display:grid;grid-template-columns:1.46fr minmax(408px,1fr);gap:24px;margin:24px 0}
 .rcDesk .rcChart{display:flex;flex-direction:column;justify-content:space-between}
@@ -3769,7 +3458,7 @@ const ownerStyles=`.dashboard.rcDesk{max-width:1460px;padding:22px clamp(18px,4v
 .rcDesk .rcMetrics button:hover,.rcDesk .rcBox button:is(.rcCall,.rcEntry):hover{background-color:rgba(var(--db-ink),.04)}
 .rcDesk .rcEntry{grid-template-columns:1.4fr 1fr 1fr .8fr .8fr 18px}
 .rcDesk .rcBox .rcLegend{margin-top:12px;border:0;color:var(--dim)}
-.rcDesk .rcBadge{width:fit-content;padding:5px 10px;background:rgba(var(--db-ink),.06);font-size:12px;border-radius:8px}
+.rcDesk .rcBadge{width:fit-content;padding:5px 10px;background:rgba(var(--db-ink),.06);font-size:11px;border-radius:8px}
 .rcDesk .rcBadge[data-stage=Paid]{color:var(--db-good-deep)}
 .rcDesk .rcBadge[data-stage=Open]{color:var(--accent)}
 .rcDesk .rcBox .rcEntry:last-child{padding-bottom:5px}
@@ -3785,8 +3474,8 @@ const ownerStyles=`.dashboard.rcDesk{max-width:1460px;padding:22px clamp(18px,4v
 @media(max-width:1070px){
 .rcDesk .rcColumns{grid-template-columns:1fr 1fr;gap:18px}
 .rcDesk .rcNav{min-width:min(470px,100%)}
-.rcDesk .rcNav button{font-size:14px}
-.rcDesk .rcChart text{font-size:16px}
+.rcDesk .rcNav button{font-size:11px}
+.rcDesk .rcChart text{font-size:12px}
 .rcDesk .rcCall{grid-template-columns:1fr auto}
 .rcDesk .rcCall span:first-child{display:none}
 .rcDesk .rcMetrics button{padding:20px}
@@ -3807,7 +3496,7 @@ const ownerStyles=`.dashboard.rcDesk{max-width:1460px;padding:22px clamp(18px,4v
 .rcDesk .rcEntry{grid-template-columns:1fr auto 14px}
 .rcDesk .rcEntry span:first-child{grid-row:1/3}
 .rcDesk .rcEntry span:nth-child(3){grid-row:1;grid-column:2;justify-self:end}
-.rcDesk .rcEntry span:nth-child(5){grid-row:2;grid-column:2;text-align:right;font-size:12px}
+.rcDesk .rcEntry span:nth-child(5){grid-row:2;grid-column:2;text-align:right;font-size:11px}
 .rcDesk .rcEntry span:last-child{grid-row:1/3;grid-column:3}
 .rcDesk .rcBox .rcEntry{gap:6px 10px}
 .rcDesk .rcRecent .rcLine{margin-bottom:16px}
@@ -3815,23 +3504,23 @@ const ownerStyles=`.dashboard.rcDesk{max-width:1460px;padding:22px clamp(18px,4v
 @media(max-width:560px){
 .dashboard.rcDesk{padding:14px 4% 42px}
 .rcDesk .rcNav{display:flex;flex-wrap:nowrap;gap:4px;min-width:0}
-.rcDesk .rcNav button{font-size:clamp(11px,3.25vw,14px);padding:19px 0}
+.rcDesk .rcNav button{font-size:clamp(11px,2.4375vw,11px);padding:19px 0}
 .rcDesk .rcNav:after{display:none}
 .rcDesk .rcNav button[aria-current]{box-shadow:inset 0 -2px var(--db-brand)}
 .rcDesk .rcDates,.rcDesk .rcLine{gap:8px}
-.rcDesk .rcDates .mom-period,.rcDesk .rcSelect{padding-left:11px;padding-right:30px;background-position:right 8px center;font-size:12px}
-.rcDesk .rcDates .mom-range{font-size:12px}
+.rcDesk .rcDates .mom-period,.rcDesk .rcSelect{padding-left:11px;padding-right:30px;background-position:right 8px center;font-size:11px}
+.rcDesk .rcDates .mom-range{font-size:11px}
 .rcDesk .rcMetrics button{padding:18px 14px}
-.rcDesk .rcMetrics button span{font-size:13px;gap:6px}
-.rcDesk .rcMetrics b{font-size:clamp(22px,6.9vw,31px)}
+.rcDesk .rcMetrics button span{font-size:11px;gap:6px}
+.rcDesk .rcMetrics b{font-size:clamp(16.5px,5.175vw,23.25px)}
 .rcDesk .rcBox{padding:18px}
-.rcDesk .rcBox h2{font-size:18px}
-.rcDesk .rcBox button{font-size:14px}
-.rcDesk .rcBox .rcLine button{font-size:13px}
-.rcDesk .rcBox small,.rcDesk .rcMetrics small{font-size:12px}
+.rcDesk .rcBox h2{font-size:13.5px}
+.rcDesk .rcBox button{font-size:11px}
+.rcDesk .rcBox .rcLine button{font-size:11px}
+.rcDesk .rcBox small,.rcDesk .rcMetrics small{font-size:11px}
 .rcDesk .rcColumns{margin:17px 0;gap:17px}
 .rcDesk .rcBox .rcCall{gap:10px}
-.rcDesk .rcChart text{font-size:18px}
+.rcDesk .rcChart text{font-size:13.5px}
 .rcDesk .rcTick{display:none}
 .rcDesk .rcTools .controls{flex-basis:100%}
 .rcDesk .rcTools .search-box{width:100%}
@@ -3839,4 +3528,55 @@ const ownerStyles=`.dashboard.rcDesk{max-width:1460px;padding:22px clamp(18px,4v
 @media(max-width:380px){.rcDesk .rcMetrics svg{display:none}.rcDesk .cs-btn{min-width:0;width:65vw}.rcDesk .rcBox .rcLine{flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){.rcDesk .rcNav:after{transition:none}}
 @media(prefers-reduced-motion:reduce){.rcDesk .rcPanel .table-row{animation:none}}
+.rcDesk .rcContext{position:sticky;top:0;z-index:35;background:var(--db-bg);padding-top:6px}
+.rcDesk .rcPanel #proof{scroll-margin-block-start:100vh!important;width:100%;max-width:none;font-size:12px}
+.rcDesk .rcPanel #proof .amount{font-size:clamp(27px,3vw,43.5px)}
+.rcDesk #proof .stages b{font-size:19.5px}
+.rcDesk #proof .entry span{font-size:12px}
+.rcDesk #proof h3{font-size:18px}
+.rcDesk #proof :is(button,p,label,time,small,.context,.overview strong),.rcDesk #rescue :is(.rr-tabs button,.rr-brief,.rr-foot,.rr-act){font-size:11px}
+.rcDesk #rescue .rr-count{font-size:clamp(18px,1.8vw,27px)}
+.rcDesk #rescue .rr-title{font-size:14.25px}
+.rcDesk .rcPanel,.rcDesk .rcHeading,.rcDesk .rcContext{font-size:12px}
+.rcDesk .rcContext .cs-selected-name,.rcDesk .rcPanel :is(.lead-name,.stat-label,.filter-btn,.export-btn,.table-row,.table-header,.lead-email,.table-row button){font-size:11px}
+.rcDesk .rcBox .rcLegend,.rcDesk .rcHeading small{font-size:10px}
+.rcDesk .axHint{margin:14px 0;color:var(--dim);font-size:11px}
+.rcDesk .axRates{background-image:radial-gradient(ellipse at 100% 0,rgba(var(--db-brand-rgb),.09),transparent 68%);display:flex;flex-direction:column}
+.rcDesk .axRate{margin:10px 0 18px}
+.rcDesk .axRate div,.rcDesk .axLead,.rcDesk .axNext{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.rcDesk .axRate small{display:inline-block;margin-left:10px;min-width:38px;text-align:right}
+.rcDesk .ax i,.rcDesk .ax u{display:block;height:6px;border-radius:6px}
+.rcDesk .ax i{background:rgba(var(--db-ink),.08);margin-top:10px}
+.rcDesk .ax u,.rcDesk .axHours i{background:linear-gradient(95deg,var(--db-brand),var(--db-brand-light))}
+.rcDesk .rcBox .axNext{color:var(--accent);border-top:1px solid var(--edge);margin-top:auto;padding:16px 0 0;width:100%;font-weight:600}
+.rcDesk .axNext span{font-size:19px}
+.rcDesk .ax .axRow{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr)) minmax(0,1.4fr) 14px;align-items:center;gap:14px;width:100%;text-align:right;padding:20px 0;border-top:1px solid var(--edge);overflow-wrap:anywhere;font-size:12px;font-variant-numeric:tabular-nums}
+.rcDesk .axRow span:first-child{text-align:left;font-weight:550}
+.rcDesk .axRow strong,.rcDesk .axRow span:last-child,.rcDesk .axRow:hover,.rcDesk .axLead:hover,.rcDesk .axActions button:hover,.rcDesk .axTools a{color:var(--accent)}
+.rcDesk .ax .axLabels{font-size:11px;color:var(--dim);padding:10px 0}
+.rcDesk .axDrop{display:grid;grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .32s,visibility .32s}
+.rcDesk .axDrop[aria-hidden=true]{grid-template-rows:0fr;visibility:hidden}
+.rcDesk .axDrop>div{overflow:hidden}
+.rcDesk .axDrop .axLead{width:100%;padding:13px 16px;background:rgba(var(--db-ink),.035);overflow-wrap:anywhere}
+.rcDesk .axLead span:last-child{flex:none;color:var(--dim)}
+.rcDesk .axBehavior,.rcDesk .axTools{margin-top:24px}
+.rcDesk .rcBox .axHours{width:100%;display:flex;height:100px;gap:1%;margin:10px 0 45px}
+.rcDesk .axHours span{flex:1;position:relative;display:flex;align-items:end}
+.rcDesk .axHours i{display:block;width:100%;border-radius:4px 4px 0 0}
+.rcDesk .axHours small{position:absolute;top:108%;white-space:nowrap}
+.rcDesk .axActions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 24px}
+.rcDesk .axActions button{padding:16px 0 4px;border-top:1px solid var(--edge);color:var(--dim)}
+.rcDesk .axActions b{display:block;font-size:17px;margin-top:6px;font-weight:550;color:var(--db-text-strong);overflow-wrap:anywhere}
+.rcDesk .axTools summary{padding:18px 0;cursor:pointer;font-weight:600;font-size:14px;border-top:1px solid var(--edge)}
+.rcDesk .axTools>div{display:grid;gap:18px}
+@supports(interpolate-size:allow-keywords){.rcDesk .axTools::details-content{interpolate-size:allow-keywords;transition:height .3s,content-visibility .3s allow-discrete;height:0;overflow:clip}.rcDesk .axTools[open]::details-content{height:auto}}
+@media(max-width:720px){
+.rcDesk .axActions{grid-template-columns:repeat(2,minmax(0,1fr))}
+.rcDesk .ax .axRow{grid-template-columns:minmax(0,1.4fr) .85fr .55fr 1fr 10px;gap:5px;font-size:11px}
+.rcDesk .ax .axRow>:nth-child(3){display:none}
+.rcDesk .ax .axLabels{font-size:10px}
+.rcDesk .axSources{padding:18px 13px}
+.rcDesk .rcContext{padding-top:10px}
+}
+@media(prefers-reduced-motion:reduce){.rcDesk .axDrop,.rcDesk .axTools::details-content{transition:none}}
 `
