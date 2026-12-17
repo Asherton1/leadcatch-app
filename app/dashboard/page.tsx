@@ -1076,7 +1076,7 @@ export default function Dashboard() {
     return () => clearTimeout(t)
   }, [])
   const pausePollUntil = useRef<number>(0)
-  const [momPeriod, setMomPeriod] = useState<Period>('7d')
+  const [chosenPeriod, setMomPeriod] = useState<Period | null>(null)
 
   // dashboard.css only exists on this route, so the theme tokens and the
   // light-mode overrides cannot leak onto the marketing pages.
@@ -1414,6 +1414,18 @@ export default function Dashboard() {
     [leads, showBots],
   )
 
+
+  // Resolve the automatic range from the account, independent of tab and search filters.
+  const momPeriod = useMemo<Period>(() => {
+    if (chosenPeriod) return chosenPeriod
+    const { from, to } = windowFor('7d')
+    const active = leads.some(lead => {
+      if (lead.client_id !== selectedClient?.id || !eligibleInquiry(lead)) return false
+      const date = Date.parse(lead.created_at)
+      return date >= from && date < to
+    })
+    return active ? '7d' : 'all'
+  }, [chosenPeriod, leads, selectedClient?.id])
   const filteredLeads = useMemo(() => {
     let rows = withinWindow(realLeads, momPeriod)
     if (search.trim()) {
@@ -2103,7 +2115,7 @@ export default function Dashboard() {
           {workspaces.map(name=><button type="button" key={name} aria-current={tab===name?'page':undefined} onClick={()=>visit(name)}>{name}</button>)}
         </nav>
         {isAdmin ? <ClientSelector clients={allClients} selected={selectedClient} loading={clientsLoading}
-          onSelect={c=>{if(c.id!==selectedClient?.id){setLeads([]);setCampaignRows([]);setLeadsLoading(true);setModalLead(null);setSelectedClient(c)}}}/> : <ThemeToggle />}
+          onSelect={c=>{if(c.id!==selectedClient?.id){setMomPeriod(null);setLeads([]);setCampaignRows([]);setLeadsLoading(true);setModalLead(null);setSelectedClient(c)}}}/> : <ThemeToggle />}
       </div>
       <div className="rcHeading">
         <div><small>{selectedClient?displayName(selectedClient):'ReCapture'}</small><h1>{workspaceNames[tab]}</h1></div>
