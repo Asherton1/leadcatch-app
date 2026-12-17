@@ -52,7 +52,7 @@ export interface Run { t: string; em?: boolean; tone?: Tone }
 export interface Line { id: string; runs: Run[]; kind?: FillerKind; label?: string }
 
 const money = (n: number) =>
-  '$' + Math.round(n).toLocaleString('en-US')
+  '$' + n.toLocaleString('en-US',{minimumFractionDigits:Number.isInteger(n)?0:2,maximumFractionDigits:2})
 
 const plural = (n: number, one: string, many: string) => (n === 1 ? one : many)
 
@@ -134,7 +134,7 @@ const CANDIDATES: Candidate[] = [
     rank: () => 100,
     runs: d => [
       { t: money(d.recovered), em: true, tone: 'money' },
-      { t: ' has been recovered from them.' },
+      { t: ' in recorded sales.' },
     ],
   },
   {
@@ -144,7 +144,7 @@ const CANDIDATES: Candidate[] = [
     rank: () => 80,
     runs: d => [
       { t: money(d.pipeline), em: true, tone: 'money' },
-      { t: ' of work is sitting in them.' },
+      { t: ' in estimated open pipeline.' },
     ],
   },
   {
@@ -449,4 +449,48 @@ export function footnote(d: SummaryInput): Run[] | null {
 export function recordedSale(row: { status: string | null; converted_value?: number | null }): number {
   const value = Number(row.converted_value)
   return row.status === 'converted' && Number.isFinite(value) && value > 0 ? value : 0
+}
+
+// Monetary totals use cents. A sale is a separate fact from a cash receipt.
+export type OutcomeKind = 'reply' | 'booking' | 'payment'
+export type Outcome = {kind:OutcomeKind;at:string;source:string;cents:number;voided:boolean}
+export const outcomeSources:Record<OutcomeKind,string[]> = {
+  reply:['Email','Phone','Text message','CRM'],
+  booking:['Calendar','Booking system','CRM'],
+  payment:['Paid invoice','Payment processor','Receipt'],
+}
+type RevenueRow = {
+  status:string; suspected_bot?:boolean|null; disqualified_at?:string|null
+  suppressed_at?:string|null; estimated_value:number; converted_value?:number|null
+  proof_events?:Outcome[]|null
+}
+export function eligibleInquiry(l:RevenueRow){
+  return !l.suspected_bot && !l.disqualified_at && l.status!=='submitted'
+}
+export function historyOf(l:RevenueRow):Outcome[]{
+  if(!Array.isArray(l.proof_events))return []
+  return l.proof_events.filter(e=>e && Object.prototype.hasOwnProperty.call(outcomeSources,e.kind)
+    && outcomeSources[e.kind].includes(e.source) && Number.isFinite(Date.parse(e.at))
+    && Number.isSafeInteger(e.cents) && e.cents>=0 && typeof e.voided==='boolean')
+}
+export function currentOutcome(l:RevenueRow,kind:OutcomeKind){
+  const event=historyOf(l).reverse().find(e=>e.kind===kind)
+  return event&&!event.voided?event:null
+}
+export function paidCents(l:RevenueRow){
+  return eligibleInquiry(l)?currentOutcome(l,'payment')?.cents??0:0
+}
+export function saleCents(l:RevenueRow){
+  return eligibleInquiry(l)?Math.round(recordedSale(l)*100):0
+}
+export function isOpenPipeline(l:RevenueRow){
+  return eligibleInquiry(l)&&!l.suppressed_at&&['open','abandoned','contacted'].includes(l.status)&&!paidCents(l)
+}
+export function pipelineCents(l:RevenueRow){
+  if(!isOpenPipeline(l))return 0
+  const cents=Math.round(Number(l.estimated_value)*100)
+  return Number.isSafeInteger(cents)&&cents>0?cents:0
+}
+export function sumDollars(rows:RevenueRow[],cents:(l:RevenueRow)=>number){
+  return rows.reduce((n,l)=>n+cents(l),0)/100
 }
