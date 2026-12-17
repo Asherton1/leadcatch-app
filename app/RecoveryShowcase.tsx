@@ -15,7 +15,7 @@ const cases = [
     copy: 'A $3,750 payment came in. Then $750 went back to the customer. Compare the sale with the net payment in one place.',
     label: 'Net payment', amount: '$3,000', buyer: 'Sarah Mitchell', source: 'Invoice 0002',
     events: [['Original sale', '$3,750'], ['Payment received', '$3,750'], ['Refund issued', '−$750'], ['Net after refund', '$3,000']],
-    note: 'Stripe preview · The refunded $750 is no longer owed.',
+    note: 'Stripe preview · The $750 refund is already deducted.',
   },
   {
     name: 'Installments', title: 'See what’s still outstanding.',
@@ -78,7 +78,7 @@ export default function RecoveryShowcase() {
         </div>
       </div>
       <style>{`
-.rpShow{background:#0a0a0b;color:#fafafa;padding:clamp(64px,8vw,124px) 0;scroll-margin-top:66px;position:relative;isolation:isolate;overflow:hidden;border-block:1px solid #222}
+.rpShow{background:#0a0a0b;color:#fafafa;padding:clamp(64px,8vw,124px) clamp(20px,4vw,54px);scroll-margin-top:66px;position:relative;isolation:isolate;overflow:hidden;border-block:1px solid #222}
 .rpShow .dir-wrap{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(34px,7vw,106px)}
 .rpShow .rpCopy,.rpShow .rpCard{min-width:0}
 .rpShow h2{color:#fff;font-size:clamp(34px,3.65vw,56px);letter-spacing:-.061em;line-height:1.07;font-weight:640;margin:16px 0 32px}
@@ -88,7 +88,7 @@ export default function RecoveryShowcase() {
 .rpShow .rpChoices button{border-top:1px solid #303033;gap:18px;width:100%;font-size:18px;letter-spacing:-.03em;padding:16px 0;color:#b3b3b8;text-align:left}
 .rpShow .rpChoices button:last-child{border-bottom:1px solid #303033}
 .rpChoices button span,.rpCard header span,.rpMoney span{font-size:11px;letter-spacing:.12em;font-weight:620;text-transform:uppercase}
-.rpChoices button b{margin-left:auto;font-size:18px;font-weight:400;transition:transform .3s}
+.rpChoices button b{margin-left:auto;margin-right:8px;font-size:18px;font-weight:400;transition:transform .3s}
 .rpShow .rpChoices button:is([aria-pressed=true],:hover){color:white}
 .rpChoices button[aria-pressed=true] :is(span,b){color:#ff7645}
 .rpChoices button[aria-pressed=true] b{transform:rotate(45deg)}
@@ -123,15 +123,15 @@ export default function RecoveryShowcase() {
 @keyframes rpEnter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes rpFill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @media(prefers-reduced-motion:no-preference){
-.rpRun li,.rpRun .rpMoney strong,.rpRun .rpNote{animation:rpEnter .46s ease both}
-.rpRun .rpNote{animation-delay:1.32s}
+.rpRun .rpTrail span,.rpRun li,.rpRun .rpMoney strong,.rpRun .rpNote{animation:rpEnter .46s ease both}
+.rpRun .rpTrail span:nth-child(2){animation-delay:.38s}.rpRun .rpTrail span:nth-child(3){animation-delay:.72s}.rpRun .rpTrail span:last-child{animation-delay:1.08s}.rpRun .rpNote{animation-delay:1.32s}
 .rpRun .rpTrail:after,.rpRun .rpBar i{animation:rpFill 1.17s .12s ease-in-out both}
 }
 @media(max-width:800px){
 .rpShow .dir-wrap{grid-template-columns:minmax(0,1fr);gap:22px}
-.rpShow h2{font-size:clamp(30px,7.7vw,42px);margin:12px 0 24px}
+.rpShow h2{font-size:clamp(26px,7.6vw,42px);margin:12px 0 24px}
 .rpShow .rpChoices{display:flex;gap:6px;flex-wrap:wrap}
-.rpShow .rpChoices button{border:1px solid #414145;border-radius:9px;width:auto;min-height:44px;padding:8px 10px;font-size:13px}
+.rpShow .rpChoices button{border:1px solid #414145;border-radius:9px;width:auto;min-height:44px;padding:8px clamp(6px,2vw,10px);font-size:13px}
 .rpShow .rpChoices button[aria-pressed=true]{background:#ff76451a;border-color:#ff7645;color:#ff926a}
 .rpChoices button span,.rpChoices button b{display:none}
 .rpCaption{margin-top:20px;min-height:0}
