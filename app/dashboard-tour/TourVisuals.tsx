@@ -49,7 +49,7 @@ export function CardGrid() {
   ]
   const row2 = [
     { label: 'Pipeline at Risk', node: <Counter to={94} prefix="$" suffix="k" run={seen} />, red: true },
-    { label: 'Recovered Revenue', node: <Counter to={40} prefix="$" suffix="k" run={seen} />, green: true },
+    { label: 'Recorded Sales', node: <Counter to={40} prefix="$" suffix="k" run={seen} />, green: true },
     { label: 'Recovery Rate', node: <Counter to={11} suffix="%" run={seen} /> },
     { label: 'After Hours', node: <Counter to={73} suffix="%" run={seen} />, sub: 'before 8am or after 6pm' },
     { label: 'On Mobile', node: <Counter to={68} suffix="%" run={seen} />, sub: 'of captured inquiries' },
@@ -1014,8 +1014,9 @@ export default function GuidedDashboard() {
   }, [])
   const count = [12, 23, 47, 135, 32][period],
     converted = [1, 2, 5, 17, 4][period]
-  const cash = converted * 8000,
-    risk = (count - converted) * 2200
+  const saleAmount = 8000, openEstimate = 2200
+  const sales = converted * saleAmount,
+    risk = (count - converted) * openEstimate
   const metrics = [
     [
       'Live Visitors',
@@ -1048,9 +1049,9 @@ export default function GuidedDashboard() {
       'Estimated opportunity value of unresolved inquiries in this sample.',
     ],
     [
-      'Recovered Revenue',
-      dollars8(cash),
-      'Value of captured leads marked converted by your team.',
+      'Recorded Sales',
+      dollars8(sales),
+      'Sale amounts entered for converted inquiries. Payments are tracked separately.',
     ],
     [
       'Recovery Rate',
@@ -1093,38 +1094,22 @@ export default function GuidedDashboard() {
     wins = [2, 1, 1, 1, 0],
     sent = [16, 11, 5, 3, 1]
   function download() {
-    const rows = Array.from({ length: count }, (_, i) =>
-      [
+    const rows = Array.from({ length: count }, (_, i) => {
+      const sold = period === 2 ? [0, 1, 21, 34, 41].includes(i) : i < converted
+      return [
         i + 1,
-        channels8[
-          period === 2
-            ? i < 21
-              ? 0
-              : i < 34
-                ? 1
-                : i < 41
-                  ? 2
-                  : i < 45
-                    ? 3
-                    : 4
-            : i % 5
-        ],
-        i < Math.round(count * [0.67, 0.65, 0.68, 0.7, 0.69][period])
-          ? 'Mobile'
-          : 'Desktop',
+        channels8[period === 2 ? (i < 21 ? 0 : i < 34 ? 1 : i < 41 ? 2 : i < 45 ? 3 : 4) : i % 5],
+        i < Math.round(count * [0.67, 0.65, 0.68, 0.7, 0.69][period]) ? 'Mobile' : 'Desktop',
         Math.round(35 + ((i * 23) % 64)),
-        (period === 2 ? [0, 1, 21, 34, 41].includes(i) : i < converted)
-          ? 'Converted'
-          : 'Open',
-        (period === 2 ? [0, 1, 21, 34, 41].includes(i) : i < converted)
-          ? 8000
-          : 2200,
-      ].join(','),
-    )
+        sold ? 'Converted' : 'Open',
+        sold ? saleAmount : 0,
+        sold ? 0 : openEstimate,
+      ].join(',')
+    })
     const url = URL.createObjectURL(
       new Blob(
         [
-          ['Sample ID,Source,Device,Intent,Status,Value USD', ...rows].join(
+          ['Sample ID,Source,Device,Intent,Status,Recorded sales USD,Estimated pipeline USD', ...rows].join(
             '\r\n',
           ),
         ],
@@ -1181,7 +1166,7 @@ export default function GuidedDashboard() {
                 <b>47</b>
               </div>
               <div>
-                <small>Recovered</small>
+                <small>Recorded sales</small>
                 <b>$40,000</b>
               </div>
             </div>
@@ -1241,7 +1226,7 @@ export default function GuidedDashboard() {
                 <strong>
                   {i === 1 || i === 5 || i === 6 ? (
                     <Number8
-                      n={i === 1 ? count : i === 5 ? risk : cash}
+                      n={i === 1 ? count : i === 5 ? risk : sales}
                       money={i !== 1}
                     />
                   ) : (
@@ -1275,7 +1260,7 @@ export default function GuidedDashboard() {
             <span>One call list.</span>
           </h2>
           <p>
-            High-intent inquiries from the last 48 hours appear here until
+            In this separate example, high-intent inquiries from the last 48 hours appear here until
             someone follows up. Mark a sample inquiry contacted to see the
             remaining value change.
           </p>
@@ -1511,9 +1496,9 @@ export default function GuidedDashboard() {
             </h2>
           </div>
           <p>
-            Follow a channel from the first inquiry to recovered revenue. Ad
+            Follow a channel from first inquiry to recorded sale. Ad
             signals tell Google and Meta about intent. Only leads your team
-            marks converted count toward revenue.
+            marks converted with a sale amount count toward recorded sales.
           </p>
         </div>
         <div className="switch9">
@@ -1586,7 +1571,7 @@ export default function GuidedDashboard() {
             chan[channel],
             sent[channel],
             wins[channel],
-            wins[channel] * 8000,
+            wins[channel] * saleAmount,
           ].map((v, j) => (
             <div key={j} className="node9">
               <div className="coin9" style={{ animationDelay: j * 1.15 + 's' }}>
@@ -1612,7 +1597,7 @@ export default function GuidedDashboard() {
               </div>
               <div className="amount9">
                 <small>
-                  {['Captured', 'Signals sent', 'Converted', 'Recovered'][j]}
+                  {['Captured', 'Signals sent', 'Converted', 'Recorded sales'][j]}
                 </small>
                 <b>
                   <Number8 n={v} money={j === 3} />
@@ -1661,7 +1646,7 @@ export default function GuidedDashboard() {
               </b>
             </div>
             <div>
-              <small>Recovered</small>
+              <small>Recorded sales</small>
               <b>
                 <Number8 n={[88000, 40000, 32000, 16000][office]} money />
               </b>
