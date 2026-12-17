@@ -208,7 +208,7 @@ type InvoiceState = {
   canConnect?: boolean
   live?: boolean
   link?: { id: string; reference: string; provider: string }
-  evidence?: { live: boolean; net: number; refunds: number; total: number }
+  evidence?: { live: boolean; net: number; refunds: number; total: number; remaining: number }
 }
 function InvoicePanel({
   links,
@@ -365,7 +365,7 @@ function InvoicePanel({
                     ? 'Fully refunded'
                     : 'No payment verified'}{' '}
                 · {money(e.net)} of {money(e.total)}
-                {e.net > 0 && e.net + e.refunds < e.total ? ' · ' + money(e.total - e.net - e.refunds) + ' outstanding' : ''}
+                {e.remaining > 0 ? ' · ' + money(e.remaining) + ' outstanding' : ''}
                 {e.refunds > 0 ? ' · ' + money(e.refunds) + ' refunded' : ''}
               </p>
               {e.live && e.net !== logged && (
