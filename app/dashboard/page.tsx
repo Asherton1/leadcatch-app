@@ -2126,6 +2126,7 @@ export default function Dashboard() {
       {leads.length>=1000&&<p role="status">Results cover the latest 1,000 loaded inquiries.</p>}
       <div className="rcViewport"><div className="rcPanel" ref={panel}>
         {tab==='Overview' && (isLoading?<p role="status">Loading inquiries…</p>:leadsError?<p role="alert">Could not load inquiries. Refresh to retry.</p>:!selectedClient?<p>No account available.</p>:
+          !ownerRows.length?<EmptyPeriod period={momPeriod} all={()=>setMomPeriod('all')}/>:
           <OwnerOverview rows={ownerRows} visits={rcFor} review={setModalLead} visit={visit} period={momPeriod}
             source={l=>{const session=sessions.get(l.visitor_session_id||'');return session?classify(session,null).channel:'Unknown'}}/>)}
         {tab==='Proof' && <>
@@ -2150,10 +2151,11 @@ export default function Dashboard() {
 
         </>}
         {tab==='Analytics' && (isLoading?<p role="status">Loading analytics…</p>:leadsError?<p role="alert">Could not load analytics.</p>:!selectedClient?<p>No account available.</p>:<>
-          <Performance key={selectedClient.id+'|'+momPeriod} rows={ownerRows} prior={priorRows} comparison={monthCompare.previousRange}
+          {ownerRows.length>0||priorRows.length>0?<Performance key={selectedClient.id+'|'+momPeriod} rows={ownerRows} prior={priorRows} comparison={monthCompare.previousRange}
             returns={rcFor} review={setModalLead} visit={visit} period={momPeriod}
-            source={l=>{const v=sessions.get(l.visitor_session_id||'');return v?classify(v,null):{channel:'Unknown',platform:'Unknown',campaign:null}}}/>
-          <section className="rcBox axBehavior">
+            source={l=>{const v=sessions.get(l.visitor_session_id||'');return v?classify(v,null):{channel:'Unknown',platform:'Unknown',campaign:null}}}/>:null}
+          {!ownerRows.length&&<EmptyPeriod period={momPeriod} all={()=>setMomPeriod('all')}/>}
+          {stats.total_leads>0?<section className="rcBox axBehavior">
             <div className="rcLine"><h2>Visitor activity</h2><button onClick={()=>setLiveDrawerOpen(true)}>{liveVisitors} live now</button></div>
             <p>All captured forms in this period, including any later completed or disqualified. Times are local to your browser.</p>
             {behavior.peakHour&&<button className="axHours" onClick={()=>setHoursDrawerOpen(true)} aria-label={'View hourly activity. Peak at '+behavior.peakHour}>
@@ -2169,7 +2171,7 @@ export default function Dashboard() {
              <button onClick={()=>setPipelineDrawerOpen(true)}>Estimated pipeline <b>{formatCurrency(stats.total_revenue_lost)}</b></button>
              <button onClick={()=>setFunnelDrawerOpen(true)}>Marked converted <b>{stats.total_leads?monthCompare.conversionRate+'%':'No data'}</b></button>
             </div>
-          </section>
+          </section>:<button className="rcLiveLink" type="button" onClick={()=>setLiveDrawerOpen(true)}>Live visitors <b>{liveVisitors}</b> ›</button>}
           <details className="axTools"><summary>Tracking &amp; delivery</summary>
            <div><section className="rcBox">
             <div className="rcLine"><h2>Ad platform signals</h2><a href="/settings">Settings</a></div>
@@ -3364,6 +3366,7 @@ function Performance({rows,prior,comparison,source,visit,review,returns,period}:
     <button type="button" key={label} onClick={()=>visit(target)}><span>{label}</span><b>{i?n:fmt(n)}</b>
     <small>{prior.length?'Previously '+(i?old:fmt(old)):comparison?'No prior inquiries':'All time'}</small></button>)}</div>
    <div className="axHint">Grouped by inquiry date{comparison?' · Prior period '+comparison:''}. Bookings and payments can overlap.</div>
+   {rows.length>0&&<>
    <div className="rcColumns">
     <Trend rows={rows} period={period}/>
     <section className="rcBox axRates">
@@ -3394,7 +3397,17 @@ function Performance({rows,prior,comparison,source,visit,review,returns,period}:
      {list.length>5&&<button className="axNext" onClick={()=>show(!more)}>{more?'Show fewer':'Show all '+list.length+' sources'}</button>}
     </>}
    </section>
+   </>}
  </div>
+}
+
+function EmptyPeriod({period,all}:{period:Period;all:()=>void}){
+ return <section className="rcBox rcEmpty">
+  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 6h8"/></svg>
+  <div><h2>{period==='all'?'No unfinished inquiries yet':'No unfinished inquiries in this period'}</h2>
+  <p>{period==='all'?'New inquiries will appear here when a visitor leaves a form unfinished.':'Choose a different date range to check earlier activity.'}</p></div>
+  {period!=='all'&&<button type="button" onClick={all}>View all time</button>}
+ </section>
 }
 
 const ownerStyles=`.dashboard.rcDesk{max-width:1460px;padding:22px clamp(18px,4vw,56px) 52px;margin:auto;color:var(--db-text-strong);font-family:var(--font-geist-sans),sans-serif;--edge:rgba(var(--db-ink),.125);--accent:var(--db-brand-ink);--dim:var(--db-text-muted)}
@@ -3579,4 +3592,52 @@ const ownerStyles=`.dashboard.rcDesk{max-width:1460px;padding:22px clamp(18px,4v
 .rcDesk .rcContext{padding-top:10px}
 }
 @media(prefers-reduced-motion:reduce){.rcDesk .axDrop,.rcDesk .axTools::details-content{transition:none}}
+.rcDesk .rcBox.rcEmpty{display:flex;align-items:center;gap:16px;padding:22px 24px;background-image:linear-gradient(105deg,rgba(var(--db-brand-rgb),.055),transparent 45%)}
+.rcDesk .rcEmpty svg{color:var(--accent);flex:none}
+.rcDesk .rcEmpty p{margin:5px 0 0;font-size:12px}
+.rcDesk .rcEmpty button,.rcDesk .rcLiveLink{border:1px solid var(--edge);padding:10px 15px;border-radius:9px;color:var(--accent);font-weight:550;cursor:pointer;background:var(--db-bg);font-size:12px}
+.rcDesk .rcEmpty button{margin-left:auto;white-space:nowrap}
+.rcDesk .rcLiveLink{margin-top:14px;color:var(--dim);border:none;background:none;padding:8px 0}
+.rcDesk .rcLiveLink b{color:var(--db-text-strong);margin:0 7px}
+.rcDesk .rcEmpty button:hover,.rcDesk .rcLiveLink:hover{color:var(--db-text-strong);border-color:var(--accent)}
+.rcDesk .axTools{margin-top:14px}
+@media(min-width:921px){
+.dashboard.rcDesk{padding-top:12px}
+.rcDesk .rcContext{margin-top:5px;padding-top:0}
+.rcDesk .rcNav button{padding-block:17px}
+.rcDesk .cs-btn{min-height:36px}
+.rcDesk .rcHeading{margin:20px 0 17px}
+.rcDesk .rcHeading small{margin-bottom:4px}
+.rcDesk .rcHeading h1{font-size:28px}
+.rcDesk .rcDates .mom-period,.rcDesk .rcSelect{min-height:34px;padding-block:7px}
+.rcDesk :is(.rcBox,.rcMetrics,#proof,#rescue){border-radius:14px}
+.rcDesk .rcMetrics button{gap:3px;padding:14px 21px}
+.rcDesk .rcMetrics b{font-size:24px;margin-top:2px}
+.rcDesk .rcMetrics button span svg{width:15px;height:15px}
+.rcDesk .rcBox{padding:18px 21px}
+.rcDesk .rcBox h2{font-size:15px}
+.rcDesk .rcBox p{margin:6px 0 12px}
+.rcDesk .rcBox.rcEmpty p{margin-bottom:0}
+.rcDesk .rcColumns{gap:16px;margin:15px 0}
+.rcDesk .axHint{margin:8px 0}
+.rcDesk .axRate{margin:5px 0 10px}
+.rcDesk .ax i{margin-top:6px;height:4px}
+.rcDesk .ax u{height:4px}
+.rcDesk .rcBox .axNext{padding-top:9px}
+.rcDesk .rcChart svg{max-height:222px;margin:10px auto}
+.rcDesk .rcChart text{font-size:13px}
+.rcDesk .rcNote{padding-top:11px}
+.rcDesk .ax .axRow{padding:12px 0}
+.rcDesk .ax .axLabels{padding:8px 0}
+.rcDesk .axBehavior{margin-top:16px}
+.rcDesk .axActions{gap:8px 18px}
+.rcDesk .axActions button{padding:10px 0 2px}
+.rcDesk .rcBox :is(.rcCall,.rcEntry){padding:11px 0}
+.rcDesk .rcBox .rcPrimary{padding:10px 14px;margin-top:6px}
+.rcDesk .rcPanel .table-row,.rcDesk #rescue .rr-row{padding-block:14px}
+}
+@media(max-width:600px){
+.rcDesk .rcBox.rcEmpty{display:grid;grid-template-columns:22px 1fr;align-items:start;gap:12px;padding:18px}
+.rcDesk .rcEmpty button{grid-column:2;margin-left:0;min-height:44px}
+}
 `
