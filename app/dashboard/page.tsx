@@ -970,7 +970,7 @@ function ClientSelector({
   return (
     <div className="client-bar">
       <span className="client-bar-label">Viewing Client</span>
-      <div className="cs-wrap" ref={ref}>
+      <div className="cs-wrap" ref={ref} onKeyDown={e=>{if(e.key==='Escape'){setOpen(false);ref.current?.querySelector('button')?.focus()}}}>
         <button
           className={`cs-btn${open ? ' open' : ''}`}
           aria-expanded={open} onClick={() => setOpen(v => !v)}
@@ -1011,7 +1011,7 @@ function ClientSelector({
       </div>
 
       <div className="client-bar-right">
-        {selected && <ApiKeyField value={selected.api_key} />}
+
         <ThemeToggle />
       </div>
     </div>
@@ -1051,6 +1051,7 @@ function CountUp({ to, suffix = '' }: { to: number; suffix?: string }) {
 
 export default function Dashboard() {
   const router = useRouter()
+  const {tab,panel,visit}=useWorkspace()
 
   const [authed, setAuthed]                     = useState<boolean | null>(null)
   const [userEmail, setUserEmail]               = useState('')
@@ -1345,6 +1346,9 @@ export default function Dashboard() {
             (row as Lead).email_sent !== prev[i]?.email_sent ||
             (row as Lead).id !== prev[i]?.id ||
             recoveredValue(row as Lead) !== recoveredValue(prev[i]) ||
+            row.guard_level !== prev[i]?.guard_level ||
+            row.suppressed_at !== prev[i]?.suppressed_at ||
+            row.estimated_value !== prev[i]?.estimated_value ||
             row.disqualified_at !== prev[i]?.disqualified_at ||
             row.suspected_bot !== prev[i]?.suspected_bot ||
             JSON.stringify(row.proof_events) !== JSON.stringify(prev[i]?.proof_events)
@@ -2060,76 +2064,47 @@ export default function Dashboard() {
   }
 
   const isLoading = leadsLoading || clientsLoading
+  useEffect(()=>{
+    setConfirmBulk(false)
+    setSelectedIds(new Set())
+    setSelectMode(false)
+  },[selectedClient?.id,tab,momPeriod,statusFilter,search,showBots])
+  useEffect(()=>{
+    setModalLead(null)
+    setStatusFilter('all')
+    setCardFilter('none')
+    setShowBots(false)
+    setSearch('')
+  },[selectedClient?.id,tab])
+  const ownerRows=withinWindow(leads.filter(l=>l.client_id===selectedClient?.id&&!l.suspected_bot&&!l.disqualified_at&&l.status!=='submitted'),momPeriod)
+  const sessions=new Map(campaignRows.map(v=>[v.session_id,v]))
+
 
   // ── Auth spinner ───────────────────────────────────────────────────────────
   if (authed === null) {
     return (
-      <div style={{ minHeight: '100vh', background: 'var(--db-on-brand)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'Inter, sans-serif' }}>
+      <div style={{ minHeight: '100vh', background: 'var(--db-on-brand)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-geist-sans), sans-serif' }}>
         <div style={{ color: 'var(--db-text-faint)', fontSize: '0.875rem', letterSpacing: '0.05em' }}>Authenticating…</div>
       </div>
     )
   }
 
   return (
-    <div className="dashboard">
 
+    <div className="dashboard rcDesk">
+      <style>{ownerStyles}</style>
       <AdminNav />
-      {/* ── Header ──────────────────────────────────────────────────────────── */}
-      <header className="header">
-        <div className="logo">
-          
-            <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}><Logo /></span>
-        </div>
-        <div className="header-right">
-            <button className="logout-btn" onClick={handleLogout} disabled={loggingOut}>
-            {loggingOut ? 'Signing out…' : 'Sign out'}
-          </button>
-        </div>
-      </header>
-
-      {/* ── Client Selector Bar (admin-only) ─────────────────────────────── */}
-      {isAdmin && (
-        <ClientSelector
-          clients={allClients}
-          selected={selectedClient}
-          onSelect={c => setSelectedClient(c)}
-          loading={clientsLoading}
-        />
-      )}
-
-      {/* ── The read ─────────────────────────────────────────────────────────
-          A display panel rather than a hero. One sentence at a time on the
-          readout, cross-fading, with the dots showing how many there are and
-          how long is left on this one. Hovering stops it so a line can be
-          sat with. The sentences come from lib/dashboard-summary.ts. */}
-      <DashboardRead
-        lines={readLines.lines}
-        foot={readLines.foot}
-        periodLabel={monthCompare.periodLabel}
-        range={monthCompare.currentRange}
-        resetKey={(selectedClient?.id ?? 'none') + '|' + momPeriod}
-        settled={readSettled}
-      />
-
-      {selectedClient && <Proof key={selectedClient.id + '|' + momPeriod}
-        rows={withinWindow(leads.filter(l => l.client_id === selectedClient.id), momPeriod)}
-        account={selectedClient.id} period={monthCompare.periodLabel}
-        limited={leads.length >= 1000} loading={isLoading} error={!!leadsError}
-        onSave={(id, proof_events) => {
-          pausePollUntil.current = Date.now() + 6000
-          setLeads(prev => prev.map(l => l.id === id ? {...l,proof_events} : l))
-        }} />}
-
-      {selectedClient && <RevenueRescue key={selectedClient.id+'|'+momPeriod}
-        rows={withinWindow(leads.filter(l=>l.client_id===selectedClient.id),momPeriod)}
-        visits={rcFor} period={monthCompare.periodLabel} review={l=>setModalLead(l)}
-        loading={isLoading} error={!!leadsError} limited={leads.length>=1000} />}
-
-      {/* ── Month over month ──────────────────────────────────────────────── */}
-      <div className="mom-band">
-        <div className="mom-head">
-          <div className="mom-head-left">
-            <div className="mom-period-row">
+      <div className="rcContext">
+        <nav className="rcNav" aria-label="Dashboard sections" style={{'--tab':workspaces.indexOf(tab)} as React.CSSProperties}>
+          {workspaces.map(name=><button type="button" key={name} aria-current={tab===name?'page':undefined} onClick={()=>visit(name)}>{name}</button>)}
+        </nav>
+        {isAdmin ? <ClientSelector clients={allClients} selected={selectedClient} loading={clientsLoading}
+          onSelect={c=>{if(c.id!==selectedClient?.id){setLeads([]);setCampaignRows([]);setLeadsLoading(true);setModalLead(null);setSelectedClient(c)}}}/> : <ThemeToggle />}
+      </div>
+      <div className="rcHeading">
+        <div><small>{selectedClient?displayName(selectedClient):'ReCapture'}</small><h1>{workspaceNames[tab]}</h1></div>
+        <div className="rcDates">
+              <span className="mom-range">{monthCompare.currentRange}</span>
               <select
                 className="mom-period"
                 value={momPeriod}
@@ -2143,8 +2118,54 @@ export default function Dashboard() {
                 <option value="month">This month</option>
                 <option value="all">All time</option>
               </select>
-              <span className="mom-range">{monthCompare.currentRange}</span>
-            </div>
+
+        </div>
+      </div>
+      {leads.length>=1000&&<p role="status">Results cover the latest 1,000 loaded inquiries.</p>}
+      <div className="rcViewport"><div className="rcPanel" ref={panel}>
+        {tab==='Overview' && (isLoading?<p role="status">Loading inquiries…</p>:leadsError?<p role="alert">Could not load inquiries. Refresh to retry.</p>:!selectedClient?<p>No account available.</p>:
+          <OwnerOverview rows={ownerRows} visits={rcFor} review={setModalLead} visit={visit} period={momPeriod}
+            source={l=>{const session=sessions.get(l.visitor_session_id||'');return session?classify(session,null).channel:'Unknown'}}/>)}
+        {tab==='Proof' && <>
+
+      {selectedClient && <Proof key={selectedClient.id + '|' + momPeriod}
+        rows={withinWindow(leads.filter(l => l.client_id === selectedClient.id), momPeriod)}
+        account={selectedClient.id} period={monthCompare.periodLabel}
+        limited={leads.length >= 1000} loading={isLoading} error={!!leadsError}
+        onSave={(id, proof_events) => {
+          pausePollUntil.current = Date.now() + 6000
+          setLeads(prev => prev.map(l => l.id === id ? {...l,proof_events} : l))
+        }} />}
+
+        </>}
+        {tab==='Rescue' && <>
+
+      {selectedClient && <RevenueRescue key={selectedClient.id+'|'+momPeriod}
+        rows={withinWindow(leads.filter(l=>l.client_id===selectedClient.id),momPeriod)}
+        visits={rcFor} period={monthCompare.periodLabel} review={l=>setModalLead(l)}
+        loading={isLoading} error={!!leadsError} limited={leads.length>=1000} />}
+
+
+        </>}
+        {tab==='Analytics' && <>
+          {isAdmin&&selectedClient&&<div className="rcTools"><ApiKeyField value={selectedClient.api_key}/></div>}
+      {/* ── The read ─────────────────────────────────────────────────────────
+          A display panel rather than a hero. One sentence at a time on the
+          readout, cross-fading, with the dots showing how many there are and
+          how long is left on this one. Hovering stops it so a line can be
+          sat with. The sentences come from lib/dashboard-summary.ts. */}
+      <DashboardRead
+        lines={readLines.lines}
+        foot={readLines.foot}
+        periodLabel={monthCompare.periodLabel}
+        range={monthCompare.currentRange}
+        resetKey={(selectedClient?.id ?? 'none') + '|' + momPeriod}
+        settled={readSettled}
+      />
+      {/* ── Month over month ──────────────────────────────────────────────── */}
+      <div className="mom-band">
+        <div className="mom-head">
+          <div className="mom-head-left">
             <div className="mom-sub">
               {!monthCompare.comparable
                 ? 'Every lead on the account'
@@ -2153,12 +2174,6 @@ export default function Dashboard() {
                   : 'No activity in the prior period (' + monthCompare.previousRange + ')'}
             </div>
           </div>
-          <button className="mom-export" onClick={exportCSV} type="button" title="Download the leads currently shown as CSV">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
-            </svg>
-            Export CSV
-          </button>
         </div>
 
         <div className="mom-grid">
@@ -2258,7 +2273,7 @@ export default function Dashboard() {
 
         <button
           className={`stat-card stat-card-clickable${cardFilter === 'none' && statusFilter === 'all' ? ' active' : ''}`}
-          onClick={() => { setCardFilter('none'); setStatusFilter('all') }}
+          onClick={() => { setCardFilter('none'); setStatusFilter('all'); visit('Inquiries') }}
           type="button"
           aria-label="Show all leads"
         >
@@ -2563,13 +2578,9 @@ export default function Dashboard() {
 
       <InterceptPanel clientId={selectedClient?.id ?? null} />
 
-      {/* ── Everything above is analytics. Everything below is the lead list. ── */}
-      <div className="dash-split">
-        <span className="dash-split-rule" />
-        <span className="dash-split-label">Your leads</span>
-        <span className="dash-split-rule" />
-      </div>
 
+        </>}
+        {tab==='Inquiries' && <>
       {/* ── Status filter chips ─────────────────────────────────────────────── */}
       <div className="status-chips">
         {([
@@ -2592,11 +2603,8 @@ export default function Dashboard() {
         ))}
       </div>
 
-      {/* ── Controls ────────────────────────────────────────────────────────── */}
-      {/* The date chips that used to live here were a second, hidden control:
-          they drove the stat cards and the attribution table from the bottom
-          of the page while the dropdown at the top drove everything else.
-          One control now governs the whole page. */}
+
+        <div className="rcTools">
       <div className="controls">
         <div className="filters">
           <span className="filter-scope">
@@ -2615,6 +2623,14 @@ export default function Dashboard() {
         </div>
       </div>
 
+          <button className="mom-export" onClick={exportCSV} type="button" title="Download the leads currently shown as CSV">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            Export CSV
+          </button>
+
+        </div>
       {/* ── Leads Table ─────────────────────────────────────────────────────── */}
       <div className="table-container">
 
@@ -2703,8 +2719,8 @@ export default function Dashboard() {
           {isLoading && <div className="state-row">Loading leads…</div>}
           {leadsError && <div className="state-row" style={{ color: 'var(--db-danger-light)' }}>Error: {leadsError}</div>}
           {!isLoading && !leadsError && filteredLeads.length === 0 && (
-            search ? (
-              <div className="state-row">No leads match your search.</div>
+            search || statusFilter!=='all' ? (
+              <div className="state-row">No inquiries match your filters.</div>
             ) : (
               <div className="empty-state">
                 <div className="empty-pulse">
@@ -2824,6 +2840,9 @@ export default function Dashboard() {
         </div>
       </div>
 
+
+        </>}
+      </div></div>
       {/* ── Lead Detail Modal ────────────────────────────────────────────────── */}
       {modalLead && (
         <LeadModal
@@ -3466,7 +3485,7 @@ function rescueQueue(rows:Lead[], now:number, visits:(lead:Lead)=>number):Rescue
 function RevenueRescue({rows,visits,review,period,limited,loading,error}:{
   rows:Lead[];visits:(lead:Lead)=>number;review:(lead:Lead)=>void;period:string;limited:boolean;loading:boolean;error:boolean
 }){
-  const [demo,setDemo]=useState(false),[open,setOpen]=useState(false)
+  const [demo,setDemo]=useState(false),[open,setOpen]=useState(true)
   const [filter,setFilter]=useState(0),[focus,setFocus]=useState(''),[limit,setLimit]=useState(5)
   const [now,tick]=useState(Date.now)
   function reset(i:number){setFilter(i);setFocus('');setLimit(5)}
@@ -3477,8 +3496,8 @@ function RevenueRescue({rows,visits,review,period,limited,loading,error}:{
       setDemo(sample)
       if(sample||location.hash==='#rescue'){
         setOpen(true);reset(0)
-        requestAnimationFrame(()=>document.getElementById('rescue')?.scrollIntoView({block:'start'}))
-      }else{setOpen(false);reset(0)}
+
+      }else{reset(0)}
     }
     sync();window.addEventListener('hashchange',sync)
     return ()=>{clearInterval(timer);window.removeEventListener('hashchange',sync)}
@@ -3544,3 +3563,279 @@ function RevenueRescue({rows,visits,review,period,limited,loading,error}:{
     </div>}</Drop>
   </section>
 }
+
+
+const workspaces=['Overview','Rescue','Inquiries','Proof','Analytics'] as const
+type Workspace=typeof workspaces[number]
+const workspaceNames={Overview:'Overview',Rescue:'Revenue Rescue',Inquiries:'Inquiries',Proof:'Recovery Proof',Analytics:'Analytics'}
+function workspaceFromHash(){
+  const tab=window.location.hash.slice(1).split('-')[0]
+  return workspaces.find(s=>s.toLowerCase()===tab)??'Overview'
+}
+function useWorkspace(){
+  const [tab,select]=useState<Workspace>('Overview')
+  const previous=useRef<Workspace>('Overview')
+  const panel=useRef<HTMLDivElement>(null)
+  useEffect(()=>{
+    const sync=()=>select(workspaceFromHash())
+    sync()
+    window.addEventListener('hashchange',sync)
+    window.addEventListener('popstate',sync)
+    return ()=>{window.removeEventListener('hashchange',sync);window.removeEventListener('popstate',sync)}
+  },[])
+  useEffect(()=>{
+    const direction=Math.sign(workspaces.indexOf(tab)-workspaces.indexOf(previous.current))
+    previous.current=tab
+    if(!direction||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return
+    const motion=panel.current?.animate?.([
+      {opacity:0,transform:'translateX('+direction*Math.min(84,window.innerWidth*.105)+'px)'},
+      {opacity:1,transform:'translateX(0)'}
+    ],{duration:380,easing:'cubic-bezier(.2,.72,.22,1)'})
+    return ()=>motion?.cancel()
+  },[tab])
+  function visit(next:Workspace){
+    if(next===tab)return
+    window.history.pushState(null,'','#'+next.toLowerCase())
+    select(next)
+    window.scrollTo(0,0)
+  }
+  return {tab,panel,visit}
+}
+
+function workspaceOutcome(l:Lead,kind:'booking'|'payment'|'reply'){
+  const events=Array.isArray(l.proof_events)?l.proof_events:[]
+  for(let i=events.length-1;i>=0;i--){
+    const event=events[i]
+    if(event?.kind===kind&&Number.isFinite(Date.parse(event.at))&&Number.isSafeInteger(event.cents)&&event.cents>=0)
+      return event.voided?null:event
+  }
+  return null
+}
+
+const dollars=(value:number)=>value.toLocaleString('en-US',{style:'currency',currency:'USD',minimumFractionDigits:0,maximumFractionDigits:2})
+const paidCents=(l:Lead)=>workspaceOutcome(l,'payment')?.cents??0
+function Trend({rows,period}:{rows:Lead[];period:Period}){
+  const [volume,setVolume]=useState(false)
+  const [focus,inspect]=useState<number|null>(null)
+  const {from,to}=windowFor(period)
+  const start=period==='all'?rows.reduce((a,r)=>Math.min(a,Date.parse(r.created_at)),to-1):from
+  const n=Math.min(14,Math.max(1,Math.ceil((to-start)/DAY_MS)))
+  const width=(to-start)/n
+  const values=Array<number>(n).fill(0)
+  for(const r of rows){
+    const index=Math.floor((Date.parse(r.created_at)-start)/width)
+    if(index>=0&&index<n)values[index]+=volume?1:paidCents(r)
+  }
+  const fmt=(v:number)=>volume?String(v):dollars(v/100)
+  const max=Math.max(volume?4:400,Math.ceil(Math.max(...values)/4)*4)
+  const short=(v:number)=>v>=100000?(volume?'':'$')+Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:1}).format(volume?v:v/100):fmt(v)
+  const label=(i:number)=>new Date(start+width*(i+1)-1).toLocaleDateString('en-US',{month:'short',day:'numeric'})
+  const points=values.map((v,i)=>({x:n===1?340:74+525*i/(n-1),y:181-v*151/max}))
+  const path=points.map(({x,y},i)=>{
+    if(!i)return 'M'+x+' '+y
+    const prev=points[i-1],mid=(prev.x+x)/2
+    return 'C'+mid+' '+prev.y+' '+mid+' '+y+' '+x+' '+y
+  }).join(' ')
+  const selected=focus!==null&&focus<n?focus:null
+  return <section className="rcBox rcChart">
+    <div className="rcLine"><h2>{volume?'Inquiry volume':'Cash collected'}</h2>
+      <select className="rcSelect" aria-label="Chart metric" value={volume?'volume':'payments'} onChange={e=>{inspect(null);setVolume(e.target.value==='volume')}}>
+        <option value="payments">Payments</option><option value="volume">Inquiries</option>
+      </select></div>
+    {rows.length?<svg viewBox="0 0 640 226" aria-label="Activity grouped by inquiry date" onMouseLeave={()=>inspect(null)}>
+      <defs><linearGradient id="rcArea" x2="0" y2="1"><stop stopColor="var(--db-brand)" stopOpacity=".38"/><stop offset="1" stopColor="var(--db-brand)" stopOpacity="0"/></linearGradient></defs>
+      {[0,1,2,3,4].map(i=><g key={i} transform={'translate(0 '+(181-i*151/4)+')'}>
+        <path d="M74 0H600" stroke="var(--db-line-solid)" strokeDasharray="3 4"/><text x="0" y="4">{short(max*i/4)}</text></g>)}
+      {n>1&&<><path d={path+'V181H74Z'} fill="url(#rcArea)"/><path d={path} stroke="var(--db-brand)" strokeWidth="3" fill="none"/></>}
+      {points.map(({x,y},i)=><g key={i}>
+        <circle cx={x} cy={y} r={i===selected?7:4.5} fill="var(--db-surface)" stroke="var(--db-brand)" strokeWidth="2.5"/>
+        <circle cx={x} cy={y} r="18" fill="transparent" tabIndex={0} aria-label={label(i)+' '+fmt(values[i])} onFocus={()=>inspect(i)} onBlur={()=>inspect(null)} onMouseEnter={()=>inspect(i)} onClick={()=>inspect(i)}/>
+        {(i===n-1||(i%Math.ceil(n/7)===0&&n-1-i>=Math.ceil(n/7)))&&<text className={i%2&&i!==n-1?'rcTick':''} textAnchor="middle" x={x} y="210">{label(i)}</text>}
+      </g>)}
+    </svg>:<p>No inquiries in this period.</p>}
+    <div className="rcNote"><strong>{selected===null?'By inquiry date':'Through '+label(selected)}</strong> {selected===null?(volume?'Each inquiry counts once.':rows.filter(r=>paidCents(r)>0).length+' of '+rows.length+' inquiries have a recorded payment. Estimates excluded.'):fmt(values[selected])+(volume?' inquiries':' collected')}</div>
+  </section>
+}
+const statIcons=['M12 2v20m5-16H9a3 3 0 0 0 0 6h6a3 3 0 0 1 0 6H6','M3 5h18v14H3z M3 12h5l2 3h4l2-3h5','M2 12h5l3-9 4 18 3-9h5','M3 5h18v16H3zM3 10h18M8 3v4m8-4v4m-8 8 3 3 5-5']
+function OwnerOverview({rows,visits,source,period,visit,review}:{
+  rows:Lead[];visits:(lead:Lead)=>number;source:(lead:Lead)=>string;period:Period;visit:(tab:Workspace)=>void;review:(lead:Lead)=>void
+}){
+  const [now,tick]=useState(Date.now)
+  useEffect(()=>{const id=setInterval(()=>tick(Date.now()),60000);return ()=>clearInterval(id)},[])
+  const queue=rescueQueue(rows,now,visits)
+  const estimate=dollars(queue.reduce((a,r)=>a+r.value,0))
+  const paid=rows.filter(l=>paidCents(l)>0)
+  const booked=rows.filter(l=>!paidCents(l)&&workspaceOutcome(l,'booking'))
+  const metrics=[
+    ['Collected',dollars(paid.reduce((a,r)=>a+paidCents(r),0)/100),paid.length+' paid inquiries','Proof'],
+    ['Inquiries',rows.length,'Unfinished forms','Inquiries'],
+    ['Needs attention',queue.length,estimate+' estimated','Rescue'],
+    ['Booked or paid',booked.length+paid.length,booked.length+' booked without payment','Proof']
+  ] as const
+  const first=queue[0]?.lead
+  return <>
+    <div className="rcMetrics">{metrics.map(([name,value,note,target],i)=>
+      <button key={name} type="button" onClick={()=>visit(target)}>
+        <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={statIcons[i]}/></svg>{name}</span>
+        <b>{value}</b><small>{note}</small>
+      </button>)}</div>
+    <div className="rcColumns">
+      <Trend rows={rows} period={period}/>
+      <section className="rcBox rcPriority">
+        <div className="rcLine"><h2>Revenue Rescue</h2><button type="button" onClick={()=>visit('Rescue')}>View all {queue.length} ↗</button></div>
+        <p>{estimate} in estimated opportunities</p>
+        {queue.slice(0,3).map((r,i)=><button className="rcCall" key={r.id} type="button" onClick={()=>{if(r.lead)review(r.lead)}}>
+          <span>0{i+1}</span><span><b>{r.name}</b><small>{r.category===2?'Replied · No booking logged':r.category===3?'Open over 48h · Check progress':(r.lead?.guard_level??0)>0?'Escalated · No human response':'Awaiting a human response'}</small></span>
+          <span><b>{r.value?dollars(r.value):'—'}</b><small>{r.age} ago</small></span>
+        </button>)}
+        {first?<button className="rcPrimary" type="button" onClick={()=>review(first)}>Review {first.name?.trim().split(/\s+/)[0]||'inquiry'} first <span>↗</span></button>:<p>No follow-ups flagged for this period.</p>}
+      </section>
+    </div>
+    <section className="rcBox rcRecent">
+      <div className="rcLine"><h2>Recent inquiries</h2><button type="button" onClick={()=>visit('Inquiries')}>All inquiries ↗</button></div>
+      <div className="rcEntry rcLegend" aria-hidden="true"><span>Name</span><span>Source</span><span>Status</span><span>Opened</span><span>Value</span><span/></div>
+      {rows.slice(0,5).map(l=>{
+        const name=l.name?.trim()||l.email||l.phone||'Inquiry'
+        const cash=paidCents(l)
+        const status=cash?'Paid':l.status==='lost'?'Lost':l.status==='converted'?'Converted':workspaceOutcome(l,'booking')?'Booked':workspaceOutcome(l,'reply')?'Replied':l.status==='contacted'?'Contacted':l.suppressed_at?'Suppressed':'Open'
+        return <button className="rcEntry" type="button" key={l.id} onClick={()=>review(l)}>
+          <span><b>{name}</b><small>{l.device_type||'Unknown device'} · {l.fields_completed}/{l.total_fields} fields</small></span>
+          <span>{source(l)}</span><span className="rcBadge" data-stage={status}>{status}</span><span>{formatRelativeTime(l.created_at)}</span>
+          <span>{cash?dollars(cash/100)+' paid':l.estimated_value?dollars(l.estimated_value)+' est.':'—'}</span><span>›</span>
+        </button>})}
+      {!rows.length&&<p>No inquiries in the selected period.</p>}
+    </section>
+  </>
+}
+
+const ownerStyles=`.dashboard.rcDesk{max-width:1460px;padding:22px clamp(18px,4vw,56px) 52px;margin:auto;color:var(--db-text-strong);font-family:var(--font-geist-sans),sans-serif;--edge:rgba(var(--db-ink),.125);--accent:var(--db-brand-ink);--dim:var(--db-text-muted)}
+.rcDesk :is(button,select,input,h1,h2,h3,.table-body,.stat-label,.stat-value,.chip,.mom-range,.cs-selected-name){font-family:var(--font-geist-sans),sans-serif}
+.rcDesk :is(.rcContext,.rcLine,.rcHeading,.rcDates,.rcNav,.rcTools){display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.rcDesk .rcContext{border-bottom:1px solid var(--edge);margin:18px 0 0;position:relative;z-index:35}
+.rcDesk .rcNav{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:0;min-width:min(100%,535px)}
+.rcNav:after{content:"";position:absolute;width:17%;height:3px;left:calc(var(--tab) * 20% + 1.5%);bottom:-1px;background:var(--db-brand);border-radius:6px;transition:left .34s cubic-bezier(.22,.76,.3,1)}
+.rcDesk .rcNav button{padding:24px 10px;background:none;color:var(--dim);font-weight:550;font-size:15px;cursor:pointer;border:0}
+.rcDesk .rcNav button:is([aria-current],:hover){color:var(--db-text-strong)}
+.rcDesk .client-bar{padding:0;margin:0;background:none;box-shadow:none;border:none;gap:18px;flex-wrap:nowrap;width:auto}
+.rcDesk .client-bar-label{display:none}
+.rcDesk .client-bar-right{width:auto;flex:none}
+.rcDesk .cs-btn{width:auto;min-width:210px;max-width:min(340px,63vw);padding:0 18px;gap:16px;min-height:48px;border-radius:12px;border-color:var(--edge);font-weight:550}
+.rcDesk .cs-wrap{min-width:0}
+.rcDesk .cs-menu{left:auto;right:0;min-width:100%;width:max-content;max-width:min(80vw,385px)}
+.rcDesk .cs-item{padding:15px 18px}
+.rcDesk .cs-item-name{white-space:normal;overflow-wrap:anywhere}
+.rcDesk .rcHeading{margin:38px 0 30px}
+.rcDesk .rcHeading h1{margin:0;font-size:clamp(36px,3.6vw,52px);font-weight:670;line-height:1.13;letter-spacing:-.052em;color:var(--db-text-strong)}
+.rcDesk .rcHeading small,.rcDesk .rcLegend{font:500 11px/1.5 var(--font-geist-mono),monospace;letter-spacing:.11em;text-transform:uppercase}
+.rcDesk .rcHeading small{display:block;color:var(--accent);margin-bottom:9px;overflow-wrap:anywhere}
+.rcDesk .rcDates{justify-content:flex-end;gap:20px}
+.rcDesk .rcDates .mom-range{color:var(--dim);font-size:14px}
+.rcDesk .rcSelect,.rcDesk .rcDates .mom-period{min-height:44px;appearance:none;background:var(--db-surface) url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M4 6l4 4 4-4' stroke='gray' stroke-width='1.6' fill='none'/%3E%3C/svg%3E") right 14px center no-repeat;color:var(--db-text-strong);padding:10px 44px 10px 15px;border:1px solid var(--edge);border-radius:11px;cursor:pointer;font-size:14px;line-height:1.4}
+.rcDesk .rcViewport{overflow-x:clip;overflow-clip-margin:8px}
+.rcDesk .rcPanel{display:flow-root;min-width:0}
+.rcDesk :is(.rcBox,.rcMetrics,.mom-band,.table-container,.stat-card,#proof,#rescue){border-radius:20px;border:1px solid var(--edge);background-color:var(--db-surface);min-width:0;box-shadow:inset 0 1px rgba(var(--db-ink),.035)}
+.rcDesk :is(#proof,#rescue){margin-top:0;scroll-margin-top:200px}
+.rcDesk .rcPanel :is(.rr-row,.rr-brief,.rr-head,.rr-bar){padding-inline:clamp(18px,2.1vw,32px)!important}
+.rcDesk #rescue .rr-row{padding-block:22px;font-size:15px}
+.rcDesk #rescue .rr-tabs button{padding:12px 16px}
+.rcDesk .rcBox{padding:clamp(22px,2.2vw,34px)}
+.rcDesk .rcBox h2{color:inherit;letter-spacing:-.035em;font-size:22px;font-weight:640;margin:0;line-height:1.25}
+.rcDesk .rcBox p,.rcDesk .rcNote{font-size:14px;line-height:1.55;color:var(--dim);margin:12px 0 22px}
+.rcDesk .rcMetrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:hidden}
+.rcDesk :is(.rcMetrics,.rcBox) button{color:inherit;cursor:pointer;background:none;text-align:left;border:0;padding:0;line-height:1.45;font-size:15px;min-width:0}
+.rcDesk .rcMetrics button{border-left:1px solid var(--edge);padding:clamp(20px,2.15vw,32px);display:flex;flex-direction:column;gap:6px;overflow-wrap:anywhere}
+.rcDesk .rcMetrics button:first-child{border:0;background:radial-gradient(ellipse at 0 0,rgba(var(--db-brand-rgb),.11),transparent 80%)}
+.rcDesk .rcMetrics button span{display:flex;align-items:center;gap:9px;color:var(--dim);font-weight:500}
+.rcDesk .rcMetrics b{font-size:clamp(29px,2.8vw,44px);font-weight:640;line-height:1.14;letter-spacing:-.05em;margin-top:7px;max-width:100%}
+.rcDesk .rcMetrics button:first-child b,.rcDesk .rcMetrics svg,.rcDesk .rcNote strong,.rcDesk .rcLine button{color:var(--accent)}
+.rcDesk :is(.rcMetrics,.rcBox) small{display:block;color:var(--dim);font-size:13px;line-height:1.5}
+.rcDesk .rcLine button{font-size:14px;font-weight:600}
+.rcDesk .rcLine button:hover{text-decoration:underline}
+.rcDesk .rcColumns{display:grid;grid-template-columns:1.46fr minmax(408px,1fr);gap:24px;margin:24px 0}
+.rcDesk .rcChart{display:flex;flex-direction:column;justify-content:space-between}
+.rcDesk .rcChart svg{width:100%;height:auto;margin:26px 0;overflow:visible}
+.rcDesk .rcChart text{fill:var(--dim);font:12px var(--font-geist-mono),monospace}
+.rcDesk .rcNote{margin:0;border-top:1px solid var(--edge);padding-top:20px}
+.rcDesk .rcNote strong{margin-right:12px}
+.rcDesk .rcPriority{background-image:radial-gradient(ellipse 75% 160px at 0 0,rgba(var(--db-brand-rgb),.08),transparent)}
+.rcDesk .rcBox :is(.rcCall,.rcEntry){display:grid;align-items:center;gap:16px;border-top:1px solid var(--edge);padding:20px 0;width:100%;overflow-wrap:anywhere}
+.rcDesk .rcCall{grid-template-columns:32px minmax(0,1fr) auto}
+.rcDesk .rcCall span:first-child{display:grid;place-items:center;font:12px var(--font-geist-mono),monospace;border:1px solid var(--edge);border-radius:10px;height:32px;color:var(--dim)}
+.rcDesk .rcCall:first-of-type span:first-child{color:var(--accent);background:rgba(var(--db-brand-rgb),.065)}
+.rcDesk .rcCall span:last-child{text-align:right}
+.rcDesk .rcBox b{font-weight:580}
+.rcDesk .rcBox small{margin-top:4px}
+.rcDesk .rcBox .rcPrimary{display:flex;align-items:center;justify-content:space-between;width:100%;padding:14px 20px;margin-top:12px;background:var(--db-brand);color:var(--db-on-brand);font-weight:650;border-radius:12px;overflow-wrap:anywhere}
+.rcDesk .rcMetrics button:hover,.rcDesk .rcBox button:is(.rcCall,.rcEntry):hover{background-color:rgba(var(--db-ink),.04)}
+.rcDesk .rcEntry{grid-template-columns:1.4fr 1fr 1fr .8fr .8fr 18px}
+.rcDesk .rcBox .rcLegend{margin-top:12px;border:0;color:var(--dim)}
+.rcDesk .rcBadge{width:fit-content;padding:5px 10px;background:rgba(var(--db-ink),.06);font-size:12px;border-radius:8px}
+.rcDesk .rcBadge[data-stage=Paid]{color:var(--db-good-deep)}
+.rcDesk .rcBadge[data-stage=Open]{color:var(--accent)}
+.rcDesk .rcBox .rcEntry:last-child{padding-bottom:5px}
+.rcDesk .rcTools{margin:0 0 22px}
+.rcDesk .rcTools .controls{margin:0;flex:1}
+.rcDesk .rcTools .filters{display:none}
+.rcDesk .rcPanel .table-row{padding-block:20px}
+.rcDesk .rcPanel .table-body{max-height:none;overflow:visible}
+.rcDesk .rcPanel .stats-grid{gap:18px}
+.rcDesk .rcPanel .stat-card{padding:22px}
+.rcDesk .rcPanel .mom-band{margin-top:22px}
+.rcDesk :focus-visible{outline:2px solid var(--db-brand);outline-offset:-2px}
+@media(max-width:1070px){
+.rcDesk .rcColumns{grid-template-columns:1fr 1fr;gap:18px}
+.rcDesk .rcNav{min-width:min(470px,100%)}
+.rcDesk .rcNav button{font-size:14px}
+.rcDesk .rcChart text{font-size:16px}
+.rcDesk .rcCall{grid-template-columns:1fr auto}
+.rcDesk .rcCall span:first-child{display:none}
+.rcDesk .rcMetrics button{padding:20px}
+}
+@media(max-width:920px){
+.rcDesk .rcColumns{grid-template-columns:1fr}
+.rcDesk .rcPriority{order:-1}
+.rcDesk .rcMetrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+.rcDesk .rcMetrics button:nth-child(3){border-left:0}
+.rcDesk .rcMetrics button:nth-child(n+3){border-top:1px solid var(--edge)}
+.rcDesk .rcContext{gap:4px}
+.rcDesk .rcNav{width:100%;order:2}
+.rcDesk .client-bar{width:100%;justify-content:space-between}
+.rcDesk .cs-menu{right:auto;left:0}
+.rcDesk .rcDates{width:100%;justify-content:space-between}
+.rcDesk .rcHeading{margin:26px 0 20px}
+.rcDesk .rcBox .rcLegend,.rcDesk .rcEntry span:is(:nth-child(2),:nth-child(4)){display:none}
+.rcDesk .rcEntry{grid-template-columns:1fr auto 14px}
+.rcDesk .rcEntry span:first-child{grid-row:1/3}
+.rcDesk .rcEntry span:nth-child(3){grid-row:1;grid-column:2;justify-self:end}
+.rcDesk .rcEntry span:nth-child(5){grid-row:2;grid-column:2;text-align:right;font-size:12px}
+.rcDesk .rcEntry span:last-child{grid-row:1/3;grid-column:3}
+.rcDesk .rcBox .rcEntry{gap:6px 10px}
+.rcDesk .rcRecent .rcLine{margin-bottom:16px}
+}
+@media(max-width:560px){
+.dashboard.rcDesk{padding:14px 4% 42px}
+.rcDesk .rcNav{display:flex;flex-wrap:nowrap;gap:4px;min-width:0}
+.rcDesk .rcNav button{font-size:clamp(11px,3.25vw,14px);padding:19px 0}
+.rcDesk .rcNav:after{display:none}
+.rcDesk .rcNav button[aria-current]{box-shadow:inset 0 -2px var(--db-brand)}
+.rcDesk .rcDates,.rcDesk .rcLine{gap:8px}
+.rcDesk .rcDates .mom-period,.rcDesk .rcSelect{padding-left:11px;padding-right:30px;background-position:right 8px center;font-size:12px}
+.rcDesk .rcDates .mom-range{font-size:12px}
+.rcDesk .rcMetrics button{padding:18px 14px}
+.rcDesk .rcMetrics button span{font-size:13px;gap:6px}
+.rcDesk .rcMetrics b{font-size:clamp(22px,6.9vw,31px)}
+.rcDesk .rcBox{padding:18px}
+.rcDesk .rcBox h2{font-size:18px}
+.rcDesk .rcBox button{font-size:14px}
+.rcDesk .rcBox .rcLine button{font-size:13px}
+.rcDesk .rcBox small,.rcDesk .rcMetrics small{font-size:12px}
+.rcDesk .rcColumns{margin:17px 0;gap:17px}
+.rcDesk .rcBox .rcCall{gap:10px}
+.rcDesk .rcChart text{font-size:18px}
+.rcDesk .rcTick{display:none}
+.rcDesk .rcTools .controls{flex-basis:100%}
+.rcDesk .rcTools .search-box{width:100%}
+}
+@media(max-width:380px){.rcDesk .rcMetrics svg{display:none}.rcDesk .cs-btn{min-width:0;width:65vw}.rcDesk .rcBox .rcLine{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){.rcDesk .rcNav:after{transition:none}}
+`
