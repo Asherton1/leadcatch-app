@@ -1525,3 +1525,57 @@ html
     text-align: center;
   }
 }
+/* Keep the site on a single desktop type scale, even on wide monitors. */
+@media (min-width: 961px) {
+  :root {
+    --rc-display: clamp(44px, 4.45vw, 58px);
+    --rc-section: clamp(34px, 3.35vw, 46px);
+    --rc-copy: 16px;
+  }
+  html body:has(.lc-nav) .tour8 .opening8 h1,
+  html body:has(.lc-nav) .ash .ab-hero-headline {
+    font-size: var(--rc-display) !important;
+    line-height: 1.035 !important;
+  }
+  html body:has(.lc-nav) .ash :is(.ab-proof-headline,.ab-principles-headline,.ab-cta-headline,.rs-values .rs-box > h2),
+  html body:has(.lc-nav) .rseq-title {
+    font-size: var(--rc-section) !important;
+  }
+  html body:has(.lc-nav) .ash .ab-hero-sub { font-size: var(--rc-copy) !important; }
+  html body .r5 .r5-hero { padding-block: clamp(120px,9vw,144px) 66px; }
+  html body .r5 .r5-part { padding-block: clamp(64px,6vw,84px); }
+  html body .r5 .r5-final { padding-block: clamp(78px,7vw,105px); }
+  html body .r5 .r5-btn { font-size: 14px; padding-inline: 18px; min-height: 44px; gap: 14px; }
+
+  html body .tour8 .r5-wrap { width: min(89%,1120px); }
+  html body .tour8 .opening8 { grid-template-columns: 1fr 1.04fr; padding-block: clamp(132px,10vw,164px) 86px; }
+  html body .tour8 .glass8 { padding: clamp(22px,2vw,28px); }
+  html body .tour8 .heroStats8 { margin-top: 20px; }
+  html body .tour8 :is(.heroStats8 b,.results8 strong) { font-size: clamp(30px,2.6vw,40px); }
+  html body .tour8 .metrics8 button { padding: 17px 12px; }
+  html body .tour8 .metrics8 button strong { font-size: clamp(21px,1.95vw,28px); }
+  html body .tour8 h3 { font-size: clamp(23px,2.1vw,30px) !important; }
+  html body .tour8 .row8 strong { font-size: 16px; }
+  html body .tour8 a.demo8 { font-size: 14px; margin-left: 18px; }
+  html body .tour8 .board8 { margin-top: 34px; }
+
+  /* Keep native select behavior. The integration directory has its own arrow. */
+  html body select:not([multiple],[size],.connect9 select,.rcDesk select) {
+    appearance: none !important;
+    padding-right: 40px !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3.5 6 4.5 4.5L12.5 6' fill='none' stroke='%23959599' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+    background-size: 16px 16px !important;
+    background-repeat: no-repeat !important;
+    background-position: right 13px center !important;
+    cursor: pointer;
+  }
+  html body .tour8 .row8 select { padding-left: 14px; min-height: 40px; font-size: 14px; }
+  html body .rcDesk :is(.rcSelect,.mom-period) { padding-right: 36px !important; background-position: right 11px center !important; }
+}
+@media (min-width: 961px) and (forced-colors: active) {
+  html body select:not([multiple],[size],.connect9 select,.rcDesk select) {
+    appearance: auto !important;
+    background-image: none !important;
+    padding-right: 8px !important;
+  }
+}
