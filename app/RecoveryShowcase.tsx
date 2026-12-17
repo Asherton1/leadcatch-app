@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 const cases = [
   {
     name: 'Recovery Proof', title: 'See which inquiries became paying clients.',
-    copy: 'Follow one unfinished consultation request from a Google ad to a booked appointment and a payment your team logged.',
+    copy: 'Sarah clicked a Google ad and left the form unfinished. Watch how a follow-up turned into a $3,750 payment.',
     label: 'Payment logged', amount: '$3,750', buyer: 'Sarah Mitchell', source: 'Google Ads',
     events: [['Form left unfinished', '9:12 AM'], ['Replied to follow-up', '9:26 AM'], ['Consultation booked', '10:04 AM'], ['Payment logged', '$3,750']],
     note: 'Your team records each outcome on the original inquiry.',
@@ -26,22 +26,148 @@ const cases = [
   },
 ]
 
+const chapters = [
+  ['Captured','Replied','Booked','Paid'],
+  ['Sale','Paid','Refund','Net'],
+  ['Invoice','Paid','Pending','Balance'],
+]
+const paths = {
+  form:'M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1ZM9 8h6M9 12h6M9 16h3',
+  chat:'M21 11a9 8 0 0 1-9 8 10 10 0 0 1-4-1L3 21l1.5-5.5A9 8 0 1 1 21 11ZM8 11h.2m3.7 0h.2m3.7 0h.2',
+  date:'M4 5h16v16H4zM8 3v4m8-4v4M4 10h16M9 15l2 2 4-4',
+  card:'M3 5h18v14H3zM3 10h18M7 15h3',
+  back:'M9 5l-6 6 6 6M3 11h11a6 6 0 0 1 6 6v2',
+  check:'M4 12l5 5L20 6',
+  clock:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 7v5l4 2',
+  replay:'M4 4v6h6M4 10a8 8 0 1 1 1 7',
+  pause:'M8 5v14m8-14v14',play:'M6 4l13 8-13 8z'
+}
+function Glyph({name}:{name:keyof typeof paths}) {
+  return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={name==='pause'?3:1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name]}/></svg>
+}
+const icons = [
+  ['form','chat','date','check'],
+  ['card','check','back','check'],
+  ['form','card','clock','clock']
+] as const
+const money = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0})
+const duration = 9600
+function Film({mode}:{mode:number}){
+  const item = cases[mode]
+  const [time,seek] = useState(0)
+  const [visible,setVisible] = useState(false)
+  const [paused,pause] = useState(false)
+  const [reduced,reduce] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+  const elapsed = useRef(0)
+  const done = time>=duration
+  const chapter = Math.min(3,Math.floor(time/2400))
+  const fraction = time/2400-chapter
+  const progress = 1-Math.pow(1-Math.min(1,fraction*2.3),3)
+  const jump = (ms:number,stop:boolean)=>{
+    elapsed.current=ms
+    seek(ms)
+    pause(stop)
+  }
+  useEffect(()=>{
+    const motion=window.matchMedia('(prefers-reduced-motion: reduce)')
+    function preference(){
+      reduce(motion.matches)
+      if(motion.matches) jump(duration,true)
+    }
+    preference()
+    motion.addEventListener('change',preference)
+    const node=ref.current
+    let inView=false
+    function visibility(){setVisible(inView && !document.hidden)}
+    const observer=typeof IntersectionObserver!=='undefined'?new IntersectionObserver(([e])=>{
+      inView=e.intersectionRatio>=.36
+      visibility()
+    },{threshold:[0,.36]}):null
+    if(observer&&node) observer.observe(node)
+    else {inView=true;visibility()}
+    document.addEventListener('visibilitychange',visibility)
+    return ()=>{observer?.disconnect();document.removeEventListener('visibilitychange',visibility);motion.removeEventListener('change',preference)}
+  },[])
+  useEffect(()=>{
+    if(paused||done||!visible)return
+    let frame=0,prev=performance.now()
+    function tick(now:number){
+      if(now-prev>=32){
+        elapsed.current=Math.min(duration,elapsed.current+Math.max(0,now-prev))
+        prev=now
+        seek(elapsed.current)
+      }
+      if(elapsed.current<duration)frame=requestAnimationFrame(tick)
+    }
+    frame=requestAnimationFrame(tick)
+    return ()=>cancelAnimationFrame(frame)
+  },[visible,paused,done])
+  const step=icons[mode][chapter]
+  const payment=mode===0?3750*progress:mode===1?
+    (chapter<2?3750:chapter===2?3750-750*progress:3000):
+    (chapter===0?1250:chapter===1?625*progress:625)
+  const amount=money.format(Math.round(payment))
+  const label=mode===0?'Payment logged':mode===1?['Original sale','Payment received','Refund applied','Net payment'][chapter]:['Invoice total','First payment','Next installment','Outstanding'][chapter]
+  const ratio=mode===0?progress:mode===1?payment/3750:chapter===0?1:payment/1250
+  const control=done?'Replay':paused?'Play':'Pause'
+  return <div ref={ref} className="rpMovie" id="rp-card" role="group" aria-label={item.name+' animated example'} data-hold={paused||!visible||done}>
+    <div className="rpTop">
+      <span><i/> {mode===0?'Sample inquiry':'Stripe preview'}</span>
+      <button type="button" aria-label={control+' example'} onClick={()=>done?jump(0,false):pause(!paused)}>
+        <Glyph name={done?'replay':paused?'play':'pause'}/>{control}
+      </button>
+    </div>
+    <div className="rpIdentity"><span>{mode===2?'JE':'SM'}</span><strong>{item.buyer}</strong><small>{item.source}</small></div>
+    <div className="rpTheatre" aria-hidden="true">
+      <svg className="rpOrbits" viewBox="0 0 510 310" preserveAspectRatio="xMidYMid slice">
+        {Array.from({length:9},(_,i)=><g key={i} transform={'rotate(-16 255 155)'}>
+          <ellipse cx="255" cy="155" rx={206+12*i} ry={88+10*i} fill="none" stroke="#ff8041" opacity={.3-i*.025} strokeWidth=".85"/>
+          {i%3===0 && <ellipse cx="255" cy="155" rx={206+i*12} ry={88+i*10} pathLength="100" fill="none" stroke="#ffac6d" strokeWidth="2" strokeLinecap="round" strokeDasharray="4 96" strokeDashoffset={-time/75-i*11}/>}
+        </g>)}
+      </svg>
+      <div className="rpScene" key={chapter}>
+        {mode===0 && chapter===0 ? <div className="rpPaper">
+          <div className="rpMini"><Glyph name="form"/>Consultation request</div>
+          <div className="rpInput">Sarah Mitchell</div>
+          <div className="rpInput"><span style={{clipPath:'inset(0 '+(100-progress*100)+'% 0 0)'}}>sarah@example.com</span></div>
+          <div className="rpStamp"><Glyph name={fraction>.48?'check':'clock'}/>{fraction>.48?'Inquiry captured':'Form left unfinished'}</div>
+        </div>:mode===0&&chapter===1?<div className="rpChat">
+          <div>Still interested in a consultation?</div>
+          <div><span>Sarah</span>{fraction<.32?'•••':'Yes! Is Thursday open?'}</div>
+        </div>:mode===0&&chapter===2?<div className="rpPaper rpBooking">
+          <div className="rpMini"><Glyph name="date"/>Consultation booked</div>
+          <div className="rpWeek">{['M','T','W','T','F'].map((day,i)=><div key={i}>{day}<b>{i+15}</b></div>)}</div>
+          <div className="rpSlot"><Glyph name="check"/>Thursday · 10:30 AM</div>
+        </div>:<div className="rpDial">
+          <svg viewBox="0 0 260 260" className="rpRing">
+            <circle cx="130" cy="130" r="121" fill="none" stroke="#ffffff20" strokeDasharray="1.2 5.14" strokeWidth="6"/>
+            <circle cx="130" cy="130" r="111" fill="none" stroke="#ffffff14" strokeWidth="4"/>
+            <circle cx="130" cy="130" r="111" fill="none" stroke="#ff7842" pathLength="100" strokeDasharray={ratio*100+' 100'} strokeWidth="4" strokeLinecap="round" transform="rotate(-90 130 130)"/>
+          </svg>
+          <div className="rpSeal"><Glyph name={step}/></div>
+          <small>{label}</small><strong>{amount}</strong>
+          <span>{mode===0?'Consultation client':mode===1?(chapter>1?'−$750 refunded':'Invoice 0002'):(chapter>0?'50% of $1,250':'Two installments')}</span>
+        </div>}
+      </div>
+    </div>
+    <div className="rpTimeline" role="group" aria-label="View a step">
+      {chapters[mode].map((s,i)=><button key={s} type="button" aria-pressed={i===chapter} data-past={i<chapter} onClick={()=>jump(i*2400+1850,true)}>
+        <span><i style={{transform:'scaleX('+(i<chapter?1:i===chapter?(paused?1:fraction):0)+')'}}/></span>
+        <Glyph name={icons[mode][i]}/>{s}
+      </button>)}
+    </div>
+    <div className="rpFoot" aria-live="polite"><span>{item.events[chapter][0]}</span><b>{item.events[chapter][1]}</b></div>
+    <p className="rpSR">{item.events.map(e=>e.join(' ')).join('. ')}. {item.note}</p>
+    {reduced && <span className="rpSR">Select any step to review it.</span>}
+  </div>
+}
 export default function RecoveryShowcase() {
   const [active, select] = useState(0)
   const [replay, restart] = useState(0)
-  const [seen, show] = useState(false)
-  const root = useRef<HTMLElement>(null)
   const item = cases[active]
-  useEffect(() => {
-    if (!root.current || !('IntersectionObserver' in window)) { show(true); return }
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) { show(true); observer.disconnect() }
-    }, { threshold: 0.15 })
-    observer.observe(root.current)
-    return () => observer.disconnect()
-  }, [])
   return (
-    <section ref={root} id="recovery-proof" aria-labelledby="rp-title" className="rpShow">
+    <section id="recovery-proof" aria-labelledby="rp-title" className="rpShow">
       <div className="dir-wrap">
         <div className="rpCopy">
           <p className="dir-eyebrow">Recovery Proof</p>
@@ -62,29 +188,12 @@ export default function RecoveryShowcase() {
             <h3>{item.title}</h3><p>{item.copy}</p>
           </div>
         </div>
-        <div id="rp-card" className="rpCard">
-          <header><span><i/> Sample inquiry</span>
-            <button type="button" aria-label="Replay sample animation" onClick={()=>restart(v=>v+1)}>
-              <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M3 3v5h5M3.3 8a7 7 0 1 1 .4 5"/></svg>Replay
-            </button>
-          </header>
-          <div key={active+'-'+replay+'-'+seen} className={seen?'rpRun':''}>
-            <div className="rpBuyer"><b>{item.buyer}</b><span>{item.source}</span></div>
-            <div className="rpMoney"><span>{item.label}</span><strong>{item.amount}</strong></div>
-            {active===0 ? <div className="rpTrail" aria-hidden="true">{['Captured','Replied','Booked','Paid'].map(s=><span key={s}>{s}</span>)}</div> :
-            <div className="rpBreakdown">
-              <div className="rpBar" aria-hidden="true"><i style={{width:active===1?'80%':'50%'}}/></div>
-              <div><span>{active===1?'80% kept':'50% paid'}</span><span>{active===1?'20% refunded':'50% due'}</span></div>
-            </div>}
-            <ol>{item.events.map(([name,value],i)=><li key={name} style={{animationDelay:(0.16+i*0.32)+'s'}}><span>{name}</span><b>{value}</b></li>)}</ol>
-            <p className="rpNote">{item.note}</p>
-          </div>
-        </div>
+        <Film key={active+"-"+replay} mode={active}/>
       </div>
       <style>{`
 .rpShow{background:#0a0a0b;color:#fafafa;padding:clamp(64px,8vw,124px) clamp(20px,4vw,54px);scroll-margin-top:66px;position:relative;isolation:isolate;overflow:hidden;border-block:1px solid #222}
 .rpShow .dir-wrap{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(34px,7vw,106px)}
-.rpShow .rpCopy,.rpShow .rpCard{min-width:0}
+.rpShow .rpCopy,.rpShow .rpMovie{min-width:0}
 .rpShow h2{color:#fff;font-size:clamp(34px,3.65vw,56px);letter-spacing:-.061em;line-height:1.07;font-weight:640;margin:16px 0 32px}
 .rpShow h2 em{color:#ff7645;font-style:normal}
 .rpShow button{font:inherit;cursor:pointer;color:inherit;background:none;border:0;padding:0;display:flex;align-items:center}
@@ -111,37 +220,63 @@ export default function RecoveryShowcase() {
 .rpCaption{margin-top:28px;min-height:130px}
 .rpCaption h3{font-size:21px;letter-spacing:-.035em;line-height:1.25;font-weight:590;color:white;margin:0 0 9px}
 .rpCaption p{font-size:16px;line-height:1.6;color:#aeafb6;margin:0;max-width:46ch}
-.rpShow .rpCard{position:relative;background:linear-gradient(155deg,#1a1a1c,#101012 68%);border:1px solid #39393d;border-radius:24px;box-shadow:0 28px 65px #0006;padding:0 clamp(22px,3vw,42px) 28px;font-variant-numeric:tabular-nums}
-.rpCard:before{content:"";position:absolute;inset:-30%;background:radial-gradient(ellipse,#ff682525,transparent 68%);z-index:-1;pointer-events:none}
-.rpCard header,.rpBuyer,.rpCard li,.rpBreakdown>div:last-child{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.rpCard header{height:62px;border-bottom:1px solid #ffffff1c;color:#bbbcc2}
-.rpCard header i{display:inline-block;width:7px;height:7px;background:#ff7645;box-shadow:0 0 12px #ff764590;border-radius:100%;margin-right:9px}
-.rpShow .rpCard header button{font-size:13px;gap:6px;min-height:44px}
-.rpCard header button:hover{color:white}
-.rpBuyer{padding:22px 0 24px;font-size:15px;color:white}
-.rpBuyer span{color:#bbbcc2;font-size:13px}
-.rpMoney span{color:#b9bac1}
-.rpMoney strong{display:block;font-size:clamp(50px,5.4vw,80px);font-weight:580;letter-spacing:-.064em;line-height:1.12;color:white}
-.rpTrail,.rpBreakdown{height:44px;margin:23px 0 16px;font-size:12px;color:#c6c6cd}
-.rpTrail{display:flex;justify-content:space-between;position:relative}
-.rpTrail:before,.rpTrail:after{content:"";position:absolute;top:5px;left:5px;right:5px;height:2px;background:#363639}
-.rpTrail:after,.rpBar i{background:#ff7645;transform-origin:left}
-.rpTrail span{display:flex;flex-direction:column;gap:9px;align-items:center;z-index:1}
-.rpTrail span:first-child{align-items:flex-start}.rpTrail span:last-child{align-items:flex-end}
-.rpTrail span:before{content:"";width:12px;height:12px;border-radius:100%;background:#ff7645;box-shadow:0 0 0 4px #1a1a1c}
-.rpBar{height:10px;background:repeating-linear-gradient(120deg,#48484d 0 2px,#2a2a2d 2px 6px);overflow:hidden;border-radius:6px;margin:0 0 9px}
-.rpBar i{display:block;height:100%}
-.rpCard ol{padding:0;margin:0;list-style:none}
-.rpCard li{padding:12px 0;border-top:1px solid #ffffff14;font-size:14px;color:#b7b7bf;line-height:1.4}
-.rpCard b{font-weight:550;color:white}
-.rpCard li:last-child b{color:#ff895a}
-.rpCard .rpNote{color:#b9b9bf;font-size:13px;line-height:1.45;margin:12px 0 0}
-@keyframes rpEnter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@keyframes rpFill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.rpMovie{position:relative;isolation:isolate;min-width:0;overflow:hidden;border-radius:24px!important;border:1px solid #ffffff26;background:linear-gradient(155deg,#1b1b1e,#0e0e10 60%);box-shadow:0 28px 70px #0008,0 0 80px #ff600008;color:white;font-variant-numeric:tabular-nums;container-type:inline-size}
+.rpTop,.rpTop span,.rpIdentity,.rpFoot,.rpMini,.rpSlot,.rpStamp,.rpSeal{display:flex;align-items:center}
+.rpTop,.rpFoot{justify-content:space-between}
+.rpTop,.rpIdentity,.rpFoot,.rpTimeline{margin:0 clamp(16px,6cqw,34px)}
+.rpTop{height:57px;border-bottom:1px solid #ffffff1c}
+.rpTop span,.rpDial small{text-transform:uppercase;font-size:11px;letter-spacing:.13em;font-weight:620;color:#d3d1d0}
+.rpTop i{width:7px;height:7px;border-radius:50%;background:#ff7438;box-shadow:0 0 14px #ff672f;margin-right:10px}
+#rp-card button{background:none!important;box-shadow:none!important;border:0!important;min-height:44px;color:#c4c3ca;gap:7px;font-size:13px;line-height:1.35}
+#rp-card button:hover,#rp-card button:focus-visible{color:white}
+#rp-card button:focus-visible{outline:2px solid #ff8147!important;outline-offset:2px}
+.rpTop svg{width:16px}
+.rpIdentity{height:65px;gap:10px}
+.rpIdentity>span{display:grid;place-items:center;background:#35221b;color:#ff9564;border:1px solid #ff86583d;border-radius:50%;width:32px;height:32px;font-size:12px;font-weight:650}
+.rpIdentity strong{font-size:clamp(13px,3.6cqw,16px);font-weight:560;letter-spacing:-.025em}
+.rpIdentity small{margin-left:auto;color:#b6b4b8;font-size:clamp(11px,3cqw,13px)}
+.rpTheatre{height:clamp(258px,64cqw,324px);position:relative;display:grid;place-items:center;perspective:1000px;overflow:hidden;background:radial-gradient(ellipse at center,#b044167a,transparent 69%)}
+.rpTheatre:before{position:absolute;content:"";inset:0;background:radial-gradient(#ffcda437 .8px,transparent 1px) 0 0/16px 16px;mask-image:linear-gradient(transparent,#000 32%,#000 70%,transparent)}
+.rpOrbits{position:absolute;width:100%;height:100%;inset:0;mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent)}
+.rpScene{position:relative;width:100%;display:grid;place-items:center}
+.rpPaper,.rpChat{width:min(78%,330px);font-size:clamp(13px,3.6cqw,16px)}
+.rpPaper{padding:clamp(15px,5cqw,24px);border:1px solid #ffffff40;border-radius:20px;background:linear-gradient(135deg,#393638,#171719 66%);box-shadow:0 2px 0 #605755,0 6px 0 #292221,0 7px 0 #ff753f80,0 14px 38px #000a,inset 0 1px 0 #ffffff30;transform:rotateX(8deg) rotateZ(-3deg)}
+.rpMini,.rpSlot{gap:9px;font-weight:590}
+.rpMini svg{color:#ff9364}
+.rpInput{border:1px solid #ffffff20;padding:9px 12px;background:#111114;border-radius:7px;margin-top:10px;color:#dbd9dc}
+.rpInput span{display:inline-block;vertical-align:middle}
+.rpStamp,.rpSlot{gap:7px;justify-content:center;margin-top:14px;border-radius:9px;padding:8px;background:linear-gradient(100deg,#ff6525,#ff9b68);box-shadow:inset 0 1px 0 #ffffff6b,0 5px 15px #ff621729;color:#200d05;font-weight:660}
+.rpChat{display:grid;gap:16px}
+.rpChat div{max-width:86%;padding:15px 18px;color:white;line-height:1.4;border-radius:18px 18px 18px 3px;background:linear-gradient(120deg,#434045,#232327);box-shadow:0 12px 25px #0005,inset 0 1px 0 #ffffff45}
+.rpChat div+div{justify-self:end;border-radius:18px 18px 3px 18px;background:linear-gradient(125deg,#ff9c6a,#ff6b31);color:#261004;font-weight:560}
+.rpChat span{display:block;font-size:11px;margin-bottom:4px;text-transform:uppercase;font-weight:700;letter-spacing:.08em}
+.rpBooking{transform:rotateX(6deg) rotateZ(3deg)}
+.rpWeek{display:flex;justify-content:space-between;color:#b7b6ba;margin-top:17px;font-size:12px;text-align:center}
+.rpWeek b{display:grid;place-items:center;color:#fff;width:clamp(29px,8cqw,40px);aspect-ratio:1;margin-top:5px;font-size:16px}
+.rpWeek div:nth-child(4) b{border-radius:50%;background:#ff743a;color:#160d08;box-shadow:0 0 18px #ff69276b}
+.rpDial{display:flex;flex-direction:column;align-items:center;justify-content:center;width:clamp(232px,56cqw,286px);aspect-ratio:1;position:relative;background:radial-gradient(circle at 50% 30%,#33211a,#131214 65%,#251911);border-radius:50%;box-shadow:0 12px 36px #0009,inset 0 0 0 1px #ffc69322,0 0 50px #ff631930}
+.rpRing{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 0 6px #ff692c88)}
+.rpSeal{background:linear-gradient(135deg,#ffae74,#ff5109);color:#210f08;width:37px;height:37px;justify-content:center;border-radius:50%;box-shadow:0 0 24px #ff712b60,inset 0 1px 1px #ffe2b9;margin-bottom:12px}
+.rpSeal svg{stroke-width:2.5}
+.rpDial small{font-size:10px;color:#ffc5a5}
+.rpDial strong{font-size:clamp(43px,11.2cqw,56px);letter-spacing:-.063em;font-weight:610;line-height:1.23}
+.rpDial>span{font-size:12px;color:#c8bcb7}
+.rpTimeline{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:15px 0}
+#rp-card .rpTimeline button{flex-direction:column;justify-content:flex-start;gap:6px;min-width:0;font-size:clamp(11px,3cqw,13px);padding:0 0 4px}
+.rpTimeline button span{display:block;overflow:hidden;width:100%;height:3px;background:#363538;border-radius:4px;margin-bottom:6px}
+.rpTimeline i{display:block;background:#ff7942;width:100%;height:100%;transform-origin:left}
+#rp-card .rpTimeline button[aria-pressed=true]{color:#ff9666;font-weight:600}
+.rpTimeline button[data-past=true] svg{color:#ff8450}
+.rpFoot{border-top:1px solid #ffffff1c;min-height:61px;gap:6px;font-size:clamp(12px,3.3cqw,14px);color:#c3c2c9}
+.rpFoot b{font-weight:570;color:white;white-space:nowrap}
+.rpSR{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@keyframes rpLift{from{opacity:0;transform:translate3d(0,22px,-90px) rotateX(-14deg)}to{opacity:1;transform:none}}
+@keyframes rpPop{0%{opacity:0;transform:translateY(14px) scale(.76)}75%{transform:scale(1.045)}100%{opacity:1;transform:none}}
 @media(prefers-reduced-motion:no-preference){
-.rpRun .rpTrail span,.rpRun li,.rpRun .rpMoney strong,.rpRun .rpNote{animation:rpEnter .46s ease both}
-.rpRun .rpTrail span:nth-child(2){animation-delay:.38s}.rpRun .rpTrail span:nth-child(3){animation-delay:.72s}.rpRun .rpTrail span:last-child{animation-delay:1.08s}.rpRun .rpNote{animation-delay:1.32s}
-.rpRun .rpTrail:after,.rpRun .rpBar i{animation:rpFill 1.17s .12s ease-in-out both}
+.rpScene{animation:rpLift .44s cubic-bezier(.2,.8,.2,1) both}
+.rpChat div+div,.rpSeal,.rpStamp,.rpSlot,.rpWeek div:nth-child(4) b{animation:rpPop .4s ease-out both}
+.rpChat div+div{animation-delay:.34s}.rpSeal{animation-delay:.16s}.rpSlot,.rpStamp{animation-delay:.72s}.rpWeek div:nth-child(4) b{animation-delay:.35s}
+.rpMovie[data-hold=true] .rpScene,.rpMovie[data-hold=true] .rpScene *{animation:none}
 }
 @media(max-width:800px){
 .rpShow .dir-wrap{grid-template-columns:minmax(0,1fr);gap:22px}
@@ -152,8 +287,6 @@ export default function RecoveryShowcase() {
 .rpChoices button span,.rpChoices button b{display:none}
 .rpCaption{margin-top:20px;min-height:0}
 .rpCaption p{font-size:15px}
-.rpCard li{font-size:13px}.rpShow .rpCard{padding-inline:18px}
-.rpTrail{font-size:11px}
 }
       `}</style>
     </section>
