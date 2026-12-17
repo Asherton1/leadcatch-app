@@ -1,7 +1,7 @@
 'use client'
 
 import Drop from '../Drop'
-import {useState,useEffect} from 'react'
+import {useState,useEffect,useRef} from 'react'
 import {supabase} from '@/lib/supabase'
 import {saleCents,pipelineCents,paidCents,eligibleInquiry,currentOutcome as current,historyOf,outcomeSources as sources} from '@/lib/dashboard-summary'
 
@@ -42,6 +42,7 @@ function example(){
  })
 }
 export default function Proof({rows,period,account,onSave,loading,error,limited}:{rows:Row[];period:string;account:string;onSave:(id:string,events:Evidence[])=>void;loading:boolean;error:boolean;limited:boolean}){
+ const links=useRef(new Map<string,string>())
  const [demo,setDemo]=useState(false), [samples,setSamples]=useState<Row[]>([])
  const [index,choose]=useState(0), [selected,select]=useState(''), [query,search]=useState('')
  const [open,expand]=useState(false),[count,more]=useState(6)
@@ -51,7 +52,10 @@ export default function Proof({rows,period,account,onSave,loading,error,limited}
  function sync(){
      const sample=location.hash==='#proof-example'
      if(sample || location.hash==='#proof'){
-       setSamples(sample?example():[]);setDemo(sample);reset();expand(true)
+       links.current.clear();setSamples(sample?example():[]);setDemo(sample);reset();expand(true)
+       if(!sample && new URLSearchParams(location.search).has('invoiceConnection')){
+         try { select(sessionStorage.getItem('proof-return-lead') || '') } catch {}
+       }
        requestAnimationFrame(()=>document.getElementById('proof')?.scrollIntoView({block:'start'}))
      }else{setDemo(false);reset();expand(false)}
    }
@@ -99,6 +103,10 @@ export default function Proof({rows,period,account,onSave,loading,error,limited}
  }
  return <section id="proof" className="rcp" aria-label="Recovery proof">
  <style>{styles}</style>
+ {!demo && typeof window !== 'undefined' && (!selected || new URLSearchParams(window.location.search).get('invoiceConnection') !== 'review') && new URLSearchParams(window.location.search).has('invoiceConnection') &&
+  <p role="status">{new URLSearchParams(window.location.search).get('invoiceConnection') === 'review'
+    ? 'Open an inquiry to review the Stripe account within 10 minutes.'
+    : 'No account was saved. Open an inquiry to try again.'}</p>}
  <header><div><b className="eyebrow">ReCapture Proof</b><span className="period">{demo?'Example data':period}</span></div>
  <div className="actions">{demo?<a onClick={navigate} href="#proof">Return to live data</a>:<a onClick={navigate} href="#proof-example">Try example</a>}
  <button type="button" aria-expanded={open} onClick={()=>expand(!open)}>{open?'Close':'View proof'} {open?'−':'+'}</button></div></header>
@@ -128,6 +136,7 @@ export default function Proof({rows,period,account,onSave,loading,error,limited}
  {lead.email_sent_at&&<div>Recovery email sent <time>{date(lead.email_sent_at)}</time></div>}
  {trail.map((e,i)=><div key={i}><span>{e.voided?'Withdrawn · ':trail.slice(i+1).some(later=>later.kind===e.kind)?'Superseded · ':'Current · '}{labels[e.kind]} {e.cents?money(e.cents):''} · {e.source}</span><time>Logged {date(e.at)}</time></div>)}
  </div>
+ <InvoicePanel links={links} key={JSON.stringify([account,lead.id,demo])} leadId={lead.id} demo={demo} logged={paidCents(lead)}/>
  <form onSubmit={e=>{e.preventDefault();save(lead)}}>
  <strong>Confirm an outcome</strong>
  <div className="inputs">
@@ -178,6 +187,7 @@ const styles=`
 .rcp .context b{color:var(--ink);margin-left:5px}
 .rcp p{margin:10px 0}
 .rcp input,.rcp select{color-scheme:dark;min-height:44px;font:inherit;font-size:16px;background:#0c0c0e;color:var(--ink);border:1px solid #ffffff38;border-radius:9px;padding:9px;width:100%;max-width:100%}
+.rcp select{appearance:none;padding-right:38px;background-image:linear-gradient(45deg,transparent 50%,#eee 50%),linear-gradient(135deg,#eee 50%,transparent 50%);background-position:calc(100% - 19px) center,calc(100% - 14px) center;background-size:5px 5px;background-repeat:no-repeat}
 .rcp .filter input{width:min(100%,275px)}
 .rcp .entry,.rcp .trail>div{padding:14px 0;width:100%;text-align:left;border-bottom:1px solid var(--edge);border-radius:0}
 .rcp .entry span,.rcp h3{overflow-wrap:anywhere;font-size:16px;font-weight:600}
@@ -190,3 +200,237 @@ const styles=`
 @media(max-width:590px){.rcp .stages{grid-template-columns:1fr 1fr}.rcp .overview{gap:12px;margin-top:15px}.rcp .context{gap:4px;flex-direction:column;align-items:start}.rcp .actions{width:100%;justify-content:space-between}.rcp .inputs{gap:0}.rcp label{flex-basis:100%}.rcp .filter input{width:100%}}
 @media(prefers-reduced-motion:reduce){.rcp .stages u{transition:none}}
 `
+type InvoiceState = {
+  disabled?: boolean
+  connected?: boolean
+  review?: string
+  merchant?: string
+  canConnect?: boolean
+  live?: boolean
+  link?: { id: string; reference: string; provider: string }
+  evidence?: { live: boolean; net: number; refunds: number; total: number; remaining: number }
+}
+function InvoicePanel({
+  links,
+  leadId,
+  demo,
+  logged,
+}: {
+  links: {current: Map<string,string>}
+  leadId: string
+  demo: boolean
+  logged: number
+}) {
+  const [state, set] = useState<InvoiceState>({})
+  const [reference, change] = useState('')
+  const [provider, choose] = useState('manual')
+  const [busy, lock] = useState(true)
+  const [error, notify] = useState('')
+  const [intro, showIntro] = useState(false)
+  const [notice, inform] = useState('')
+  async function run(action: string, signal?: AbortSignal): Promise<void> {
+    if (action === 'approve' || action === 'discard') inform('')
+    lock(true)
+    notify('')
+    try {
+      if (demo) {
+        if (action === 'link') {
+          if (Array.from(links.current.values()).includes(reference.trim())) {
+            notify('This invoice is already linked.')
+            return
+          }
+          links.current.set(leadId, reference.trim())
+        }
+        if (action === 'unlink') links.current.delete(leadId)
+        const saved = links.current.get(leadId)
+        set(saved ? {link:{id:'example',provider:'manual',reference:saved}} : {})
+        change('')
+        return
+      }
+      const {
+        data: { session },
+      } = await supabase.auth.getSession()
+      if (!session) throw Error()
+      const response = await fetch('/api/proof-invoices', {
+        method: 'POST',
+        signal,
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer ' + session.access_token,
+        },
+        body: JSON.stringify({
+          action,
+          leadId,
+          reference: reference.trim(),
+          provider,
+          id: action === 'approve' || action === 'discard' ? state.review : state.link?.id,
+        }),
+      })
+      const data = await response.json()
+      if (!response.ok) {
+        set({})
+        notify(data.error || 'Please refresh.')
+        return
+      }
+      if (data.url) {
+        try { sessionStorage.setItem('proof-return-lead', leadId) } catch {}
+        window.location.assign(data.url)
+        return
+      }
+      if (data.reviewed) {
+        inform(action === 'approve' ? 'Account saved.' : 'Selection discarded. No account saved in Proof.')
+        showIntro(false)
+        const here = new URL(window.location.href)
+        here.searchParams.delete('invoiceConnection')
+        history.replaceState(history.state, '', here.toString())
+        return await run('read')
+      }
+      set(data)
+      change('')
+      choose('manual')
+    } catch {
+      if (!signal?.aborted) {
+        set({})
+        notify('Could not load invoice details.')
+      }
+    } finally {
+      if (!signal?.aborted) lock(false)
+    }
+  }
+  useEffect(() => {
+    const controller = new AbortController()
+    void run('read', controller.signal)
+    return () => controller.abort()
+    // Panel is keyed by account, inquiry and example mode.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+  if (state.disabled) return null
+  const { link, evidence: e } = state
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault()
+        if (!busy && !link && !error && !state.review && !intro) void run('link')
+      }}
+    >
+      <strong>{demo ? 'Sample invoice' : 'Invoice evidence'}</strong>
+      {notice && <p role="status">{notice}</p>}
+      {!busy && state.merchant && <p style={{overflowWrap:'anywhere'}}>Stripe · {state.live ? 'Live' : 'Test mode'} · {state.merchant}</p>}
+      {busy ? (
+        <p role="status">Checking invoice…</p>
+      ) : error ? (
+        <>
+          <p role="alert">{error}</p>
+          <button type="button" onClick={() => run('read')}>
+            Refresh
+          </button>
+        </>
+      ) : state.review ? (
+        <div style={{padding:'16px 0'}} aria-label="Review Stripe account">
+          <strong>Is this the account that issues your invoices?</strong>
+          <p style={{overflowWrap:'anywhere'}}>{state.live ? 'Live account' : 'Test account'} · <b>{state.review}</b></p>
+          <p>Match this ID with the one in your Stripe Dashboard. If Stripe created a new account or the ID differs, discard this selection. You have 10 minutes to confirm.</p>
+          <div className="actions">
+            <button type="button" onClick={() => run('approve')}>Confirm account</button>
+            <button type="button" onClick={() => run('discard')}>Discard selection</button>
+          </div>
+          <p>Discarding leaves Proof unlinked. Manage Stripe permissions separately in Stripe.</p>
+        </div>
+      ) : intro && state.canConnect ? (
+        <>
+          <p>Sign in to the Stripe account that issued your invoices. If Stripe asks you to create a business, return here and check the account ID before confirming.</p>
+          <p>Stripe may request read and write access. Proof checks invoices and payments without changing them.</p>
+          <div className="actions">
+            <button type="button" onClick={() => run('connect')}>Continue to Stripe</button>
+            <button type="button" onClick={() => showIntro(false)}>Cancel</button>
+          </div>
+        </>
+      ) : link ? (
+        <>
+          <p style={{ overflowWrap: 'anywhere' }}>
+            {link.reference} ·{' '}
+            {link.provider === 'manual'
+              ? 'Reference only · Payment unverified'
+              : e
+                ? 'Stripe invoice matched'
+                : 'Verification unavailable · Review invoice'}
+          </p>
+          {e && (
+            <>
+              <p>
+                {!e.live ? 'Test mode · ' : ''}
+                {e.net > 0
+                  ? 'Stripe payment verified'
+                  : e.refunds
+                    ? 'Fully refunded'
+                    : 'No payment verified'}{' '}
+                · {money(e.net)} of {money(e.total)}
+                {e.remaining > 0 ? ' · ' + money(e.remaining) + ' outstanding' : ''}
+                {e.refunds > 0 ? ' · ' + money(e.refunds) + ' refunded' : ''}
+              </p>
+              {e.live && e.net !== logged && (
+                <p>
+                  Difference from logged payment ·{' '}
+                  {money(Math.abs(e.net - logged))}
+                </p>
+              )}
+            </>
+          )}
+          <div className="actions">
+            <button type="button" onClick={() => run('read')}>
+              Refresh
+            </button>
+            <button type="button" onClick={() => run('unlink')}>
+              Remove link
+            </button>
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="inputs">
+            {state.connected && (
+              <label>
+                Source
+                <select
+                  value={provider}
+                  onChange={(event) => choose(event.target.value)}
+                >
+                  <option value="manual">Manual reference</option>
+                  <option value="stripe">
+                    Stripe{state.live ? '' : ' · Test mode'}
+                  </option>
+                </select>
+              </label>
+            )}
+            <label>
+              {provider === 'stripe' ? 'Stripe invoice ID' : 'Invoice number'}
+              <input
+                required
+                pattern="[a-zA-Z0-9._\/#\-]{1,80}"
+                title="Use letters, numbers, dots, underscores, slashes, # or hyphens"
+                maxLength={80}
+                placeholder={provider === 'stripe' ? 'in_…' : 'INV-1042'}
+                value={reference}
+                onChange={(event) => change(event.target.value)}
+              />
+            </label>
+          </div>
+          <p>
+            {provider === 'stripe'
+              ? 'Use a USD invoice with the same email as this inquiry.'
+              : 'A reference alone does not verify payment.'}{' '}
+            Linking leaves reported totals unchanged.
+          </p>
+          <div className="actions">
+            <button type="submit">Link invoice</button>
+            {state.canConnect && (
+              <button type="button" onClick={() => showIntro(true)}>
+                Connect Stripe{state.live ? '' : ' · Test mode'}
+              </button>
+            )}
+          </div>
+        </>
+      )}
+    </form>
+  )
+}
