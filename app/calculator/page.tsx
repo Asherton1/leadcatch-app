@@ -291,7 +291,7 @@ export default function CalculatorPage() {
   .roi-story{display:flex;align-items:center;justify-content:center;height:114px;background:radial-gradient(ellipse at center,#ff610e1f,transparent 68%)}
   .roi-story + .r5-final{padding-top:20px}
   .roi-wire{width:calc(50% - 51px);height:84px;mask-image:linear-gradient(90deg,transparent,#000 52%)}
-  .roi-wire.right{transform:scaleX(-1)}
+  .roi-wire.right{order:1;transform:scaleX(-1)}
   .roi-coin{width:102px;filter:drop-shadow(0 0 11px #ff64154d)}
   .roi-cash{opacity:0}
 }
