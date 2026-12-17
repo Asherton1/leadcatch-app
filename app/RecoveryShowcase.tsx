@@ -78,7 +78,7 @@ function Film({mode}:{mode:number}){
   const ref = useRef<HTMLDivElement>(null)
   const elapsed = useRef(0)
   const done = time>=duration
-  const chapter = Math.min(3,Math.floor(time/2400))
+  const chapter = Math.max(0,Math.min(3,Math.floor(time/2400)))
   const fraction = time/2400-chapter
   const [manual,setManual]=useState<number|null>(null)
   useEffect(()=>{
@@ -88,7 +88,7 @@ function Film({mode}:{mode:number}){
     let frame=0
     const start=performance.now()
     function draw(now:number){
-      const ms=now-start
+      const ms=Math.max(0,now-start)
       if(ms>=1180){elapsed.current=index*2400+1850;seek(elapsed.current);setManual(null);return}
       elapsed.current=index*2400+1850*Math.min(1,ms/1180)
       seek(elapsed.current)
