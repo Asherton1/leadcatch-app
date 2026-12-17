@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { randomUUID } from 'node:crypto'
+import { createHmac, randomUUID } from 'node:crypto'
 import { authorizeLead } from '@/lib/lead-auth'
 import { supabaseAdmin as db } from '@/lib/supabase-admin'
 import { checkInvoice } from '@/lib/proof-stripe'
@@ -18,6 +18,13 @@ const ready = !!(
 )
 const live = key?.startsWith('sk_live_') === true
 const cookie = '__Host-proof-nonce'
+const reviewCookie = '__Host-proof-review'
+const reviewOptions = { path: '/', secure: true, httpOnly: true, sameSite: 'lax' as const }
+function signReview(nonce: string, account: string, client: string, owner: string) {
+  return createHmac('sha256', key!)
+    .update(JSON.stringify(['proof-review-v1', nonce, account, client, owner, live]))
+    .digest('hex')
+}
 const json = (body: object, status = 200) =>
   NextResponse.json(body, {
     status,
@@ -28,11 +35,11 @@ const fail = (status = 400) =>
 
 export async function GET(req: NextRequest) {
   if (!enabled || !ready) return fail(404)
-  const finish = (ok = false) => {
+  const finish = (status = 'failed', review = '') => {
     const r = NextResponse.redirect(
       origin +
         '/dashboard?invoiceConnection=' +
-        (ok ? 'connected' : 'failed') +
+        status +
         '#proof',
     )
     r.headers.set('Referrer-Policy', 'no-referrer')
@@ -43,12 +50,13 @@ export async function GET(req: NextRequest) {
       httpOnly: true,
       maxAge: 0,
     })
+    if (review) r.cookies.set(reviewCookie, review, { ...reviewOptions, maxAge: 600 })
     return r
   }
   try {
     const state = req.nextUrl.searchParams.get('state')
     const code = req.nextUrl.searchParams.get('code')
-    if (!state || state !== req.cookies.get(cookie)?.value || !code)
+    if (!state || state !== req.cookies.get(cookie)?.value)
       return finish()
     const { data: pending } = await db
       .from('proof_requests')
@@ -58,6 +66,7 @@ export async function GET(req: NextRequest) {
       .select()
       .single()
     if (!pending) return finish()
+    if (!code || req.nextUrl.searchParams.has('error')) return finish('cancelled')
     const { data: owner } = await db
       .from('clients')
       .select('id')
@@ -79,15 +88,16 @@ export async function GET(req: NextRequest) {
       !/^acct_[a-zA-Z0-9]+$/.test(result.stripe_user_id)
     )
       return finish()
-    const { error } = await db
-      .from('proof_connections')
-      .insert({
-        client_id: pending.client_id,
-        owner_id: pending.owner_id,
-        stripe_account: result.stripe_user_id,
-        live,
-      })
-    return finish(!error)
+    // A successful token exchange can return an entirely new merchant.
+    // Keep the grant pending until this same owner confirms the exact account.
+    const account = result.stripe_user_id
+    const nonce = randomUUID()
+    const { error } = await db.from('proof_requests').insert({
+      nonce, client_id: pending.client_id, owner_id: pending.owner_id,
+    })
+    if (error) return finish()
+    const mac = signReview(nonce, account, pending.client_id, pending.owner_id)
+    return finish('review', [nonce, account, mac].join('.'))
   } catch {
     return finish()
   }
@@ -129,7 +139,37 @@ export async function POST(req: NextRequest) {
         ? conn.data.stripe_account
         : null
     const canConnect = ready && !conn.data && owner.user_id === user.id
+    const [nonce, merchant, signature] = (req.cookies?.get(reviewCookie)?.value || '').split('.')
+    let review: string | null = null
+    if (canConnect && nonce && /^acct_[a-zA-Z0-9]+$/.test(merchant) &&
+        signature === signReview(nonce, merchant, client, user.id)) {
+      const pending = await db.from('proof_requests').select('nonce')
+        .eq('nonce', nonce).eq('client_id', client).eq('owner_id', user.id)
+        .gt('expires_at', new Date().toISOString()).maybeSingle()
+      if (pending.error) return fail(503)
+      if (pending.data) review = merchant
+    }
+    if (action === 'approve' || action === 'discard') {
+      if (!review || id !== review || req.headers.get('origin') !== origin)
+        return json({error: 'Account review expired or changed. Refresh and try again.'}, 409)
+      const used = await db.from('proof_requests').delete()
+        .eq('nonce', nonce).eq('client_id', client).eq('owner_id', user.id)
+        .gt('expires_at', new Date().toISOString()).select('nonce').single()
+      if (used.error || !used.data) return fail(409)
+      if (action === 'approve') {
+        const saved = await db.from('proof_connections').insert({
+          client_id: client, owner_id: user.id, stripe_account: review, live,
+        })
+        if (saved.error) return json({ error: saved.error.code === '23505'
+          ? 'This business or Stripe account is already linked. Check your connection.'
+          : 'Could not save the account. Please reconnect.' }, 409)
+      }
+      const done = json({ reviewed: true })
+      done.cookies.set(reviewCookie, '', { ...reviewOptions, maxAge: 0 })
+      return done
+    }
     if (action === 'connect') {
+      if (review) return fail(409)
       if (!canConnect || req.headers.get('origin') !== origin) return fail(403)
       const nonce = randomUUID()
       await db
@@ -241,7 +281,7 @@ export async function POST(req: NextRequest) {
       if (!evidence || link.reference !== reference || action !== 'link')
         evidence = await lookup(link.reference).catch(() => null)
     } else evidence = null
-    return json({ link, evidence, canConnect, connected: !!account, live })
+    return json({ link, evidence, canConnect, connected: !!account, live, review, merchant: owner.user_id === user.id ? account : null })
   } catch {
     return fail(503)
   }
