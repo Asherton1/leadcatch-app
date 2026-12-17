@@ -1,5 +1,6 @@
 'use client'
 
+import { subscriptionMRR } from '@/lib/dashboard-summary'
 import Drop from '../Drop'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
@@ -68,11 +69,8 @@ export default function AdminPage() {
   // price that no longer exists. On 11 Dec 2026 it read $800 while not one
   // account had a subscription: two of the four it counted were demo rows and
   // a third was hello@userecapture.com. The true figure was zero.
-  const PLAN_PRICES: Record<string, number> = { essentials: 197, pro: 397, group: 897, enterprise: 1997 }
   const activeClients = clients.filter(c => c.active)
-  const payingClients = activeClients.filter(c => Boolean(c.stripe_subscription_id))
-  const mrr = payingClients.reduce(
-    (sum, c) => sum + (PLAN_PRICES[(c.plan ?? 'pro').toLowerCase()] ?? 0), 0)
+  const mrr = subscriptionMRR(activeClients)
   const trialsExpiring = clients.filter(c => { const d = daysUntil(c.trial_ends_at); return d !== null && d >= 0 && d <= 3 })
   const convRate = demos.length > 0 ? Math.round((clients.length / demos.length) * 100) : 0
 
@@ -103,7 +101,7 @@ export default function AdminPage() {
           <div style={sty.stat}><div style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff' }}>{demos.length}</div><div style={{ fontSize: '0.65rem', color: '#85858d', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600 }}>Demo Requests</div></div>
           <div style={sty.stat}><div style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff' }}>{clients.length}</div><div style={{ fontSize: '0.65rem', color: '#85858d', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600 }}>Signups</div></div>
           <div style={sty.stat}><div style={{ fontSize: '1.75rem', fontWeight: 700, color: '#ff6b35' }}>{activeClients.length}</div><div style={{ fontSize: '0.65rem', color: '#85858d', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600 }}>Active</div></div>
-          <div style={sty.stat}><div style={{ fontSize: '1.75rem', fontWeight: 700, color: '#22c55e' }}>${mrr}<span style={{ fontSize: '0.7rem', color: '#85858d' }}>/mo</span></div><div style={{ fontSize: '0.65rem', color: '#85858d', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600 }}>MRR</div></div>
+          <div style={sty.stat}><div style={{ fontSize: '1.75rem', fontWeight: 700, color: '#22c55e' }}>${mrr}<span style={{ fontSize: '0.7rem', color: '#85858d' }}>/mo</span></div><div style={{ fontSize: '0.65rem', color: '#85858d', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600 }}>Estimated MRR</div></div>
           <div style={sty.stat}><div style={{ fontSize: '1.75rem', fontWeight: 700, color: trialsExpiring.length > 0 ? '#f59e0b' : '#85858d' }}>{trialsExpiring.length}</div><div style={{ fontSize: '0.65rem', color: '#85858d', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600 }}>Trials Exp.</div></div>
           <div style={sty.stat}><div style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff' }}>{convRate}%</div><div style={{ fontSize: '0.65rem', color: '#85858d', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600 }}>Conversion</div></div>
         </div>
