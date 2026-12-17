@@ -3682,17 +3682,17 @@ function OwnerOverview({rows,visits,source,period,visit,review}:{
     <div className="rcColumns">
       <Trend rows={rows} period={period}/>
       <section className="rcBox rcPriority">
-        <div className="rcLine"><h2>Revenue Rescue</h2><button type="button" onClick={()=>visit('Rescue')}>View all {queue.length} ↗</button></div>
+        <div className="rcLine"><h2>Revenue Rescue</h2><button type="button" onClick={()=>visit('Rescue')}>View all {queue.length} <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" style={{verticalAlign:"middle"}}><path d="M3 13L13 3M4 3H13V12" fill="none" stroke="currentColor" strokeWidth="1.7"/></svg></button></div>
         <p>{estimate} in estimated opportunities</p>
         {queue.slice(0,3).map((r,i)=><button className="rcCall" key={r.id} type="button" onClick={()=>{if(r.lead)review(r.lead)}}>
           <span>0{i+1}</span><span><b>{r.name}</b><small>{r.category===2?'Replied · No booking logged':r.category===3?'Open over 48h · Check progress':(r.lead?.guard_level??0)>0?'Escalated · No human response':'Awaiting a human response'}</small></span>
-          <span><b>{r.value?dollars(r.value):'—'}</b><small>{r.age} ago</small></span>
+          <span><b>{r.value?dollars(r.value):'No estimate'}</b><small>{r.age} ago</small></span>
         </button>)}
-        {first?<button className="rcPrimary" type="button" onClick={()=>review(first)}>Review {first.name?.trim().split(/\s+/)[0]||'inquiry'} first <span>↗</span></button>:<p>No follow-ups flagged for this period.</p>}
+        {first?<button className="rcPrimary" type="button" onClick={()=>review(first)}>Review {first.name?.trim().split(/\s+/)[0]||'inquiry'} first <span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" style={{verticalAlign:"middle"}}><path d="M3 13L13 3M4 3H13V12" fill="none" stroke="currentColor" strokeWidth="1.7"/></svg></span></button>:<p>No follow-ups flagged for this period.</p>}
       </section>
     </div>
     <section className="rcBox rcRecent">
-      <div className="rcLine"><h2>Recent inquiries</h2><button type="button" onClick={()=>visit('Inquiries')}>All inquiries ↗</button></div>
+      <div className="rcLine"><h2>Recent inquiries</h2><button type="button" onClick={()=>visit('Inquiries')}>All inquiries <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" style={{verticalAlign:"middle"}}><path d="M3 13L13 3M4 3H13V12" fill="none" stroke="currentColor" strokeWidth="1.7"/></svg></button></div>
       <div className="rcEntry rcLegend" aria-hidden="true"><span>Name</span><span>Source</span><span>Status</span><span>Opened</span><span>Value</span><span/></div>
       {rows.slice(0,5).map(l=>{
         const name=l.name?.trim()||l.email||l.phone||'Inquiry'
@@ -3701,7 +3701,7 @@ function OwnerOverview({rows,visits,source,period,visit,review}:{
         return <button className="rcEntry" type="button" key={l.id} onClick={()=>review(l)}>
           <span><b>{name}</b><small>{l.device_type||'Unknown device'} · {l.fields_completed}/{l.total_fields} fields</small></span>
           <span>{source(l)}</span><span className="rcBadge" data-stage={status}>{status}</span><span>{formatRelativeTime(l.created_at)}</span>
-          <span>{cash?dollars(cash/100)+' paid':l.estimated_value?dollars(l.estimated_value)+' est.':'—'}</span><span>›</span>
+          <span>{cash?dollars(cash/100)+' paid':l.estimated_value?dollars(l.estimated_value)+' est.':'No estimate'}</span><span>›</span>
         </button>})}
       {!rows.length&&<p>No inquiries in the selected period.</p>}
     </section>
@@ -3716,7 +3716,7 @@ const ownerStyles=`.dashboard.rcDesk{max-width:1460px;padding:22px clamp(18px,4v
 .rcNav:after{content:"";position:absolute;width:17%;height:3px;left:calc(var(--tab) * 20% + 1.5%);bottom:-1px;background:var(--db-brand);border-radius:6px;transition:left .34s cubic-bezier(.22,.76,.3,1)}
 .rcDesk .rcNav button{padding:24px 10px;background:none;color:var(--dim);font-weight:550;font-size:15px;cursor:pointer;border:0}
 .rcDesk .rcNav button:is([aria-current],:hover){color:var(--db-text-strong)}
-.rcDesk .client-bar{padding:0;margin:0;background:none;box-shadow:none;border:none;gap:18px;flex-wrap:nowrap;width:auto}
+.rcDesk .client-bar{flex-direction:row;align-items:center;padding:0;margin:0;background:none;box-shadow:none;border:none;gap:18px;flex-wrap:nowrap;width:auto}
 .rcDesk .client-bar-label{display:none}
 .rcDesk .client-bar-right{width:auto;flex:none}
 .rcDesk .cs-btn{width:auto;min-width:210px;max-width:min(340px,63vw);padding:0 18px;gap:16px;min-height:48px;border-radius:12px;border-color:var(--edge);font-weight:550}
@@ -3838,4 +3838,5 @@ const ownerStyles=`.dashboard.rcDesk{max-width:1460px;padding:22px clamp(18px,4v
 }
 @media(max-width:380px){.rcDesk .rcMetrics svg{display:none}.rcDesk .cs-btn{min-width:0;width:65vw}.rcDesk .rcBox .rcLine{flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){.rcDesk .rcNav:after{transition:none}}
+@media(prefers-reduced-motion:reduce){.rcDesk .rcPanel .table-row{animation:none}}
 `
