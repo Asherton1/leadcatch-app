@@ -129,7 +129,7 @@ export default function RecoveryShowcase() {
 }
 @media(max-width:800px){
 .rpShow .dir-wrap{grid-template-columns:minmax(0,1fr);gap:22px}
-.rpShow h2{font-size:clamp(26px,7.6vw,42px);margin:12px 0 24px}
+.rpShow #rp-title{font-size:clamp(26px,8.7vw,42px)!important;letter-spacing:-.061em!important;line-height:1.09!important;margin:12px 0 24px}
 .rpShow .rpChoices{display:flex;gap:6px;flex-wrap:wrap}
 .rpShow .rpChoices button{border:1px solid #414145;border-radius:9px;width:auto;min-height:44px;padding:8px clamp(6px,2vw,10px);font-size:13px}
 .rpShow .rpChoices button[aria-pressed=true]{background:#ff76451a;border-color:#ff7645;color:#ff926a}
