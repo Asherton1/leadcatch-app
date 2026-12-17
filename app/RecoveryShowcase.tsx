@@ -50,7 +50,11 @@ export default function RecoveryShowcase() {
             {cases.map((c,i) => (
               <button type="button" key={c.name} aria-pressed={i===active} aria-controls="rp-card"
                 onClick={() => { select(i); restart(v=>v+1) }}>
-                <span>0{i+1}</span>{c.name}<b aria-hidden="true">↗</b>
+                <span>0{i+1}</span>{c.name}<b aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M3 12h18m-7-7 7 7-7 7" />
+                  </svg>
+                </b>
               </button>
             ))}
           </div>
@@ -85,13 +89,25 @@ export default function RecoveryShowcase() {
 .rpShow h2 em{color:#ff7645;font-style:normal}
 .rpShow button{font:inherit;cursor:pointer;color:inherit;background:none;border:0;padding:0;display:flex;align-items:center}
 .rpShow button:focus-visible{outline:2px solid #ff8757;outline-offset:3px}
-.rpShow .rpChoices button{border-top:1px solid #303033;gap:18px;width:100%;font-size:18px;letter-spacing:-.03em;padding:16px 0;color:#b3b3b8;text-align:left}
-.rpShow .rpChoices button:last-child{border-bottom:1px solid #303033}
+.rpShow .rpChoices button{gap:14px;width:100%;font-size:18px;letter-spacing:-.03em;color:#b3b3b8;text-align:left;box-sizing:border-box}
+@media(min-width:801px){
+#recovery-proof .rpChoices{border:1px solid #343436;border-radius:14px;overflow:hidden;background:#111113}
+#recovery-proof .rpChoices button{display:grid;grid-template-columns:22px minmax(0,1fr) 22px;align-items:center;min-height:66px;padding:12px 22px;border:0;border-radius:0;box-shadow:none;line-height:1.35;font-weight:520;background:transparent;transition:color .18s,background-color .18s}
+#recovery-proof .rpChoices button+button{border-top:1px solid #323235}
+#recovery-proof .rpChoices button span{font-variant-numeric:tabular-nums;letter-spacing:.08em;color:#99999f}
+#recovery-proof .rpChoices button:hover{background-color:#1d1d20;color:white}
+#recovery-proof .rpChoices button[aria-pressed=true]{color:white;background:linear-gradient(100deg,#331f18,#1e1816)}
+#recovery-proof .rpChoices button[aria-pressed=true] span{color:#ff8657}
+#recovery-proof .rpChoices button:focus-visible{outline-offset:-4px}
+}
+
 .rpChoices button span,.rpCard header span,.rpMoney span{font-size:11px;letter-spacing:.12em;font-weight:620;text-transform:uppercase}
-.rpChoices button b{margin-left:auto;margin-right:8px;font-size:18px;font-weight:400;transition:transform .3s}
+.rpChoices button b{display:grid;place-items:center;width:22px;height:22px}
+.rpChoices button b svg{transform:rotate(-45deg);transform-origin:center}
+@media(prefers-reduced-motion:no-preference){.rpChoices button b svg{transition:transform .22s ease}}
 .rpShow .rpChoices button:is([aria-pressed=true],:hover){color:white}
 .rpChoices button[aria-pressed=true] :is(span,b){color:#ff7645}
-.rpChoices button[aria-pressed=true] b{transform:rotate(45deg)}
+.rpChoices button[aria-pressed=true] b svg{transform:rotate(0deg)}
 .rpCaption{margin-top:28px;min-height:130px}
 .rpCaption h3{font-size:21px;letter-spacing:-.035em;line-height:1.25;font-weight:590;color:white;margin:0 0 9px}
 .rpCaption p{font-size:16px;line-height:1.6;color:#aeafb6;margin:0;max-width:46ch}
