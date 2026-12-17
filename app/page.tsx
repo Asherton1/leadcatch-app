@@ -42,6 +42,21 @@ export default function LandingPage() {
 
       <div id="rc-home" className="dir-stage signal-home">
       <style>{`
+#rc-home .ts-card{padding-bottom:94px!important}
+#rc-home .ts-arrow{top:auto!important;bottom:24px!important;transform:none!important}
+#rc-home .ts-prev{left:calc(50% - 50px)!important;right:auto!important}
+#rc-home .ts-next{right:calc(50% - 50px)!important;left:auto!important}
+#rc-home .st-actions svg{fill:currentColor;stroke:none}
+@media(max-width:800px){
+#rc-home .ts-wrap{padding-inline:0!important}
+#rc-home .dir-sec.lcd{display:block!important}
+#rc-home .lcd-grid{grid-template-columns:minmax(0,1fr)!important}
+#rc-home .lcd-grid>*{min-width:0;overflow-wrap:anywhere}
+#rc-home .lcd-input{font-size:16px;box-sizing:border-box}
+#rc-home .signal-demo-controls{flex-wrap:wrap;gap:8px}
+#rc-home .signal-demo-controls button{min-height:44px;flex:1 1 112px}
+#rc-home .lcd-panel{border-top:1px solid var(--rc-line);border-left:none}
+}
 /* Shared homepage styles. Keep the demo frame fixed while content changes. */
 #rc-home{--rc-accent:#ff7645;--rc-line:#343436;--rc-copy:#b3b3bb;--rc-frame:24px;--rc-ease:cubic-bezier(.18,.78,.2,1);--rc-gutter:clamp(20px,4vw,54px)}
 #rc-home :is(.dir-sec,.rpShow){padding-inline:var(--rc-gutter)}
@@ -168,7 +183,7 @@ export default function LandingPage() {
           <div className="dir-head center">
             <p className="dir-eyebrow">Interactive demo</p>
             <h2 className="dir-h2">
-              Leave the form unfinished.<br />
+              Start a form.<br />
               <em>See what gets saved.</em>
             </h2>
             <p className="dir-lede">
