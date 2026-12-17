@@ -1,7 +1,7 @@
 'use client'
 
 import Drop from '../Drop'
-import {useState,useEffect} from 'react'
+import {useState,useEffect,useRef} from 'react'
 import {supabase} from '@/lib/supabase'
 import {saleCents,pipelineCents,paidCents,eligibleInquiry,currentOutcome as current,historyOf,outcomeSources as sources} from '@/lib/dashboard-summary'
 
@@ -42,6 +42,7 @@ function example(){
  })
 }
 export default function Proof({rows,period,account,onSave,loading,error,limited}:{rows:Row[];period:string;account:string;onSave:(id:string,events:Evidence[])=>void;loading:boolean;error:boolean;limited:boolean}){
+ const links=useRef(new Map<string,string>())
  const [demo,setDemo]=useState(false), [samples,setSamples]=useState<Row[]>([])
  const [index,choose]=useState(0), [selected,select]=useState(''), [query,search]=useState('')
  const [open,expand]=useState(false),[count,more]=useState(6)
@@ -51,7 +52,7 @@ export default function Proof({rows,period,account,onSave,loading,error,limited}
  function sync(){
      const sample=location.hash==='#proof-example'
      if(sample || location.hash==='#proof'){
-       setSamples(sample?example():[]);setDemo(sample);reset();expand(true)
+       links.current.clear();setSamples(sample?example():[]);setDemo(sample);reset();expand(true)
        requestAnimationFrame(()=>document.getElementById('proof')?.scrollIntoView({block:'start'}))
      }else{setDemo(false);reset();expand(false)}
    }
@@ -129,7 +130,7 @@ export default function Proof({rows,period,account,onSave,loading,error,limited}
  {lead.email_sent_at&&<div>Recovery email sent <time>{date(lead.email_sent_at)}</time></div>}
  {trail.map((e,i)=><div key={i}><span>{e.voided?'Withdrawn · ':trail.slice(i+1).some(later=>later.kind===e.kind)?'Superseded · ':'Current · '}{labels[e.kind]} {e.cents?money(e.cents):''} · {e.source}</span><time>Logged {date(e.at)}</time></div>)}
  </div>
- <InvoicePanel key={JSON.stringify([account,lead.id,demo])} leadId={lead.id} demo={demo} logged={paidCents(lead)}/>
+ <InvoicePanel links={links} key={JSON.stringify([account,lead.id,demo])} leadId={lead.id} demo={demo} logged={paidCents(lead)}/>
  <form onSubmit={e=>{e.preventDefault();save(lead)}}>
  <strong>Confirm an outcome</strong>
  <div className="inputs">
@@ -180,6 +181,7 @@ const styles=`
 .rcp .context b{color:var(--ink);margin-left:5px}
 .rcp p{margin:10px 0}
 .rcp input,.rcp select{color-scheme:dark;min-height:44px;font:inherit;font-size:16px;background:#0c0c0e;color:var(--ink);border:1px solid #ffffff38;border-radius:9px;padding:9px;width:100%;max-width:100%}
+.rcp select{appearance:none;padding-right:38px;background-image:linear-gradient(45deg,transparent 50%,#eee 50%),linear-gradient(135deg,#eee 50%,transparent 50%);background-position:calc(100% - 19px) center,calc(100% - 14px) center;background-size:5px 5px;background-repeat:no-repeat}
 .rcp .filter input{width:min(100%,275px)}
 .rcp .entry,.rcp .trail>div{padding:14px 0;width:100%;text-align:left;border-bottom:1px solid var(--edge);border-radius:0}
 .rcp .entry span,.rcp h3{overflow-wrap:anywhere;font-size:16px;font-weight:600}
@@ -201,10 +203,12 @@ type InvoiceState = {
   evidence?: { live: boolean; net: number; refunds: number; total: number }
 }
 function InvoicePanel({
+  links,
   leadId,
   demo,
   logged,
 }: {
+  links: {current: Map<string,string>}
   leadId: string
   demo: boolean
   logged: number
@@ -219,11 +223,16 @@ function InvoicePanel({
     notify('')
     try {
       if (demo) {
-        set(
-          action === 'link'
-            ? { link: { id: 'example', provider: 'manual', reference } }
-            : {},
-        )
+        if (action === 'link') {
+          if (Array.from(links.current.values()).includes(reference.trim())) {
+            notify('This invoice is already linked.')
+            return
+          }
+          links.current.set(leadId, reference.trim())
+        }
+        if (action === 'unlink') links.current.delete(leadId)
+        const saved = links.current.get(leadId)
+        set(saved ? {link:{id:'example',provider:'manual',reference:saved}} : {})
         change('')
         return
       }
@@ -354,6 +363,8 @@ function InvoicePanel({
               {provider === 'stripe' ? 'Stripe invoice ID' : 'Invoice number'}
               <input
                 required
+                pattern="[a-zA-Z0-9._\/#\-]{1,80}"
+                title="Use letters, numbers, dots, underscores, slashes, # or hyphens"
                 maxLength={80}
                 placeholder={provider === 'stripe' ? 'in_…' : 'INV-1042'}
                 value={reference}
