@@ -285,6 +285,26 @@ export default function CalculatorPage() {
 .c5-results>div+div b{color:#ffab75}
 .r5 .c5-explain{margin-top:24px;font-size:15px;max-width:82ch}
 @media(max-width:800px){.c5-suite,.c5-results{grid-template-columns:1fr;gap:30px}.c5-row{font-size:14px}.c5-row b{font-size:17px}}
+
+.roi-story{display:none}
+@media(max-width:640px){
+  .roi-story{display:flex;align-items:center;justify-content:center;height:114px;background:radial-gradient(ellipse at center,#ff610e1f,transparent 68%)}
+  .roi-story + .r5-final{padding-top:20px}
+  .roi-wire{width:calc(50% - 51px);height:84px;mask-image:linear-gradient(90deg,transparent,#000 52%)}
+  .roi-wire.right{order:1;transform:scaleX(-1)}
+  .roi-coin{width:102px;filter:drop-shadow(0 0 11px #ff64154d)}
+  .roi-cash{opacity:0}
+}
+@media(max-width:640px) and (prefers-reduced-motion:no-preference){
+  .roi-light{animation:roiTravel linear infinite}
+  .roi-growth,.roi-cash,.roi-growth path{transform-box:fill-box;transform-origin:center;animation:roiBars 5s ease-in-out infinite}
+  .roi-growth path{transform-origin:bottom;animation-name:roiRise}
+  .roi-cash{animation-name:roiMoney}
+  @keyframes roiTravel{to{stroke-dashoffset:-110}}
+  @keyframes roiRise{0%,100%{transform:scaleY(.23)}20%,84%{transform:scaleY(1)}}
+  @keyframes roiBars{0%,40%,100%{opacity:1;transform:scale(1)}50%,90%{opacity:0;transform:scale(.68)}}
+  @keyframes roiMoney{0%,40%,100%{opacity:0;transform:scale(.68)}50%,90%{opacity:1;transform:scale(1)}}
+}
 `}</style>
         <section className="r5-wrap r5-hero">
           <div>
@@ -561,6 +581,36 @@ export default function CalculatorPage() {
             </>
           )}
         </section>
+        <div className="roi-story" aria-hidden="true">
+          {['left','right'].map((side,j)=>(
+            <svg key={side} className={'roi-wire '+side} viewBox="0 0 600 140" preserveAspectRatio="none" fill="none">
+              {[-2,-1,0,1,2].map(i=>{
+                const d = 'M0 '+(70+13*i)+' C170 '+(70+50*i)+' 195 '+(70-34*i)+' 345 '+(70-9*i)+' S497 '+(70+19*i)+' 600 '+(70+4*i)
+                return <g key={i} strokeLinecap="round">
+                  <path d={d} stroke="#ff874c" strokeOpacity=".32" strokeWidth="1.6"/>
+                  <path className="roi-light" d={d} pathLength="100" stroke="#ffb378" strokeWidth="3.3" strokeDasharray="5 105" style={{animationDelay: -((i+2)*1.31+j*.87)+'s',animationDuration: (3.9+i*.4)+'s'}}/>
+                </g>
+              })}
+            </svg>
+          ))}
+          <svg className="roi-coin" viewBox="0 0 140 140" fill="none">
+            <defs>
+              <linearGradient id="roi-rim" x2=".4" y2="1"><stop stopColor="#fff3da"/><stop offset=".32" stopColor="#ffb174"/><stop offset=".8" stopColor="#ff6422"/><stop offset="1" stopColor="#ffba79"/></linearGradient>
+              <linearGradient id="roi-glass" x2=".28" y2="1"><stop stopColor="#a14b22"/><stop offset=".42" stopColor="#401c11"/><stop offset="1" stopColor="#1d100c"/></linearGradient>
+            </defs>
+            <circle cx="70" cy="70" r="63" stroke="#ff9858" strokeOpacity=".5" strokeDasharray="1 5.6" strokeWidth="4"/>
+            <circle cx="70" cy="70" r="54" stroke="#ff985843"/>
+            <circle cx="70" cy="70" r="42" fill="url(#roi-glass)" stroke="url(#roi-rim)" strokeWidth="2.4"/>
+            <g strokeLinecap="round" strokeLinejoin="round">
+              <g className="roi-growth" strokeWidth="8">
+                {[12,23,37].map((height,i)=><path key={height} style={{animationDelay:i*.13+'s'}} d={'M'+(51+i*19)+' 88v-'+height} stroke={['#ff7938','#ffa569','#ffe2b3'][i]}/>)}
+              </g>
+              <g className="roi-cash" stroke="#ffe2b3" strokeWidth="6">
+                <path d="M84 56C78 46 55 48 55 60C55 73 85 66 85 80C85 92 62 94 55 84M70 43V97"/>
+              </g>
+            </g>
+          </svg>
+        </div>
         <section className="r5-final">
           <h2>
             See what happens
