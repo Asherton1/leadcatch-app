@@ -108,7 +108,7 @@ function Film({mode}:{mode:number}){
     (chapter<2?3750:chapter===2?3750-750*progress:3000):
     (chapter===0?1250:chapter===1?625*progress:625)
   const amount=money.format(Math.round(payment))
-  const label=mode===0?'Payment logged':mode===1?['Original sale','Payment received','Refund applied','Net payment'][chapter]:['Invoice total','First payment','Next installment','Outstanding'][chapter]
+  const label=mode===0?'Payment logged':mode===1?['Invoice total','Payment received','Net after refund','Net payment'][chapter]:['Invoice total','First payment','Next installment','Outstanding'][chapter]
   const ratio=mode===0?progress:mode===1?payment/3750:chapter===0?1:payment/1250
   const control=done?'Replay':paused?'Play':'Pause'
   return <div ref={ref} className="rpMovie" id="rp-card" role="group" aria-label={item.name+' animated example'} data-hold={paused||!visible||done}>
@@ -141,7 +141,7 @@ function Film({mode}:{mode:number}){
           <div className="rpSlot"><Glyph name="check"/>Thursday · 10:30 AM</div>
         </div>
         :mode===1&&chapter<3?<div className="rpLedger">
-          <div className="rpMini"><Glyph name={step}/>{['Original sale','Payment received','Refund issued'][chapter]}</div>
+          <div className="rpMini"><Glyph name={step}/>{label}</div>
           <strong>{amount}</strong>
           <div className="rpTrack"><i style={{transform:'scaleX('+(chapter===0?progress:ratio)+')'}}/></div>
           <div className="rpEntry"><span>Original sale</span><b>$3,750</b></div>
