@@ -1,5 +1,6 @@
 'use client'
 
+import { eligibleInquiry, saleCents, pipelineCents, sumDollars, isOpenPipeline, type RevenueRow } from '@/lib/dashboard-summary'
 import Drop from '../Drop'
 import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
@@ -24,7 +25,7 @@ interface ClientRow {
   avg_lead_value: number | null
 }
 
-interface LeadRow {
+interface LeadRow extends RevenueRow {
   client_id: string
   status: string | null
   estimated_value: number | null
@@ -39,7 +40,7 @@ interface LeadRow {
 }
 
 function money(n: number): string {
-  return '$' + Math.round(n).toLocaleString()
+  return n.toLocaleString('en-US', {style:'currency', currency:'USD', minimumFractionDigits:Number.isInteger(n)?0:2})
 }
 
 export default function AgencyConsole() {
@@ -76,10 +77,10 @@ export default function AgencyConsole() {
       if (ids.length > 0) {
         const { data } = await supabase
           .from('leads')
-          .select('id, client_id, name, status, estimated_value, converted_value, created_at, meta_conversion_sent, suppressed_at, email, phone')
+          .select('id, client_id, name, status, estimated_value, converted_value, created_at, meta_conversion_sent, suppressed_at, email, phone, suspected_bot, disqualified_at, proof_events')
           .in('client_id', ids)
           .neq('status', 'submitted')
-        ld = (data ?? []) as LeadRow[]
+        ld = ((data ?? []) as LeadRow[]).filter(eligibleInquiry)
       }
 
       if (!cancelled) {
@@ -108,7 +109,7 @@ export default function AgencyConsole() {
     const signals = leads.filter(l => l.meta_conversion_sent).length
     const suppressed = leads.filter(l => l.suppressed_at).length
     const converted = leads.filter(l => l.status === 'converted')
-    const recovered = converted.reduce((s, l) => s + (l.converted_value ?? l.estimated_value ?? 0), 0)
+    const recovered = sumDollars(converted, saleCents)
     const identity = new Map<string, number>()
     for (const l of leads) {
       const k = (l.email ?? l.phone ?? '').trim().toLowerCase()
@@ -123,7 +124,7 @@ export default function AgencyConsole() {
     const nameFor = new Map(clients.map(c => [c.id, c.company_name || c.name || 'Client']))
     const rows = leads
       .filter(l => {
-        const untouched = !['contacted', 'converted', 'lost'].includes(l.status ?? '')
+        const untouched = isOpenPipeline(l) && l.status !== 'contacted'
         const recent = Date.now() - new Date(l.created_at).getTime() < 48 * 3600 * 1000
         return untouched && recent && (l.email || l.phone)
       })
@@ -131,7 +132,7 @@ export default function AgencyConsole() {
       .map(l => ({ ...l, clientName: nameFor.get(l.client_id) ?? 'Client' }))
     return {
       count: rows.length,
-      value: rows.reduce((s, l) => s + (l.estimated_value ?? 0), 0),
+      value: sumDollars(rows, pipelineCents),
       rows,
     }
   }, [leads, clients])
@@ -148,9 +149,9 @@ export default function AgencyConsole() {
   function clientStats(id: string) {
     const rows = byClient.get(id) ?? []
     const hotWaiting = rows.filter(l => {
-      const untouched = !['contacted', 'converted', 'lost'].includes(l.status ?? '')
+      const untouched = isOpenPipeline(l) && l.status !== 'contacted'
       const recent = Date.now() - new Date(l.created_at).getTime() < 48 * 3600 * 1000
-      return untouched && recent
+      return untouched && recent && (l.email || l.phone)
     }).length
     const converted = rows.filter(l => l.status === 'converted')
 
@@ -169,7 +170,7 @@ export default function AgencyConsole() {
     return {
       captured: rows.length,
       signals: rows.filter(l => l.meta_conversion_sent).length,
-      recovered: converted.reduce((s, l) => s + (l.converted_value ?? l.estimated_value ?? 0), 0),
+      recovered: sumDollars(converted, saleCents),
       convertedCount: converted.length,
       returning,
       latest,
@@ -227,7 +228,7 @@ export default function AgencyConsole() {
               <b>{waiting.count} inquir{waiting.count === 1 ? 'y' : 'ies'}</b>
               {' across your book from the last 48 hours '}
               {waiting.count === 1 ? 'has' : 'have'} not been contacted
-              <span className="attn-value">{money(waiting.value)} in pipeline</span>
+              <span className="attn-value">{money(waiting.value)} in estimated pipeline</span>
             </span>
             <span className="attn-cta">
               {attnOpen ? 'Hide' : 'Review'}
@@ -253,7 +254,7 @@ export default function AgencyConsole() {
                   <span className="attn-row-meta">
                     <span className="ag-attn-client">{l.clientName}</span>
                     <span className="attn-row-time">{relTime(l.created_at)}</span>
-                    <span className="attn-row-value">{money(l.estimated_value ?? 0)}</span>
+                    <span className="attn-row-value">{money(pipelineCents(l) / 100)}</span>
                   </span>
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="attn-row-arrow">
                     <polyline points="9 18 15 12 9 6"/>
@@ -284,7 +285,7 @@ export default function AgencyConsole() {
         </div>
         <div className="ag-total">
           <div className="ag-total-value">{money(totals.recovered)}</div>
-          <div className="ag-total-label">Recovered value</div>
+          <div className="ag-total-label">Recorded sales</div>
         </div>
       </section>
 
@@ -329,7 +330,7 @@ export default function AgencyConsole() {
                 <div className="ag-metric">
                   <span className="ag-metric-value">{money(st.recovered)}</span>
                   <span className="ag-metric-label">
-                    recovered{st.convertedCount > 0 ? ` · ${st.convertedCount} closed` : ''}
+                    recorded sales{st.convertedCount > 0 ? ` · ${st.convertedCount} closed` : ''}
                   </span>
                 </div>
               </div>

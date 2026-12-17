@@ -1,4 +1,4 @@
-import { recordedSale } from '@/lib/dashboard-summary'
+import { eligibleInquiry, saleCents, pipelineCents, sumDollars, subscriptionMRR, type RevenueRow } from '@/lib/dashboard-summary'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { Resend } from 'resend'
@@ -49,7 +49,7 @@ export async function GET(req: NextRequest) {
     // Get leads from the past 7 days (this week)
     const { data: leads, error: currentError } = await supabase
       .from('leads')
-      .select('id, name, email, status, converted_value, estimated_value, created_at')
+      .select('id, name, email, status, converted_value, estimated_value, suppressed_at, disqualified_at, suspected_bot, proof_events, created_at')
       .eq('client_id', client.id)
       .neq('status', 'submitted')
       .or('suspected_bot.is.null,suspected_bot.eq.false')
@@ -57,7 +57,7 @@ export async function GET(req: NextRequest) {
       .lt('created_at', now.toISOString())
       .order('created_at', { ascending: false })
 
-    const weekLeads = leads ?? []
+    const weekLeads = (leads ?? []).filter(eligibleInquiry)
 
     // Fetch AI Voice Callback metrics from Retell
     let callMetrics = { total: 0, answered: 0, voicemail: 0, avgDuration: 0, positive: 0, neutral: 0, negative: 0, summaries: [] as string[] }
@@ -66,7 +66,8 @@ export async function GET(req: NextRequest) {
         const calls = await retellClient.call.list({ limit: 100 })
         const clientCalls = calls.filter((c: any) => {
           const callTime = new Date(c.start_timestamp).getTime()
-          return callTime >= new Date(weekAgo).getTime()
+          return Boolean(client.id) && c.metadata?.recapture_client_id === client.id
+            && callTime >= Date.parse(weekAgo) && callTime < now.getTime()
         })
         callMetrics.total = clientCalls.length
         callMetrics.answered = clientCalls.filter((c: any) => c.call_analysis?.call_successful).length
@@ -88,7 +89,7 @@ export async function GET(req: NextRequest) {
     const twoWeeksAgo = new Date(now.getTime() - 14 * 24 * 60 * 60 * 1000).toISOString()
     const { data: prevLeads, error: previousError } = await supabase
       .from('leads')
-      .select('id, status, converted_value, estimated_value')
+      .select('id, status, converted_value, estimated_value, suppressed_at, disqualified_at, suspected_bot, proof_events')
       .eq('client_id', client.id)
       .neq('status', 'submitted')
       .or('suspected_bot.is.null,suspected_bot.eq.false')
@@ -99,19 +100,19 @@ export async function GET(req: NextRequest) {
       console.error('Skipping incomplete weekly report', client.id)
       continue
     }
-    const prevWeekLeads = prevLeads ?? []
+    const prevWeekLeads = (prevLeads ?? []).filter(eligibleInquiry)
 
     // This week stats
     const totalLeads = weekLeads.length
     const recovered = weekLeads.filter(l => l.status === 'converted').length
     const contacted = weekLeads.filter(l => l.status === 'contacted').length
     const open = weekLeads.filter(l => l.status === 'abandoned' || l.status === 'open').length
-    const totals = (rows: Array<{ status: string; estimated_value: number | null; converted_value: number | null }>) => ({
-      estimated: rows.reduce((sum, l) => sum + Number(l.estimated_value ?? 0), 0),
-      recorded: rows.reduce((sum, l) => sum + recordedSale(l), 0),
+    const totals = (rows: RevenueRow[]) => ({
+      estimated: sumDollars(rows, pipelineCents),
+      recorded: sumDollars(rows, saleCents),
     })
     const {estimated: revenueAtRisk, recorded: recoveredRevenue} = totals(weekLeads)
-    const missing = recovered - weekLeads.filter(l => recordedSale(l) > 0).length
+    const missing = recovered - weekLeads.filter(l => saleCents(l) > 0).length
     const recoveryRate = totalLeads > 0 ? Math.round((recovered / totalLeads) * 100) : 0
 
     // Previous week stats
@@ -178,7 +179,7 @@ export async function GET(req: NextRequest) {
         <div style="display: flex; gap: 12px; margin-bottom: 32px;">
           <div style="flex: 1; background: #111; border: 1px solid #1e1e1e; border-radius: 10px; padding: 20px; text-align: center;">
             <div style="font-size: 28px; font-weight: 700; color: #22c55e;">${recovered}${recoveredArrow}</div>
-            <div style="font-size: 11px; color: #666; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 4px;">Recovered</div>
+            <div style="font-size: 11px; color: #666; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 4px;">Converted</div>
           </div>
           <div style="flex: 1; background: #111; border: 1px solid #1e1e1e; border-radius: 10px; padding: 20px; text-align: center;">
             <div style="font-size: 28px; font-weight: 700; color: #22c55e;">$${recoveredRevenue.toLocaleString()}${savedArrow}</div>
@@ -224,7 +225,7 @@ export async function GET(req: NextRequest) {
           ${callMetrics.summaries.length > 0 ? `
           <div style="margin-top: 16px; padding-top: 12px; border-top: 1px solid #1e1e1e;">
             <div style="font-size: 11px; color: #888; margin-bottom: 8px;">Recent Call Summaries</div>
-            ${callMetrics.summaries.map((s: string) => `<div style="font-size: 12px; color: #aaa; margin-bottom: 8px; padding-left: 10px; border-left: 2px solid #ff6b35;">${s.substring(0, 150)}${s.length > 150 ? '...' : ''}</div>`).join('')}
+            ${callMetrics.summaries.map((s: string) => `<div style="font-size: 12px; color: #aaa; margin-bottom: 8px; padding-left: 10px; border-left: 2px solid #ff6b35;">${s.substring(0, 150).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')}${s.length > 150 ? '...' : ''}</div>`).join('')}
           </div>
           ` : ''}
         </div>
@@ -274,20 +275,14 @@ export async function GET(req: NextRequest) {
     // Get ALL clients for business overview (not just ones with leads)
     const { data: allClients } = await supabase
       .from('clients')
-      .select('id, name, email, first_name, plan, active, trial_ends_at, stripe_customer_id, created_at')
+      .select('id, name, email, first_name, plan, active, trial_ends_at, stripe_customer_id, stripe_subscription_id, created_at')
 
     const allClientsList = allClients ?? []
     const activeCount = allClientsList.filter(c => c.active).length
     const proCount = allClientsList.filter(c => c.active && c.plan !== 'essentials').length
     const essentialsCount = allClientsList.filter(c => c.active && c.plan === 'essentials').length
 
-    // MRR calculation
-    const compedEmails = ['david.mann@esdhealth.net', 'richardhughes@clearph.com', 'asherton.c@me.com']
-    const payingClients = allClientsList.filter(c => c.active && !compedEmails.includes(c.email?.toLowerCase() || ''))
-    const payingPro = payingClients.filter(c => c.plan !== 'essentials').length
-    const payingEssentials = payingClients.filter(c => c.plan === 'essentials').length
-    const mrr = (payingPro * 397) + (payingEssentials * 197)
-
+    const mrr = subscriptionMRR(allClientsList)
     // New signups this week
     const newSignups = allClientsList.filter(c => {
       const created = new Date(c.created_at).getTime()
@@ -307,9 +302,9 @@ export async function GET(req: NextRequest) {
     })
 
     const totalLeadsAll = clientSummaries.reduce((sum, c) => sum + c.leads, 0)
-    const totalAtRisk = clientSummaries.reduce((sum, c) => sum + c.atRisk, 0)
+    const totalAtRisk = clientSummaries.reduce((sum, c) => sum + Math.round(c.atRisk * 100), 0) / 100
     const totalRecovered = clientSummaries.reduce((sum, c) => sum + c.recovered, 0)
-    const totalSaved = clientSummaries.reduce((sum, c) => sum + c.savedRevenue, 0)
+    const totalSaved = clientSummaries.reduce((sum, c) => sum + Math.round(c.savedRevenue * 100), 0) / 100
     const weekOf = now.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
 
     // Client breakdown rows
@@ -356,7 +351,7 @@ export async function GET(req: NextRequest) {
     await resend.emails.send({
       from: 'ReCapture <hello@userecapture.com>',
       to: 'hello@userecapture.com',
-      subject: `Monday Briefing: $${mrr}/mo MRR · ${activeCount} clients · ${totalLeadsAll} leads · $${totalAtRisk.toLocaleString()} estimated pipeline`,
+      subject: `Monday Briefing: $${mrr}/mo estimated MRR · ${activeCount} clients · ${totalLeadsAll} leads · $${totalAtRisk.toLocaleString()} estimated pipeline`,
       html: `
         <table width="100%" cellpadding="0" cellspacing="0" style="background:#0a0a0a;font-family:'Inter',-apple-system,sans-serif;">
         <tr><td align="center" style="padding:20px 10px;">
@@ -374,7 +369,7 @@ export async function GET(req: NextRequest) {
           <tr><td style="font-size:11px;color:#ff6b35;text-transform:uppercase;letter-spacing:1px;padding:0 0 10px 0;font-weight:700;">Business Overview</td></tr>
           <tr><td style="padding:0 0 24px 0;">
             <table width="100%" cellpadding="0" cellspacing="0"><tr>
-              <td style="width:50%;padding:0 4px 8px 0;"><table width="100%" cellpadding="0" cellspacing="0"><tr><td style="background:#111;border:1px solid #1e1e1e;border-radius:10px;padding:14px;text-align:center;"><div style="font-size:22px;font-weight:700;color:#22c55e;">$${mrr.toLocaleString()}</div><div style="font-size:9px;color:#666;text-transform:uppercase;margin-top:4px;">MRR</div></td></tr></table></td>
+              <td style="width:50%;padding:0 4px 8px 0;"><table width="100%" cellpadding="0" cellspacing="0"><tr><td style="background:#111;border:1px solid #1e1e1e;border-radius:10px;padding:14px;text-align:center;"><div style="font-size:22px;font-weight:700;color:#22c55e;">$${mrr.toLocaleString()}</div><div style="font-size:9px;color:#666;text-transform:uppercase;margin-top:4px;">Estimated MRR</div></td></tr></table></td>
               <td style="width:50%;padding:0 0 8px 4px;"><table width="100%" cellpadding="0" cellspacing="0"><tr><td style="background:#111;border:1px solid #1e1e1e;border-radius:10px;padding:14px;text-align:center;"><div style="font-size:22px;font-weight:700;color:#fff;">${activeCount}</div><div style="font-size:9px;color:#666;text-transform:uppercase;margin-top:4px;">Active Clients</div></td></tr></table></td>
             </tr><tr>
               <td style="width:50%;padding:0 4px 0 0;"><table width="100%" cellpadding="0" cellspacing="0"><tr><td style="background:#111;border:1px solid #1e1e1e;border-radius:10px;padding:14px;text-align:center;"><div style="font-size:22px;font-weight:700;color:#ff6b35;">${proCount}</div><div style="font-size:9px;color:#666;text-transform:uppercase;margin-top:4px;">Pro</div></td></tr></table></td>
@@ -386,10 +381,10 @@ export async function GET(req: NextRequest) {
           <tr><td style="padding:0 0 24px 0;">
             <table width="100%" cellpadding="0" cellspacing="0"><tr>
               <td style="width:50%;padding:0 4px 8px 0;"><table width="100%" cellpadding="0" cellspacing="0"><tr><td style="background:#111;border:1px solid #1e1e1e;border-radius:10px;padding:14px;text-align:center;"><div style="font-size:22px;font-weight:700;color:#ff6b35;">${totalLeadsAll}</div><div style="font-size:9px;color:#666;text-transform:uppercase;margin-top:4px;">Leads Captured</div></td></tr></table></td>
-              <td style="width:50%;padding:0 0 8px 4px;"><table width="100%" cellpadding="0" cellspacing="0"><tr><td style="background:#111;border:1px solid #1e1e1e;border-radius:10px;padding:14px;text-align:center;"><div style="font-size:22px;font-weight:700;color:#f87171;">$${totalAtRisk.toLocaleString()}</div><div style="font-size:9px;color:#666;text-transform:uppercase;margin-top:4px;">At Risk</div></td></tr></table></td>
+              <td style="width:50%;padding:0 0 8px 4px;"><table width="100%" cellpadding="0" cellspacing="0"><tr><td style="background:#111;border:1px solid #1e1e1e;border-radius:10px;padding:14px;text-align:center;"><div style="font-size:22px;font-weight:700;color:#f87171;">$${totalAtRisk.toLocaleString()}</div><div style="font-size:9px;color:#666;text-transform:uppercase;margin-top:4px;">Estimated pipeline</div></td></tr></table></td>
             </tr><tr>
-              <td style="width:50%;padding:0 4px 0 0;"><table width="100%" cellpadding="0" cellspacing="0"><tr><td style="background:#111;border:1px solid #1e1e1e;border-radius:10px;padding:14px;text-align:center;"><div style="font-size:22px;font-weight:700;color:#22c55e;">${totalRecovered}</div><div style="font-size:9px;color:#666;text-transform:uppercase;margin-top:4px;">Recovered</div></td></tr></table></td>
-              <td style="width:50%;padding:0 0 0 4px;"><table width="100%" cellpadding="0" cellspacing="0"><tr><td style="background:#111;border:1px solid #1e1e1e;border-radius:10px;padding:14px;text-align:center;"><div style="font-size:22px;font-weight:700;color:#22c55e;">$${totalSaved.toLocaleString()}</div><div style="font-size:9px;color:#666;text-transform:uppercase;margin-top:4px;">Revenue Saved</div></td></tr></table></td>
+              <td style="width:50%;padding:0 4px 0 0;"><table width="100%" cellpadding="0" cellspacing="0"><tr><td style="background:#111;border:1px solid #1e1e1e;border-radius:10px;padding:14px;text-align:center;"><div style="font-size:22px;font-weight:700;color:#22c55e;">${totalRecovered}</div><div style="font-size:9px;color:#666;text-transform:uppercase;margin-top:4px;">Converted</div></td></tr></table></td>
+              <td style="width:50%;padding:0 0 0 4px;"><table width="100%" cellpadding="0" cellspacing="0"><tr><td style="background:#111;border:1px solid #1e1e1e;border-radius:10px;padding:14px;text-align:center;"><div style="font-size:22px;font-weight:700;color:#22c55e;">$${totalSaved.toLocaleString()}</div><div style="font-size:9px;color:#666;text-transform:uppercase;margin-top:4px;">Recorded sales</div></td></tr></table></td>
             </tr></table>
           </td></tr>
           <!-- CLIENT BREAKDOWN -->
@@ -400,7 +395,7 @@ export async function GET(req: NextRequest) {
               <tr style="background:#1a1a1a;">
                 <th style="padding:10px 12px;text-align:left;font-size:10px;color:#666;text-transform:uppercase;">Client</th>
                 <th style="padding:10px 12px;text-align:center;font-size:10px;color:#666;text-transform:uppercase;">Leads</th>
-                <th style="padding:10px 12px;text-align:center;font-size:10px;color:#666;text-transform:uppercase;">At Risk</th>
+                <th style="padding:10px 12px;text-align:center;font-size:10px;color:#666;text-transform:uppercase;">Estimated pipeline</th>
                 <th style="padding:10px 12px;text-align:center;font-size:10px;color:#666;text-transform:uppercase;">Rate</th>
                 <th style="padding:10px 12px;text-align:center;font-size:10px;color:#666;text-transform:uppercase;">Plan</th>
               </tr>

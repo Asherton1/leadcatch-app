@@ -1068,6 +1068,7 @@ export async function POST(request: NextRequest) {
             from_number: '+18886060630',
             to_number: toNumber,
             agent_id: agentId,
+            metadata: { recapture_client_id: client.id },
             retell_llm_dynamic_variables: {
               business_name: client.company_name || client.name || 'our office',
               lead_name: (name as string) || 'there',

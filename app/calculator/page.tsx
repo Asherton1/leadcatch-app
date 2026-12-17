@@ -205,8 +205,8 @@ export default function CalculatorPage() {
     ['Annual potential at risk', annualRevenueAtRisk, true],
     ['Recovered leads', recoveredLeads, false],
     ['New customers', closedFromRecovery, false],
-    ['Monthly revenue', recoveredRevenue, true],
-    ['Annual revenue', annualRecovered, true],
+    ['Estimated monthly revenue', recoveredRevenue, true],
+    ['Estimated annual revenue', annualRecovered, true],
   ] as const
   return (
     <>
