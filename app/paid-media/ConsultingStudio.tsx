@@ -1,4 +1,5 @@
 'use client'
+import { useAutoplay, useSectionPlayback } from '../components/useSectionPlayback'
 import { useState, useEffect, useRef, type CSSProperties } from 'react'
 import Link from 'next/link'
 
@@ -7,38 +8,12 @@ function useSequence(length: number, ms: number, initial = 0) {
   const ref = useRef<HTMLDivElement>(null)
   const [index, setIndex] = useState(initial)
   const [selection, restart] = useState(0)
-  const [running, setRunning] = useState(true)
-  const [visible, setVisible] = useState(false)
+  const visible = useAutoplay(ref)
   useEffect(() => {
-    const el = ref.current!
-    const media = matchMedia('(prefers-reduced-motion: reduce)')
-    let inside = false
-    const sync = () => setVisible(inside && !document.hidden)
-    const reduce = () => {
-      setRunning(!media.matches)
-    }
-    reduce()
-    const io = new IntersectionObserver(
-      ([e]) => {
-        inside = e.isIntersecting
-        sync()
-      },
-      { threshold: 0.24 },
-    )
-    io.observe(el)
-    document.addEventListener('visibilitychange', sync)
-    media.addEventListener('change', reduce)
-    return () => {
-      io.disconnect()
-      document.removeEventListener('visibilitychange', sync)
-      media.removeEventListener('change', reduce)
-    }
-  }, [])
-  useEffect(() => {
-    if (!visible || !running) return
+    if (!visible) return
     const timer = setTimeout(() => setIndex((v) => (v + 1) % length), ms)
     return () => clearTimeout(timer)
-  }, [visible, running, index, length, ms, selection])
+  }, [visible, index, length, ms, selection])
   const choose = (v: number) => {
     setIndex(v)
     restart((n) => n + 1)
@@ -47,7 +22,7 @@ function useSequence(length: number, ms: number, initial = 0) {
     ref,
     index,
     choose,
-    state: visible && running ? 'rolling' : 'rest',
+    state: visible ? 'rolling' : 'rest',
   }
 }
 function Count({ value }: { value: number }) {
@@ -662,21 +637,8 @@ const fixes = [
 ]
 function Recap() {
   const [expanded, toggle] = useState(false)
-  const [ready, activate] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          activate(true)
-          observer.disconnect()
-        }
-      },
-      { threshold: 0.15 },
-    )
-    observer.observe(ref.current!)
-    return () => observer.disconnect()
-  }, [])
+  const ready = useSectionPlayback(ref)
   return (
     <div
       className={'sa-verdict rc-ledger' + (ready ? ' rc-ready' : '')}
@@ -1464,7 +1426,7 @@ export function Cadence() {
 }
 
 export function ChannelStudy() {
-  const seq = useSequence(2, 5400, 1)
+  const seq = useSequence(2, 5400)
   const column = seq.index === 1 ? 3 : 2
   const total = channels[0][column]
   const palette = ['#ff733a', '#ff9854', '#ffc292', '#ffdfba']
