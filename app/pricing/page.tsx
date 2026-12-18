@@ -142,16 +142,68 @@ function PricingNav(){
  </div></nav>
 }
 function PriceArt({sites}:{sites:number}){
- return <svg className="pArt" aria-hidden="true" viewBox="0 0 260 180">
- <defs><radialGradient id="pGlow"><stop stopColor="#ff712d" stopOpacity=".36"/><stop offset="1" stopColor="#ff712d" stopOpacity="0"/></radialGradient></defs>
- <circle cx="148" cy="90" r="90" fill="url(#pGlow)"/>
- {Array.from({length:12},(_,i)=><ellipse key={i} cx="148" cy="90" rx={42+i*7} ry={22+i*4} transform="rotate(-28 148 90)" stroke="#ff975d" strokeOpacity=".18" fill="none"/>)}
- {Array.from({length:sites},(_,i)=>{
-   const y=90+(i-(sites-1)/2)*31
-   const d='M15 '+y+' C76 '+y+' 86 90 148 90'
-   return <g key={i}><path d={d} fill="none" stroke="#ff8d50" strokeOpacity=".45"/><path className="pPulse" pathLength="100" d={d} fill="none" stroke="#ffad70" strokeWidth="2" style={{animationDelay:-i*.41+'s'}}/><circle cx="15" cy={y} r="3" fill="#ff9665"/></g>
- })}
- <circle cx="148" cy="90" r="23" fill="#19110e" stroke="#ff824d"/><path d="M137 90h22M148 79v22" stroke="#ff7645" strokeWidth="5" strokeLinecap="round"/>
+ // Each footprint is [x, street level, half width, floors].
+ const blocks = [
+  [[120,116,38,6]],
+  [[79,108,26,5],[161,108,26,4]],
+  [[120,81,23,5],[74,118,23,3],[166,118,23,4]],
+  [[120,77,21,5],[61,106,21,4],[179,106,21,4],[120,135,21,3]],
+  [[120,74,20,6],[57,105,19,4],[183,105,19,5],[94,129,17,3],[146,129,17,4]]
+ ][sites-1]
+ const diamond=(w:number)=>'M0 '+(-w/2)+' l'+w+' '+w/2+' l-'+w+' '+w/2+' l-'+w+' -'+w/2+'Z'
+ function tower(w:number,floors:number){
+  const step=w*.27,h=step*floors
+  return <g>
+   {[-1,1].map(side=><g key={side} transform={'matrix('+side+' -.5 0 1 0 0)'}>
+    <rect width={w} height={h} y={-h} fill={side===1?'url(#rcShade)':'url(#rcCopper)'}/>
+    {Array.from({length:floors},(_,f)=><g key={f} transform={'translate(0 '+(-step*(f+1))+')'}>
+     <rect width={w} height={step*.78} fill="#111118" opacity=".86"/>
+     {Array.from({length:6},(_,j)=><rect key={j} x={(j+.18)*w/6} width={w*.125} y={step*.1} height={step*.57} fill={(f*7+j*3+side+2)%5<2?'#ffb175':'#80625a'} opacity={side===1 ? .47 : .95}/>)}
+     <path d={'M0 0H'+w} stroke="#ffc89a" strokeOpacity=".54" strokeWidth=".6"/>
+    </g>)}
+    <rect className="rcSweep" width={w} height={step*.65} y={-step} fill="#ffad67" style={{'--rise':-(h-step)+'px'} as React.CSSProperties}/>
+    <path d={'M0 0V-'+h} stroke="#ffca97" strokeWidth="1"/>
+   </g>)}
+   <g transform={'translate(0 '+(-h)+')'}>
+    <path d={diamond(w)} fill="url(#rcRoof)" stroke="#ffcc9c" strokeWidth="1.25"/>
+    <path d={diamond(w*.79)} fill="#241d20" stroke="#ffc598" strokeWidth=".7"/>
+    <path d={diamond(w*.54)} fill="#ff772f" filter="url(#rcHaze)"/>
+    <path d={diamond(w*.39)} fill="#ff9d58" stroke="#fff1d6"/>
+   </g>
+  </g>
+ }
+ return <svg className="pArt" aria-hidden="true" viewBox="0 0 240 184">
+  <defs>
+   <filter id="rcHaze" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="3"/></filter>
+   <radialGradient id="rcAura"><stop stopColor="#ff6522" stopOpacity=".38"/><stop offset="1" stopColor="#ff6522" stopOpacity="0"/></radialGradient>
+   {[
+    ['rcCopper','#ff914f','#743620'],['rcShade','#ac502b','#27242a'],
+    ['rcRoof','#fff0cf','#ff702c'],['rcRoad','#40312d','#17171c'],
+    ['rcEdge','#141418','#ea6b35','#17171b']
+   ].map(([id,...colors])=><linearGradient key={id} id={id} x2="100%" y2={id==='rcEdge'?'0%':'70%'}>{colors.map((color,i)=><stop key={i} offset={i/(colors.length-1)} stopColor={color}/>)}</linearGradient>)}
+   <pattern id="rcGrid" width="24" height="12" patternUnits="userSpaceOnUse"><path d="M0 0L24 12M0 12L24 0" stroke="#ffbd94" strokeOpacity=".23" strokeWidth=".65"/></pattern>
+  </defs>
+  <rect width="240" height="184" fill="url(#rcAura)"/>
+  <g transform="translate(120 109)">
+   <path d={diamond(111)} transform="translate(0 11)" stroke="#ff6b22" strokeWidth="3" filter="url(#rcHaze)"/>
+   <path d="M-112 0H112V10L0 66 -112 10Z" fill="url(#rcEdge)"/>
+   <path d="M-112 5L0 61 112 5" stroke="#ff9e67" fill="none"/>
+   <path d={diamond(112)} fill="url(#rcRoad)" stroke="#ffa16a"/>
+   <path d={diamond(111)} fill="url(#rcGrid)"/>
+   {[diamond(102),'M-51 -26L51 25M-51 26L51 -25',diamond(48)].map((d,i)=><g key={i} fill="none">
+    <path d={d} stroke="#0e0d10" strokeWidth="5"/>
+    <path d={d} stroke="#e86c36" strokeWidth=".85"/>
+    <path d={d} className="pPulse" pathLength="100" stroke="#ff782e" strokeWidth="5" filter="url(#rcHaze)"/>
+    <path d={d} className="pPulse" pathLength="100" stroke="#fff2ce" strokeWidth="1.65"/>
+   </g>)}
+  </g>
+  {blocks.map(([x,y,w,n],i)=><g key={i} transform={'translate('+x+' '+y+')'}>
+    <path d={diamond(w+6)} fill="#171318" stroke="#ff8a4d"/>
+    <g className="rcBuild" style={{animationDelay:i*85+'ms'}}>
+     {tower(w,n)}
+     {sites===1&&<g transform="translate(0 -62)">{tower(19,3)}</g>}
+    </g>
+  </g>)}
  </svg>
 }
 function Details({rows}:{rows:string[][]}){
@@ -218,16 +270,16 @@ export default function PricingPage(){
 #rcPrice .pPicks button:hover{border-color:var(--orange)}
 #rcPrice .pPicks button[aria-pressed=true]{background:#49291c!important;color:#ff9a69;border-color:#ff794477}
 #rcPrice .pMoney{position:relative;isolation:isolate;container-type:inline-size;padding:34px 0 22px}
-.pArt{position:absolute;width:51%;height:100%;right:-5%;top:0;z-index:-1}
-#rcPrice .pMoney[data-wide=true] .pArt{width:40%;right:-4%}
+
+
 #rcPrice .pMoney[data-wide=true] .pDigits{font-size:clamp(36px,12cqw,62px)}
 @container(max-width:410px){
-#rcPrice .pMoney[data-wide=true] .pArt{width:34%;right:-5%}
+
 #rcPrice .pMoney[data-wide=true] .pDigits small{font-size:13px}
 }
 @container(max-width:300px){
-#rcPrice .pMoney .pArt{width:37%;right:-5%}
-#rcPrice .pMoney[data-wide=true] .pArt{width:29%;right:-6%}
+
+
 #rcPrice .pMoney[data-wide=true] .pDigits{font-size:32px}
 #rcPrice .pMoney[data-wide=true] .pDigits small{font-size:12px}
 }
@@ -275,7 +327,20 @@ export default function PricingPage(){
 #rcPrice .pPromises p{font-size:15px;margin-top:8px}
 .pClose{text-align:center;background:radial-gradient(ellipse at 50% 100%,#ff6e2221,transparent 70%)}
 .pEnd{justify-content:center;gap:24px;flex-wrap:wrap;margin-top:32px}
-.pPulse{stroke-dasharray:12 88}
+.pArt{position:absolute;width:49%;height:100%;right:-3%;top:0;pointer-events:none}
+#rcPrice .pMoney[data-wide=true] .pArt{width:44%}
+@container(max-width:465px){
+#rcPrice .pMoney .pArt{width:46%;right:-4%;top:-7%}
+#rcPrice .pMoney[data-wide=true] .pArt{width:40%}
+}
+@container(max-width:380px){
+#rcPrice .pMoney .pArt,#rcPrice .pMoney[data-wide=true] .pArt{display:block;position:static;width:100%;height:142px;margin:-10px auto 14px}
+}
+.rcSweep{opacity:0}
+@keyframes rcLift{from{opacity:0;transform:translateY(10px) scaleY(.12)}to{opacity:1;transform:none}}
+@keyframes rcLight{0%,54%,100%{opacity:0}8%,35%{opacity:.82}0%{transform:translateY(0)}50%,100%{transform:translateY(var(--rise))}}
+@media(prefers-reduced-motion:no-preference){.rcBuild{animation:rcLift .62s cubic-bezier(.2,.85,.2,1) both}.rcSweep{animation:rcLight 3s ease-in-out infinite}}
+.pPulse{stroke-dasharray:10 40}
 @keyframes pStream{to{stroke-dashoffset:-100}}
 @keyframes pIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:no-preference){.pPulse{animation:pStream 2.4s linear infinite}.pSwitch,.pResult strong{animation:pIn .36s var(--ease) both}}
@@ -300,7 +365,7 @@ export default function PricingPage(){
 #rcPrice .pDock a{flex-direction:column;gap:4px;font-size:12px;height:52px}
 #rcPrice .pPromises{grid-template-columns:1fr}
 #rcPrice .pPlan p{min-height:0}
-.pArt{opacity:.64;width:48%}
+
 #rcPrice .pMoney{padding:24px 0 15px}
 #rcPrice .pDigits{font-size:40px}
 #rcPrice .pDigits small{font-size:14px}
