@@ -3081,18 +3081,52 @@ function rescueQueue(rows:Lead[], now:number, visits:(lead:Lead)=>number):Rescue
   return queue.sort((a,b)=>a.rank-b.rank||a.time-b.time)
 }
 
+function rescueLinks(lead:Lead){
+  const phone=lead.phone?.trim()||''
+  const number=phone.replace(/[ ().-]/g,'')
+  const email=lead.email?.trim()||''
+  return {
+    phone:/^\+?[0-9]{7,15}$/.test(number)?'tel:'+number:null,
+    email:/^[A-Za-z0-9._+'-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$/.test(email)
+      ?'mailto:'+encodeURIComponent(email).replace('%40','@'):null
+  }
+}
+
+function rescueMatches(item:RescueItem,query:string){
+  const needle=query.trim().toLowerCase()
+  if(!needle)return true
+  const text=[item.name,item.lead?.email,item.lead?.phone].join(' ').toLowerCase()
+  if(text.includes(needle))return true
+  const digits=needle.replace(/\D/g,'')
+  return !!digits && /^[+0-9 ().-]+$/.test(needle) && !!item.lead?.phone?.replace(/\D/g,'').includes(digits)
+}
+
+function RescueActions({lead,review}:{lead:Lead;review:(lead:Lead)=>void}){
+  const links=rescueLinks(lead)
+  return <div className="rr-actions" role="group" aria-label={'Follow up with '+(lead.name||'this inquiry')}>
+    {links.phone&&<a href={links.phone} title={lead.phone||undefined}>
+      <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><path d="M5 3h4l2 5-3 2a15 15 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A18 18 0 0 1 3 5a2 2 0 0 1 2-2Z"/></svg>Call</a>}
+    {links.email&&<a href={links.email} title={lead.email||undefined}>
+      <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></svg>Email</a>}
+    <button type="button" onClick={()=>review(lead)}>Review &amp; log outcome</button>
+  </div>
+}
+
 function RevenueRescue({rows,visits,review,period,limited,loading,error}:{
   rows:Lead[];visits:(lead:Lead)=>number;review:(lead:Lead)=>void;period:string;limited:boolean;loading:boolean;error:boolean
 }){
   const [demo,setDemo]=useState(false),[open,setOpen]=useState(true)
-  const [filter,setFilter]=useState(0),[focus,setFocus]=useState(''),[limit,setLimit]=useState(5)
+  const [filter,setFilter]=useState(0),[focus,setFocus]=useState<string|null>(null),[limit,setLimit]=useState(5)
+  const [query,setQuery]=useState('')
   const [now,tick]=useState(Date.now)
-  function reset(i:number){setFilter(i);setFocus('');setLimit(5)}
+  function reset(i:number){setFilter(i);setFocus(null);setLimit(5)}
+  function searchQueue(text:string){setQuery(text);reset(filter)}
   useEffect(()=>{
     const timer=window.setInterval(()=>tick(Date.now()),60000)
     function sync(){
       const sample=location.hash==='#rescue-example'
       setDemo(sample)
+      setQuery('')
       if(sample||location.hash==='#rescue'){
         setOpen(true);reset(0)
 
@@ -3103,7 +3137,10 @@ function RevenueRescue({rows,visits,review,period,limited,loading,error}:{
   },[])
   const pending=!demo&&(loading||error)
   const items=demo?rescueExamples:pending?[]:rescueQueue(rows,now,visits)
-  const list=items.filter(item=>!filter||item.category===filter)
+  const matches=items.filter(item=>rescueMatches(item,query))
+  const list=matches.filter(item=>!filter||item.category===filter)
+  const visible=list.slice(0,limit)
+  const expanded=focus===''?'':visible.find(item=>item.id===focus)?.id??visible[0]?.id
   const value=items.reduce((n,item)=>n+Math.round(item.value*100),0)/100
   const money=formatCurrency
   return <section id="rescue" aria-label="Revenue Rescue">
@@ -3143,21 +3180,28 @@ function RevenueRescue({rows,visits,review,period,limited,loading,error}:{
       <span className="rr-act">{open?'Hide queue −':'Review queue +'}</span>
     </button>
     <Drop>{open&&!pending&&<div>
-      <div className="rr-tabs">{rescueTabs.map((label,i)=><button key={label} type="button" aria-pressed={filter===i} onClick={()=>reset(i)}>{label} · {i?items.filter(x=>x.category===i).length:items.length}</button>)}</div>
-      {list.slice(0,limit).map((item,i)=><div key={item.id}>
-        <button type="button" className="rr-row" aria-expanded={focus===item.id} onClick={()=>setFocus(focus===item.id?'':item.id)}>
-          <span><span className="rr-label">{!i&&!filter?'Review first':rescueTabs[item.category]}</span><strong>{item.name}</strong></span>
+      <div className="rr-tools">
+      <div className="rr-tabs">{rescueTabs.map((label,i)=><button key={label} type="button" aria-pressed={filter===i} onClick={()=>reset(i)}>{label} · {i?matches.filter(x=>x.category===i).length:matches.length}</button>)}</div>
+      <div className="rr-search">
+        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" strokeWidth="2" fill="none"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        <input type="search" value={query} aria-label="Search follow-ups" placeholder={demo?'Search sample names':'Name, email or phone'} onChange={e=>searchQueue(e.target.value)}/>
+        {query&&<button type="button" onClick={()=>searchQueue('')}>Clear</button>}
+      </div>
+      </div>
+      {visible.map((item,i)=><div key={item.id}>
+        <button type="button" className="rr-row" aria-expanded={expanded===item.id} onClick={()=>setFocus(expanded===item.id?'':item.id)}>
+          <span><span className="rr-label">{!i&&!filter&&!query.trim()?'Review first':rescueTabs[item.category]}</span><strong>{item.name}</strong></span>
           <span className="rr-reason">{item.reason}</span>
           <span>{item.value?money(item.value)+' est.':'No estimate'}<small>Opened {item.age} ago</small></span>
-          <b className="rr-act">{focus===item.id?'−':'+'}</b>
+          <b className="rr-act">{expanded===item.id?'−':'+'}</b>
         </button>
-        <Drop>{focus===item.id&&<div className="rr-brief"><span><b>Next step</b> · {item.next}</span>
-          {item.lead?<button className="rr-act" type="button" onClick={()=>{if(item.lead)review(item.lead)}}>Open inquiry →</button>:<small>Example only · No messages sent</small>}
+        <Drop>{expanded===item.id&&<div className="rr-brief"><span className="rr-plan"><b>Next step</b>{item.next}</span>
+          {item.lead?<RescueActions lead={item.lead} review={review}/>:<small>Example only · No messages sent</small>}
         </div>}</Drop>
       </div>)}
       <div className="rr-foot">{list.length>limit&&<button type="button" className="rr-act" onClick={()=>setLimit(n=>n+5)}>Show more +</button>}
-        {!list.length&&'No inquiries in this group.'}
-        <small>Based on recorded activity. Follow up includes contacted inquiries opened at least 48 hours ago. Estimates are separate from collected revenue.</small>
+        {!list.length&&<p role="status">{query.trim()?'No matches in this group.':items.length?'No inquiries in this group.':'No follow-ups are due for this period.'}</p>}
+        <small>{!demo&&<>Opening a call or email leaves the inquiry unchanged. Log the outcome after you follow up. </>}Follow up includes contacted inquiries opened at least 48 hours ago. Estimates are separate from collected revenue.</small>
       </div>
     </div>}</Drop>
   </section>
@@ -3958,6 +4002,35 @@ const ownerStyles=`.rcDesk .rcBox.fiStart{display:grid;grid-template-columns:1.0
 .rcDesk :is(.rcMetrics,.rcBox) small{display:block;color:var(--dim);font-size:11px;line-height:1.5}
 .rcDesk .rcLine button{font-size:11px;font-weight:600}
 .rcDesk .rcLine button:hover{text-decoration:underline}
+.rcDesk #rescue .rr-tools{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:0 clamp(18px,2.1vw,32px) 18px}
+.rcDesk #rescue .rr-tools .rr-tabs{padding:0}
+.rcDesk #rescue .rr-tools .rr-tabs button{font-size:13px;min-height:44px}
+.rcDesk #rescue .rr-search{display:flex;align-items:center;gap:9px;min-height:44px;min-width:0;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--db-surface);color:var(--db-text-muted)}
+.rcDesk #rescue .rr-search:focus-within{border-color:var(--heat)}
+.rcDesk #rescue .rr-search input{min-width:0;width:100%;font:inherit;font-size:14px;color:var(--db-text-strong);background:none;border:0;outline:none}
+.rcDesk #rescue .rr-search svg{flex:none}
+.rcDesk #rescue .rr-search button{font-size:13px;color:var(--accent);min-height:42px}
+.rcDesk #rescue .rr-row{font-size:14px}
+.rcDesk #rescue .rr-row[aria-expanded=true],.rcDesk #rescue .rr-brief{box-shadow:inset 3px 0 var(--heat);background:linear-gradient(100deg,rgba(var(--db-brand-rgb),.095),rgba(var(--db-brand-rgb),.02))}
+.rcDesk #rescue .rr-row strong{font-size:16px;letter-spacing:-.025em}
+.rcDesk #rescue .rr-row small,.rcDesk #rescue .rr-foot small{font-size:12px}
+.rcDesk #rescue .rr-brief{font-size:14px;align-items:center;gap:14px}
+.rcDesk #rescue .rr-plan{flex:1 1 290px;color:var(--dim)}
+.rcDesk #rescue .rr-plan b{display:block;color:var(--db-text-strong);margin-bottom:3px}
+.rcDesk #rescue .rr-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rcDesk #rescue .rr-actions :is(a,button){display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border:1px solid var(--line);border-radius:10px;color:var(--db-text-strong);font-size:13px;font-weight:600;padding:0 15px;box-sizing:border-box;background:var(--db-surface)}
+.rcDesk #rescue .rr-actions svg{color:var(--accent)}
+.rcDesk #rescue .rr-actions a:hover{border-color:var(--accent)}
+.rcDesk #rescue .rr-actions button{background:var(--heat);color:var(--db-on-brand);border-color:transparent}
+.rcDesk #rescue .rr-actions button:focus-visible{outline-color:var(--db-text-strong);outline-offset:2px}
+@media(max-width:680px){
+.rcDesk #rescue .rr-tools>*{width:100%;box-sizing:border-box}
+.rcDesk #rescue .rr-tools .rr-search input{font-size:16px}
+.rcDesk #rescue .rr-actions{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.rcDesk #rescue .rr-actions button,.rcDesk #rescue .rr-actions a:only-of-type{grid-column:1/-1}
+.rcDesk #rescue .rr-row{grid-template-columns:minmax(0,1fr) minmax(0,38%) 14px}
+.rcDesk #rescue .rr-actions :is(a,button){padding-inline:6px}
+}
 .rcDesk .ovCampaign{margin-bottom:17px}
 .rcDesk .ovRanks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(275px,100%),1fr));gap:20px 32px;margin:20px 0}
 .rcDesk .ovRank{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;align-content:start;overflow-wrap:anywhere}
