@@ -2140,7 +2140,9 @@ export default function Dashboard() {
       {leads.length>=1000&&<p role="status">Results cover the latest 1,000 loaded inquiries.</p>}
       <div className="rcViewport"><div className="rcPanel" ref={panel}>
         {tab==='Overview' && (isLoading?<p role="status">Loading inquiries…</p>:leadsError?<p role="alert">Could not load inquiries. Refresh to retry.</p>:!selectedClient?<p>No account available.</p>:
-          <OwnerOverview rows={ownerRows} earlier={leads.some(l=>l.client_id===selectedClient.id&&eligibleInquiry(l))} all={()=>setMomPeriod('all')} visits={rcFor} review={setModalLead} visit={visit} period={momPeriod}
+          !isAdmin && !leads.some(l => l.client_id === selectedClient.id)
+            ? <FirstInquiry key={selectedClient.id} account={selectedClient} live={liveVisitors > 0} visit={visit} />
+            : <OwnerOverview rows={ownerRows} earlier={leads.some(l=>l.client_id===selectedClient.id&&eligibleInquiry(l))} all={()=>setMomPeriod('all')} visits={rcFor} review={setModalLead} visit={visit} period={momPeriod}
             source={l=>{const session=sessions.get(l.visitor_session_id||'');return session?classify(session,null).channel:'Unknown'}}/>)}
         {tab==='Proof' && <>
 
@@ -2327,44 +2329,21 @@ export default function Dashboard() {
           {isLoading && <div className="state-row">Loading leads…</div>}
           {leadsError && <div className="state-row" style={{ color: 'var(--db-danger-light)' }}>Error: {leadsError}</div>}
           {!isLoading && !leadsError && filteredLeads.length === 0 && (
-            search || statusFilter!=='all' ? (
+            search.trim() || statusFilter!=='all' || cardFilter==='emails-only' ? (
               <div className="state-row">No inquiries match your filters.</div>
             ) : (
               <div className="empty-state">
-                <div className="empty-pulse">
-                  <span className="empty-pulse-dot" />
-                  <span className="empty-pulse-ring" />
-                </div>
-                <div className="empty-eyebrow">TRACKING ACTIVE</div>
-                <h3 className="empty-title">Quiet right now.</h3>
-                <p className="empty-body">
-                  Your tracker is live and listening for partial form submissions.
-                </p>
-                <p className="empty-body-muted">
-                  The first lead usually arrives within 48 hours of installation.
-                </p>
-                <div className="empty-divider" />
-                <div className="empty-checklist">
-                  <div className="empty-check-item">
-                    <svg className="empty-check-icon done" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                      <polyline points="20 6 9 17 4 12" />
-                    </svg>
-                    <span>Tracker installed</span>
+                {realLeads.length > 0 && momPeriod !== 'all' ? <>
+                  <h3 className="empty-title">No inquiries in this period.</h3>
+                  <div className="fiActions"><button type="button" onClick={() => setMomPeriod('all')}>View all time</button></div>
+                </> : <>
+                  <h3 className="empty-title">No inquiries to show yet.</h3>
+                  <p className="empty-body">Check website activity in Analytics. New unfinished inquiries will appear here.</p>
+                  <div className="fiActions">
+                    <button type="button" onClick={() => visit('Analytics')}>Review tracking</button>
+                    {!isAdmin && selectedClient?.active && <a href="/get-started">Website setup</a>}
                   </div>
-                  <div className="empty-check-item">
-                    <svg className="empty-check-icon waiting" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <circle cx="12" cy="12" r="10" />
-                      <polyline points="12 6 12 12 16 14" />
-                    </svg>
-                    <span>Awaiting first capture</span>
-                  </div>
-                  <div className="empty-check-item">
-                    <svg className="empty-check-icon pending" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <circle cx="12" cy="12" r="10" />
-                    </svg>
-                    <span>Recovery email fires automatically</span>
-                  </div>
-                </div>
+                </>}
               </div>
             )
           )}
@@ -3254,6 +3233,63 @@ function Trend({rows,period}:{rows:Lead[];period:Period}){
   </section>
 }
 const statIcons=['M12 2v20m5-16H9a3 3 0 0 0 0 6h6a3 3 0 0 1 0 6H6','M3 5h18v14H3z M3 12h5l2 3h4l2-3h5','M2 12h5l3-9 4 18 3-9h5','M3 5h18v16H3zM3 10h18M8 3v4m8-4v4m-8 8 3 3 5-5']
+// A visit is evidence of page activity only. Never infer email delivery or
+// successful form capture from an empty inquiry list.
+function FirstInquiry({ account, live, visit }: {
+  account: Client
+  live: boolean
+  visit: (tab: Workspace) => void
+}) {
+  const [recent, setRecent] = useState<'checking' | 'none' | 'seen' | 'unavailable'>('checking')
+  const recorded = recent === 'seen'
+  useEffect(() => {
+    if (!account.api_key || !account.active || recorded) return
+    if (live) { setRecent('seen'); return }
+    let cancelled = false
+    const since = new Date(Date.now() - 86400000).toISOString()
+    async function lookup() {
+      const { data, error } = await supabase.from('visitors')
+        .select('last_ping_at')
+        .eq('client_id', account.id)
+        .gte('last_ping_at', since)
+        .limit(1)
+      if (!cancelled) setRecent(error ? 'unavailable' : data?.length ? 'seen' : 'none')
+    }
+    lookup().catch(() => { if (!cancelled) setRecent('unavailable') })
+    return () => { cancelled = true }
+  }, [account.id, account.active, account.api_key, live, recorded])
+
+  const inactive = !account.active
+  const ready = !inactive && !!account.api_key
+  const seen = ready && (live || recent === 'seen')
+  const label = inactive ? 'Account inactive' : !ready ? 'Setup needed' : seen ? 'Visit detected'
+    : recent === 'checking' ? 'Checking activity' : recent === 'unavailable' ? 'Activity unavailable' : 'No visits detected in 24 hours'
+  const title = inactive ? 'Review your account.' : seen ? 'Your site has sent a visit.' : 'Connect your first form.'
+  const copy = inactive ? 'Check your account settings before installing the tracker.'
+    : seen ? 'Page activity reached this account. We haven’t seen a qualifying unfinished inquiry yet. Check your form coverage in Analytics.'
+    : 'Publish your tracking script, then open a page with a form. Check for a visit before you wait for your first inquiry.'
+
+  return <section className="rcBox fiStart" aria-labelledby="firstInquiry">
+    <div className="fiCopy">
+      <span className="fiStatus" role="status">{label}</span>
+      <h2 id="firstInquiry">{title}</h2>
+      <p>{copy}</p>
+      <div className="fiActions">
+        {inactive ? <a href="/settings">Account settings</a>
+          : seen ? <button type="button" onClick={() => visit('Analytics')}>Review tracking</button>
+          : <a href="/get-started">Open website setup</a>}
+        {!inactive && (seen ? <a href="/get-started">View script</a>
+          : <button type="button" onClick={() => visit('Analytics')}>Review tracking</button>)}
+      </div>
+    </div>
+    <div className="fiSteps">
+      <div><span>01</span><div><b>Website activity</b><p>{seen ? 'A recent visit was recorded.' : 'Check for a visit from your website.'}</p></div></div>
+      <div><span>02</span><div><b>First inquiry</b><p>When a visitor leaves contact details on an unfinished form, look in Inquiries.</p></div></div>
+      <div><span>03</span><div><b>Follow-up</b><p>Review the contact and your recovery settings before reaching out.</p></div></div>
+    </div>
+  </section>
+}
+
 function OwnerOverview({rows,visits,source,period,visit,review,earlier,all}:{
   earlier:boolean;all:()=>void;
   rows:Lead[];visits:(lead:Lead)=>number;source:(lead:Lead)=>string;period:Period;visit:(tab:Workspace)=>void;review:(lead:Lead)=>void
@@ -3684,7 +3720,29 @@ function OfferReview({ clientId }: { clientId: string | null }) {
   </>
 }
 
-const ownerStyles=`.dashboard.rcDesk{max-width:1460px;padding:22px clamp(18px,4vw,56px) 52px;margin:auto;color:var(--db-text-strong);font-family:var(--font-geist-sans),sans-serif;--edge:rgba(var(--db-ink),.125);--accent:var(--db-brand-ink);--dim:var(--db-text-muted)}
+const ownerStyles=`.rcDesk .rcBox.fiStart{display:grid;grid-template-columns:1.05fr 1fr;gap:clamp(20px,4vw,56px);align-items:center;margin:0 0 20px;background-image:radial-gradient(ellipse at top left,rgba(var(--db-brand-rgb),.09),transparent 65%)}
+.rcDesk .rcBox.fiStart .fiStatus{display:block;color:var(--accent);font-size:12px;letter-spacing:.09em;text-transform:uppercase;font-weight:680}
+.rcDesk .rcBox.fiStart h2{font-size:clamp(26px,2.7vw,38px);line-height:1.1;letter-spacing:-.045em;margin:14px 0}
+.rcDesk .rcBox.fiStart .fiCopy p{font-size:15px;line-height:1.55;color:var(--dim);margin:0;text-wrap:pretty}
+.rcDesk .rcBox.fiStart .fiActions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.rcDesk .rcPanel .fiActions :is(a,button){display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--edge);color:var(--db-text-strong);background:var(--db-surface);border-radius:10px;padding:12px 16px;min-height:46px;text-decoration:none;cursor:pointer;font:inherit;font-size:14px;font-weight:650}
+.rcDesk .rcPanel .fiActions :first-child{background:var(--db-brand);color:var(--db-on-brand);border-color:transparent}
+.rcDesk .rcPanel .fiActions :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.rcDesk .fiStart .fiSteps>div{display:grid;grid-template-columns:34px 1fr;gap:12px;padding:16px 0}
+.rcDesk .fiStart .fiSteps>div+div{border-top:1px solid var(--edge)}
+.rcDesk .fiStart .fiSteps>div>span{font-variant-numeric:tabular-nums;color:var(--accent);font-size:16px;font-weight:650}
+.rcDesk .fiStart .fiSteps b{font-size:16px}
+.rcDesk .fiStart .fiSteps p{font-size:14px;line-height:1.5;margin:4px 0 0;color:var(--dim)}
+@media(max-width:800px){
+ .rcDesk .rcBox.fiStart{grid-template-columns:1fr;gap:10px}
+ .rcDesk .fiCopy{text-align:center}
+ .rcDesk .rcPanel .fiActions{justify-content:center}
+ .rcDesk .fiStart .fiSteps>div{grid-template-columns:25px 1fr}
+}
+@media(max-width:470px){.rcDesk .rcPanel .fiActions :is(a,button){width:100%}}
+
+.rcDesk .empty-state .fiActions{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:16px}
+.dashboard.rcDesk{max-width:1460px;padding:22px clamp(18px,4vw,56px) 52px;margin:auto;color:var(--db-text-strong);font-family:var(--font-geist-sans),sans-serif;--edge:rgba(var(--db-ink),.125);--accent:var(--db-brand-ink);--dim:var(--db-text-muted)}
 .rcDesk :is(button,select,input,h1,h2,h3,.table-body,.stat-label,.stat-value,.chip,.mom-range,.cs-selected-name){font-family:var(--font-geist-sans),sans-serif}
 .rcDesk :is(.rcContext,.rcLine,.rcHeading,.rcDates,.rcNav,.rcTools){display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .rcDesk .rcContext{border-bottom:1px solid var(--edge);margin:18px 0 0;position:relative;z-index:35}
