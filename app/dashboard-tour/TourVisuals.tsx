@@ -505,7 +505,7 @@ const reports8 = [
   [
     'Recovery',
     'Where does follow-up stall?',
-    'Trace inquiries from capture to conversion. A wide gap before contact points to a different problem than a drop after the first conversation.',
+    'Of 47 captured inquiries, 24 reached a conversation and 5 became sales. Each bar shows the share of the original 47 that reached that step.',
   ],
   [
     'Leak Map',
@@ -666,6 +666,15 @@ function ReportArt9({
   values: number[]
   keys8: string[]
 }) {
+  if(mode===3)return <div className="recoveryBars" role="group" aria-label="Recovery stages as a share of captured leads">
+    {values.map((n,i)=>{
+      const share=values[0]?n/values[0]:0
+      return <div key={keys8[i]}>
+        <div className="barCaption"><span>{keys8[i]}</span><strong>{n}<em>{Math.round(100*share)}%</em></strong></div>
+        <div className="trackR"><i style={{width:(share*100)+'%',animationDelay:i*95+'ms'}}/></div>
+      </div>
+    })}
+  </div>
   const tones = ['#ff7735', '#ffbc81', '#a29aa5', '#fbe6c7']
   const heights = values.map((v) => 231 - v * 1.59)
   const line = (offset: number) =>
@@ -709,13 +718,7 @@ function ReportArt9({
           <stop offset=".21" stopColor="#ff964e" />
           <stop offset="1" stopColor="#e23e04" stopOpacity=".19" />
         </linearGradient>
-        <linearGradient id="copper9">
-          <stop stopColor="#883810" />
-          <stop offset=".16" stopColor="#ff9451" />
-          <stop offset=".44" stopColor="#ff661f" />
-          <stop offset=".86" stopColor="#ffb474" />
-          <stop offset="1" stopColor="#912502" />
-        </linearGradient>
+
         <radialGradient id="pool9">
           <stop stopColor="#ff782d" stopOpacity=".42" />
           <stop offset="1" stopColor="#fb5104" stopOpacity="0" />
@@ -868,70 +871,6 @@ function ReportArt9({
             </g>
           ))}
         </g>
-      ) : mode === 3 ? (
-        <g>
-          {values.map((v, i) => {
-            const r = 130 - i * 27
-            return (
-              <g key={i} transform={'translate(150 ' + (41 + i * 66) + ')'}>
-                <g
-                  className="float9"
-                  style={{ animationDelay: -i * 0.65 + 's' }}
-                >
-                  <path
-                    d={
-                      'M-' +
-                      r +
-                      ' 0 Q0 42 ' +
-                      r +
-                      ' 0 L' +
-                      (r - 21) +
-                      ' 34 Q0 67 -' +
-                      (r - 21) +
-                      ' 34Z'
-                    }
-                    fill="url(#copper9)"
-                    opacity={1 - i * 0.12}
-                  />
-                  <ellipse
-                    rx={r}
-                    ry="19"
-                    stroke="#ffb784"
-                    strokeWidth="1.4"
-                    fill="#622208"
-                  />
-                  <ellipse rx={r - 4} ry="17" fill="url(#pool9)" />
-                  <ellipse
-                    rx={r}
-                    ry="19"
-                    stroke="#fff1cf"
-                    strokeWidth="2.5"
-                    pathLength="100"
-                    className="runner9"
-                    fill="none"
-                  />
-                </g>
-                <path
-                  d={'M' + (r + 8) + ' 8H153'}
-                  stroke="#ffffff55"
-                  strokeDasharray="2 4"
-                />
-                <text x="164" y="15" fontSize="20">
-                  {keys8[i]}
-                </text>
-                <text
-                  x="337"
-                  y="16"
-                  fontSize="26"
-                  textAnchor="end"
-                  fill="#ffb583"
-                >
-                  {v}
-                </text>
-              </g>
-            )
-          })}
-        </g>
       ) : (
         <g>
           {values.map((v, i) => (
@@ -992,6 +931,50 @@ function ReportArt9({
 }
 
 
+
+const tourStops = [
+  ['overview8','Overview','Overview','M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z'],
+  ['queue-tour','Call list','Calls','M6 3h3l2 5-3 2c1 3 3 5 6 6l2-3 5 2v3q0 3-3 3C11 21 3 13 3 6Q3 3 6 3Z'],
+  ['reports-tour','Reports','Reports','M4 20V12m8 8V4m8 16V8'],
+  ['source-tour','Attribution','Sources','M12 3a9 9 0 1 0 9 9M12 8a4 4 0 1 0 4 4M12 12l9-9m-5 0h5v5'],
+  ['agency-tour','Agency console','Agency','M3 21h18M5 21V3h10v18m0-12h4v12M9 7h2m-2 4h2m-2 4h2']
+]
+function TourDock(){
+  const [current,select]=useState(0)
+  useEffect(()=>{
+    const stops=tourStops.map(([id])=>document.getElementById(id))
+    let frame=0
+    function measure(){
+      frame=0
+      let next=0
+      stops.forEach((el,i)=>{if(el&&el.getBoundingClientRect().top<=Math.max(190,innerHeight*.37))next=i})
+      select(next)
+    }
+    function queue(){if(!frame)frame=requestAnimationFrame(measure)}
+    measure()
+    window.addEventListener('scroll',queue,{passive:true})
+    window.addEventListener('resize',queue)
+    return ()=>{cancelAnimationFrame(frame);window.removeEventListener('scroll',queue);window.removeEventListener('resize',queue)}
+  },[])
+  return <nav className="tourDock" aria-label="Dashboard tour sections">
+    <div>
+      <i aria-hidden="true" style={{transform:'translateX('+current*100+'%)'}}/>
+      {tourStops.map(([id,label,short,path],i)=><a key={id} href={'#'+id} aria-label={label} aria-current={current===i?'location':undefined}
+        onClick={e=>{
+          if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return
+          const el=document.getElementById(id)
+          if(!el)return
+          e.preventDefault()
+          history.replaceState(history.state,'','#'+id)
+          el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+        }}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true"><path d={path}/></svg>
+        <span>{label}</span><b>{short}</b>
+      </a>)}
+    </div>
+  </nav>
+}
+
 const practiceLeads = [
   {name:'Sarah M.',source:'Google Ads',detail:'Consultation request',age:'12 min',score:96,price:5000,part:1250},
   {name:'Jordan L.',source:'Instagram',detail:'Private showing',age:'38 min',score:92,price:8000,part:4000},
@@ -1038,18 +1021,17 @@ function PracticeDesk(){
         pickLead(next)
         update(prev=>prev.map((v,i)=>i===next?0:v))
       }else update(prev=>prev.map((v,i)=>i===who?step+1:v))
-    },3600)
+    },3200)
     return ()=>window.clearTimeout(timer)
   },[playing,seen,step,who])
   function jump(n:number){
-    play(false)
     update(prev=>prev.map((v,i)=>i===who?n:v))
   }
-  function choose(i:number){play(false);pickLead(i)}
+  function choose(i:number){pickLead(i)}
   const frac=[lead.score/100,1,0,lead.part/lead.price,1][step]
   return <div id="practice" ref={panel} data-recapture="ignore" role="group" aria-label="Interactive sample dashboard">
     <div className="pdHead"><span><i/>Sample workspace</span><div>
-      <button onClick={()=>{play(false);pickLead(0);update([0,0,0])}}>Reset</button>
+
       <button onClick={()=>play(!playing)} aria-label={playing?'Pause tour':'Play tour'}><svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d={playing?'M3 2h3v12H3zM10 2h3v12h-3z':'M3 1l11 7-11 7z'}/></svg>{playing?'Pause':'Play'}</button>
     </div></div>
     <div className="pdPeople" role="group" aria-label="Choose an inquiry">{practiceLeads.map((p,i)=><button key={p.name} aria-pressed={who===i} onClick={()=>choose(i)}>{p.name}<small>{p.source}</small></button>)}</div>
@@ -1243,9 +1225,35 @@ export default function GuidedDashboard() {
 #practice .pdNext:hover{filter:brightness(1.1)}
 .pdNext span{font-size:22px}
 #practice .pdNote{margin-top:13px;font-size:12px;text-align:center;line-height:1.5}
-.tour8 .pdNav{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:center;padding:16px 0;border-top:1px solid #ffffff1c}
-.tour8 .pdNav a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;color:#c3c3c9;font-size:15px}
-.tour8 .pdNav a:hover{color:#ff8757}
+
+
+
+
+.tour8 .tourDock{position:sticky;top:96px;z-index:30;width:min(850px,calc(100% - 36px));margin:0 auto 24px;padding:6px;border:1px solid #ffffff26;border-radius:20px;background:linear-gradient(150deg,#242427ed,#111114f5);backdrop-filter:blur(22px);box-shadow:0 12px 34px #0008,inset 0 1px #ffffff0d}
+.tourDock>div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:relative}
+.tour8 .tourDock a{display:flex;align-items:center;justify-content:center;gap:9px;height:48px;position:relative;font-size:14px;letter-spacing:-.02em;font-weight:530;color:#bbbcc4;text-decoration:none;border-radius:14px;transition:color .24s}
+.tourDock a b{display:none;font-weight:550}
+.tour8 .tourDock a[aria-current],.tour8 .tourDock a:hover{color:white}
+.tourDock a[aria-current] svg,.tourDock a:hover svg{color:#ff8755}
+.tourDock i{position:absolute;inset:0 auto 0 0;width:20%;border-radius:14px;border:1px solid #ff804952;background:linear-gradient(110deg,#4f2b1f,#2d201c);box-shadow:inset 0 1px #ffffff0c;transition:transform .4s cubic-bezier(.2,.78,.24,1)}
+.tour8 section.r5-part[id]{scroll-margin-top:172px}
+@media(max-width:860px){
+.tour8 .tourDock{top:82px;padding:4px;border-radius:17px;width:calc(100% - 24px)}
+.tour8 .tourDock a{flex-direction:column;gap:5px;height:54px;font-size:clamp(10px,2.9vw,13px)}
+.tour8 .tourDock a span{display:none}
+.tour8 .tourDock a b{display:block}
+.tour8 section.r5-part[id]{scroll-margin-top:149px}
+}
+.tour8 .recoveryBars{display:grid;height:100%;gap:16px;align-content:center;align-items:center;font-variant-numeric:tabular-nums}
+.recoveryBars .barCaption{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.recoveryBars .barCaption span{font-size:clamp(14px,1.48vw,18px);font-weight:540}
+.recoveryBars .barCaption strong{font-size:clamp(18px,1.8vw,24px);letter-spacing:-.04em;font-weight:620}
+.recoveryBars .barCaption em{display:inline-block;color:#b8b8c1;text-align:right;font-style:normal;font-size:14px;letter-spacing:-.01em;min-width:56px;font-weight:480}
+.recoveryBars .trackR{height:8px;background:#ffffff12;border-radius:3px;margin-top:8px;overflow:hidden}
+.recoveryBars .trackR i{display:block;height:100%;background:linear-gradient(90deg,#f5612d,#ff9762);border-radius:3px;transform-origin:left;animation:bar8 .8s cubic-bezier(.2,.8,.2,1) both}
+.recoveryBars>div:last-child .barCaption :is(span,strong,em){color:#ff9365}
+@media(max-width:600px){.tour8 .chartDeck8:has(.recoveryBars){min-height:236px!important}.tour8 .recoveryBars{gap:13px}}
+
 @keyframes pdRise{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:no-preference){.pdCopy,.pdDial strong,#practice,.tour8 .opening8>div:first-child{animation:pdRise .5s cubic-bezier(.18,.78,.2,1) both}}
 @media(max-width:1030px){.tour8 .opening8{grid-template-columns:1fr;gap:30px;max-width:640px;padding:112px 0 52px}.tour8 .opening8 h1{font-size:clamp(36px,9vw,55px)!important}.tour8 .opening8 .r5-btn{margin-top:20px}}
@@ -1263,7 +1271,7 @@ export default function GuidedDashboard() {
 .pdPath{gap:3px;margin:0 -6px}
 #practice .pdPath button{font-size:clamp(10px,3.45cqw,12px)}
 }
-@media(max-width:500px){.tour8 .r5-wrap{width:calc(100% - 36px)}.tour8 .opening8 .demo8{display:flex!important;margin:16px 0 0!important;justify-content:center}.tour8 .opening8 .r5-btn{width:100%;justify-content:center}.tour8 .pdNav{gap:0 16px}#practice{border-radius:20px;padding-inline:14px}}
+@media(max-width:500px){.tour8 .r5-wrap{width:calc(100% - 36px)}.tour8 .opening8 .demo8{display:flex!important;margin:16px 0 0!important;justify-content:center}.tour8 .opening8 .r5-btn{width:100%;justify-content:center}#practice{border-radius:20px;padding-inline:14px}}
 `}</style>
       <section className="opening8 r5-wrap">
         <div>
@@ -1275,9 +1283,7 @@ export default function GuidedDashboard() {
         </div>
         <PracticeDesk/>
       </section>
-      <nav className="pdNav r5-wrap" aria-label="Dashboard tour sections">
-        {['Overview','Call list','Reports','Attribution','Agency console'].map((s,i)=><a key={s} href={'#'+['overview8','queue-tour','reports-tour','source-tour','agency-tour'][i]}>{s}</a>)}
-      </nav>
+      <TourDock/>
       <section className="r5-part r5-wrap" id="overview8">
         <div className="heading8">
           <div>
@@ -1435,7 +1441,7 @@ export default function GuidedDashboard() {
                 <Number8 n={total} money />
               </h3>
             </div>
-            <button onClick={() => mark([])}>Reset example ↺</button>
+
           </div>
           {people8.map((p, i) => (
             <div
@@ -1511,8 +1517,8 @@ export default function GuidedDashboard() {
 .breath9{animation:shine9 2s infinite}
 .arc9{animation:arc9 1.4s cubic-bezier(.23,.9,.27,1) backwards}
 @keyframes arc9{from{stroke-dasharray:0 100}}
-.float9{animation:float9 3.6s ease-in-out infinite alternate}
-@keyframes float9{from{transform:translateY(-5px)}to{transform:translateY(4px)}}
+
+
 .tour8 .switch9{margin-top:54px}
 .journey9{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:relative;margin:52px 0 40px;isolation:isolate}
 .journey9>svg{position:absolute;left:0;top:0;width:100%;height:130px;overflow:visible;z-index:-1}
