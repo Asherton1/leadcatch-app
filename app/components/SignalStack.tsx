@@ -1,4 +1,5 @@
 'use client'
+import { useSectionPlayback } from './useSectionPlayback'
 import { useEffect, useState, useRef } from 'react'
 const chapters = [
   ['Visit', 'Google Ads', 'Contact details entered'],
@@ -489,9 +490,9 @@ function Plate({ n, stage }: { n: number; stage: number }) {
 export default function SignalStack() {
   const [revision, restart] = useState(0)
   const [stage, set] = useState(0),
-    [paused, pause] = useState(false),
-    [visible, show] = useState(false)
+    [paused, pause] = useState(false)
   const root = useRef<HTMLDivElement>(null)
+  const visible = useSectionPlayback(root)
   useEffect(() => {
     const media = matchMedia('(prefers-reduced-motion: reduce)')
     function sync() {
@@ -499,11 +500,8 @@ export default function SignalStack() {
       if (media.matches) set(2)
     }
     sync()
-    const observer = new IntersectionObserver(([e]) => show(e.isIntersecting))
-    observer.observe(root.current!)
     media.addEventListener('change', sync)
     return () => {
-      observer.disconnect()
       media.removeEventListener('change', sync)
     }
   }, [])
