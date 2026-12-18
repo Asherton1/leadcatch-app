@@ -98,6 +98,27 @@ export default function LandingPage() {
 #rc-home #feature-index button{min-height:50px;padding:11px 16px!important;font-size:15px;gap:10px}
 #rc-home .st-foot{gap:8px;padding:14px}
 #rc-home .st-select{border-radius:0!important}
+/* Keep homepage marketing copy centered when the layout stacks.
+   Scope this to copy and controls so chats and dashboard data keep their layout. */
+#rc-home :is(.dir-hero-inner,.dir-head,.rpCopy,.st-copy,.dir-pricing .dir-wrap>div:first-child,.dir-concierge-grid>div,.bench-graphic>p,.wins>small),
+#rc-home :is(.dir-eyebrow,.dir-h1,.dir-h2,.dir-sub,.dir-lede,.dir-price,.dir-price-note,.rpCaption h3,.rpCaption p,.st-copy h3,.st-copy p){
+  text-align:center;
+  margin-inline:auto;
+}
+#rc-home :is(.dir-head,.dir-hero-inner,.rpCopy,.st-copy,.dir-concierge-grid>div){width:100%;min-width:0}
+#rc-home :is(.dir-eyebrow,.dir-actions,.rpChoices,.dir-legend,.bench-line,.wins>p){justify-content:center}
+#rc-home :is(.dir-legend,.dir-list){align-items:center;margin-inline:auto}
+#rc-home .rpChoices button{text-align:center}
+#rc-home .studio .st-select{display:grid;grid-template-columns:24px minmax(0,1fr) 24px;text-align:center;justify-items:center}
+#rc-home .studio .st-select svg+svg{margin-inline:0}
+#rc-home :is(.dir-sub,.dir-lede,.rpCaption p,.rpCaption h3,.st-copy p,.st-copy h3,.dir-price-note,.dir-list li){text-wrap:balance}
+#rc-home .bench-line{flex-wrap:wrap;gap:14px}
+#rc-home .ind-card.ind-active :is(.ind-trigger,.ind-drawer-body){align-items:center;text-align:center}
+#rc-home .ind-card.ind-active :is(.ind-headline,.ind-value,.ind-drawer-body p,.ind-tag){text-align:center;margin-inline:auto}
+#rc-home .dir-list li{display:block;text-align:center}
+#rc-home .dir-list li::before{display:inline-block;vertical-align:middle;margin:0 8px 2px 0}
+#rc-home .dir-concierge-grid{grid-template-columns:minmax(0,1fr)}
+#rc-home .wins>small{display:block}
 }
 @media(max-width:540px){
 #rc-home .st-foot{display:grid;grid-template-columns:1fr;gap:12px;text-align:center;justify-items:center}
