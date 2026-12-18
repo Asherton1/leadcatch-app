@@ -1123,6 +1123,7 @@ export default function Dashboard() {
     }
   }, [returningDrawerOpen])
   const [campaignRows, setCampaignRows] = useState<{ session_id: string; utm_source: string | null; utm_medium: string | null; utm_campaign: string | null; gclid: string | null; fbclid: string | null; page_url: string | null }[]>([])
+  const [campaignState,setCampaignState]=useState<'loading'|'ready'|'error'>('loading')
   const [fieldsDrawerOpen, setFieldsDrawerOpen] = useState(false)
   const [pipelineDrawerOpen, setPipelineDrawerOpen] = useState(false)
 
@@ -1547,17 +1548,26 @@ export default function Dashboard() {
   useEffect(() => {
     let cancelled = false
     async function loadCampaigns() {
-      const ids = leads.map(l => l.visitor_session_id).filter(Boolean) as string[]
-      if (ids.length === 0) { if (!cancelled) setCampaignRows([]); return }
-      const { data } = await supabase
-        .from('visitors')
-        .select('session_id, utm_source, utm_medium, utm_campaign, gclid, fbclid, page_url')
-        .in('session_id', ids.slice(0, 500))
-      if (!cancelled) setCampaignRows((data as never) ?? [])
+      const clientId=selectedClient?.id
+      const ids=Array.from(new Set(leads.filter(l=>l.client_id===clientId).map(l=>l.visitor_session_id).filter(Boolean) as string[]))
+      if (!clientId || !ids.length) { setCampaignRows([]); setCampaignState('ready'); return }
+      setCampaignState('loading')
+      const matches:typeof campaignRows=[]
+      for(let offset=0;offset<ids.length;offset+=100){
+        const {data,error}=await supabase.from('visitors')
+          .select('session_id, utm_source, utm_medium, utm_campaign, gclid, fbclid, page_url')
+          .eq('client_id',clientId)
+          .in('session_id',ids.slice(offset,offset+100))
+        if(cancelled)return
+        if(error)throw error
+        matches.push(...(data??[]))
+      }
+      setCampaignRows(matches)
+      setCampaignState('ready')
     }
-    loadCampaigns()
+    loadCampaigns().catch(()=>{if(!cancelled){setCampaignRows([]);setCampaignState('error')}})
     return () => { cancelled = true }
-  }, [leads])
+  }, [leads,selectedClient?.id])
 
   // Classify a visitor session into a channel. Works even when the client's
   // agency has not tagged the URL, which is the common case.
@@ -2147,7 +2157,7 @@ export default function Dashboard() {
           !isAdmin && !leads.some(l => l.client_id === selectedClient.id)
             ? <FirstInquiry key={selectedClient.id} account={selectedClient} seen={tracking.seen} visit={visit} />
             : <OwnerOverview rows={ownerRows} earlier={leads.some(l=>l.client_id===selectedClient.id&&eligibleInquiry(l))} all={()=>setMomPeriod('all')} visits={rcFor} review={setModalLead} visit={visit} period={momPeriod}
-            source={l=>{const session=sessions.get(l.visitor_session_id||'');return session?classify(session,null).channel:'Unknown'}}/>)}
+            campaignState={campaignState} source={l=>{const session=sessions.get(l.visitor_session_id||'');return session?classify(session,null):{channel:'Unknown',platform:'Unknown',campaign:null}}}/>) }
         {tab==='Proof' && <>
 
       {selectedClient && <Proof key={selectedClient.id + '|' + momPeriod}
@@ -3398,9 +3408,58 @@ function FirstInquiry({ account, seen, visit }: {
   </section>
 }
 
-function OwnerOverview({rows,visits,source,period,visit,review,earlier,all}:{
+type OverviewSource = {platform:string; channel:string; campaign:string|null}
+
+function campaignSummary(rows:Lead[], source:(l:Lead)=>OverviewSource) {
+  const groups=new Map<string,{name:string;platform:string;cash:number;paid:number;count:number}>()
+  let untagged=0, missingCash=0
+  for(const row of rows){
+    const {platform,campaign}=source(row)
+    const name=campaign?.trim()
+    const cash=Math.max(0,paidCents(row))
+    if(!name){untagged++;missingCash+=cash;continue}
+    const key=JSON.stringify([platform,name])
+    const group=groups.get(key)??{name,platform,cash:0,paid:0,count:0}
+    group.count++
+    group.cash+=cash
+    if(cash>0)group.paid++
+    groups.set(key,group)
+  }
+  return {groups:Array.from(groups.values()),untagged,missingCash}
+}
+
+function CampaignOverview({rows,source,visit}:{rows:Lead[];source:(l:Lead)=>OverviewSource;visit:(tab:Workspace)=>void}){
+  const [volume,setVolume]=useState(false)
+  const {groups,untagged,missingCash}=campaignSummary(rows,source)
+  const metric=(g:typeof groups[number])=>volume?g.count:g.cash
+  groups.sort((a,b)=>metric(b)-metric(a)||b.paid-a.paid||b.count-a.count||a.name.localeCompare(b.name))
+  const peak=groups.length?metric(groups[0]):0
+  return <section className="rcBox ovCampaign" aria-label="Campaign performance">
+    <div className="rcLine">
+      <h2>Campaign performance{groups.length>3?' · Top 3':''}</h2>
+      {groups.length>0&&<select className="rcSelect" aria-label="Rank campaigns by" value={volume?'volume':'cash'} onChange={e=>setVolume(e.target.value==='volume')}>
+        <option value="cash">By amount collected</option><option value="volume">By inquiries</option>
+      </select>}
+    </div>
+    {groups.length>0?<div className="ovRanks">
+      {groups.slice(0,3).map(g=><div className="ovRank" key={JSON.stringify([g.platform,g.name])}>
+        <div><strong>{g.name}</strong><small>{g.platform}</small></div>
+        <b>{volume?g.count:dollars(g.cash/100)}</b>
+        <div className="ovTrack" aria-hidden="true"><i style={{width:(peak?100*metric(g)/peak:0)+'%'}}/></div>
+        <small>{g.paid} of {g.count} paid{volume?' · '+dollars(g.cash/100)+' collected':''}</small>
+      </div>)}
+    </div>:<p>No campaigns matched. Add utm_campaign to your ad links to compare tagged inquiries here.</p>}
+    <div className="rcLine ovCoverage">
+      <span>{untagged?dollars(missingCash/100)+' collected across '+untagged+(untagged===1?' inquiry':' inquiries')+' without a matched campaign.':'All inquiries in this period have a campaign tag.'}</span>
+      <button type="button" onClick={()=>visit('Analytics')}>View analytics</button>
+    </div>
+  </section>
+}
+
+function OwnerOverview({campaignState,rows,visits,source,period,visit,review,earlier,all}:{
+  campaignState:'loading'|'ready'|'error';
   earlier:boolean;all:()=>void;
-  rows:Lead[];visits:(lead:Lead)=>number;source:(lead:Lead)=>string;period:Period;visit:(tab:Workspace)=>void;review:(lead:Lead)=>void
+  rows:Lead[];visits:(lead:Lead)=>number;source:(lead:Lead)=>OverviewSource;period:Period;visit:(tab:Workspace)=>void;review:(lead:Lead)=>void
 }){
   const [now,tick]=useState(Date.now)
   useEffect(()=>{const id=setInterval(()=>tick(Date.now()),60000);return ()=>clearInterval(id)},[])
@@ -3409,9 +3468,9 @@ function OwnerOverview({rows,visits,source,period,visit,review,earlier,all}:{
   const paid=rows.filter(l=>paidCents(l)>0)
   const booked=rows.filter(l=>!paidCents(l)&&workspaceOutcome(l,'booking'))
   const metrics=[
-    ['Collected',dollars(paid.reduce((a,r)=>a+paidCents(r),0)/100),paid.length+' paid inquiries','Proof'],
+    ['Collected',dollars(paid.reduce((a,r)=>a+paidCents(r),0)/100),paid.length+(paid.length===1?' paid inquiry':' paid inquiries'),'Proof'],
     ['Inquiries',rows.length,'Unfinished forms','Inquiries'],
-    ['Needs attention',queue.length,estimate+' estimated','Rescue'],
+    ['Needs attention',queue.length,queue.length?estimate+' estimated':'No flagged inquiries','Rescue'],
     ['Booked or paid',booked.length+paid.length,booked.length+' booked without payment','Proof']
   ] as const
   const first=queue[0]?.lead
@@ -3434,16 +3493,22 @@ function OwnerOverview({rows,visits,source,period,visit,review,earlier,all}:{
           </div>
           {earlier?<button type="button" className="rcPrimary" onClick={all}>View all time <span>›</span></button>:<a className="rcPrimary" href="#rescue-example">Explore a sample queue <span>›</span></a>}
         </div>:<>
-        <div className="rcLine"><h2>Revenue Rescue</h2><button type="button" onClick={()=>visit('Rescue')}>View all {queue.length} <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" style={{verticalAlign:"middle"}}><path d="M3 13L13 3M4 3H13V12" fill="none" stroke="currentColor" strokeWidth="1.7"/></svg></button></div>
-        <p>{estimate} in estimated follow-ups</p>
-        {queue.slice(0,3).map((r,i)=><button className="rcCall" key={r.id} type="button" onClick={()=>{if(r.lead)review(r.lead)}}>
-          <span>0{i+1}</span><span><b>{r.name}</b><small>{r.category===2?'Replied · No booking logged':r.category===3?'Open over 48h · Check progress':(r.lead?.guard_level??0)>0?'Escalated · No human response':'Awaiting a human response'}</small></span>
-          <span><b>{r.value?dollars(r.value):'No estimate'}</b><small>{r.age} ago</small></span>
+        <div className="rcLine"><h2>Revenue Rescue</h2><button type="button" onClick={()=>visit('Rescue')}>{queue.length?'View all '+queue.length:'Open queue'} <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" style={{verticalAlign:"middle"}}><path d="M3 13L13 3M4 3H13V12" fill="none" stroke="currentColor" strokeWidth="1.7"/></svg></button></div>
+        {first?<button type="button" className="ovFirst" onClick={()=>review(first)}>
+          <span className="ovKicker">Review first · {queue[0].age} ago</span>
+          <strong>{queue[0].name}</strong>
+          <small>{queue[0].reason}</small>
+          <small>{source(first).platform}{queue[0].value?' · '+dollars(queue[0].value)+' estimated':''}</small>
+          <span className="ovReview">Review inquiry</span>
+        </button>:<p>No follow-ups flagged for this period.</p>}
+        {queue.slice(1,3).map((r,i)=><button className="rcCall ovNext" key={r.id} type="button" onClick={()=>{if(r.lead)review(r.lead)}}>
+          <span>0{i+2}</span><span><b>{r.name}</b><small>{r.category===2?'Replied · No booking logged':r.category===3?'Open over 48h · Check progress':(r.lead?.guard_level??0)>0?'Escalated · No human response':'Awaiting a human response'}</small></span>
+          <span><b>{r.value?dollars(r.value)+' est.':'No estimate'}</b><small>{r.age} ago</small></span>
         </button>)}
-        {first?<button className="rcPrimary" type="button" onClick={()=>review(first)}>Review {first.name?.trim().split(/\s+/)[0]||'inquiry'} first <span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" style={{verticalAlign:"middle"}}><path d="M3 13L13 3M4 3H13V12" fill="none" stroke="currentColor" strokeWidth="1.7"/></svg></span></button>:<p>No follow-ups flagged for this period.</p>}
         </>}
       </section>
     </div>
+    {rows.length>0&&(campaignState==='ready'?<CampaignOverview rows={rows} source={source} visit={visit}/>:<p role="status">{campaignState==='error'?'Campaign data is unavailable. Refresh to retry.':'Checking campaign data…'}</p>)}
     <section className="rcBox rcRecent">
       <div className="rcLine"><h2>Recent inquiries</h2><button type="button" onClick={()=>visit('Inquiries')}>All inquiries <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" style={{verticalAlign:"middle"}}><path d="M3 13L13 3M4 3H13V12" fill="none" stroke="currentColor" strokeWidth="1.7"/></svg></button></div>
       {rows.length>0&&<div className="rcEntry rcLegend" aria-hidden="true"><span>Name</span><span>Source</span><span>Status</span><span>Opened</span><span>Value</span><span/></div>}
@@ -3453,7 +3518,7 @@ function OwnerOverview({rows,visits,source,period,visit,review,earlier,all}:{
         const status=cash?'Paid':l.status==='lost'?'Lost':l.status==='converted'?'Converted':workspaceOutcome(l,'booking')?'Booked':workspaceOutcome(l,'reply')?'Replied':l.status==='contacted'?'Contacted':l.suppressed_at?'Suppressed':'Open'
         return <button className="rcEntry" type="button" key={l.id} onClick={()=>review(l)}>
           <span><b>{name}</b><small>{l.device_type||'Unknown device'} · {l.fields_completed}/{l.total_fields} fields</small></span>
-          <span>{source(l)}</span><span className="rcBadge" data-stage={status}>{status}</span><span>{formatRelativeTime(l.created_at)}</span>
+          <span>{source(l).channel}</span><span className="rcBadge" data-stage={status}>{status}</span><span>{formatRelativeTime(l.created_at)}</span>
           <span>{inquiryValue(l)}</span><span>›</span>
         </button>})}
       {!rows.length&&<div className="ovInbox">
@@ -3893,6 +3958,27 @@ const ownerStyles=`.rcDesk .rcBox.fiStart{display:grid;grid-template-columns:1.0
 .rcDesk :is(.rcMetrics,.rcBox) small{display:block;color:var(--dim);font-size:11px;line-height:1.5}
 .rcDesk .rcLine button{font-size:11px;font-weight:600}
 .rcDesk .rcLine button:hover{text-decoration:underline}
+.rcDesk .ovCampaign{margin-bottom:17px}
+.rcDesk .ovRanks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(275px,100%),1fr));gap:20px 32px;margin:20px 0}
+.rcDesk .ovRank{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;align-content:start;overflow-wrap:anywhere}
+.rcDesk .ovRank strong{font-size:14px;line-height:1.4;font-weight:620}
+.rcDesk .ovRank b{font-size:19px;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.rcDesk .ovRank:first-child b{color:var(--accent)}
+.rcDesk .ovRank .ovTrack,.rcDesk .ovRank>small{grid-column:1/-1}
+.rcDesk .ovRank .ovTrack{background:var(--edge);height:5px;border-radius:3px;overflow:hidden}
+.rcDesk .ovTrack i{display:block;height:100%;background:linear-gradient(90deg,var(--db-brand),var(--accent))}
+.rcDesk .ovCampaign .ovRank small{font-size:12px;margin-top:2px}
+.rcDesk .ovCoverage{color:var(--dim);font-size:12px;line-height:1.5;border-top:1px solid var(--edge);padding-top:12px;gap:8px}
+.rcDesk .rcPriority .ovFirst{display:block;width:100%;overflow-wrap:anywhere;padding:16px;margin:14px 0 8px;border-radius:13px;border:1px solid rgba(var(--db-brand-rgb),.28);background:linear-gradient(110deg,rgba(var(--db-brand-rgb),.11),transparent)}
+.rcDesk .rcPriority .ovFirst:hover{border-color:var(--accent)}
+.rcDesk .ovFirst .ovKicker{font-size:10px;font-weight:650;text-transform:uppercase;letter-spacing:.12em;color:var(--accent)}
+.rcDesk .ovFirst strong{display:block;font-size:20px;letter-spacing:-.035em;line-height:1.25;margin:8px 0}
+.rcDesk .rcPriority .ovFirst small{font-size:13px;line-height:1.45}
+.rcDesk .ovFirst .ovReview{display:block;font-size:13px;font-weight:650;color:var(--accent);margin-top:12px}
+.rcDesk .rcBox .rcCall.ovNext{padding:12px 0}
+.rcDesk .rcPriority .ovNext small{font-size:12px}
+@media(prefers-reduced-motion:no-preference){.rcDesk .ovTrack i{transition:width .35s ease}}
+@media(max-width:600px){.rcDesk .ovCampaign .rcSelect{width:100%}.rcDesk .ovRank b{font-size:17px}}
 .rcDesk .rcColumns{display:grid;grid-template-columns:1.46fr minmax(408px,1fr);gap:24px;margin:24px 0}
 .rcDesk .rcChart{display:flex;flex-direction:column;justify-content:space-between}
 .rcDesk .rcChart svg{width:100%;height:auto;margin:26px 0;overflow:visible}
