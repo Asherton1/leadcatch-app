@@ -1,4 +1,5 @@
 'use client'
+import { useReached } from './useSectionPlayback'
 
 import { useEffect, useState, useRef } from 'react'
 
@@ -13,14 +14,14 @@ interface DashboardMockupProps {
 }
 
 // Smooth ease-out animation hook for counter ticks
-function useAnimatedNumber(target: number, duration = 2200, delay = 200) {
+function useAnimatedNumber(run: boolean, target: number, duration = 2200, delay = 200) {
   const [value, setValue] = useState(0)
-  const startedRef = useRef(false)
-
   useEffect(() => {
-    if (startedRef.current) return
-    startedRef.current = true
-
+    if (!run) return
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setValue(target)
+      return
+    }
     const startTime = performance.now() + delay
     let frameId: number
 
@@ -42,7 +43,7 @@ function useAnimatedNumber(target: number, duration = 2200, delay = 200) {
 
     frameId = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(frameId)
-  }, [target, duration, delay])
+  }, [run, target, duration, delay])
 
   return value
 }
@@ -50,24 +51,30 @@ function useAnimatedNumber(target: number, duration = 2200, delay = 200) {
 export default function DashboardMockup({ abandoned, revenueAtRisk, recovered, recoveredRevenue, leads }: DashboardMockupProps) {
   const fmt = (n: number) => '$' + n.toLocaleString()
 
-  // Animated stat values
-  const animAbandoned = useAnimatedNumber(abandoned, 2000, 200)
-  const animRevenueAtRisk = useAnimatedNumber(revenueAtRisk, 2400, 400)
-  const animRecovered = useAnimatedNumber(recovered, 1800, 700)
-  const animRecoveredRevenue = useAnimatedNumber(recoveredRevenue, 2200, 900)
+  const panel = useRef<HTMLDivElement>(null)
+  const run = useReached(panel)
+  const animAbandoned = useAnimatedNumber(run, abandoned, 2000, 200)
+  const animRevenueAtRisk = useAnimatedNumber(run, revenueAtRisk, 2400, 400)
+  const animRecovered = useAnimatedNumber(run, recovered, 1800, 700)
+  const animRecoveredRevenue = useAnimatedNumber(run, recoveredRevenue, 2200, 900)
 
   // Stagger lead rows in
   const [visibleLeadCount, setVisibleLeadCount] = useState(0)
   useEffect(() => {
+    if (!run) return
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setVisibleLeadCount(leads.length)
+      return
+    }
     const timers: ReturnType<typeof setTimeout>[] = []
     leads.forEach((_, i) => {
-      timers.push(setTimeout(() => setVisibleLeadCount(c => c + 1), 1400 + i * 250))
+      timers.push(setTimeout(() => setVisibleLeadCount(i + 1), 1400 + i * 250))
     })
     return () => { timers.forEach(t => clearTimeout(t)) }
-  }, [leads])
+  }, [leads.length, run])
 
   return (
-    <div className="dashboard-mockup-wrap" style={{ maxWidth: '680px', margin: '2.5rem auto', borderRadius: 14, overflow: 'hidden', border: '1px solid rgba(255,107,53,0.2)', boxShadow: '0 0 60px rgba(255,107,53,0.06)' }}>
+    <div ref={panel} className="dashboard-mockup-wrap" style={{ maxWidth: '680px', margin: '2.5rem auto', borderRadius: 14, overflow: 'hidden', border: '1px solid rgba(255,107,53,0.2)', boxShadow: '0 0 60px rgba(255,107,53,0.06)' }}>
 
       {/* Animation styles */}
       <style dangerouslySetInnerHTML={{ __html: `
