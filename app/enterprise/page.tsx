@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import BlogNav from '../components/BlogNav'
 import Footer from '../components/Footer'
 import '../blog/blog.css'
@@ -373,7 +373,7 @@ const MATRIX_TIERS = TIERS.slice(1)
 
 const isExternal = (href: string) => href.startsWith('http')
 
-function EnterpriseLadder() {
+function EnterpriseLadder({onTier}:{onTier:(n:number)=>void}) {
   // Opens on Multi, because /pricing sends people here at five.
   const [i, setI] = useState(1)
   const t = TIERS[i]
@@ -399,7 +399,7 @@ function EnterpriseLadder() {
               role="radio"
               aria-checked={i === n}
               className={'pr-choice el-choice' + (i === n ? ' is-on' : '')}
-              onClick={() => setI(n)}
+              onClick={() => {setI(n);if(n>0)onTier(n-1)}}
             >
               {tier.locations.replace(' locations', '').replace(' to ', '–')}
             </button>
@@ -469,10 +469,140 @@ function EnterpriseLadder() {
   )
 }
 
+const branches=[
+ {name:'Uptown',leads:64,paid:8,cash:12400,open:3},
+ {name:'Plano',leads:72,paid:5,cash:8650,open:11},
+ {name:'Frisco',leads:48,paid:6,cash:9900,open:4},
+]
+const money=(n:number)=>'$'+n.toLocaleString('en-US')
+const navItems=[['compare','Compare'],['coverage','Plans'],['features','Features'],['enterprise-inquiry','Contact']]
+function Network({active}:{active:number}){
+ const diamond=(w:number)=>'M0 '+(-w/2)+' l'+w+' '+w/2+' l-'+w+' '+w/2+' l-'+w+' -'+w/2+'Z'
+ function tower(w:number,floors:number){
+  const step=w*.27,h=step*floors
+  return <g>
+   {[-1,1].map(side=><g key={side} transform={'matrix('+side+' -.5 0 1 0 0)'}>
+    <rect width={w} height={h} y={-h} fill={side===1?'url(#rcShade)':'url(#rcCopper)'}/>
+    {Array.from({length:floors},(_,f)=><g key={f} transform={'translate(0 '+(-step*(f+1))+')'}>
+     <rect width={w} height={step*.78} fill="#111118" opacity=".86"/>
+     {Array.from({length:6},(_,j)=><rect key={j} x={(j+.18)*w/6} width={w*.125} y={step*.1} height={step*.57} fill={(f*7+j*3+side+2)%5<2?'#ffb175':'#80625a'} opacity={side===1 ? .47 : .95}/>)}
+     <path d={'M0 0H'+w} stroke="#ffc89a" strokeOpacity=".54" strokeWidth=".6"/>
+    </g>)}
+    <rect className="rcSweep" width={w} height={step*.65} y={-step} fill="#ffad67" style={{'--rise':-(h-step)+'px'} as React.CSSProperties}/>
+    <path d={'M0 0V-'+h} stroke="#ffca97" strokeWidth="1"/>
+   </g>)}
+   <g transform={'translate(0 '+(-h)+')'}>
+    <path d={diamond(w)} fill="url(#rcRoof)" stroke="#ffcc9c" strokeWidth="1.25"/>
+    <path d={diamond(w*.79)} fill="#241d20" stroke="#ffc598" strokeWidth=".7"/>
+    <path d={diamond(w*.54)} fill="#ff772f" filter="url(#rcHaze)"/>
+    <path d={diamond(w*.39)} fill="#ff9d58" stroke="#fff1d6"/>
+   </g>
+  </g>
+ }
+ 
+ return <svg viewBox="0 0 480 276" aria-hidden="true" className="nMap">
+ <defs>
+   <filter id="rcHaze" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="3"/></filter>
+   <radialGradient id="rcAura"><stop stopColor="#ff6522" stopOpacity=".38"/><stop offset="1" stopColor="#ff6522" stopOpacity="0"/></radialGradient>
+   {[
+    ['rcCopper','#ff914f','#743620'],['rcShade','#ac502b','#27242a'],
+    ['rcRoof','#fff0cf','#ff702c'],['rcRoad','#40312d','#17171c'],
+    ['rcEdge','#141418','#ea6b35','#17171b']
+   ].map(([id,...colors])=><linearGradient key={id} id={id} x2="100%" y2={id==='rcEdge'?'0%':'70%'}>{colors.map((color,i)=><stop key={i} offset={i/(colors.length-1)} stopColor={color}/>)}</linearGradient>)}
+   <pattern id="rcGrid" width="24" height="12" patternUnits="userSpaceOnUse"><path d="M0 0L24 12M0 12L24 0" stroke="#ffbd94" strokeOpacity=".23" strokeWidth=".65"/></pattern>
+  </defs>
+ <rect width="480" height="276" fill="url(#rcAura)" opacity=".55"/>
+ <path d="M0 155 240 35 480 155 240 275Z" fill="url(#rcGrid)" opacity=".6"/>
+ {[[90,151,28,6],[240,79,30,4],[390,151,23,6]].map(([x,y,w,n],i)=>{
+ const d='M'+x+' '+y+'L240 226'
+ return <g key={i} className="nSite" opacity={!active||active===i+1?1:.32}>
+ <path d={d} stroke="#070709" strokeWidth="9"/>
+ <path d={d} stroke="#ffa06a" strokeWidth="1.3"/>
+ <path d={d} stroke="#ff6c20" strokeWidth="7" className="nRay" pathLength="100" filter="url(#rcHaze)"/>
+ <path d={d} stroke="#fff1ce" strokeWidth="2.6" className="nRay" pathLength="100"/>
+ <g transform={'translate('+x+' '+y+')'}>
+ <path d={diamond(63)} transform="translate(0 9)" stroke="#ff893c" filter="url(#rcHaze)"/>
+ <path d="M-63 0H63V8L0 39.5 -63 8Z" fill="url(#rcEdge)"/>
+ <path d={diamond(63)} fill="url(#rcRoad)" stroke="#ff9a61"/>
+ <path d={diamond(61)} fill="url(#rcGrid)"/>
+ <path d={diamond(50)} stroke="#fe965a" strokeWidth=".8" fill="#18171b"/>
+ <g className="rcBuild" style={{animationDelay:i*.14+'s'}}>{tower(w,n)}</g>
+ <text y="61" fontSize="16" fontWeight="560" fill="#ffe2ce" textAnchor="middle">{branches[i].name}</text>
+ </g></g>})}
+ <g transform="translate(240 222)">
+ {[12,6,0].map(y=><path key={y} transform={'translate(0 '+y+')'} d={diamond(58)} fill="url(#rcRoad)" stroke="#ff904b"/>)}
+ <path d={diamond(48)} fill="url(#rcCopper)"/>
+ <path d="M-21 0l15 8 28-15" stroke="#fff7e4" fill="none" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round"/>
+ </g></svg>
+}
+function Demo(){
+ const [active,select]=useState(0)
+ const [running,play]=useState(false)
+ useEffect(()=>{play(!matchMedia('(prefers-reduced-motion: reduce)').matches)},[])
+ useEffect(()=>{
+  if(!running)return
+  const timer=setInterval(()=>select(i=>(i+1)%4),4100)
+  return ()=>clearInterval(timer)
+ },[running])
+ const total=branches.reduce((a,b)=>({leads:a.leads+b.leads,cash:a.cash+b.cash,paid:a.paid+b.paid,open:a.open+b.open}),{leads:0,cash:0,paid:0,open:0})
+ const data=branches[active-1]||total
+ return <div className="nCard" data-run={running}>
+  <div className="nTop"><span>Sample · Last 30 days</span><button type="button" onClick={()=>play(!running)}>{running?'Ⅱ  Pause':'▷  Play'}</button></div>
+  <Network active={active}/>
+  <div className="nTabs">{['All',...branches.map(b=>b.name)].map((name,i)=><button key={name} type="button" aria-pressed={i===active} onClick={()=>{select(i);play(false)}}>{name}</button>)}</div>
+  <div className="nNumbers" key={active} aria-live={running?'off':'polite'}>
+   <div>Recovered revenue<b>{money(data.cash)}</b></div><div>Paid clients<b>{data.paid}</b></div><div>To call<b>{data.open}</b></div>
+  </div>
+ </div>
+}
+function Compare(){
+ const [metric,set]=useState(0)
+ const field=(['cash','open','paid'] as const)[metric]
+ const max=Math.max(...branches.map(b=>b[field]))
+ return <section id="compare" className="r5-wrap r5-part r5-sides">
+ <div><p className="r5-k">Location comparison · Sample</p>
+ <h2>Where should your team <span>focus today?</span></h2>
+ <p key={metric} className="nEnter">{['Uptown recovered $12,400 from eight paying clients. Compare the call lists to see where there’s still work to do.','Plano has 11 of the 18 calls waiting across the group. Start there, then work through the four in Frisco and three in Uptown.','Frisco brought in six paying clients from 48 unfinished inquiries. Plano had 72 inquiries and five paying clients.'][metric]}</p></div>
+ <div className="nCard"><div className="nTabs">{['Revenue','To call','Paid clients'].map((label,i)=><button key={label} aria-pressed={i===metric} onClick={()=>set(i)}>{label}</button>)}</div>
+ {branches.map(b=><div className="nBar" key={b.name}><span>{b.name}</span><b>{metric?b[field]:money(b.cash)}</b><i><em style={{width:100*b[field]/max+'%'}}/></i></div>)}
+ <small>Sample data · Last 30 days</small></div>
+ </section>
+}
+
+function LocationNav(){
+ const [index,setIndex]=useState(0)
+ useEffect(()=>{
+   const nodes=navItems.map(([id])=>document.getElementById(id))
+   let raf=0
+   function measure(){
+     raf=0
+     let current=0
+     nodes.forEach((e,i)=>{if(e&&e.getBoundingClientRect().top<Math.max(190,innerHeight*.34))current=i})
+     setIndex(current)
+   }
+   function queue(){if(!raf)raf=requestAnimationFrame(measure)}
+   measure()
+   window.addEventListener('scroll',queue,{passive:true})
+   window.addEventListener('resize',queue)
+   return ()=>{window.removeEventListener('scroll',queue);window.removeEventListener('resize',queue);cancelAnimationFrame(raf)}
+ },[])
+ return <nav aria-label="Multi-location sections" className="pDock"><div>
+   <i aria-hidden="true" style={{transform:'translateX('+index*100+'%)'}}/>
+   {navItems.map(([id,label],i)=><a key={id} href={'#'+id} aria-current={index===i?'location':undefined} onClick={e=>{
+     if(e.ctrlKey||e.shiftKey||e.metaKey||e.altKey)return
+     e.preventDefault()
+     history.replaceState(history.state,'','#'+id)
+     document.getElementById(id)?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+   }}>
+   <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={['M3 4h18v16H3zM3 10h18M7 15h3','M3 20h18M5 16v-4m6 4V8m6 8V4','M3 6l2 2 3-4m3 2h10M3 16l2 2 3-4m3 2h10','M3 4h18v14H9l-5 4v-4H3ZM8 9h8M8 13h5'][i]}/></svg>{label}</a>)}
+ </div></nav>
+}
+
 export default function EnterprisePage() {
   const [sites, change] = useState(30)
   const [rate, setRate] = useState(10)
   const [tier, pick] = useState(0)
+  const [closeRate,setCloseRate]=useState(20)
   return (
     <>
       <BlogNav />
@@ -501,15 +631,6 @@ export default function EnterprisePage() {
 .r5-final{text-align:center;background:radial-gradient(ellipse at 50% 120%,#e9561445,transparent 68%);padding:clamp(90px,10vw,155px) 6%}
 .r5-final p{margin-inline:auto}
 .r5-final h2 span{background:linear-gradient(100deg,#ffbc87,#ff7035);color:transparent;background-clip:text}
-.r5-art{width:100%;position:relative;aspect-ratio:1.31;display:grid;place-items:center;isolation:isolate;container-type:inline-size;perspective:900px}
-.r5-art:before{content:'';position:absolute;inset:-24%;background:radial-gradient(ellipse closest-side,#ff701925,transparent);z-index:-2}
-.r5-art svg{width:100%;overflow:visible}
-.r5-art .r5-trace{position:absolute;width:150%;left:-25%;z-index:-1;mask-image:linear-gradient(90deg,transparent,black 28% 76%,transparent)}
-.r5-trace g{transform-origin:center;animation:r5-sway 5s ease-in-out infinite alternate}
-.r5-trace use{animation:r5-fly 4.7s linear infinite}
-@keyframes r5-fly{to{stroke-dashoffset:-100}}
-@keyframes r5-sway{from{transform:scaleY(.6) rotate(-3deg)}to{transform:scaleY(1.13) rotate(4deg)}}
-@keyframes r5-drift{to{translate:0 -3%;rotate:3deg}}
 @keyframes r5-rise{from{opacity:0;translate:0 12px}}
 .r5-hero>div:first-child{animation:r5-rise .75s cubic-bezier(.22,.85,.26,1) both}
 @media(max-width:800px){.r5-hero{grid-template-columns:1fr;gap:20px;text-align:center;padding:89px 0 54px}.r5-art{grid-row:1;max-width:398px;margin:auto}.r5-hero h1+p{margin-inline:auto}.r5 h1{font-size:clamp(40px,10.9vw,58px)}.r5-part{padding:52px 0}.r5-hero .r5-k{margin-bottom:12px}}
@@ -593,6 +714,52 @@ export default function EnterprisePage() {
 .enterprise-form{margin-top:34px;display:grid;gap:20px}
 .enterprise-form-field{min-width:0}
 @media(max-width:800px){.ent2-quotes,.e5-breakdown{grid-template-columns:1fr}.e5-row{font-size:14px}.e5-row b,.e5-row small{white-space:nowrap}.e5-tiers button{padding:0 3px}.el .pr-choice{font-size:12px!important}}
+.r5 .pDock{position:sticky;top:96px;z-index:30;width:min(680px,94%);margin:auto;padding:6px;border-radius:20px;border:1px solid #ffffff26;background:linear-gradient(150deg,#242427ed,#111114f5);backdrop-filter:blur(22px);box-shadow:0 12px 34px #0008}
+.pDock>div{position:relative;display:grid;grid-template-columns:repeat(4,1fr)}
+.r5 .pDock a{display:flex;position:relative;align-items:center;justify-content:center;height:48px;color:#bbbcc4;font-size:14px;gap:8px;font-weight:540;border-radius:14px}
+.r5 .pDock a:is([aria-current],:hover){color:white}
+.pDock a[aria-current] svg{color:var(--orange)}
+.pDock i{width:25%;position:absolute;inset:0 auto 0 0;background:linear-gradient(110deg,#4f2b1f,#2d201c);border:1px solid #ff804952;border-radius:14px;transition:transform .4s var(--ease)}
+.rcSweep{opacity:0}
+@keyframes rcLift{from{opacity:0;transform:translateY(10px) scaleY(.12)}to{opacity:1;transform:none}}
+@keyframes rcLight{0%,54%,100%{opacity:0}8%,35%{opacity:.82}0%{transform:translateY(0)}50%,100%{transform:translateY(var(--rise))}}
+@media(prefers-reduced-motion:no-preference){.rcBuild{animation:rcLift .62s cubic-bezier(.2,.85,.2,1) both}.rcSweep{animation:rcLight 3s ease-in-out infinite}}
+.r5{--orange:#ff9250;--ease:cubic-bezier(.22,.85,.26,1)}
+.r5 .r5-hero{grid-template-columns:1fr 1fr;gap:5%;padding-bottom:48px}
+.r5 .r5-hero>*{min-width:0}
+.r5 .r5-btn,.r5 .pr-cta{border-radius:12px;background:linear-gradient(#ff935c,#ff6f34)}
+.r5 .nCard{background:linear-gradient(140deg,#1f1f22,#101012 75%);border-radius:24px;border:1px solid #ffffff28;box-shadow:0 26px 56px #0006,inset 0 1px #ffffff10;padding:clamp(18px,2vw,30px);text-align:left;min-width:0;font-variant-numeric:tabular-nums}
+.r5 .nTop,.r5 .nBar{display:flex;justify-content:space-between;align-items:center}
+.r5 .nTop{border-bottom:1px solid #ffffff1a;padding-bottom:10px}
+.nTop span{font-size:11px;letter-spacing:.12em;font-weight:640;text-transform:uppercase;color:#dedde0}
+.nTop span:before{content:'';display:inline-block;background:var(--heat);width:7px;height:7px;border-radius:50%;box-shadow:0 0 12px #ff7a38;margin-right:9px}
+.r5 .nCard button{padding:0;background:none;color:#c6c5c9;border:0;font-size:14px;font-weight:550;min-height:38px;transition:.3s}
+.r5 .nCard button:hover{color:white;background:#ffffff0c}
+.nMap{width:100%;display:block;margin:8px auto 14px;max-height:320px}
+.nSite{transition:opacity .55s}
+.nRay{stroke-dasharray:15 85;animation:nFlow 2.1s linear infinite}
+@keyframes nFlow{from{stroke-dashoffset:15}to{stroke-dashoffset:-85}}
+.nCard[data-run=false] :is(.nRay,.rcSweep){animation-play-state:paused}
+.nTabs{display:flex;gap:3px;background:#09090b;border:1px solid #ffffff18;padding:4px;border-radius:14px}
+.r5 .nTabs button{flex:1;border-radius:10px;min-height:42px}
+.r5 .nTabs button[aria-pressed=true]{background:linear-gradient(130deg,#502f20,#261e19);box-shadow:inset 0 0 0 1px #ff95534a;color:#ffad76}
+.nNumbers{display:grid;grid-template-columns:1.65fr 1fr .75fr;gap:6px;padding-top:23px;font-size:13px;color:#bebdc4}
+.nNumbers b{display:block;font-size:clamp(25px,2.3vw,35px);letter-spacing:-.05em;font-weight:610;margin-top:6px;color:white;line-height:1.2}
+.nNumbers div:first-child b,.nBar b{color:#ffa56d}
+.nNumbers,.nEnter,.e5-breakdown{animation:r5-rise .5s var(--ease) both}
+.nBar{flex-wrap:wrap;gap:12px;padding:22px 0;font-size:16px}
+.nBar b{font-size:21px;letter-spacing:-.04em}
+.nBar i{width:100%;background:#ffffff12;height:8px;border-radius:3px}
+.nBar em{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#fa6527,#ffb278);transition:width .65s var(--ease)}
+.nCard small{color:#b7b6ba}
+.r5 :is(#compare,#coverage,#features,#enterprise-inquiry){scroll-margin-top:178px}
+.r5 .pr-plan{top:176px}
+.r5 .pDock{margin-bottom:28px}
+.r5 .pDock a[aria-current] svg{color:var(--heat)}
+@media(max-width:1000px){.nNumbers{font-size:12px}.r5 .nTabs button{font-size:13px}}
+@media(max-width:800px){.r5 .r5-hero{grid-template-columns:1fr;gap:32px;padding:108px 0 36px}.r5 .nCard{width:100%;max-width:540px;margin:auto}.r5 .pr-plan{top:auto}.r5 .pDock{top:82px}.r5 .pDock a{flex-direction:column;gap:4px;font-size:12px;height:52px}.r5 .r5-wrap{width:min(94%,610px)}.r5 .r5-hero h1+p{max-width:36ch}}
+@media(max-width:420px){.r5 .nCard{padding:14px}.r5 .nTabs button{font-size:12px}.nNumbers{font-size:11px;grid-template-columns:1.75fr 1fr .7fr}.nNumbers b{font-size:23px}.nTop span{font-size:10px}.r5 .nTop button{font-size:12px}.r5 .e5-tiers button{font-size:12px}.r5 .pDock a{font-size:11px}}
+
 `}</style>
         <section className="r5-wrap r5-hero">
           <div>
@@ -601,105 +768,16 @@ export default function EnterprisePage() {
               One view across <span>every location.</span>
             </h1>
             <p>
-              See where inquiries start, which locations need attention and who
-              should follow up. Compare monthly plans by location count.
+              See how much each location recovered, compare paying clients and find the calls your team still needs to make.
             </p>
             <a className="r5-btn" href="#coverage">
-              Compare coverage ↓
+              Compare plans ↓
             </a>
           </div>
-          <div className="r5-art" aria-hidden="true">
-            <svg className="r5-trace" viewBox="0 0 800 360">
-              {Array.from({ length: 25 }, (_, k) => (
-                <g
-                  key={k}
-                  fill="none"
-                  style={{ animationDelay: -k * 0.17 + 's' }}
-                >
-                  <path
-                    id={'s5-' + k}
-                    d={
-                      'M0 ' +
-                      (40 + k * 11) +
-                      ' C 210 ' +
-                      (380 - k * 14) +
-                      ' 290 160 400 180 S 580 ' +
-                      (10 + k * 14) +
-                      ' 800 ' +
-                      (330 - k * 11)
-                    }
-                    pathLength="100"
-                    stroke="#ff914a"
-                    opacity=".27"
-                    strokeWidth=".8"
-                  />
-                  {k % 4 === 0 && (
-                    <use
-                      href={'#s5-' + k}
-                      stroke="#ffb97d"
-                      strokeDasharray="3 97"
-                      style={{ animationDelay: -k * 0.62 + 's' }}
-                    />
-                  )}
-                </g>
-              ))}
-            </svg>
-            <svg className="e5-planet" viewBox="-200 -200 400 400">
-              <defs>
-                <radialGradient id="e5shine" cx=".32" cy=".22" r=".76">
-                  <stop stopColor="#99421b" />
-                  <stop offset=".6" stopColor="#26140e" />
-                  <stop offset="1" stopColor="#0b0808" />
-                </radialGradient>
-              </defs>
-              <circle
-                r="169"
-                fill="url(#e5shine)"
-                style={{ animation: 'none' }}
-              />
-              <g
-                transform="rotate(-22)"
-                stroke="#ff9051"
-                strokeWidth=".8"
-                fill="none"
-              >
-                {Array.from({ length: 19 }, (_, k) => (
-                  <g key={k} opacity=".5">
-                    <ellipse rx={9 + k * 8.9} ry="169" />
-                    <ellipse
-                      rx={Math.sqrt(169 ** 2 - ((k - 9) * 17) ** 2)}
-                      ry="9"
-                      cy={(k - 9) * 17}
-                    />
-                  </g>
-                ))}
-                {Array.from({ length: 28 }, (_, k) => (
-                  <circle
-                    key={k}
-                    cx={Math.cos(k * 8) * 138}
-                    cy={Math.sin(k * 8) * 110}
-                    r={k % 4 ? 2 : 4}
-                    fill="#ffcd92"
-                    style={{ animationDelay: k * -0.45 + 's' }}
-                  />
-                ))}
-              </g>
-              <ellipse
-                rx="199"
-                ry="46"
-                transform="rotate(-22)"
-                fill="none"
-                stroke="#ffbb81"
-                strokeWidth="2"
-                pathLength="100"
-                strokeDasharray="8 2 49 41"
-                style={{ animation: 'r5-fly 7s linear infinite' }}
-              />
-            </svg>
-          </div>
-        </section>
+<Demo/>
+</section><LocationNav/><Compare/>
         <section className="r5-wrap r5-config" id="coverage">
-          <EnterpriseLadder />
+          <EnterpriseLadder onTier={pick} />
         </section>
         <section className="r5-part">
           <div className="r5-wrap r5-sides">
@@ -743,18 +821,13 @@ export default function EnterprisePage() {
                 value={rate}
                 onChange={(e) => setRate(Number(e.target.value))}
               />
-              <small>
-                At $4,000 per case, gross potential if every recovered lead
-                converted would be $
-                {Math.round(((sites * 720 * rate) / 100) * 4000).toLocaleString(
-                  'en-US',
-                )}
-                . Actual revenue varies.
-              </small>
+<label htmlFor="e5-close">Close rate <b>{closeRate}%</b></label>
+<input id="e5-close" className="r5-range" type="range" min="0" max="100" value={closeRate} onChange={e=>setCloseRate(Number(e.target.value))}/>
+<small>At that close rate, about {Math.round(sites*720*rate*closeRate/10000).toLocaleString('en-US')} recovered inquiries would become paying clients each year. <Link href="/calculator" style={{color:'#ffad74',textDecoration:'underline'}}>Estimate revenue</Link></small>
             </div>
           </div>
         </section>
-        <section className="r5-part r5-wrap">
+        <section id="features" className="r5-part r5-wrap">
           <p className="r5-k">Enterprise features</p>
           <h2>What each tier includes.</h2>
           <div className="e5-tiers">
@@ -768,7 +841,7 @@ export default function EnterprisePage() {
               </button>
             ))}
           </div>
-          <div className="e5-breakdown">
+          <div key={tier} className="e5-breakdown">
             {FEATURE_GROUPS.map((group) => (
               <section key={group.name}>
                 <h3>{group.name}</h3>
