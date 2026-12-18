@@ -1,6 +1,7 @@
 'use client'
+import { useAutoplay } from '../components/useSectionPlayback'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import BlogNav from '../components/BlogNav'
 import Footer from '../components/Footer'
 import Link from 'next/link'
@@ -255,18 +256,20 @@ const states: Record<string, string> = {
   coming: 'Planned',
 }
 function Network() {
+  const panel = useRef<HTMLDivElement>(null)
+  const playing = useAutoplay(panel)
   const [step, set] = useState(0),
     [rev, restart] = useState(0)
   useEffect(() => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!playing) return
     const interval = setInterval(
       () => set((k) => (k + 1) % routes.length),
       4100,
     )
     return () => clearInterval(interval)
-  }, [rev])
+  }, [rev, playing])
   return (
-    <div className="network9">
+    <div ref={panel} className="network9">
       <div className="mesh9">
         <svg aria-hidden="true" viewBox="0 0 600 380">
           <defs>
