@@ -1,4 +1,5 @@
 'use client'
+import { useSectionPlayback } from '../components/useSectionPlayback'
 
 import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
@@ -204,20 +205,13 @@ function Journey(){
   media.addEventListener('change',sync)
   return ()=>media.removeEventListener('change',sync)
  },[])
+ const visible = useSectionPlayback(panel)
  useEffect(()=>{
-  if(!playing)return
-  let timer:ReturnType<typeof setTimeout>|undefined
-  let visible=false
-  function schedule(){
-   clearTimeout(timer)
-   if(visible&&!document.hidden)timer=setTimeout(()=>setStep(i=>(i+1)%4),4500)
-  }
-  const io=new IntersectionObserver(([s])=>{visible=s.isIntersecting;schedule()},{threshold:.3})
-  io.observe(panel.current!)
-  document.addEventListener('visibilitychange',schedule)
-  return ()=>{clearTimeout(timer);io.disconnect();document.removeEventListener('visibilitychange',schedule)}
- },[step,playing])
- return <div className="jBox" ref={panel} data-playing={playing}>
+  if(!playing || !visible)return
+  const timer=setTimeout(()=>setStep(i=>(i+1)%4),4500)
+  return ()=>clearTimeout(timer)
+ },[step,playing,visible])
+ return <div className="jBox" ref={panel} data-playing={playing&&visible}>
  <div className="jHead"><b>Sample journey</b><button type="button" onClick={()=>play(!playing)}>{playing?'Ⅱ   Pause':'▷   Play'}</button></div>
  <div className="jID"><span>SW</span>Sarah Whitfield<small>0{step+1} / 04</small></div>
  <div className="jStage">
@@ -278,7 +272,8 @@ export default function TestForm() {
   const [example, setExample] = useState(true)
   const [phase, setPhase] = useState(1)
   const idleTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const stage = useRef<HTMLElement>(null)
+  const stage = useRef<HTMLDivElement>(null)
+  const visible = useSectionPlayback(stage)
   useEffect(
     () => () => {
       if (idleTimer.current) clearTimeout(idleTimer.current)
@@ -288,8 +283,7 @@ export default function TestForm() {
   useEffect(() => {
     if (!example) return
     const media = matchMedia('(prefers-reduced-motion: reduce)')
-    let visible = false,
-      timer: ReturnType<typeof setTimeout> | undefined
+    let timer: ReturnType<typeof setTimeout> | undefined
     const sync = () => {
       clearTimeout(timer)
       if (media.matches) {
@@ -302,20 +296,13 @@ export default function TestForm() {
           phase === 5 ? 5000 : phase === 4 ? 4000 : 1600,
         )
     }
-    const io = new IntersectionObserver(([e]) => {
-      visible = e.isIntersecting
-      sync()
-    })
-    io.observe(stage.current!)
-    document.addEventListener('visibilitychange', sync)
+    sync()
     media.addEventListener('change', sync)
     return () => {
-      io.disconnect()
       clearTimeout(timer)
       media.removeEventListener('change', sync)
-      document.removeEventListener('visibilitychange', sync)
     }
-  }, [example, phase])
+  }, [example, phase, visible])
   function handleChange(field: keyof FormFields, value: string) {
     setFields((prev) => ({ ...prev, [field]: value }))
     if (field === 'website') return
@@ -616,7 +603,7 @@ export default function TestForm() {
           </div>
           <Journey />
         </section>
-        <section ref={stage} className="dx-work dx-width" id="live-demo">
+        <section className="dx-work dx-width" id="live-demo">
           <div className="dx-bar">
             <h2>See both sides.</h2>
             <div role="group" aria-label="Demo mode" className="dx-switch">
@@ -645,7 +632,7 @@ export default function TestForm() {
               (abandoned ? ' dx-lost' : '')
             }
           >
-            <div className="dx-left">
+            <div className="dx-left" ref={stage}>
               <div className="dx-header">
                 <span>01　 /　 Visitor</span>
                 <small>{example ? 'Example form' : 'Live form'}</small>
