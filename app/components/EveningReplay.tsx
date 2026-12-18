@@ -1,4 +1,5 @@
 'use client'
+import { useAutoplay } from './useSectionPlayback'
 import { useState, useEffect, useRef } from 'react'
 
 const leads = [
@@ -35,31 +36,15 @@ const line =
   }, 'M0 120') + ' H1000'
 export default function EveningReplay() {
   const [step, setStep] = useState(0)
-  const [playing, setPlaying] = useState(false)
-  const [seen, setSeen] = useState(false)
   const root = useRef<HTMLDivElement>(null)
+  const playing = useAutoplay(root)
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([e]) => setSeen(e.isIntersecting),
-      { threshold: 0.35 },
-    )
-    observer.observe(root.current!)
-    const media = matchMedia('(prefers-reduced-motion: reduce)')
-    const sync = () => setPlaying(!media.matches)
-    sync()
-    media.addEventListener('change', sync)
-    return () => {
-      observer.disconnect()
-      media.removeEventListener('change', sync)
-    }
-  }, [])
-  useEffect(() => {
-    if (!playing || !seen) return
+    if (!playing) return
     const id = setTimeout(() => {
       setStep((step + 1) % leads.length)
     }, 2300)
     return () => clearTimeout(id)
-  }, [playing, seen, step])
+  }, [playing, step])
   function pick(i: number) {
     setStep(i)
   }
