@@ -212,15 +212,16 @@ export function Fix({
       report({ id, label: finding })
       return
     }
+    let timer: ReturnType<typeof setTimeout>
     const io = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return
-      io.disconnect()
+      clearTimeout(timer)
+      if (e.intersectionRatio < 0.9) return
       // A beat on the wrong wording first. A correction you did not see
       // happen is just text.
-      setTimeout(() => { setOn(true); report({ id, label: finding }) }, 520)
-    }, { threshold: 1, rootMargin: '0px 0px -22% 0px' })
+      timer = setTimeout(() => { setOn(true); report({ id, label: finding }) }, 520)
+    }, { threshold: 0.9, rootMargin: '0px 0px -8% 0px' })
     io.observe(el)
-    return () => io.disconnect()
+    return () => {clearTimeout(timer); io.disconnect()}
   }, [on, id, finding, report])
 
   return (
