@@ -1,4 +1,5 @@
 'use client'
+import { useAutoplay } from '../components/useSectionPlayback'
 
 import { useState, useMemo, useEffect, useRef } from 'react'
 import BlogNav from '../components/BlogNav'
@@ -111,10 +112,11 @@ export default function FamilyLawROI() {
   )
 
   const videoRef = useRef<HTMLVideoElement | null>(null)
+  const visible = useAutoplay(videoRef)
 
   useEffect(() => {
     const v = videoRef.current
-    if (!v) return
+    if (!v || !visible) return
     // Skip video entirely on mobile, saves data and battery
     if (window.matchMedia('(max-width: 820px)').matches) return
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
@@ -124,7 +126,7 @@ export default function FamilyLawROI() {
     // The src lives here, not in the JSX. With it in the markup the browser
     // downloads the file even where the CSS sets display:none, so every
     // phone paid for a video it was never shown.
-    v.src = '/family-law-bg.mp4'
+    if (!v.getAttribute('src')) v.src = '/family-law-bg.mp4'
     v.playbackRate = 0.55
 
     const onEnd = () => {
@@ -147,10 +149,11 @@ export default function FamilyLawROI() {
     v.play().catch(() => {})
 
     return () => {
+      v.pause()
       v.removeEventListener('ended', onEnd)
       if (raf) cancelAnimationFrame(raf)
     }
-  }, [])
+  }, [visible])
 
   return (
     <div className="flr-page">
