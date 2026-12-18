@@ -1,0 +1,198 @@
+.motionDeck {
+  color: #fafafa;
+  background: linear-gradient(126deg, #19191d, #0e0e10 72%);
+  border: 1px solid #ffffff24;
+  border-radius: 24px;
+  overflow: hidden;
+  max-width: 1140px;
+  margin: 32px auto 0;
+  box-shadow:
+    inset 0 1px #ffffff0c,
+    0 18px 55px #0003;
+}
+.motionDeck button {
+  font: inherit;
+  cursor: pointer;
+  color: inherit;
+  border: 0;
+  background: none;
+}
+.motionDeck button:focus-visible {
+  outline: 2px solid #ff995f;
+  outline-offset: -4px;
+}
+.mdTabs {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  background: #101012;
+}
+.motionDeck .mdTabs button {
+  min-width: 0;
+  position: relative;
+  border-bottom: 1px solid #ffffff1a;
+  padding: 16px 0;
+  color: #c6c5cb;
+  font-size: 15px;
+  font-weight: 550;
+  transition:
+    background 0.3s,
+    color 0.3s;
+}
+.mdTabs small {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  margin-bottom: 4px;
+  color: #99999f;
+}
+.motionDeck .mdTabs button:is(:hover, [aria-pressed='true']) {
+  background: linear-gradient(#ff813400, #ff763326);
+  color: white;
+}
+.mdTabs [aria-pressed='true'] small {
+  color: #ff9e66;
+}
+.mdTabs i {
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: #ff843f;
+  box-shadow: 0 0 12px #ff601b99;
+  transform-origin: left;
+  animation: mdTime linear both;
+}
+@keyframes mdTime {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.mdBody {
+  display: grid;
+  grid-template-columns: 1.12fr 1fr;
+  align-items: center;
+}
+.mdStage {
+  display: grid;
+  place-items: center;
+  position: relative;
+  min-height: 435px;
+  background: radial-gradient(ellipse closest-side, #ff702226, transparent);
+  isolation: isolate;
+}
+.mdStage:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(#ffffff16 1px, transparent 1.2px) center/17px 17px;
+  mask-image: radial-gradient(ellipse, #000 30%, transparent 75%);
+}
+.mdEnter {
+  width: 100%;
+  display: grid;
+  place-items: center;
+  perspective: 1100px;
+  animation: mdArrive 0.57s cubic-bezier(0.18, 0.8, 0.22, 1) both;
+}
+@keyframes mdArrive {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.94) rotate(-2deg);
+  }
+}
+.mdCaptions {
+  display: grid;
+  padding: 40px 12% 40px 5%;
+  align-items: center;
+}
+.mdCaptions > div {
+  grid-area: 1/1;
+  transition:
+    opacity 0.27s,
+    transform 0.4s;
+}
+.mdCaptions > [aria-hidden='true'] {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(10px);
+}
+.mdCaptions small {
+  font-size: 11px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  font-weight: 650;
+  color: #ff9964;
+}
+.motionDeck .mdCaptions h3 {
+  font-weight: 640;
+  font-size: clamp(28px, 3vw, 43px);
+  line-height: 1.07;
+  letter-spacing: -0.055em;
+  margin: 15px 0;
+  text-wrap: balance;
+}
+.motionDeck .mdCaptions p {
+  font-size: 17px;
+  line-height: 1.56;
+  color: #bcbcc3;
+  margin: 0;
+  text-wrap: pretty;
+}
+.motionDeck[data-running='false'] * {
+  animation-play-state: paused !important;
+}
+@media (max-width: 800px) {
+  .motionDeck {
+    border-radius: 20px;
+    margin-top: 24px;
+  }
+  .mdBody {
+    grid-template-columns: 100%;
+  }
+  .mdStage {
+    min-height: clamp(240px, 77vw, 345px);
+    padding: 14px 0;
+  }
+  .mdCaptions {
+    align-items: start;
+    text-align: center;
+    padding: 4px 6% 28px;
+  }
+  .motionDeck .mdCaptions h3 {
+    font-size: clamp(24px, 6.8vw, 31px);
+    margin: 12px auto;
+  }
+  .motionDeck .mdCaptions p {
+    font-size: 15px;
+    text-wrap: balance;
+    max-width: 480px;
+    margin: auto;
+  }
+  .mdCaptions small {
+    font-size: 10px;
+  }
+  .motionDeck .mdTabs button {
+    font-size: clamp(12px, 3.25vw, 15px);
+    padding: 11px 0;
+  }
+  .mdTabs[data-count='7'] {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(12, 1fr);
+  }
+  .mdTabs[data-count='7'] button {
+    grid-column: span 3;
+  }
+  .mdTabs[data-count='7'] button:nth-child(n + 5) {
+    grid-column: span 4;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .motionDeck * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
