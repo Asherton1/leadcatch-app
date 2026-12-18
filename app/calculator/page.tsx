@@ -177,7 +177,7 @@ function Curve({capacity,fee,rate,choose,period,ready}:{period:number;ready:bool
  <circle cx={x} cy={tip} r="5.5" fill="#fff7dc" stroke="#ff7935" strokeWidth="3"/>
  {[0,1,2,3,4].map(i=><text key={i} x={12+i*114} y="189" fill="#d4cfd0" fontSize="16" textAnchor={i===0?'start':i===4?'end':'middle'}>{fmt(i*limit/4,1)}%</text>)}
  </svg>
- <div className="qLegend"><span>Client contribution<b>{ready?usd(capacity*rate/100*period):"—"}</b></span><span>Plan fee<b>{fee?usd(fee*period):"—"}</b></span></div>
+ <div className="qLegend"><span>Client contribution<b>{ready?usd(capacity*rate/100*period):"N/A"}</b></span><span>Plan fee<b>{fee?usd(fee*period):"N/A"}</b></span></div>
  <Range label="Recovery rate" value={rate} onChange={choose}/>
  </div>
 }
@@ -211,8 +211,8 @@ export default function CalculatorPage(){
  const net=contribution-fee,period=annual?12:1
  const threshold=capacity?fee*100/capacity:Infinity
  const thresholdLabel=threshold>100?'Out of reach':fmt(Math.ceil(threshold*100)/100)+'%'
- const profit=ready?usd(net*period):'—'
- const result=ready?fmt(net/fee*100,1)+'%':'—'
+ const profit=ready?usd(net*period):'N/A'
+ const result=ready?fmt(net/fee*100,1)+'%':'N/A'
  const hint=fee<=0?'Enter your monthly quote.':'Enter client revenue and completed forms.'
  return <><BlogNav/><main id="roi">
  <style>{`#roi .pDock{position:sticky;top:96px;z-index:30;width:min(680px,94%);margin:auto;padding:6px;border-radius:20px;border:1px solid #ffffff26;background:linear-gradient(150deg,#242427ed,#111114f5);backdrop-filter:blur(22px);box-shadow:0 12px 34px #0008}
@@ -314,7 +314,7 @@ export default function CalculatorPage(){
  <div aria-live="polite"><strong key={String(annual)+'-'+plan} className="qBig" style={{fontSize:profit.length>12?'clamp(18px,6cqw,36px)':profit.length>8?'10cqw':'14cqw'}}>{profit}</strong>
  <p>{ready?(annual?'Annual':'Monthly')+' contribution after the plan fee':hint}</p></div>
  <Curve period={period} ready={ready} capacity={capacity} rate={rate} fee={fee} choose={setRate}/>
- <div className="qStats"><div>Return on fee<b>{result}</b></div><div>Break-even recovery<b>{ready?thresholdLabel:'—'}</b></div></div>
+ <div className="qStats"><div>Return on fee<b>{result}</b></div><div>Break-even recovery<b>{ready?thresholdLabel:'N/A'}</b></div></div>
  </div>
  </section></div>
  <RoiNav/>
@@ -335,11 +335,11 @@ export default function CalculatorPage(){
  {ready?<><div className="qGrid qLedger">
  <div className="qCard"><h3>Lead recovery</h3><Rows rows={[
  ['Estimated starts',fmt(sub+lost)],['Completed forms',fmt(sub)],['Unfinished forms',fmt(lost)],['Estimated mobile drop-offs',fmt(lost*(selected?.mobileTraffic??65)/100)],['Recovered leads',fmt(recovered)],['New clients',fmt(clients,3)],
- ['Fee per recovered lead',recovered?usd(fee/recovered):'—'],
- ...(ads>0?[['Ad cost per lead before',sub?usd(ads/sub):'—'],['Ad cost per lead after',sub+recovered?usd(ads/(sub+recovered)):'—']]:[])
+ ['Fee per recovered lead',recovered?usd(fee/recovered):'N/A'],
+ ...(ads>0?[['Ad cost per lead before',sub?usd(ads/sub):'N/A'],['Ad cost per lead after',sub+recovered?usd(ads/(sub+recovered)):'N/A']]:[])
  ]}/></div>
  <div className="qCard"><h3>Return on recovery</h3><Rows rows={[
- ['Recovered revenue',usd(revenue)],['Direct costs',usd(contribution-revenue)],['Client contribution',usd(contribution)],[plans[plan]+' subscription',usd(-fee)],['After the fee',usd(net)],['Monthly clients to cover fee',perClient?fmt(Math.ceil(fee/perClient)):'Out of reach'],['Time to cover one fee',contribution>0?fmt(Math.max(1,Math.ceil(fee*30/contribution)))+' days':'—'],['Annual recovered revenue',usd(revenue*12)],['Annual contribution after fees',usd(net*12)]
+ ['Recovered revenue',usd(revenue)],['Direct costs',usd(contribution-revenue)],['Client contribution',usd(contribution)],[plans[plan]+' subscription',usd(-fee)],['After the fee',usd(net)],['Monthly clients to cover fee',perClient?fmt(Math.ceil(fee/perClient)):'Out of reach'],['Time to cover one fee',contribution>0?fmt(Math.max(1,Math.ceil(fee*30/contribution)))+' days':'N/A'],['Annual recovered revenue',usd(revenue*12)],['Annual contribution after fees',usd(net*12)]
  ]}/></div></div>
  <div className="qEnd"><p>{threshold>100?'Even full recovery won’t cover this fee at these assumptions.':net<0?'The current estimate falls short of the fee by '+usd(-net)+' per month.':'Estimated monthly contribution covers the fee with '+usd(net)+' left.'}</p><Link href="/pricing" className="qBtn">Compare plans →</Link></div></>:<p>{hint} <a href="#estimate">Edit inputs ↑</a></p>}
  </section>
