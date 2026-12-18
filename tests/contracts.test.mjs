@@ -182,20 +182,15 @@ test('a phone is not held in one place for three and a half screens', () => {
     'which puts this section back over two and a half screens on a phone')
 })
 
-test('the pinned composition fits on a phone screen', () => {
-  // Everything in a pinned section is above the fold or it is never seen:
-  // you cannot scroll to it, because scrolling is what drives the cards.
-  // The form card used to run 32px past the bottom at 390x844 and its
-  // submit button was cut off for the whole length of the pin.
+test('the recovery sequence keeps a single stage and offers every step without motion', () => {
+  const src = readFileSync(new URL('../app/components/RecoverySequence.tsx', import.meta.url), 'utf8')
   const css = readFileSync(new URL('../app/components/recovery-sequence.css', import.meta.url), 'utf8')
-  const phone = css.slice(css.indexOf('@media (max-width: 900px)'))
-
-  assert.ok(/\.rseq-inner\s*\{[^}]*padding:\s*2\.5rem/.test(phone),
-    'the phone padding on .rseq-inner is back above 2.5rem, which pushes the card past the fold')
-  assert.ok(/\.rseq-stage\s*\{\s*min-height:\s*330px/.test(phone),
-    '.rseq-stage no longer reserves the tallest card\'s height, so the stage resizes under a cross-dissolve')
-  assert.ok(/body \.rseq \.rseq-field\s*\{/.test(phone),
-    'the phone .rseq-field rule lost its body prefix and is being overridden by .rseq .rseq-field again')
+  assert.match(src, /prefers-reduced-motion: reduce/)
+  assert.match(src, /else draw\(index\)/)
+  assert.match(css, /\.rxMoment\s*\{\s*grid-area: 1\s*\/\s*1/)
+  assert.match(src, /Google Ads/)
+  assert.match(src, /Meta/)
+  assert.doesNotMatch(src, /ProductStory|InquiryArt/)
 })
 
 test('the industries section is one accordion, not two components', () => {
