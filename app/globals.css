@@ -1586,3 +1586,72 @@ html body [data-rc-wait]::before,
 html body [data-rc-wait]::after {
   animation-play-state: paused !important;
 }
+
+/* Mobile introductions share an axis without changing data rows or form labels. */
+@media (max-width: 800px) {
+  body .lc-nav .nav-hamburger {
+    align-items: center;
+    justify-content: center;
+  }
+
+  body :is(.tour8 .opening8, .pSplit, .qGrid, .r5-hero, .r5-sides,
+    .lfHero, .lfSplit, .hero-grid) > div:first-child > :is(h1, h2, p, .pk, .lfTag),
+  body :is(.lfSteps, .qBlock, .r5-part, .ash-hero-copy, .topic-head .topic-wrap) > :is(h1, h2, p) {
+    text-align: center;
+    text-wrap: balance;
+    margin-inline: auto;
+    justify-content: center;
+  }
+
+  body .tour8 .opening8 > div:first-child,
+  body .r5-hero > div:first-child,
+  body .lfHero > div:first-child,
+  body .ash .ash-hero-copy {
+    text-align: center;
+  }
+
+  body .hero-grid > div:first-child > .hero-sub + div {
+    justify-content: center;
+  }
+
+  body :is(.tour8 a.demo8, .qTabs button, .qNotes .qTrial, .ash .ash-read,
+    .fq-cta-row .fq-cta-link, .jHead button, .nTop button,
+    [aria-label="Form benchmark"] button) {
+    min-height: 44px;
+  }
+
+  body :is(.qNotes .qTrial, .fq-cta-row .fq-cta-link) {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  body .landing .blog-row-meta {
+    flex-wrap: wrap;
+    row-gap: 0.2rem;
+    overflow: visible;
+  }
+
+  body .landing .blog-row-meta > span {
+    white-space: normal;
+  }
+
+  body .hiw-page .hiw-step:has(.api-code, .api-detail-row) {
+    grid-template-columns: 42px minmax(0, 1fr);
+  }
+
+  body .hiw-page .hiw-step-content:has(.api-code, .api-detail-row) {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    --rc-section: clamp(1.25rem, 6vw, 1.65rem);
+  }
+
+  body .hiw-page .hiw-step-content .api-code {
+    overflow-x: auto;
+  }
+}
+
+@media (max-width: 375px) {
+  body .hiw-page .hiw-step-content:has(.api-code, .api-detail-row) {
+    padding-inline: 0.75rem !important;
+  }
+}
