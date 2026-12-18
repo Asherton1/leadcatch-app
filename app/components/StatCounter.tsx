@@ -1,4 +1,5 @@
 'use client'
+import { useReached } from './useSectionPlayback'
 
 import { useEffect, useRef, useState } from 'react'
 
@@ -15,6 +16,7 @@ function useCountUp(target: number, run: boolean, duration = 1400) {
   const [n, setN] = useState(0)
   useEffect(() => {
     if (!run) return
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { setN(target); return }
     let raf = 0
     const start = performance.now()
     const tick = (now: number) => {
@@ -43,21 +45,7 @@ function StatCell({ stat, run }: { stat: Stat; run: boolean }) {
 
 export default function StatCounter() {
   const ref = useRef<HTMLDivElement>(null)
-  const [run, setRun] = useState(false)
-  useEffect(() => {
-    const el = ref.current
-    if (!el) return
-    const obs = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((e) => {
-          if (e.isIntersecting) { setRun(true); obs.disconnect() }
-        })
-      },
-      { threshold: 0.4 }
-    )
-    obs.observe(el)
-    return () => obs.disconnect()
-  }, [])
+  const run = useReached(ref)
   return (
     <div className="about-stat-grid" ref={ref}>
       {STATS.map((s, i) => (
