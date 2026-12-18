@@ -193,41 +193,28 @@ test('the recovery sequence keeps a single stage and offers every step without m
   assert.doesNotMatch(src, /ProductStory|InquiryArt/)
 })
 
-test('the industries section is one accordion, not two components', () => {
-  // History, because this has been three things. It was a rail driven
-  // sideways by the page's vertical scroll, which clipped every card and
-  // fought the thumb. That became a snap carousel with an 01-06 index.
-  // Ash then asked for the desktop treatment on a phone too: one open
-  // panel with the other five standing beside it as vertical strips.
-  //
-  // So the carousel is gone, and with it three things that only made
-  // sense while it existed. Left in, the close-on-swipe rule shut any
-  // industry whose position did not match a scroll offset that no
-  // longer changes, which meant five of the six could not be opened.
+test('the industries section has six horizontal choices and one shared example', () => {
   const src = readFileSync(new URL('../app/components/IndustryDrawers.tsx', import.meta.url), 'utf8')
   const css = readFileSync(new URL('../app/components/industry-drawers.css', import.meta.url), 'utf8')
 
-  assert.ok(!/rail\.scrollLeft\s*=\s*next/.test(src),
-    'the scroll-driven rail loop is back; it fights the thumb and clips every card')
-  assert.ok(!/scroll-snap-type/.test(css), 'the carousel snap is back alongside the accordion')
-  assert.ok(!/INDUSTRIES\[idx\]/.test(src),
-    'the close-on-swipe rule is back; it stops five of the six opening at all')
-  assert.ok(!/className="ind-marks"/.test(src),
-    'the 01-06 index belonged to the carousel and now points at nothing')
-
-  // Both breakpoints run the same accordion: strips that stand on their
-  // side, and one card that grows to fill what is left.
-  for (const q of ['@media (min-width: 901px)', '@media (max-width: 900px)']) {
-    const block = css.slice(css.indexOf(q))
-    assert.ok(block.includes('writing-mode: vertical-rl'),
-      `${q} lost the vertical strips`)
-  }
-  assert.match(css, /@media \(max-width: 900px\)[\s\S]*?\.ind-card\.ind-active\s*\{[\s\S]{0,80}?flex: 1 1 auto/,
-    'on a phone the open card no longer grows to take the remaining width')
-
-  // and one is always open on a phone, or the section is six grey strips
-  assert.match(src, /if \(!open\) setOpen\(INDUSTRIES\[0\]\.slug\)/,
-    'a phone can land on this section with every panel shut')
+  assert.doesNotMatch(src, /scrollLeft|INDUSTRIES\[idx\]|className="ind-marks"/,
+    'keep selection independent of scrolling and remove the obsolete carousel index')
+  assert.doesNotMatch(css, /scroll-snap-type|writing-mode:\s*vertical/,
+    'industry names should be readable without rotating the phone or swiping')
+  const paths = [...src.matchAll(/url: '(\/for-[^']+)'/g)].map(m => m[1])
+  assert.equal(new Set(paths).size, 6, 'each industry needs its own destination')
+  assert.ok(src.includes('useState(0)') && src.includes('current = industries[index]'),
+    'the first example should be present even before hydration')
+  assert.ok(src.includes('industries.map(') && src.includes('aria-pressed={index === i}') &&
+    src.includes('onClick={() => select(i)}'), 'every industry needs a selectable button')
+  assert.equal(src.split('id="ivExample"').length, 2, 'render exactly one example')
+  assert.ok(src.includes('aria-controls="ivExample"') && src.includes('href={current.url}'),
+    'each selection updates the shared panel and its industry link')
+  const phone = css.slice(css.indexOf('@media (max-width: 800px)'))
+  assert.match(phone, /\.ivExplorer\s*\{\s*display: block/, 'give the example full mobile width')
+  assert.match(phone, /\.ivMenu\s*\{\s*grid-template-columns: repeat\(2,minmax\(0,1fr\)\)/,
+    'show the complete two-column mobile menu')
+  assert.match(phone, /\.ivMenu button\s*\{[^}]*min-height: 48px/, 'keep the mobile choices easy to tap')
 })
 
 test('no phone panel makes you scroll past the argument to reach the proof', () => {
