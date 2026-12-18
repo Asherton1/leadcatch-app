@@ -436,7 +436,7 @@ function EnterpriseLadder({onTier}:{onTier:(n:number)=>void}) {
           </a>
         ) : toForm ? (
           <a className="pr-cta" href={INQUIRY}>
-            Scope this deployment <span aria-hidden="true">&rarr;</span>
+            Plan your rollout <span aria-hidden="true">&rarr;</span>
           </a>
         ) : (
           <Link className="pr-cta" href={t.href}>
@@ -514,8 +514,8 @@ function Network({active}:{active:number}){
  <rect width="480" height="276" fill="url(#rcAura)" opacity=".55"/>
  <path d="M0 155 240 35 480 155 240 275Z" fill="url(#rcGrid)" opacity=".6"/>
  {[[90,151,28,6],[240,79,30,4],[390,151,23,6]].map(([x,y,w,n],i)=>{
- const d='M'+x+' '+y+'L240 226'
- return <g key={i} className="nSite" opacity={!active||active===i+1?1:.32}>
+ const d=i===1?'M240 79V116M240 154V226':'M'+x+' '+y+'L240 226'
+ return <g key={i} className="nSite" opacity={!active||active===i+1?1:.54}>
  <path d={d} stroke="#070709" strokeWidth="9"/>
  <path d={d} stroke="#ffa06a" strokeWidth="1.3"/>
  <path d={d} stroke="#ff6c20" strokeWidth="7" className="nRay" pathLength="100" filter="url(#rcHaze)"/>
@@ -527,7 +527,7 @@ function Network({active}:{active:number}){
  <path d={diamond(61)} fill="url(#rcGrid)"/>
  <path d={diamond(50)} stroke="#fe965a" strokeWidth=".8" fill="#18171b"/>
  <g className="rcBuild" style={{animationDelay:i*.14+'s'}}>{tower(w,n)}</g>
- <text y="61" fontSize="16" fontWeight="560" fill="#ffe2ce" textAnchor="middle">{branches[i].name}</text>
+ <text y="62" fontSize="18" fontWeight="560" fill="#ffe2ce" textAnchor="middle">{branches[i].name}</text>
  </g></g>})}
  <g transform="translate(240 222)">
  {[12,6,0].map(y=><path key={y} transform={'translate(0 '+y+')'} d={diamond(58)} fill="url(#rcRoad)" stroke="#ff904b"/>)}
@@ -753,7 +753,7 @@ export default function EnterprisePage() {
 .nBar em{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#fa6527,#ffb278);transition:width .65s var(--ease)}
 .nCard small{color:#b7b6ba}
 .r5 :is(#compare,#coverage,#features,#enterprise-inquiry){scroll-margin-top:178px}
-.r5 .pr-plan{top:176px}
+.r5 .pr-plan{top:176px}.r5 .pr-included-label{font-size:clamp(19px,2vw,24px);letter-spacing:-.04em;text-transform:none;color:#fafafa}.r5 .pr-included-head{align-items:center}.r5 .pr-plan-id{padding-right:12px}
 .r5 .pDock{margin-bottom:28px}
 .r5 .pDock a[aria-current] svg{color:var(--heat)}
 @media(max-width:1000px){.nNumbers{font-size:12px}.r5 .nTabs button{font-size:13px}}
