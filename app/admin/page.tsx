@@ -88,14 +88,14 @@ function Health({accounts,reports,now,search,inspect}:{accounts:Account[];report
  const ready=complete.length>0&&!pending
  return <>
  <div className="aoHero">
-  <div><small>Logged payments · 30 days</small><strong>{ready?money(rows.reduce((sum,l)=>sum+paidCents(l),0)/100):'—'}</strong>
+  <div><small>Logged payments · 30 days</small><strong>{ready?money(rows.reduce((sum,l)=>sum+paidCents(l),0)/100):pending?'Pending':'N/A'}</strong>
    <p>{pending?'Checking '+pending+' accounts…':complete.length+' of '+all.length+' active customer accounts reporting'} · By inquiry date</p>
   </div>
-  <div><div className="aoBetween"><b>{ready?rows.length:'—'} inquiries</b><span>Last 30 days</span></div>
+  <div><div className="aoBetween"><b>{ready?rows.length:pending?'Pending':'N/A'} inquiries</b><span>Last 30 days</span></div>
    <div className="aoBars" role="img" aria-label={'Daily inquiries, oldest first. '+bins.join(', ')}>{bins.map((n,i)=><i key={i} title={(29-i)+' days ago · '+n+' inquiries'} style={{height:Math.max(3,n/peak*100)+'%',opacity:n?1:.14}}/>)}</div>
   </div>
  </div>
- <div className="aoMetrics">{[['Estimated MRR',money(subscriptionMRR(accounts))],['Active customers',all.length],['Visit in 24h',pending?'—':all.filter(a=>a.pulse==='Visit in 24h').length],['Needs review',pending?'—':checks[1].length]].map(([title,n])=><div key={title}>{title}<b>{n}</b></div>)}</div>
+ <div className="aoMetrics">{[['Estimated MRR',money(subscriptionMRR(accounts))],['Active customers',all.length],['Visit in 24h',pending?'Pending':all.filter(a=>a.pulse==='Visit in 24h').length],['Needs review',pending?'Pending':checks[1].length]].map(([title,n])=><div key={title}>{title}<b>{n}</b></div>)}</div>
  <div className="aoFilters">{filters.map((n,i)=><button type="button" key={n} onClick={()=>pick(n)} aria-pressed={filter===n}>{n} <b>{checks[i].length}</b></button>)}</div>
  <div className="aoTable">
  <div className="aoRow aoLabels"><span>Customer</span><span>Heartbeat</span><span>Inquiries</span><span>Logged payments</span><span>Review</span><span/></div>
@@ -104,7 +104,7 @@ function Health({accounts,reports,now,search,inspect}:{accounts:Account[];report
  return <div className="aoEntry" key={c.id}>
  <button className="aoRow" type="button" aria-expanded={visible} onClick={()=>expand(visible?'':c.id)}>
  <b>{customer(c)}</b><span className="aoPulse" data-recent={pulse==='Visit in 24h'}><Pulse recent={pulse==='Visit in 24h'}/>{pulse}</span>
- <span><small>Inquiries</small>{r?.length??'—'}</span><b><small>Payments</small>{paid==null?'—':money(paid/100)}</b>
+ <span><small>Inquiries</small>{r?.length??(s?'N/A':'Pending')}</span><b><small>Payments</small>{paid==null?(s?'N/A':'Pending'):money(paid/100)}</b>
  <span className={issues.length?'aoFlag':''}>{issues[0]||(!s?'Checking':'No flags')}{issues.length>1?' +'+(issues.length-1):''}</span>
  <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5" fill="none" stroke="currentColor" strokeWidth="1.6"/></svg>
  </button>
