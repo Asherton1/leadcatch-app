@@ -27,7 +27,7 @@ export default function MotionDeck({
         : prev,
     )
   return (
-    <div className="motionDeck" data-running={playing}>
+    <div className="motionDeck" data-running={playing} data-rc-independent="">
       <div
         className="mdTabs"
         data-count={items.length}
