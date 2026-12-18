@@ -2172,7 +2172,7 @@ export default function Dashboard() {
 
         </>}
         {tab==='Analytics' && (isLoading?<p role="status">Loading analytics…</p>:leadsError?<p role="alert">Could not load analytics.</p>:!selectedClient?<p>No account available.</p>:<>
-          {ownerRows.length>0||priorRows.length>0?<Performance key={selectedClient.id+'|'+momPeriod} rows={ownerRows} prior={priorRows} comparison={monthCompare.previousRange}
+          {ownerRows.length>0||priorRows.length>0?<Performance campaignState={campaignState} key={selectedClient.id+'|'+momPeriod} rows={ownerRows} prior={priorRows} comparison={monthCompare.previousRange}
             returns={rcFor} review={setModalLead} visit={visit} period={momPeriod}
             source={l=>{const v=sessions.get(l.visitor_session_id||'');return v?classify(v,null):{channel:'Unknown',platform:'Unknown',campaign:null}}}/>:null}
           {!ownerRows.length&&<EmptyPeriod period={momPeriod} all={()=>setMomPeriod('all')}/>}
@@ -3520,72 +3520,100 @@ function OwnerOverview({campaignState,rows,visits,source,period,visit,review,ear
     </section>
   </>
 }
-function Performance({rows,prior,comparison,source,visit,review,returns,period}:{
- rows:Lead[];prior:Lead[];comparison:string;source:(r:Lead)=>{channel:string;platform:string;campaign:string|null};
+function Performance({rows,prior,comparison,source,visit,review,returns,period,campaignState}:{
+ rows:Lead[];prior:Lead[];comparison:string;source:(r:Lead)=>OverviewSource;
  visit:(t:Workspace)=>void;review:(l:Lead)=>void;returns:(l:Lead)=>number;period:Period
+ campaignState:'loading'|'error'|'ready'
 }){
  const [split,group]=useState('Channel')
+ const [rank,sort]=useState('Collected')
  const [expanded,open]=useState('')
  const [more,show]=useState(false)
+ const [clock,tick]=useState(Date.now)
+ useEffect(()=>{const timer=setInterval(()=>tick(Date.now()),60000);return ()=>clearInterval(timer)},[])
+ const queue=rescueQueue(rows,clock,returns)
+ const flags=new Map(queue.map((item,i)=>[item.id,i]))
  const roll=(items:Lead[])=>{
    const paid=items.filter(r=>paidCents(r)>0)
    const cash=paid.reduce((n,r)=>n+paidCents(r),0)
    const booked=items.filter(r=>workspaceOutcome(r,'booking')).length
-   return {cash,booked,count:items.length,paid:paid.length}
+   return {cash,booked,count:items.length,paid:paid.length,rate:items.length?paid.length/items.length:0,
+     waiting:items.filter(r=>flags.has(r.id)).length}
  }
  const now=roll(rows),before=roll(prior)
- const pct=(n:number,d:number)=>d?Math.round(n/d*100)+'%':'No data'
- const queue=rescueQueue(rows,Date.now(),returns)
+ const pct=(n:number,d:number)=>d?(100*n/d).toLocaleString('en-US',{maximumFractionDigits:1})+'%':'No data'
+ const fmt=(n:number)=>dollars(n/100)
  const buckets=new Map<string,Lead[]>()
  for(const l of rows){
    const s=source(l)
-   const name=split==='Channel'?s.channel:split==='Platform'?s.platform:(s.campaign||'Untagged')+' · '+s.platform
+   const name=split==='Channel'?s.channel:split==='Platform'?s.platform:(s.campaign?.trim()||'Untagged')+' · '+s.platform
    const bucket=buckets.get(name)||[]
    bucket.push(l)
    buckets.set(name,bucket)
  }
- const list=Array.from(buckets,([name,items])=>({name,items,...roll(items)})).sort((a,b)=>b.cash-a.cash||b.count-a.count)
- const fmt=(n:number)=>dollars(n/100)
+ const metric=(r:ReturnType<typeof roll>)=>rank==='Paid rate'?r.rate:rank==='Follow-ups'?r.waiting:r.cash
+ const list=Array.from(buckets,([name,items])=>({name,items,...roll(items)})).sort((a,b)=>metric(b)-metric(a)||b.count-a.count||a.name.localeCompare(b.name))
+ const first=list[0]
+ const peak=first?metric(first):0
  const cards=[
    ['Collected',now.cash,before.cash,'Proof'],['Inquiries',now.count,before.count,'Inquiries'],
    ['Booked',now.booked,before.booked,'Proof'],['Paid',now.paid,before.paid,'Proof']
  ] as const
- return <div className="ax">
+ function reset(){open('');show(false)}
+ const waiting=rank==='Follow-ups'
+ const rate=rank==='Paid rate'
+ const focus=first&&peak>0?(rate?pct(first.paid,first.count):waiting?String(first.waiting):fmt(first.cash)):''
+ return <div className="ax axReport">
    <div className="rcMetrics">{cards.map(([label,n,old,target],i)=>
     <button type="button" key={label} onClick={()=>visit(target)}><span>{label}</span><b>{i?n:fmt(n)}</b>
     <small>{prior.length?'Previously '+(i?old:fmt(old)):comparison?'No prior inquiries':'All time'}</small></button>)}</div>
-   <div className="axHint">Grouped by inquiry date{comparison?' · Prior period '+comparison:''}. Bookings and payments can overlap.</div>
+   <div className="axHint">Grouped by inquiry date{comparison?' · Prior period '+comparison:''}. Collected amounts use logged payments.</div>
    {rows.length>0&&<>
+   <section className="rcBox arSources" aria-label="Source performance">
+    <div className="rcLine"><h2>Source performance</h2>
+      <div className="arControls">
+       <select aria-label="Group sources by" className="rcSelect" value={split} onChange={e=>{group(e.target.value);reset()}}>
+        {['Channel','Platform','Campaign'].map(x=><option key={x}>{x}</option>)}</select>
+       <select aria-label="Rank sources by" className="rcSelect" value={rank} onChange={e=>{sort(e.target.value);reset()}}>
+        {['Collected','Paid rate','Follow-ups'].map(x=><option key={x}>{x}</option>)}</select>
+      </div>
+    </div>
+    {campaignState!=='ready'?<p role="status">{campaignState==='loading'?'Matching inquiries to sources…':'Sources are unavailable. Refresh to retry.'}</p>:<>
+     <div className="arFocus" aria-live="polite">
+       {focus&&first?<><strong>{focus}</strong><div><b>{first.name}</b>
+         <small>{rate?first.paid+' of '+first.count+' inquiries paid. Compare sample sizes before drawing conclusions.':waiting?'Inquiries flagged in Rescue out of '+first.count+' from this source.':pct(first.cash,now.cash)+' of collections · '+first.paid+' of '+first.count+' inquiries paid.'}</small></div></>
+         :<b>{waiting?'No inquiries need follow-up in this period.':'No payments logged yet. Open a source to review bookings and follow-ups.'}</b>}
+     </div>
+     <div className="arGrid arLabels" aria-hidden="true"><span>{split}</span>{['Inquiries','Booked','Paid','Paid rate','Follow-ups','Collected'].map(x=><span key={x} className={rank===x?'arActive':''}>{x}</span>)}<span/></div>
+     {list.slice(0,more?list.length:5).map(r=><div className="arGroup" key={r.name}>
+       <button type="button" className="arGrid arRow" aria-expanded={expanded===r.name} onClick={()=>open(expanded===r.name?'':r.name)}>
+         <span className="arName">{r.name}<i aria-hidden="true"><u style={{width:(peak?100*metric(r)/peak:0)+'%'}}/></i></span>
+         {([['Inquiries',r.count],['Booked',r.booked],['Paid',r.paid],['Paid rate',pct(r.paid,r.count)],['Follow-ups',r.waiting],['Collected',fmt(r.cash)]] as const).map(([label,n])=>
+          <span key={label} className={rank===label?'arActive':''}><small>{label}</small>{n}</span>)}
+         <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" stroke="currentColor" strokeWidth="1.7" fill="none"><path d="m3 6 5 5 5-5"/></svg>
+       </button>
+       {expanded===r.name&&<div className="arItems">
+         {[...r.items].sort((a,b)=>(flags.get(a.id)??Infinity)-(flags.get(b.id)??Infinity)).map(l=>
+          <button type="button" className="axLead" key={l.id} onClick={()=>review(l)}><span>{l.name||l.email||'Inquiry'}</span>
+           <span>{flags.has(l.id)?'Follow up':paidCents(l)?fmt(paidCents(l))+' paid':workspaceOutcome(l,'booking')?'Booked':workspaceOutcome(l,'reply')?'Replied':'No payment'} ›</span></button>)}
+       </div>}
+     </div>)}
+     {list.length>5&&<button className="axNext" onClick={()=>show(!more)}>{more?'Show fewer':'Show all '+list.length+' sources'}</button>}
+     <p>Paid rate is the share of inquiries with a logged payment. Select a row to see the inquiries, with follow-ups first.</p>
+    </>}
+   </section>
    <div className="rcColumns">
     <Trend rows={rows} period={period}/>
     <section className="rcBox axRates">
      <div className="rcLine"><h2>Recorded outcomes</h2><button onClick={()=>visit('Proof')}>View Proof</button></div>
-     <p>Share of {now.count} inquiries with each outcome.</p>
+     <p>Outcomes can overlap. Each share uses all {now.count} inquiries.</p>
      {([['Reply',rows.filter(l=>workspaceOutcome(l,'reply')).length],['Booking',now.booked],['Payment',now.paid]] as const).map(([name,n])=>
        <div className="axRate" key={name}><div>{name}<strong>{n} <small>{pct(n,now.count)}</small></strong></div>
-       <i><u style={{width:now.count?100*n/now.count+'%':'0%'}}/></i></div>)}
+       <i><u style={{width:100*n/now.count+'%'}}/></i></div>)}
+     <div className="arQueue">{['Needs response','Replied, no booking','Open after 48 hours'].map((name,i)=><div key={name}><span>{name}</span><b>{queue.filter(r=>r.category===i+1).length}</b></div>)}</div>
      <button className="axNext" onClick={()=>visit('Rescue')}>{queue.length?queue.length+' to review in Rescue':'Open Revenue Rescue'} <span>›</span></button>
     </section>
    </div>
-   <section className="rcBox axSources">
-    <div className="rcLine"><h2>Where payments came from</h2>
-     <select aria-label="Group sources by" className="rcSelect" value={split} onChange={e=>{group(e.target.value);open('');show(false)}}>
-      {['Channel','Platform','Campaign'].map(x=><option key={x}>{x}</option>)}</select></div>
-    <p>Ranked by amount collected. Select a row to see its inquiries.</p>
-    {!list.length?<p>No inquiries in this period.</p>:<>
-     <div className="axRow axLabels"><span>{split}</span><span>Inquiries</span><span>Booked</span><span>Paid</span><span>Collected</span><span/></div>
-     {list.slice(0,more?list.length:5).map(r=><div key={r.name}>
-      <button className="axRow" aria-expanded={expanded===r.name} onClick={()=>open(expanded===r.name?'':r.name)}>
-       <span>{r.name}<i><u style={{width:now.cash?r.cash*100/now.cash+'%':'0%'}}/></i></span>
-       <span>{r.count}</span><span>{r.booked}</span><span>{r.paid}</span><strong>{fmt(r.cash)}</strong><span>{expanded===r.name?'−':'+'}</span>
-      </button>
-      <div className="axDrop" aria-hidden={expanded!==r.name}><div>{r.items.map(l=>
-       <button className="axLead" key={l.id} onClick={()=>review(l)}><span>{l.name||l.email||'Inquiry'}</span>
-       <span>{paidCents(l)?fmt(paidCents(l))+' paid':workspaceOutcome(l,'booking')?'Booked':'No payment'} ›</span></button>)}</div></div>
-     </div>)}
-     {list.length>5&&<button className="axNext" onClick={()=>show(!more)}>{more?'Show fewer':'Show all '+list.length+' sources'}</button>}
-    </>}
-   </section>
    </>}
  </div>
 }
@@ -4182,6 +4210,51 @@ const ownerStyles=`.rcDesk .rcBox.fiStart{display:grid;grid-template-columns:1.0
 .rcDesk .axHint{margin:14px 0;color:var(--dim);font-size:11px}
 .rcDesk .axRates{background-image:radial-gradient(ellipse at 100% 0,rgba(var(--db-brand-rgb),.09),transparent 68%);display:flex;flex-direction:column}
 .rcDesk .axRate{margin:10px 0 18px}
+.rcDesk .axReport .arSources{margin:18px 0;overflow-wrap:anywhere}
+.rcDesk .arControls{display:flex;gap:8px;flex-wrap:wrap}
+.rcDesk .arControls .rcSelect{font-size:13px;min-height:44px;cursor:pointer}
+.rcDesk .arFocus{display:flex;gap:18px;align-items:center;border-radius:12px;background:linear-gradient(105deg,rgba(var(--db-brand-rgb),.13),rgba(var(--db-brand-rgb),.025));padding:18px 20px;margin:18px 0 12px;border:1px solid rgba(var(--db-brand-rgb),.19);font-size:15px}
+.rcDesk .arFocus strong{color:var(--accent);font-size:clamp(26px,3vw,39px);letter-spacing:-.055em;line-height:1.15;flex-shrink:0;max-width:55%}
+.rcDesk .axReport .arFocus small,.rcDesk .axReport .arSources p{font-size:13px;line-height:1.55;color:var(--dim);margin-bottom:0}
+.rcDesk .axReport .arGrid{display:grid;grid-template-columns:minmax(140px,2.1fr) repeat(5,minmax(0,1fr)) minmax(0,1.4fr) 16px;align-items:center;gap:12px;font-variant-numeric:tabular-nums;text-align:right;padding:17px 8px;width:100%;overflow-wrap:anywhere}
+.rcDesk .axReport .arGrid>:first-child{text-align:left}
+.rcDesk .axReport .arLabels{color:var(--dim);font-size:12px;padding-block:10px}
+.rcDesk .arGroup{border-top:1px solid var(--edge)}
+.rcDesk .axReport .arRow{font-size:14px;font-weight:500}
+.rcDesk .arRow .arName{font-weight:620}
+.rcDesk .arRow .arName i,.rcDesk .arName u{display:block;background:var(--edge);height:4px;border-radius:4px;margin-top:9px;overflow:hidden}
+.rcDesk .arName u{margin:0;background:linear-gradient(90deg,var(--db-brand),var(--accent))}
+.rcDesk .arActive{color:var(--accent);font-weight:650}
+.rcDesk .arRow svg{color:var(--dim)}
+.rcDesk .arRow[aria-expanded=true] svg{transform:rotate(180deg);color:var(--accent)}
+.rcDesk .arRow:hover,.rcDesk .arRow[aria-expanded=true],.rcDesk .arItems .axLead:hover{background:rgba(var(--db-brand-rgb),.055)}
+.rcDesk .axReport .arRow small{display:none}
+.rcDesk .arItems{max-height:320px;overflow:auto}
+.rcDesk .axReport .arItems .axLead{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:13px 15px;font-size:13px;min-height:44px;width:100%;overflow-wrap:anywhere;background:rgba(var(--db-ink),.025);border-top:1px solid var(--edge)}
+.rcDesk .arItems .axLead span:last-child{color:var(--accent);max-width:50%;text-align:right}
+.rcDesk .arQueue{border-top:1px solid var(--edge);margin-top:18px;padding:10px 0}
+.rcDesk .arQueue div{display:flex;justify-content:space-between;gap:10px;font-size:13px;line-height:2;color:var(--dim)}
+.rcDesk .arQueue b{color:var(--db-text-strong)}
+.rcDesk .axReport :is(button,select):focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+@media(prefers-reduced-motion:no-preference){
+.rcDesk .arRow svg,.rcDesk .arName u{transition:transform .25s ease,width .35s ease}
+.rcDesk .arItems{animation:arOpen .24s ease-out}
+@keyframes arOpen{from{transform:translateY(-5px);opacity:.3}to{transform:none;opacity:1}}
+}
+@media(max-width:900px){
+.rcDesk .axReport .arLabels{display:none}
+.rcDesk .axReport .arRow{position:relative;grid-template-columns:repeat(3,minmax(0,1fr));text-align:left;padding:18px 3px;gap:12px 8px}
+.rcDesk .arRow .arName{grid-column:1/-1;padding-right:30px;font-size:16px}
+.rcDesk .arRow svg{position:absolute;top:22px;right:4px}
+.rcDesk .axReport .arRow small{display:block;margin:0 0 2px;font-size:11px;color:var(--dim);font-weight:450}
+}
+@media(max-width:600px){
+.rcDesk .arControls{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.rcDesk .arControls .rcSelect{min-width:0;width:100%;padding-left:8px;font-size:12px}
+.rcDesk .arFocus{flex-direction:column;align-items:flex-start;padding:15px;gap:5px}
+.rcDesk .arFocus strong{max-width:100%}
+.rcDesk .axReport .arSources{padding:15px}
+}
 .rcDesk .axRate div,.rcDesk .axLead,.rcDesk .axNext{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .rcDesk .axRate small{display:inline-block;margin-left:10px;min-width:38px;text-align:right}
 .rcDesk .ax i,.rcDesk .ax u{display:block;height:6px;border-radius:6px}
