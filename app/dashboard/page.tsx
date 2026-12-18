@@ -11,7 +11,7 @@ import '../landing.css'
 import AdminNav from '../components/AdminNav'
 import { adviseOn } from '@/lib/breakpoint-advice'
 import type { CaptureHealth } from '../components/MeasurementIntegrity'
-import { eligibleInquiry, currentOutcome as workspaceOutcome, paidCents, saleCents, pipelineCents, isOpenPipeline, sumDollars, recordedSale, summarise, footnote, type SummaryInput } from '@/lib/dashboard-summary'
+import { eligibleInquiry, historyOf, currentOutcome as workspaceOutcome, paidCents, saleCents, pipelineCents, isOpenPipeline, sumDollars, recordedSale, summarise, footnote, type SummaryInput } from '@/lib/dashboard-summary'
 import Logo from '../components/Logo'
 import ThemeToggle from '../components/ThemeToggle'
 import Proof from './Proof'
@@ -418,12 +418,12 @@ interface JourneyData {
 // ── Lead Detail Modal ─────────────────────────────────────────────────────────
 
 function LeadModal({
-  lead,
+  lead, visits,
   onClose,
   onStatusChange,
   onDeleted,
 }: {
-  lead: Lead
+  lead: Lead; visits:number
   onClose: () => void
   onStatusChange: (id: string, status: string, amount?: number) => void
   onDeleted?: (id: string) => void
@@ -553,14 +553,47 @@ function LeadModal({
     ? Object.entries(lead.form_data).filter(([, v]) => v && String(v).trim())
     : []
 
+  const [section,changeSection]=useState('Summary')
+  const bodyRef=useRef<HTMLDivElement>(null)
+  const cardRef=useRef<HTMLDivElement>(null)
+  useEffect(()=>{
+    const prior=document.activeElement
+    const card=cardRef.current
+    card?.focus()
+    function trap(e:KeyboardEvent){
+      if(e.key!=='Tab'||!card)return
+      const elements=Array.from(card.querySelectorAll<HTMLElement>('a[href],button:enabled,input:enabled,select:enabled,summary,[tabindex="0"]')).filter(el=>el.getClientRects().length)
+      if(!elements.length)return
+      const first=elements[0],last=elements[elements.length-1]
+      if(e.shiftKey&&(document.activeElement===first||document.activeElement===card)){e.preventDefault();last.focus()}
+      else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+    }
+    document.addEventListener('keydown',trap)
+    return ()=>{document.removeEventListener('keydown',trap);if(prior instanceof HTMLElement)prior.focus({preventScroll:true})}
+  },[])
+  const intent=scoreLead(lead,visits)
+  const blocked=!!(lead.disqualified_at||lead.suppressed_at||lead.suspected_bot)
+  const links=rescueLinks(lead)
+  const next=rescueQueue([lead],Date.now(),()=>visits)[0]
+  const advice=blocked?'Review this flagged record before any outreach.':paidCents(lead)>0?'Payment logged. Check the amount against the sale in Proof.':workspaceOutcome(lead,'booking')?'Booking recorded. Check the calendar for the appointment.':next?.next||'No follow-up flagged in Revenue Rescue.'
+  const history=historyOf(lead)
+  const activity=[
+    {at:lead.created_at,title:'Unfinished inquiry captured',detail:deviceLabel(lead.device_type)},
+    ...(lead.email_sent&&lead.email_sent_at?[{at:lead.email_sent_at,title:'Recovery email sent',detail:'Email'}]:[]),
+    ...history.map((event,i)=>({
+      at:event.at,
+      title:({payment:'Payment total',booking:'Booking',reply:'Reply'}[event.kind])+(event.voided?' withdrawn':event.kind==='payment'?' · '+formatCurrency(event.cents/100):' recorded'),
+      detail:event.source+(history.slice(i+1).some(e=>e.kind===event.kind)?' · Earlier entry':'')
+    }))
+  ].sort((a,b)=>Date.parse(b.at)-Date.parse(a.at))
   return (
-    <div className="modal-backdrop" onClick={e => { if (e.target === e.currentTarget) onClose() }}>
-      <div className="modal-card">
+    <div className="modal-backdrop idOverlay" onClick={e => { if (e.target === e.currentTarget) onClose() }}>
+      <div className="modal-card idCard" ref={cardRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="idTitle">
 
         {/* Modal header */}
         <div className="modal-header">
           <div className="modal-header-left">
-            <div className="modal-title-name">{lead.name ?? 'Unknown Lead'}</div>
+            <div className="modal-title-name" id="idTitle">{lead.name?.trim()||lead.email||lead.phone||'Unnamed inquiry'}</div>
             <div className="modal-title-time">{formatAbsoluteTime(lead.created_at)}</div>
           </div>
           <button className="modal-close" onClick={onClose} aria-label="Close">
@@ -570,33 +603,9 @@ function LeadModal({
           </button>
         </div>
 
-        {/* ── Mini metrics row ──────────────────────────────────────────── */}
-        <div className="modal-mini-metrics">
-          <div className="modal-mini-card">
-            <div className="modal-mini-label">Value</div>
-            <div className="modal-mini-value accent">{inquiryValue(lead)}</div>
-          </div>
-          <div className="modal-mini-card">
-            <div className="modal-mini-label">Time on Form</div>
-            <div className="modal-mini-value">{formatDuration(lead.time_on_form)}</div>
-          </div>
-          <div className="modal-mini-card">
-            <div className="modal-mini-label">Completion</div>
-            <div className="modal-mini-value">
-              {lead.total_fields > 0
-                ? `${Math.round((lead.fields_completed / lead.total_fields) * 100)}%`
-                : 'None'}
-              <span className="modal-mini-sub">{lead.fields_completed}/{lead.total_fields} fields</span>
-            </div>
-          </div>
-          <div className="modal-mini-card">
-            <div className="modal-mini-label">Device</div>
-            <div className="modal-mini-value">{deviceLabel(lead.device_type)}</div>
-          </div>
-        </div>
-
+        <div className="idTabs" role="group" aria-label="Inquiry sections">{['Summary','Activity','Form & intent'].map(name=><button key={name} type="button" aria-pressed={section===name} onClick={()=>{changeSection(name);setConfirmDelete(false);bodyRef.current?.scrollTo(0,0)}}>{name}</button>)}</div>
         <div
-          className="modal-body"
+          className="modal-body" ref={bodyRef}
           onWheel={(e) => {
             const el = e.currentTarget
             const atTop = el.scrollTop === 0
@@ -608,72 +617,70 @@ function LeadModal({
           }}
         >
 
-          {/* Contact info */}
-          <div className="modal-section">
-            <div className="modal-section-label">Contact Information</div>
-            <div className="modal-info-grid">
-              <div className="modal-info-row">
-                <span className="modal-info-key">Name</span>
-                <span className="modal-info-val">{lead.name ?? 'None'}</span>
-              </div>
-              <div className="modal-info-row">
-                <span className="modal-info-key">Email</span>
-                <span className="modal-info-val">
-                  {lead.email
-                    ? <a href={`mailto:${lead.email}`} className="modal-link">{lead.email}</a>
-                    : 'None'}
-                </span>
-              </div>
-              <div className="modal-info-row">
-                <span className="modal-info-key">Phone</span>
-                <span className="modal-info-val">
-                  {lead.phone
-                    ? <a href={`tel:${lead.phone}`} className="modal-link">{lead.phone}</a>
-                    : 'None'}
-                </span>
-              </div>
-              <div className="modal-info-row">
-                <span className="modal-info-key">Device</span>
-                <span className="modal-info-val">{deviceLabel(lead.device_type)}</span>
-              </div>
-              <div className="modal-info-row">
-                <span className="modal-info-key">Original estimate</span>
-                <span className="modal-info-val modal-value">{formatCurrency(lead.estimated_value)}</span>
-              </div>
+        {section==='Summary'&&<>
+          <div className="idFocus">
+            <div><b>{blocked?'Review required':'Next step'}</b><span>{intent.label} · {intent.score} / 100</span></div>
+            <p>{advice}</p>
+            <div className="idContact">
+              {lead.phone&&(links.phone&&!blocked?<a href={links.phone}><b>Call</b> {lead.phone}</a>:<span>{lead.phone}</span>)}
+              {lead.email&&(links.email&&!blocked?<a href={links.email}><b>Email</b> {lead.email}</a>:<span>{lead.email}</span>)}
+              {!lead.phone&&!lead.email&&<span>No contact details captured</span>}
             </div>
           </div>
+          <div className="idTotals">
+            <div>Estimate<b>{lead.estimated_value>0?formatCurrency(lead.estimated_value):'None'}</b></div>
+            <div>Recorded sale<b>{saleCents(lead)>0?formatCurrency(saleCents(lead)/100):'None'}</b></div>
+            <div>Logged payment<b>{paidCents(lead)>0?formatCurrency(paidCents(lead)/100):'None'}</b></div>
+          </div>
+          <div className="modal-section">
+            <div className="modal-section-label">Lead Status</div>
+            <div className="modal-status-grid">
+              {STATUS_OPTIONS.map(opt => (
+                <button
+                  key={opt.value}
+                  className={`modal-status-btn ${pendingStatus === opt.value ? 'active' : ''}`}
+                  style={pendingStatus === opt.value ? { borderColor: opt.color, color: opt.color, background: `${opt.color}18` } : {}}
+                  aria-pressed={pendingStatus===opt.value} onClick={() => setPendingStatus(opt.value)}
+                  type="button"
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
 
-
-          {/* Lead Score */}
-          {(() => {
-            const s = scoreLead(lead)
-            return (
-              <div className="modal-section">
-                <div className="modal-section-label">Lead Score</div>
-                <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "12px" }}>
-                  <div style={{ display: "inline-flex", alignItems: "center", gap: "6px", padding: "4px 12px", borderRadius: "9999px", fontSize: "0.85rem", fontWeight: 700, border: "1px solid", color: s.color, borderColor: s.color + "40", background: s.bg }}>
-                    <span style={{ width: 8, height: 8, borderRadius: "50%", background: s.color, display: "inline-block" }} />
-                    {s.label}
-                  </div>
-                  <span style={{ fontSize: "0.85rem", color: "var(--db-text-faint)" }}>{s.score} / 100</span>
+            {saleMessage && <p role="status">{saleMessage}</p>}
+            {pendingStatus === 'converted' && (
+              <div className="conv-value">
+                <label className="conv-value-label" htmlFor={`cv-${lead.id}`}>
+                  What did this end up being worth?
+                </label>
+                <div className="conv-value-row">
+                  <span className="conv-value-prefix">$</span>
+                  <input
+                    id={`cv-${lead.id}`}
+                    className="conv-value-input"
+                    type="text"
+                    inputMode="decimal"
+                    placeholder="0"
+                    readOnly={!!recoveredValue(lead)}
+                    value={convValue}
+                    onChange={e => setConvValue(e.target.value)}
+                  />
                 </div>
-                <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-                  {s.breakdown.map((item, idx) => (
-                    <div key={idx} style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                      <span style={{ fontSize: "0.75rem", color: "var(--db-text-faint)", width: "120px", flexShrink: 0 }}>{item.label}</span>
-                      <div style={{ flex: 1, height: 4, background: "var(--db-line-solid)", borderRadius: 2, overflow: "hidden" }}>
-                        <div style={{ width: item.maxPoints > 0 ? (item.points / item.maxPoints * 100) + "%" : "0%", height: "100%", background: s.color, borderRadius: 2 }} />
-                      </div>
-                      <span style={{ fontSize: "0.7rem", color: "var(--db-text-faint)", width: "40px", textAlign: "right", flexShrink: 0 }}>{item.points}/{item.maxPoints}</span>
-                    </div>
-                  ))}
-                </div>
+                <p className="conv-value-hint">
+                  Enter the closed amount for reporting and connected ad platforms.
+                  Leave it blank to count the conversion without adding revenue.
+                </p>
               </div>
-            )
-          })()}
+            )}
+          </div>
+</>}
+        {section==='Activity'&&<><div className="modal-section-label">Recorded activity</div>
+          <ol className="idLog">{activity.map((event,i)=><li key={i}><div><b>{event.title}</b><small>{event.detail}</small></div><time dateTime={event.at}>{formatAbsoluteTime(event.at)}</time></li>)}</ol>
+          {!lead.email_sent?<p>No recovery email recorded.</p>:!lead.email_sent_at?<p>Recovery email sent. Time unavailable.</p>:null}
             {journey && (journey.visitor || journey.events.length > 0) && (
               <div className="modal-section">
-                <div className="modal-section-label">Before They Started The Form</div>
+                <div className="modal-section-label">Visitor journey</div>
 
                 <div className="journey-summary">
                   {journey.visitor?.utm_source ? (
@@ -740,14 +747,16 @@ function LeadModal({
                     ))}
                     <div className="journey-step journey-step-final">
                       <span className="journey-step-dot journey-step-dot-active" />
-                      <span className="journey-step-page">Started the form</span>
+                      <span className="journey-step-page">Inquiry captured</span>
                       <span className="journey-step-time">{formatTimeShort(lead.created_at)}</span>
                     </div>
                   </div>
                 )}
               </div>
             )}
-
+</>}
+        {section==='Form & intent'&&<>
+          <div className="idTotals"><div>Fields<b>{lead.fields_completed}/{lead.total_fields}</b></div><div>Time on form<b>{formatDuration(lead.time_on_form)}</b></div><div>Device<b>{deviceLabel(lead.device_type)}</b></div></div>
           {/* Captured form fields */}
           {formFields.length > 0 && (
             <div className="modal-section">
@@ -762,37 +771,34 @@ function LeadModal({
               </div>
             </div>
           )}
-
-          {/* Email history */}
-          <div className="modal-section">
-            <div className="modal-section-label">Email Recovery</div>
-            <div className="modal-email-status">
-              <div className={`modal-email-badge ${lead.email_sent ? 'sent' : 'pending'}`}>
-                {lead.email_sent ? (
-                  <>
-                    <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-                      <path d="M2.5 7L5.5 10L11.5 4" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"/>
-                    </svg>
-                    Email sent
-                  </>
-                ) : (
-                  <>
-                    <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-                      <circle cx="7" cy="7" r="5.5" stroke="currentColor" strokeWidth="1.5"/>
-                      <path d="M7 4.5V7.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
-                      <circle cx="7" cy="9.5" r="0.75" fill="currentColor"/>
-                    </svg>
-                    Not yet sent
-                  </>
-                )}
+          {/* Lead Score */}
+          {(() => {
+            const s = intent
+            return (
+              <div className="modal-section">
+                <div className="modal-section-label">Lead Score</div>
+                <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "12px" }}>
+                  <div style={{ display: "inline-flex", alignItems: "center", gap: "6px", padding: "4px 12px", borderRadius: "8px", fontSize: "0.85rem", fontWeight: 700, border: "1px solid", color: s.color, borderColor: s.color + "40", background: s.bg }}>
+                    <span style={{ width: 8, height: 8, borderRadius: "50%", background: s.color, display: "inline-block" }} />
+                    {s.label}
+                  </div>
+                  <span style={{ fontSize: "0.85rem", color: "var(--db-text-faint)" }}>{s.score} / 100</span>
+                </div>
+                <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                  {s.breakdown.map((item, idx) => (
+                    <div key={idx} style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                      <span style={{ fontSize: "0.75rem", color: "var(--db-text-faint)", width: "120px", flexShrink: 0 }}>{item.label}</span>
+                      <div style={{ flex: 1, height: 4, background: "var(--db-line-solid)", borderRadius: 2, overflow: "hidden" }}>
+                        <div style={{ width: item.maxPoints > 0 ? (item.points / item.maxPoints * 100) + "%" : "0%", height: "100%", background: s.color, borderRadius: 2 }} />
+                      </div>
+                      <span style={{ fontSize: "0.7rem", color: "var(--db-text-faint)", width: "40px", textAlign: "right", flexShrink: 0 }}>{item.points}/{item.maxPoints}</span>
+                    </div>
+                  ))}
+                </div>
               </div>
-              {lead.email_sent && lead.email_sent_at && (
-                <span className="modal-email-time">Sent {formatAbsoluteTime(lead.email_sent_at)}</span>
-              )}
-            </div>
-          </div>
-
-          {/* Status */}
+            )
+          })()}
+<details className="idAdmin" onToggle={e=>{if(!e.currentTarget.open)setConfirmDelete(false)}}><summary>Manage record</summary>
           <div className="modal-section">
             <div className="modal-section-label">Not a real lead?</div>
             <p className="dq-note">
@@ -827,98 +833,6 @@ function LeadModal({
               <span className="dq-auto">Flagged automatically: {lead.disqualified_reason?.replace('_', ' ')}</span>
             )}
           </div>
-
-          <div className="modal-section">
-            <div className="modal-section-label">Lead Status</div>
-            <div className="modal-status-grid">
-              {STATUS_OPTIONS.map(opt => (
-                <button
-                  key={opt.value}
-                  className={`modal-status-btn ${pendingStatus === opt.value ? 'active' : ''}`}
-                  style={pendingStatus === opt.value ? { borderColor: opt.color, color: opt.color, background: `${opt.color}18` } : {}}
-                  onClick={() => setPendingStatus(opt.value)}
-                  type="button"
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
-
-            {saleMessage && <p role="status">{saleMessage}</p>}
-            {pendingStatus === 'converted' && (
-              <div className="conv-value">
-                <label className="conv-value-label" htmlFor={`cv-${lead.id}`}>
-                  What did this end up being worth?
-                </label>
-                <div className="conv-value-row">
-                  <span className="conv-value-prefix">$</span>
-                  <input
-                    id={`cv-${lead.id}`}
-                    className="conv-value-input"
-                    type="text"
-                    inputMode="decimal"
-                    placeholder="0"
-                    readOnly={!!recoveredValue(lead)}
-                    value={convValue}
-                    onChange={e => setConvValue(e.target.value)}
-                  />
-                </div>
-                <p className="conv-value-hint">
-                  Enter the closed amount for reporting and connected ad platforms.
-                  Leave it blank to count the conversion without adding revenue.
-                </p>
-              </div>
-            )}
-          </div>
-
-          {/* Timeline */}
-          <div className="modal-section">
-            <div className="modal-section-label">Timeline</div>
-            <div className="modal-timeline">
-              <div className="modal-timeline-item">
-                <div className="modal-timeline-dot" />
-                <div className="modal-timeline-content">
-                  <span className="modal-timeline-event">Form abandoned</span>
-                  <span className="modal-timeline-time">
-                    {formatAbsoluteTime(lead.created_at)}
-                    {' · '}
-                    {formatRelativeTime(lead.created_at)}
-                  </span>
-                </div>
-              </div>
-              {lead.email_sent && lead.email_sent_at && (
-                <div className="modal-timeline-item">
-                  <div className="modal-timeline-dot sent" />
-                  <div className="modal-timeline-content">
-                    <span className="modal-timeline-event">Recovery email sent</span>
-                    <span className="modal-timeline-time">
-                      {formatAbsoluteTime(lead.email_sent_at)}
-                      {' · '}
-                      {formatRelativeTime(lead.email_sent_at)}
-                    </span>
-                  </div>
-                </div>
-              )}
-              {!lead.email_sent && (
-                <div className="modal-timeline-item">
-                  <div className="modal-timeline-dot" />
-                  <div className="modal-timeline-content">
-                    <span className="modal-timeline-event" style={{ color: 'var(--text-tertiary)', fontStyle: 'italic' }}>Recovery email pending…</span>
-                    <span className="modal-timeline-time">Scheduled based on client delay</span>
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-
-        </div>
-
-        {/* Modal footer */}
-        <div className="modal-footer">
-          <div className="modal-fields-info">
-            {lead.fields_completed}/{lead.total_fields} fields · {formatDuration(lead.time_on_form)} on form
-          </div>
-          <div className="modal-footer-actions">
             <button
               className={'modal-delete-btn' + (confirmDelete ? ' is-confirming' : '')}
               onClick={handleDelete}
@@ -927,14 +841,23 @@ function LeadModal({
             >
               {deleting ? 'Deleting…' : confirmDelete ? 'Delete permanently?' : 'Delete'}
             </button>
+</details></>}
+        </div>
+
+        {/* Modal footer */}
+        <div className="modal-footer">
+          <div className="modal-fields-info">
+            {lead.fields_completed}/{lead.total_fields} fields · {formatDuration(lead.time_on_form)} on form
+          </div>
+          <div className="modal-footer-actions">
             <button className="modal-cancel-btn" onClick={() => { setConfirmDelete(false); onClose() }} type="button">Cancel</button>
             <button
               className="modal-save-btn"
               onClick={handleSave}
-              disabled={!statusChanged || saving}
+              disabled={section!=='Summary'||!statusChanged||saving}
               type="button"
             >
-              {saving ? 'Saving…' : saved ? '✓ Saved' : 'Save Changes'}
+              {saving ? 'Saving…' : saved ? 'Saved' : 'Save Changes'}
             </button>
           </div>
         </div>
@@ -2389,7 +2312,7 @@ export default function Dashboard() {
       </div></div>
       {/* ── Lead Detail Modal ────────────────────────────────────────────────── */}
       {modalLead && (
-        <LeadModal
+        <LeadModal key={modalLead.id} visits={rcFor(modalLead)}
           lead={modalLead}
           onClose={() => setModalLead(null)}
           onDeleted={(id) => setLeads(prev => prev.filter(l => l.id !== id))}
@@ -3884,7 +3807,68 @@ function OfferReview({ clientId }: { clientId: string | null }) {
   </>
 }
 
-const ownerStyles=`.rcDesk .rcBox.fiStart{display:grid;grid-template-columns:1.05fr 1fr;gap:clamp(20px,4vw,56px);align-items:center;margin:0 0 20px;background-image:radial-gradient(ellipse at top left,rgba(var(--db-brand-rgb),.09),transparent 65%)}
+const ownerStyles=`.rcDesk .modal-backdrop.idOverlay{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:14px;background:rgba(0,0,0,.68)}
+.rcDesk .idCard.modal-card{display:flex;flex-direction:column;width:min(690px,100%);max-width:100%;min-width:0;height:min(740px,92dvh);max-height:92dvh;background:var(--db-surface);color:var(--db-text-strong);border:1px solid var(--edge);border-radius:20px;overflow:hidden;outline:none;font:14px/1.5 var(--font-geist-sans),sans-serif;overflow-wrap:anywhere}
+.idCard *{box-sizing:border-box}
+.idCard :is(button,input,a){font:inherit;color:inherit}
+.idCard :is(button,a){cursor:pointer}
+.idCard :is(button,a,input):focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.rcDesk .idCard .modal-header,.rcDesk .idCard .modal-footer,.idCard .modal-footer-actions,.idCard .idFocus>div,.idCard .modal-info-row,.idCard .journey-fact,.idCard .journey-step{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.rcDesk .idCard .modal-header{padding:19px 24px 12px;border:0;flex:none}
+.rcDesk .idCard .modal-header-left{min-width:0}
+.rcDesk .idCard .modal-title-name{font-size:23px;font-weight:660;letter-spacing:-.04em;line-height:1.2;max-height:2.4em;overflow:auto}
+.idCard .modal-title-time,.idCard .modal-fields-info,.idCard .journey-fact-label,.idCard .journey-step-time,.idCard .modal-info-key,.idCard .conv-value-hint,.idCard .dq-note{font-size:12px;color:var(--dim)}
+.idCard .modal-title-time{margin-top:5px}
+.rcDesk .idCard button,.rcDesk .idCard .idContact a{background:none;border:1px solid var(--edge);border-radius:10px;padding:9px 13px;min-height:44px;font-size:13px;font-weight:550;text-decoration:none}
+.rcDesk .idCard button:disabled{cursor:default;opacity:.5}
+.rcDesk .idCard .modal-close{width:44px;flex:none;display:grid;place-items:center;padding:0}
+.idCard .idTabs{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--edge);padding:0 20px}
+.rcDesk .idCard .idTabs button{border:0;border-bottom:2px solid transparent;border-radius:0;padding:8px 2px;color:var(--dim)}
+.rcDesk .idCard .idTabs button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:linear-gradient(transparent,rgba(var(--db-brand-rgb),.09))}
+.rcDesk .idCard .modal-body{flex:1;min-height:0;padding:20px 24px;overflow:auto;overscroll-behavior:contain}
+.rcDesk .idCard .modal-section{margin:0 0 20px;padding:0;border:0}
+.idCard .idFocus{padding:17px;border:1px solid rgba(var(--db-brand-rgb),.24);border-radius:14px;background:linear-gradient(120deg,rgba(var(--db-brand-rgb),.12),transparent)}
+.idCard .idFocus>div{flex-wrap:wrap;font-size:13px;color:var(--accent)}
+.idCard .idFocus p{font-size:16px;margin:9px 0 15px}
+.idCard .idFocus .idContact{justify-content:flex-start;color:var(--db-text-strong)}
+.rcDesk .idCard .idContact a{display:block;max-width:100%;background:var(--db-bg)}
+.idCard .idContact b{color:var(--accent);margin-right:5px}
+.idCard .idTotals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0;font-size:12px;color:var(--dim)}
+.idCard .idTotals b{display:block;font-size:19px;letter-spacing:-.035em;color:var(--db-text-strong)}
+.idCard .idTotals div:last-child b{color:var(--accent)}
+.rcDesk .idCard .modal-section-label{font-size:13px;font-weight:650;margin-bottom:10px}
+.rcDesk .idCard .modal-status-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.rcDesk .idCard .modal-status-btn{padding-inline:3px}
+.rcDesk .idCard .modal-status-btn.active{background:rgba(var(--db-brand-rgb),.09)}
+.idCard .conv-value{margin-top:14px}
+.idCard .conv-value-row{display:flex;align-items:center;gap:10px;margin-top:7px}
+.idCard .conv-value-input{background:var(--db-bg);padding:10px;border-radius:8px;border:1px solid var(--edge);font-size:16px;min-width:0}
+.idCard .idLog{margin:0 0 22px;padding:0;list-style:none}
+.idCard .idLog li,.rcDesk .idCard .modal-info-row,.rcDesk .idCard .journey-fact,.rcDesk .idCard .journey-step{border-bottom:1px solid var(--edge);padding:12px 0}
+.idCard .idLog li{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.idCard .idLog small,.idCard .idLog time{display:block;color:var(--dim);font-size:12px}
+.idCard .idLog li:first-child b{color:var(--accent)}
+.rcDesk .idCard .modal-footer{flex:none;flex-wrap:wrap;border-top:1px solid var(--edge);padding:12px 24px}
+.idCard .modal-footer-actions{margin-left:auto;flex-wrap:wrap}
+.rcDesk .idCard .modal-save-btn{background:var(--db-brand);color:var(--db-on-brand);font-weight:650}
+.rcDesk .idCard .modal-delete-btn,.rcDesk .idCard .dq-btn{color:var(--db-danger)}
+.idCard .idAdmin{border-top:1px solid var(--edge);padding:14px 0}
+.idCard .idAdmin summary{cursor:pointer;color:var(--dim);font-size:13px;margin-bottom:12px}
+@media(max-width:600px){
+.rcDesk .modal-backdrop.idOverlay{padding:6px}
+.rcDesk .idCard.modal-card{height:96dvh;max-height:96dvh}
+.rcDesk .idCard :is(.modal-header,.modal-body,.modal-footer){padding:14px}
+.rcDesk .idCard .modal-status-grid{grid-template-columns:1fr 1fr}
+.idCard .idTotals{grid-template-columns:1fr;gap:6px}
+.idCard .idTotals div{display:flex;align-items:center;justify-content:space-between}
+.idCard .idTotals b{font-size:16px}
+.idCard .modal-fields-info{display:none}
+.idCard .idTabs{padding:0 10px}
+.idCard .modal-footer-actions{width:100%}
+.idCard .modal-footer-actions button{flex:1}
+.idCard .idFocus .idContact>*{width:100%}
+}
+.rcDesk .rcBox.fiStart{display:grid;grid-template-columns:1.05fr 1fr;gap:clamp(20px,4vw,56px);align-items:center;margin:0 0 20px;background-image:radial-gradient(ellipse at top left,rgba(var(--db-brand-rgb),.09),transparent 65%)}
 .rcDesk .rcBox.fiStart .fiStatus{display:block;color:var(--accent);font-size:12px;letter-spacing:.09em;text-transform:uppercase;font-weight:680}
 .rcDesk .rcBox.fiStart h2{font-size:clamp(26px,2.7vw,38px);line-height:1.1;letter-spacing:-.045em;margin:14px 0}
 .rcDesk .rcBox.fiStart .fiCopy p{font-size:15px;line-height:1.55;color:var(--dim);margin:0;text-wrap:pretty}
