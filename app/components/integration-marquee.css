@@ -1,54 +1,126 @@
-/* Reusable integration marquee — im- prefix, scoped to the component */
-.im-wrap {
+.pfBoard {
+  container-type: inline-size;
+  scroll-margin-top: 100px;
+  width: min(100%, 800px);
+  margin: 0 auto;
+  padding: 7px clamp(12px, 3vw, 32px);
+  box-sizing: border-box;
+  border: 1px solid #39383a;
+  border-radius: 18px;
+  color: #faf9f8;
+  background: linear-gradient(115deg, #201f20, #141416 42%, #101012);
+  box-shadow: inset 0 1px #ffffff14, 0 16px 38px #0004;
+}
+.pfRow {
+  display: grid;
+  grid-template-columns: 6% 31% 59%;
+  gap: 2%;
+  align-items: center;
+  padding: clamp(15px, 3cqw, 22px) 0;
+  text-align: left;
+}
+.pfRow + .pfRow {
+  border-top: 1px solid #ffffff17;
+}
+.pfRow svg {
+  width: min(100%, 28px);
+  color: #ff854e;
+}
+.pfLabel {
+  font-size: clamp(14px, 3cqw, 19px);
+  font-weight: 620;
+  letter-spacing: -.025em;
+  line-height: 1.25;
+}
+.pfLabel small {
+  display: block;
+  margin-top: 4px;
+  font-size: clamp(11px, 2.1cqw, 14px);
+  color: #b9b8be;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.pfLetters {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: clamp(2px, .48cqw, 4px);
+  padding: clamp(3px, .7cqw, 6px);
+  border-radius: 7px;
+  background: #070708;
+  box-shadow: inset 0 2px 5px #000, 0 1px #ffffff24;
+}
+.pfCell {
   position: relative;
+  aspect-ratio: .76;
+  perspective: 140px;
+  color: #ffe0bf;
+  font: 650 3.45cqw/1 ui-monospace, 'SFMono-Regular', Consolas, monospace;
+}
+.pfCell > span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(#383739, #262628 50%, #343335 50%, #202022);
+  border-radius: 9%;
+  box-shadow: inset 0 1px #ffffff26;
+  text-shadow: 0 1px 2px #000;
+  backface-visibility: hidden;
+}
+.pfCell::after {
+  content: '';
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 1px;
+  background: #09090a99;
+}
+.pfOldBottom, .pfOpen { clip-path: inset(50% 0 0); }
+.pfOldBottom { animation: pfHide 175ms step-end both; }
+.pfFold {
+  clip-path: inset(0 0 50%);
+  animation: pfDown 175ms ease-in both;
+}
+.pfOpen { animation: pfLand 240ms ease-out both; }
+@keyframes pfHide { to { opacity: 0; } }
+@keyframes pfDown { to { transform: rotateX(-90deg); } }
+@keyframes pfLand {
+  from { transform: rotateX(90deg); color: #ff7638; }
+  72% { transform: rotateX(-9deg); color: #ffb47a; }
+  to { transform: rotateX(0); }
+}
+.pfBoard[data-moving="false"] .pfCell > span { animation-play-state: paused; }
+.pfNames {
+  position: absolute;
+  width: 1px;
+  height: 1px;
   overflow: hidden;
-  width: 100%;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  clip-path: inset(50%);
 }
-.im-row {
-  display: flex;
-  gap: 0.75rem;
-  width: max-content;
-  animation: im-scroll 42s linear infinite;
+@container (max-width: 485px) {
+  .pfRow { grid-template-columns: 34% 64%; }
+  .pfRow svg { display: none; }
+  .pfCell { font-size: 4.25cqw; aspect-ratio: .58; }
 }
-.im-row.rev {
-  animation-direction: reverse;
-  animation-duration: 52s;
-  margin-top: 0.75rem;
+@container (max-width: 365px) {
+  .pfRow {
+    grid-template-columns: 20px 1fr;
+    gap: 11px 8px;
+  }
+  .pfRow svg { display: block; }
+  .pfLabel { display: flex; align-items: baseline; justify-content: space-between; }
+  .pfLabel small { font-size: 12px; margin: 0; }
+  .pfLetters, .pfNames { grid-column: 1 / -1; }
+  .pfCell { font-size: 6.3cqw; aspect-ratio: .82; }
 }
-@keyframes im-scroll {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
-.im-chip {
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-  padding: 0.5rem 0.95rem;
-  border: 1px solid #1e1e1e;
-  border-radius: 0.6rem;
-  background: linear-gradient(180deg, #131313, #0f0f0f);
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-.im-chip span {
-  font-size: 0.8rem;
-  color: #aaa;
-  font-weight: 600;
-}
-.im-icon {
-  width: 26px;
-  height: 26px;
-  border-radius: 0.4rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(255,107,53,0.08);
-  border: 1px solid rgba(255,107,53,0.15);
-  flex-shrink: 0;
-}
-@media (max-width: 640px) {
-  .im-row { animation-duration: 30s; }
-  .im-row.rev { animation-duration: 38s; }
+@media (prefers-reduced-motion: reduce) {
+  .pfLetters { display: none; }
+  .pfNames {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    font-size: 14px;
+    color: #ffab7e;
+  }
 }
