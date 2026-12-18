@@ -1,0 +1,416 @@
+.film {
+  width: 100%;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  color: #faf9f7;
+  font-size: 14px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.film-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.095em;
+  color: #ff9764;
+  text-transform: uppercase;
+}
+.film-title {
+  font-size: clamp(21px, 5.9vw, 31px);
+  font-weight: 620;
+  line-height: 1.1;
+  letter-spacing: -0.05em;
+}
+.film-title,
+.film-chat > div,
+.film-row span:last-child {
+  animation: filmIn 0.52s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.film-plot {
+  width: 100%;
+  overflow: visible;
+}
+.film-glow {
+  filter: drop-shadow(0 0 5px #ff6925);
+}
+.film-sweep,
+.film-cursor {
+  transition: transform 1s cubic-bezier(0.32, 0, 0.19, 1);
+}
+.film-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: filmPulse 1.7s ease-out infinite;
+}
+.film-axis,
+.film-times {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  color: #908e94;
+  font-size: 12px;
+}
+.film-axis [data-on='true'],
+.film-hot {
+  color: #ffa271;
+}
+.film-axis span {
+  transition: color 0.5s 0.36s;
+}
+.film-row,
+.film-bars > div,
+.film-trace {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 39px;
+  border-top: 1px solid #ffffff15;
+  transition: opacity 0.5s;
+}
+.film-row span:last-child:not(.film-hot) {
+  color: #b0adb4;
+}
+.film-toggle {
+  display: flex;
+  margin: auto;
+  padding: 3px;
+  border: 1px solid #ffffff22;
+  border-radius: 12px;
+  background: #08080a;
+}
+.motionDeck .film-toggle button,
+.motionDeck .film-call {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 9px;
+  font-size: 14px;
+  color: #bbb;
+}
+.motionDeck .film-toggle button[aria-pressed='true'] {
+  background: #30241f;
+  color: #ffa778;
+}
+.film-bars > div {
+  border: 0;
+  display: grid;
+  grid-template-columns: 54px 1fr 44px;
+  text-align: left;
+}
+.film-bars span:last-child {
+  text-align: right;
+}
+.film-bars > div > div {
+  background: #ffffff13;
+}
+.film-bars i {
+  display: block;
+  height: 5px;
+  background: currentColor;
+  border-radius: 3px;
+  transition: width 0.7s;
+}
+.film-chat {
+  display: grid;
+  gap: 10px;
+  font-size: 14px;
+  text-align: left;
+  line-height: 1.45;
+}
+.film-chat > div {
+  background: #29292e;
+  border-radius: 17px 17px 17px 4px;
+  padding: 12px 15px;
+  max-width: 92%;
+  justify-self: start;
+}
+.film-chat > div + div {
+  justify-self: end;
+  color: #140a05;
+  background: linear-gradient(125deg, #ffa368, #ff712e);
+  border-radius: 17px 17px 4px 17px;
+  font-weight: 550;
+}
+.film-dots {
+  display: flex;
+  gap: 4px;
+  padding: 7px 0;
+}
+.film-dots i {
+  width: 6px;
+  height: 6px;
+  background: #451b0a;
+  border-radius: 50%;
+  animation: filmDot 0.9s infinite alternate;
+}
+.film-dots i + i {
+  animation-delay: 0.2s;
+}
+.film-dots i:last-child {
+  animation-delay: 0.4s;
+}
+.film-trail > div {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  height: 47px;
+  color: #87848b;
+  transition: color 0.5s;
+}
+.film-trail [data-on='true'] {
+  color: white;
+}
+.film-trail i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #504946;
+  position: relative;
+}
+.film-trail > div:not(:first-child) i:before {
+  content: '';
+  position: absolute;
+  width: 1px;
+  height: 38px;
+  background: inherit;
+  left: 4px;
+  bottom: 9px;
+}
+.film-trail [data-on='true'] i,
+.film-clock [data-on='true'] {
+  background: #ff8546;
+  box-shadow: 0 0 10px #ff651e70;
+}
+.film time {
+  margin-left: auto;
+  font-size: 12px;
+  color: #b1acaa;
+}
+.film-clock {
+  display: flex;
+  justify-content: space-between;
+  height: 52px;
+  align-items: end;
+}
+.film-clock i {
+  height: 58%;
+  width: 3px;
+  background: #474344;
+  transition: background 0.3s;
+}
+.film-clock i:nth-child(5n + 1) {
+  height: 100%;
+}
+.film-times span:first-child {
+  text-align: left;
+}
+.film-times span:last-child {
+  text-align: right;
+}
+.motionDeck .film-call {
+  align-self: center;
+  color: #ffac81;
+  border: 1px solid #ff8a5259;
+  background: #ff732412;
+}
+.film-trace svg {
+  width: 60%;
+  overflow: visible;
+}
+.film-line {
+  stroke-dasharray: 1;
+  animation: filmDraw 1.2s ease both;
+}
+.studio:is(.st-paused, .st-open) .film :is(.film-pulse, .film-dots i) {
+  animation-play-state: paused;
+}
+@keyframes filmDraw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes filmIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes filmDot {
+  to {
+    transform: translateY(-3px);
+    opacity: 0.4;
+  }
+}
+@keyframes filmPulse {
+  from {
+    transform: scale(0.42);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.3);
+    opacity: 0;
+  }
+}
+.featureArt {
+  width: min(83%, 388px);
+  position: relative;
+  padding: clamp(14px, 4vw, 24px);
+  border-radius: 23px;
+  background: linear-gradient(145deg, #343338, #18181c 68%);
+  border: 1px solid #ffffff32;
+  box-shadow:
+    inset 0 1px #ffffff29,
+    0 20px 38px #0008,
+    0 4px #101012;
+  transform: rotateY(-9deg) rotateZ(-3deg);
+  transition: transform 0.72s cubic-bezier(0.21, 0.84, 0.27, 1);
+}
+.featureArt[data-beat='1'] {
+  transform: rotateY(6deg) rotateZ(1deg);
+}
+.featureArt[data-beat='2'] {
+  transform: rotateY(-3deg);
+  border-color: #ff995966;
+}
+.featureCue {
+  position: absolute;
+  pointer-events: none;
+  animation: featureStep 1ms both;
+}
+@keyframes featureStep {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.featureArt .film-row span:first-child {
+  text-align: left;
+}
+.featureArt .film-line {
+  fill: none;
+}
+.featureArt[data-scene='3'] {
+  background: none;
+  box-shadow: none;
+  border: none;
+  width: min(87%, 402px);
+  padding: 4px;
+  transform: none;
+}
+.featureArt .film-chat > div {
+  box-shadow:
+    inset 0 1px #ffffff26,
+    0 9px 20px #0005;
+  animation: mdBubble 0.52s cubic-bezier(0.24, 0.89, 0.31, 1.16) both;
+  transform-origin: left bottom;
+}
+.featureArt .film-chat > div + div {
+  transform-origin: right bottom;
+  animation-delay: 0.15s;
+}
+@keyframes mdBubble {
+  from {
+    opacity: 0;
+    transform: translateY(16px) rotate(-5deg) scale(0.7);
+  }
+}
+.featureArt[data-scene='3'] .film-row {
+  background: linear-gradient(130deg, #29292c, #18181b);
+  border: 1px solid #ffffff28;
+  border-radius: 12px;
+  padding: 12px 14px;
+  box-shadow: 0 12px 20px #0003;
+  transition: all 0.35s;
+}
+.featureArt[data-scene='3'][data-beat='2'] .film-row {
+  border-color: #ff9159ab;
+  box-shadow:
+    inset 0 1px #ffc08a70,
+    0 0 25px #ff731628;
+}
+.featureArt[data-scene='3'] .film-row .film-hot {
+  animation: saveReply 0.64s cubic-bezier(0.24, 0.88, 0.24, 1) both;
+}
+@keyframes saveReply {
+  from {
+    transform: translateY(-55px) scale(1.06);
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+    color: #fff;
+  }
+}
+.featureArt[data-scene='3'][data-beat='2'] .film-chat > div + div {
+  opacity: 0.55;
+  filter: saturate(0.45);
+}
+.featureArt .film-trail > div {
+  transition:
+    color 0.36s,
+    transform 0.45s;
+}
+.featureArt .film-trail > div[data-on='false'] {
+  transform: translateX(9px);
+}
+.featureArt .film-trail time {
+  margin-left: auto;
+}
+.featureArt .film-grid .film-row {
+  animation: filmIn 0.45s both;
+}
+.featureArt .film-grid .film-row:nth-child(2) {
+  animation-delay: 0.13s;
+}
+.featureArt .film-grid .film-row:nth-child(3) {
+  animation-delay: 0.26s;
+}
+.featureArt .film-grid .film-row:nth-child(4) {
+  animation-delay: 0.39s;
+}
+.featureArt .film-plot {
+  max-height: 130px;
+}
+.featureArt .film-call {
+  font-size: 14px;
+}
+@media (max-width: 800px) {
+  .featureArt {
+    width: min(88%, 360px);
+  }
+  .featureArt .film {
+    font-size: 13px;
+    gap: 9px;
+  }
+  .featureArt .film-chat {
+    font-size: 13px;
+  }
+  .featureArt .film-label {
+    font-size: 10px;
+  }
+  .featureArt .film-trail > div {
+    height: 39px;
+  }
+  .featureArt .film-clock {
+    height: 38px;
+  }
+  .featureArt .film-bars > div {
+    min-height: 32px;
+  }
+  .featureArt .film-toggle button {
+    padding: 0 12px;
+  }
+  .featureArt .film-axis {
+    font-size: 11px;
+  }
+  .mdStage:has(.featureArt) {
+    min-height: 310px;
+  }
+}
