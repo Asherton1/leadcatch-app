@@ -97,536 +97,263 @@ const INDUSTRIES: {
   },
 ]
 
-function formatCurrency(n: number) {
-  return '$' + Math.round(n).toLocaleString()
+function RoiNav(){
+ const [index,setIndex]=useState(0)
+ useEffect(()=>{
+   const nodes=navItems.map(([id])=>document.getElementById(id))
+   let raf=0
+   function measure(){
+     raf=0
+     let current=0
+     nodes.forEach((e,i)=>{if(e&&e.getBoundingClientRect().top<Math.max(190,innerHeight*.34))current=i})
+     setIndex(current)
+   }
+   function queue(){if(!raf)raf=requestAnimationFrame(measure)}
+   measure()
+   window.addEventListener('scroll',queue,{passive:true})
+   window.addEventListener('resize',queue)
+   return ()=>{window.removeEventListener('scroll',queue);window.removeEventListener('resize',queue);cancelAnimationFrame(raf)}
+ },[])
+ return <nav aria-label="Calculator sections" className="pDock"><div>
+   <i aria-hidden="true" style={{transform:'translateX('+index*100+'%)'}}/>
+   {navItems.map(([id,label],i)=><a key={id} href={'#'+id} aria-current={index===i?'location':undefined} onClick={e=>{
+     if(e.ctrlKey||e.shiftKey||e.metaKey||e.altKey)return
+     e.preventDefault()
+     history.replaceState(history.state,'','#'+id)
+     document.getElementById(id)?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+   }}>
+   <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={['M3 4h18v16H3zM3 10h18M7 15h3','M3 20h18M5 16v-4m6 4V8m6 8V4','M3 6l2 2 3-4m3 2h10M3 16l2 2 3-4m3 2h10','M4 3h16v18H4zM8 8h8M8 12h2m4 0h2M8 16h2m4 0h2'][i]}/></svg>{label}</a>)}
+ </div></nav>
 }
-function formatNum(n: number) {
-  return Math.round(n).toLocaleString()
+const navItems=[['estimate','Inputs'],['rates','Rates'],['breakdown','Results'],['method','Math']]
+const plans=['Pro','Group','Multi','Network','Scale','Custom']
+const fees=[397,897,1997,3997,6997,0]
+const fmt=(v:number,d=2)=>v.toLocaleString('en-US',{maximumFractionDigits:d})
+const usd=(v:number)=>(Math.abs(v)<.005?0:v).toLocaleString('en-US',{style:'currency',currency:'USD',minimumFractionDigits:0,maximumFractionDigits:2})
+const num=(s:string)=>Number(s)||0
+
+function Range({label,value,onChange,max=100}:{label:string;value:number;onChange:(v:number)=>void;max?:number}){
+ return <label className="qRange"><span>{label}<b>{value}%</b></span>
+ <input aria-label={label} type="range" min="0" max={max} value={value} aria-valuetext={value+' percent'} onChange={e=>onChange(+e.target.value)} style={{'--pct':value/max*100+'%'} as React.CSSProperties}/></label>
 }
-
-function CountUp({
-  value,
-  run,
-  format,
-}: {
-  value: number
-  run: boolean
-  format: (n: number) => string
-}) {
-  const [v, setV] = useState(0)
-  useEffect(() => {
-    if (!run) {
-      setV(0)
-      return
-    }
-    let raf = 0
-    const start = performance.now()
-    const dur = matchMedia('(prefers-reduced-motion:reduce)').matches ? 1 : 780
-    const tick = (now: number) => {
-      const p = Math.min(1, (now - start) / dur)
-      const eased = 1 - Math.pow(1 - p, 3)
-      setV(value * eased)
-      if (p < 1) raf = requestAnimationFrame(tick)
-      else setV(value)
-    }
-    raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
-  }, [value, run])
-  return <>{format(v)}</>
+function Field({label,value,onChange,whole=false,optional=false}:{label:string;value:string;onChange:(v:string)=>void;whole?:boolean;optional?:boolean}){
+ return <label>{label}<input inputMode={whole?'numeric':'decimal'} placeholder={optional?'Optional':'Enter a value'} value={value} onChange={e=>{
+ const v=e.target.value.trim().replace(/[$, ]/g,'')
+ if((whole?/^\d{0,7}$/:/^\d{0,8}(\.\d{0,2})?$/).test(v))onChange(v)
+ }}/></label>
 }
-
-export default function CalculatorPage() {
-  const [industry, setIndustry] = useState('')
-  const [dealValue, setDealValue] = useState('')
-  const [monthlySubmissions, setMonthlySubmissions] = useState('')
-  const [monthlyAdSpend, setMonthlyAdSpend] = useState('')
-  const [showResults, setShowResults] = useState(false)
-
-  const selected = INDUSTRIES.find((i) => i.value === industry)
-  const deal = dealValue
-    ? parseInt(dealValue.replace(/[^0-9]/g, '') || '0')
-    : selected?.avgDeal || 0
-  const submissions = monthlySubmissions
-    ? parseInt(monthlySubmissions.replace(/[^0-9]/g, '') || '0')
-    : 0
-  const adSpend = monthlyAdSpend
-    ? parseInt(monthlyAdSpend.replace(/[^0-9]/g, '') || '0')
-    : 0
-  const abandonmentRate = selected?.abandonmentRate || 66
-  const closeRate = selected?.avgCloseRate || 30
-  const mobileTraffic = selected?.mobileTraffic || 65
-
-  const abandonedLeads = Math.round(
-    submissions * (abandonmentRate / (100 - abandonmentRate)),
-  )
-  const totalFormStarts = submissions + abandonedLeads
-  const revenueAtRisk = abandonedLeads * deal
-  const annualRevenueAtRisk = revenueAtRisk * 12
-  const mobileAbandoned = Math.round(abandonedLeads * (mobileTraffic / 100))
-
-  const [recoveryRate, setRate] = useState(15)
-  const recoveredLeads = Math.round(abandonedLeads * (recoveryRate / 100))
-  const closedFromRecovery = Math.round(recoveredLeads * (closeRate / 100))
-  const recoveredRevenue = closedFromRecovery * deal
-  const annualRecovered = recoveredRevenue * 12
-  // Pro. Matches /pricing, /demo, settings, the SMS upgrade prompt and
-  // the vertical pages. This was 200, which inflated every figure below
-  // it and contradicted the price a click away.
-  const recaptureCost = 397
-  const monthlyROI = Math.round(
-    ((recoveredRevenue - recaptureCost) / recaptureCost) * 100,
-  )
-  const costPerRecoveredLead =
-    recoveredLeads > 0 ? Math.round(recaptureCost / recoveredLeads) : 0
-  const costPerAcquisitionNow =
-    adSpend > 0 && submissions > 0 ? Math.round(adSpend / submissions) : 0
-  const costPerAcquisitionWith =
-    adSpend > 0 && submissions + recoveredLeads > 0
-      ? Math.round(adSpend / (submissions + recoveredLeads))
-      : 0
-  const paybackDays =
-    recoveredRevenue > 0
-      ? Math.max(1, Math.round((recaptureCost / recoveredRevenue) * 30))
-      : 0
-
-  function handleIndustryChange(val: string) {
-    setIndustry(val)
-    const ind = INDUSTRIES.find((i) => i.value === val)
-    if (ind && (!dealValue || Number(dealValue) === selected?.avgDeal))
-      setDealValue(ind.avgDeal.toString())
-    setShowResults(false)
-  }
-
-  const metrics = [
-    ['Form starts', totalFormStarts, false],
-    ['Unfinished forms', abandonedLeads, false],
-    ['On mobile', mobileAbandoned, false],
-    ['Monthly potential at risk', revenueAtRisk, true],
-    ['Annual potential at risk', annualRevenueAtRisk, true],
-    ['Recovered leads', recoveredLeads, false],
-    ['New customers', closedFromRecovery, false],
-    ['Estimated monthly revenue', recoveredRevenue, true],
-    ['Estimated annual revenue', annualRecovered, true],
-  ] as const
-  return (
-    <>
-      <BlogNav />
-      <main className="r5">
-        <style>{`.r5{background:#080809;color:#fafafa;font-family:var(--font-geist-sans),sans-serif;overflow:clip;--heat:#ff8848;--line5:#ffffff20;--ash:#bdbcc4;letter-spacing:-.015em}
-.r5 *{box-sizing:border-box}
-.r5 :is(p,h1,h2,h3,h4){margin:0}
-.r5 :is(h1,h2,h3,h4){text-wrap:balance;line-height:1.02;letter-spacing:-.059em;font-weight:630}
-.r5 h1{font-size:clamp(48px,5.85vw,82px)}
-.r5 h2{font-size:clamp(36px,4.2vw,61px)}
-.r5 h3{font-size:clamp(23px,2.2vw,33px)}
-.r5 :is(h1,h2) span{color:#97979f}
-.r5 p{font-size:clamp(16px,1.3vw,19px);line-height:1.56;color:var(--ash);text-wrap:pretty}
-.r5 a{text-decoration:none;color:inherit}
-.r5 :is(button,input,textarea,select){font:inherit;color:inherit}
-.r5 button{cursor:pointer}
-.r5 :focus-visible{outline:2px solid var(--heat);outline-offset:4px}
-.r5 .r5-wrap{width:min(1160px,89%);margin-inline:auto}
-.r5 .r5-k{font-size:11px;text-transform:uppercase;letter-spacing:.16em;color:#ff965c;font-weight:630;margin-bottom:19px}
-.r5-hero{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:4%;padding:clamp(120px,10vw,162px) 0 clamp(56px,6vw,94px)}
-.r5-hero h1+p,.r5 :is(h2,h3)+p{margin-top:21px;max-width:49ch}
-.r5 .r5-btn{display:inline-flex;align-items:center;gap:18px;padding:0 22px;min-height:50px;color:#1b0d04;font-weight:610;font-size:15px;letter-spacing:-.015em;border:0;border-radius:6px;background:#ff7938;box-shadow:inset 0 1px #ffbd92,0 7px 22px #fd511425;transition:background .35s,box-shadow .35s}
-.r5 .r5-btn:hover{background:#ff965a;box-shadow:0 7px 30px #ff732c45}
-.r5-hero .r5-btn,.r5-final .r5-btn{margin-top:28px}
-.r5-part{padding:clamp(68px,7vw,114px) 0;border-top:1px solid var(--line5);scroll-margin-top:78px}
-.r5-final{text-align:center;background:radial-gradient(ellipse at 50% 120%,#e9561445,transparent 68%);padding:clamp(90px,10vw,155px) 6%}
-.r5-final p{margin-inline:auto}
-.r5-final h2 span{background:linear-gradient(100deg,#ffbc87,#ff7035);color:transparent;background-clip:text}
-.r5-art{width:100%;position:relative;aspect-ratio:1.31;display:grid;place-items:center;isolation:isolate;container-type:inline-size;perspective:900px}
-.r5-art:before{content:'';position:absolute;inset:-24%;background:radial-gradient(ellipse closest-side,#ff701925,transparent);z-index:-2}
-.r5-art svg{width:100%;overflow:visible}
-.r5-art .r5-trace{position:absolute;width:150%;left:-25%;z-index:-1;mask-image:linear-gradient(90deg,transparent,black 28% 76%,transparent)}
-.r5-trace g{transform-origin:center;animation:r5-sway 5s ease-in-out infinite alternate}
-.r5-trace use{animation:r5-fly 4.7s linear infinite}
-@keyframes r5-fly{to{stroke-dashoffset:-100}}
-@keyframes r5-sway{from{transform:scaleY(.6) rotate(-3deg)}to{transform:scaleY(1.13) rotate(4deg)}}
-@keyframes r5-drift{to{translate:0 -3%;rotate:3deg}}
-@keyframes r5-rise{from{opacity:0;translate:0 12px}}
-.r5-hero>div:first-child{animation:r5-rise .75s cubic-bezier(.22,.85,.26,1) both}
-@media(max-width:800px){.r5-hero{grid-template-columns:1fr;gap:20px;text-align:center;padding:89px 0 54px}.r5-art{grid-row:1;max-width:398px;margin:auto}.r5-hero h1+p{margin-inline:auto}.r5 h1{font-size:clamp(40px,10.9vw,58px)}.r5-part{padding:52px 0}.r5-hero .r5-k{margin-bottom:12px}}
-@media(prefers-reduced-motion:reduce){.r5 *,.r5 *:before,.r5 *:after{animation:none!important;transition:none!important}}
-.r5 :is(input:not([type=range]):not([type=checkbox]),select,textarea){width:100%;display:block;border:1px solid #ffffff29;border-radius:7px;background:#101013;color:white;padding:14px;min-height:50px;font:inherit;font-size:16px;color-scheme:dark;transition:border-color .3s,box-shadow .3s}
-.r5 :is(input,select,textarea):focus{outline:none;border-color:#ff9359;box-shadow:0 0 0 3px #ff79281f}
-.r5 textarea{resize:vertical}
-.r5 label{display:block;font-size:14px;color:#dfdee3;margin-bottom:8px;font-weight:510}
-.r5 :is(button[type=submit],.calc-btn){font-weight:620;color:#1e0d05;background:#ff793b;padding:17px 25px;border:0;font-size:16px;border-radius:6px;transition:background .35s}
-.r5 button:disabled{cursor:default;opacity:.57}
-.r5 button[type=submit]:hover:not(:disabled){background:#ffa168}
-.r5 form{position:relative}
-.r5 :is(.enterprise-form-row,.contact-form-row,.audit-form-row){display:grid;grid-template-columns:1fr 1fr;gap:18px}
-.r5 form>div{min-width:0}
-.r5 form>p{font-size:14px}
-.r5 form a{color:#ff995e}
-.r5 form :is(.enterprise-form-error,.contact-error,.audit-error){color:#ff9870}
-@media(max-width:640px){.r5 :is(.enterprise-form-row,.contact-form-row,.audit-form-row){grid-template-columns:1fr}}
-
-.c5-ring{display:grid;place-items:center;position:absolute;width:76%;aspect-ratio:1;border-radius:50%;background:radial-gradient(#151317 38%,#362016 65%,#09090b 71%);box-shadow:0 0 50px #ff581523,inset 0 0 23px #000;transform:rotateY(-18deg) rotateX(9deg);animation:r5-drift 4s ease-in-out infinite alternate}
-.c5-ring svg{position:absolute;filter:drop-shadow(0 0 3px #ff803466)}
-.c5-ring path{animation:c5-track 5.5s ease-in-out infinite alternate}
-@keyframes c5-track{from{stroke-dasharray:14 86}to{stroke-dasharray:74 26}}
-.c5-ring strong{font-size:17cqw;font-weight:590;letter-spacing:-.065em;color:#ff995b}
-.c5-suite{display:grid;grid-template-columns:1fr 1fr;gap:6%;align-items:start}
-.c5-suite label{margin-bottom:20px}
-.c5-suite :is(input,select){margin-top:9px}
-.c5-suite button{width:100%;margin-top:6px}
-.c5-side{background:linear-gradient(135deg,#2c1b14,#131315);border:1px solid #ffffff21;border-radius:20px;padding:clamp(22px,3.3vw,45px);min-width:0;overflow-wrap:anywhere}
-.c5-side strong{display:block;font-size:clamp(35px,4.25vw,60px);line-height:1.1;font-weight:600;color:#ff9454;letter-spacing:-.058em}
-.c5-side p:not(.r5-k),.c5-row{font-size:16px}
-.c5-side label{display:flex;justify-content:space-between;margin:26px 0 0}
-.c5-side input{accent-color:#ff8448;width:100%;margin-bottom:25px;height:26px}
-.c5-row{display:flex;align-items:baseline;gap:18px;justify-content:space-between;padding:17px 0;border-top:1px solid var(--line5)}
-.c5-row b{font-weight:560;font-size:20px;overflow-wrap:anywhere;text-align:right}
-.c5-results{animation:r5-rise .55s both;display:grid;grid-template-columns:1fr 1fr;gap:6%;padding:50px 0 12px}
-.c5-results h3{margin-bottom:22px}.c5-results>div{min-width:0}
-.c5-results>div+div b{color:#ffab75}
-.r5 .c5-explain{margin-top:24px;font-size:15px;max-width:82ch}
-@media(max-width:800px){.c5-suite,.c5-results{grid-template-columns:1fr;gap:30px}.c5-row{font-size:14px}.c5-row b{font-size:17px}}
-
-.roi-story{display:none}
-@media(max-width:640px){
-  .roi-story{display:flex;align-items:center;justify-content:center;height:114px;background:radial-gradient(ellipse at center,#ff610e1f,transparent 68%)}
-  .roi-story + .r5-final{padding-top:20px}
-  .roi-wire{width:calc(50% - 51px);height:84px;mask-image:linear-gradient(90deg,transparent,#000 52%)}
-  .roi-wire.right{order:1;transform:scaleX(-1)}
-  .roi-coin{width:102px;filter:drop-shadow(0 0 11px #ff64154d)}
-  .roi-cash{opacity:0}
+function Rows({rows}:{rows:string[][]}){
+ return <dl>{rows.map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
 }
-@media(max-width:640px) and (prefers-reduced-motion:no-preference){
-  .roi-light{animation:roiTravel linear infinite}
-  .roi-growth,.roi-cash,.roi-growth path{transform-box:fill-box;transform-origin:center;animation:roiBars 5s ease-in-out infinite}
-  .roi-growth path{transform-origin:bottom;animation-name:roiRise}
-  .roi-cash{animation-name:roiMoney}
-  @keyframes roiTravel{to{stroke-dashoffset:-110}}
-  @keyframes roiRise{0%,100%{transform:scaleY(.23)}20%,84%{transform:scaleY(1)}}
-  @keyframes roiBars{0%,40%,100%{opacity:1;transform:scale(1)}50%,90%{opacity:0;transform:scale(.68)}}
-  @keyframes roiMoney{0%,40%,100%{opacity:0;transform:scale(.68)}50%,90%{opacity:1;transform:scale(1)}}
+function Curve({capacity,fee,rate,choose,period,ready}:{period:number;ready:boolean;capacity:number;fee:number;rate:number;choose:(n:number)=>void}){
+ // Linear sensitivity, with a zero line and a marker at the selected recovery rate.
+ const limit=100
+ const ceiling=capacity*limit/100
+ const span=Math.max(ceiling,fee,1)
+ const y=(n:number)=>162-138*n/span
+ const x=12+456*rate/limit
+ const z=y(fee),tip=y(capacity*rate/100)
+ const line='M12 162L468 '+y(ceiling)
+ return <div className="qPlot">
+ <svg viewBox="0 0 480 200" aria-hidden="true">
+ <defs>
+ <linearGradient id="qCopper"><stop stopColor="#fa5924"/><stop offset="1" stopColor="#ffd39e"/></linearGradient>
+ <linearGradient id="qWash" x2="0" y2="1"><stop stopColor="#ff792e" stopOpacity=".5"/><stop offset="1" stopColor="#ff6923" stopOpacity=".02"/></linearGradient>
+ <pattern id="qDots" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r=".8" fill="#ffd7b9" opacity=".25"/></pattern>
+ </defs>
+ <rect x="12" y="16" width="456" height="146" fill="url(#qDots)"/>
+ {Array.from({length:13},(_,i)=><line key={i} x1={12+i*38} x2={12+i*38} y1="16" y2="162" stroke="#ffffff10"/>)}
+ <path d={line+'V162Z'} fill="url(#qWash)" opacity=".52"/>
+ <path d={'M12 162L'+x+' '+tip+'V162Z'} fill="url(#qWash)"/>
+ <path d={'M'+x+' '+tip+'V'+z} stroke="#ffad68" strokeOpacity=".34" strokeWidth="8"/>
+ <path d={'M12 '+z+'H468'} stroke="#e6d4c5" strokeDasharray="4 5" opacity=".8"/>
+ <path d={line} stroke="url(#qCopper)" strokeWidth="3.2" fill="none"/>
+ <path d={line} stroke="#fff7dc" strokeWidth="3.5" pathLength="100" strokeDasharray="8 110" className="qBeam"/>
+ <line x1={x} x2={x} y1={tip} y2="162" stroke="#ffc18b" strokeWidth="1.5"/>
+ <g transform={'translate('+Math.max(51,Math.min(x,429))+' '+(tip<52?tip+32:tip-32)+')'}>
+ <rect x="-36" y="-16" width="72" height="32" rx="8" stroke="#ff994a" fill="#291d18"/>
+ <text y="6" fontSize="18" fontWeight="620" textAnchor="middle" fill="#ffbe8e">{rate}%</text></g>
+ <circle cx={x} cy={tip} r="12" fill="#ff8038" opacity=".28"/>
+ <circle cx={x} cy={tip} r="5.5" fill="#fff7dc" stroke="#ff7935" strokeWidth="3"/>
+ {[0,1,2,3,4].map(i=><text key={i} x={12+i*114} y="189" fill="#d4cfd0" fontSize="16" textAnchor={i===0?'start':i===4?'end':'middle'}>{fmt(i*limit/4,1)}%</text>)}
+ </svg>
+ <div className="qLegend"><span>Client contribution<b>{ready?usd(capacity*rate/100*period):"—"}</b></span><span>Plan fee<b>{fee?usd(fee*period):"—"}</b></span></div>
+ <Range label="Recovery rate" value={rate} onChange={choose}/>
+ </div>
 }
-`}</style>
-        <section className="r5-wrap r5-hero">
-          <div>
-            <p className="r5-k">ROI estimator</p>
-            <h1>
-              What could you <span>win back?</span>
-            </h1>
-            <p>
-              Model the value of unfinished inquiries using your monthly
-              submissions, client value and ad spend. Adjust the recovery rate
-              to see what changes.
-            </p>
-            <a className="r5-btn" href="#estimate">
-              Run the numbers ↓
-            </a>
-          </div>
-          <div className="r5-art" aria-hidden="true">
-            <svg className="r5-trace" viewBox="0 0 800 360">
-              {Array.from({ length: 25 }, (_, k) => (
-                <g
-                  key={k}
-                  fill="none"
-                  style={{ animationDelay: -k * 0.17 + 's' }}
-                >
-                  <path
-                    id={'s5-' + k}
-                    d={
-                      'M0 ' +
-                      (40 + k * 11) +
-                      ' C 210 ' +
-                      (380 - k * 14) +
-                      ' 290 160 400 180 S 580 ' +
-                      (10 + k * 14) +
-                      ' 800 ' +
-                      (330 - k * 11)
-                    }
-                    pathLength="100"
-                    stroke="#ff914a"
-                    opacity=".27"
-                    strokeWidth=".8"
-                  />
-                  {k % 4 === 0 && (
-                    <use
-                      href={'#s5-' + k}
-                      stroke="#ffb97d"
-                      strokeDasharray="3 97"
-                      style={{ animationDelay: -k * 0.62 + 's' }}
-                    />
-                  )}
-                </g>
-              ))}
-            </svg>
-            <div className="c5-ring">
-              <svg viewBox="0 0 200 200">
-                {Array.from({ length: 72 }, (_, k) => (
-                  <line
-                    key={k}
-                    x1="100"
-                    x2="100"
-                    y1="13"
-                    y2={k % 6 ? 21 : 27}
-                    stroke="#ffae71"
-                    strokeWidth={k % 6 ? 1 : 2.5}
-                    transform={'rotate(' + k * 5 + ' 100 100)'}
-                  />
-                ))}
-                <path
-                  d="M100 34a66 66 0 1 1 0 132a66 66 0 1 1 0-132"
-                  stroke="#ff7f3b"
-                  strokeWidth="5"
-                  pathLength="100"
-                  strokeDasharray="50 50"
-                  strokeLinecap="round"
-                  fill="none"
-                />
-              </svg>
-              <strong>%</strong>
-            </div>
-          </div>
-        </section>
-        <section id="estimate" className="r5-wrap r5-part">
-          <div className="c5-suite">
-            <form
-              onSubmit={(e) => {
-                e.preventDefault()
-                if (industry && submissions) {
-                  setShowResults(true)
-                  requestAnimationFrame(() =>
-                    document
-                      .getElementById('projection')
-                      ?.scrollIntoView({
-                        behavior: matchMedia('(prefers-reduced-motion:reduce)')
-                          .matches
-                          ? 'auto'
-                          : 'smooth',
-                        block: 'start',
-                      }),
-                  )
-                }
-              }}
-            >
-              <p className="r5-k">Your monthly numbers</p>
-              <label>
-                Industry
-                <select
-                  value={industry}
-                  onChange={(e) => handleIndustryChange(e.target.value)}
-                  required
-                >
-                  <option value="">Select your industry</option>
-                  {INDUSTRIES.map((ind) => (
-                    <option key={ind.value} value={ind.value}>
-                      {ind.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              {[dealValue, monthlySubmissions, monthlyAdSpend].map((v, k) => (
-                <label key={k}>
-                  {
-                    [
-                      'Average client value ($)',
-                      'Completed form submissions',
-                      'Ad spend ($) · optional',
-                    ][k]
-                  }
-                  <input
-                    inputMode="numeric"
-                    required={k === 1}
-                    maxLength={12}
-                    placeholder={['2,500', '30', '5,000'][k]}
-                    value={v ? Number(v).toLocaleString('en-US') : ''}
-                    onChange={(e) => {
-                      ;[setDealValue, setMonthlySubmissions, setMonthlyAdSpend][
-                        k
-                      ](e.target.value.replace(/[^0-9]/g, ''))
-                      setShowResults(false)
-                    }}
-                  />
-                </label>
-              ))}
-              <button type="submit" disabled={!industry || !submissions}>
-                Calculate my estimate →
-              </button>
-            </form>
-            <div
-              className="c5-side"
-              id="projection"
-              style={{ scrollMarginTop: 100 }}
-            >
-              <p className="r5-k">
-                {showResults
-                  ? 'Estimated monthly revenue'
-                  : 'Recovery assumptions'}
-              </p>
-              {showResults ? (
-                <>
-                  <strong>
-                    <CountUp
-                      key={recoveredRevenue}
-                      run={true}
-                      value={recoveredRevenue}
-                      format={formatCurrency}
-                    />
-                  </strong>
-                  <p>
-                    {closedFromRecovery} new customers at {formatCurrency(deal)}{' '}
-                    each
-                  </p>
-                </>
-              ) : (
-                <h3>How many people might come back?</h3>
-              )}
-              <label htmlFor="recover-rate">
-                Recovery rate <b>{recoveryRate}%</b>
-              </label>
-              <input
-                type="range"
-                id="recover-rate"
-                min="0"
-                max="100"
-                value={recoveryRate}
-                onChange={(e) => setRate(Number(e.target.value))}
-              />
-              {selected ? (
-                <>
-                  <div className="c5-row">
-                    Abandonment rate<b>{abandonmentRate}%</b>
-                  </div>
-                  <div className="c5-row">
-                    Close rate<b>{closeRate}%</b>
-                  </div>
-                  <div className="c5-row">
-                    Mobile traffic<b>{mobileTraffic}%</b>
-                  </div>
-                </>
-              ) : (
-                <p>
-                  Choose an industry to load sample abandonment, close and
-                  mobile traffic rates. Replace the suggested client value with
-                  your own.
-                </p>
-              )}
-              {showResults && (
-                <div className="c5-row">
-                  Return on $397 monthly fee<b>{formatNum(monthlyROI)}%</b>
-                </div>
-              )}
-            </div>
-          </div>
-          {showResults && (
-            <>
-              <div className="c5-results">
-                {['Where visitors leave', 'If you follow up'].map(
-                  (label, k) => (
-                    <div key={label}>
-                      <h3>{label}</h3>
-                      {metrics
-                        .slice(k ? 5 : 0, k ? 9 : 5)
-                        .map(([name, v, money]) => (
-                          <div key={name} className="c5-row">
-                            {name}
-                            <b>
-                              <CountUp
-                                run={true}
-                                value={v}
-                                format={money ? formatCurrency : formatNum}
-                              />
-                            </b>
-                          </div>
-                        ))}
-                    </div>
-                  ),
-                )}
-              </div>
-              <div className="c5-row">
-                Monthly Pro cost<b>{formatCurrency(recaptureCost)}</b>
-              </div>
-              <div className="c5-row">
-                Cost per recovered lead
-                <b>
-                  {recoveredLeads
-                    ? formatCurrency(costPerRecoveredLead)
-                    : 'N/A'}
-                </b>
-              </div>
-              <div className="c5-row">
-                Estimated payback
-                <b>{paybackDays ? paybackDays + ' days' : 'N/A'}</b>
-              </div>
-              {adSpend > 0 && (
-                <div className="c5-row">
-                  Ad spend per lead · before and after
-                  <b>
-                    {formatCurrency(costPerAcquisitionNow)} →{' '}
-                    {formatCurrency(costPerAcquisitionWith)}
-                  </b>
-                </div>
-              )}
-              <p className="c5-explain">
-                These estimates use illustrative industry assumptions and round
-                to whole leads. Potential at risk counts every unfinished form
-                at full client value. Estimated revenue applies both recovery
-                and close rates. Return compares gross revenue with the monthly
-                fee and excludes other costs.
-              </p>
-              <Link
-                className="r5-btn"
-                style={{ marginTop: 24 }}
-                href="/start-trial"
-              >
-                Start your 7-day free trial →
-              </Link>
-            </>
-          )}
-        </section>
-        <div className="roi-story" aria-hidden="true">
-          {['left','right'].map((side,j)=>(
-            <svg key={side} className={'roi-wire '+side} viewBox="0 0 600 140" preserveAspectRatio="none" fill="none">
-              {[-2,-1,0,1,2].map(i=>{
-                const d = 'M0 '+(70+13*i)+' C170 '+(70+50*i)+' 195 '+(70-34*i)+' 345 '+(70-9*i)+' S497 '+(70+19*i)+' 600 '+(70+4*i)
-                return <g key={i} strokeLinecap="round">
-                  <path d={d} stroke="#ff874c" strokeOpacity=".32" strokeWidth="1.6"/>
-                  <path className="roi-light" d={d} pathLength="100" stroke="#ffb378" strokeWidth="3.3" strokeDasharray="5 105" style={{animationDelay: -((i+2)*1.31+j*.87)+'s',animationDuration: (3.9+i*.4)+'s'}}/>
-                </g>
-              })}
-            </svg>
-          ))}
-          <svg className="roi-coin" viewBox="0 0 140 140" fill="none">
-            <defs>
-              <linearGradient id="roi-rim" x2=".4" y2="1"><stop stopColor="#fff3da"/><stop offset=".32" stopColor="#ffb174"/><stop offset=".8" stopColor="#ff6422"/><stop offset="1" stopColor="#ffba79"/></linearGradient>
-              <linearGradient id="roi-glass" x2=".28" y2="1"><stop stopColor="#a14b22"/><stop offset=".42" stopColor="#401c11"/><stop offset="1" stopColor="#1d100c"/></linearGradient>
-            </defs>
-            <circle cx="70" cy="70" r="63" stroke="#ff9858" strokeOpacity=".5" strokeDasharray="1 5.6" strokeWidth="4"/>
-            <circle cx="70" cy="70" r="54" stroke="#ff985843"/>
-            <circle cx="70" cy="70" r="42" fill="url(#roi-glass)" stroke="url(#roi-rim)" strokeWidth="2.4"/>
-            <g strokeLinecap="round" strokeLinejoin="round">
-              <g className="roi-growth" strokeWidth="8">
-                {[12,23,37].map((height,i)=><path key={height} style={{animationDelay:i*.13+'s'}} d={'M'+(51+i*19)+' 88v-'+height} stroke={['#ff7938','#ffa569','#ffe2b3'][i]}/>)}
-              </g>
-              <g className="roi-cash" stroke="#ffe2b3" strokeWidth="6">
-                <path d="M84 56C78 46 55 48 55 60C55 73 85 66 85 80C85 92 62 94 55 84M70 43V97"/>
-              </g>
-            </g>
-          </svg>
-        </div>
-        <section className="r5-final">
-          <h2>
-            See what happens
-            <br />
-            <span>before Submit.</span>
-          </h2>
-          <p>
-            Follow one visitor from an unfinished form to a lead your team can
-            act on.
-          </p>
-          <a href="/demo" className="r5-btn">
-            Try the live demo →
-          </a>
-        </section>
-      </main>
-      <Footer />
-    </>
-  )
+export default function CalculatorPage(){
+ const [industry,setIndustry]=useState('')
+ const [value,setValue]=useState('2000')
+ const [count,setCount]=useState('30')
+ const [spend,setSpend]=useState('')
+ const [abandon,setAbandon]=useState(60)
+ const [close,setClose]=useState(30)
+ const [margin,setMargin]=useState(50)
+ const [rate,setRate]=useState(15)
+ const [plan,setPlan]=useState(0)
+ const [quote,setQuote]=useState('')
+ const [annual,setAnnual]=useState(false)
+ const [edited,edit]=useState(false)
+ const selected=INDUSTRIES.find(i=>i.value===industry)
+ function preset(v:string){
+   const p=INDUSTRIES.find(i=>i.value===v)
+   setIndustry(v);setAbandon(p?.abandonmentRate??60);setClose(p?.avgCloseRate??30)
+   if(!edited)setValue(String(p?.avgDeal??2000))
+ }
+ const fee=plan===5?num(quote):fees[plan]
+ const ready=value!==''&&value!=='.'&&count!==''&&fee>0
+ const sub=num(count),deal=num(value),ads=num(spend)
+ const lost=sub*abandon/(100-abandon)
+ const recovered=lost*rate/100,clients=recovered*close/100
+ const revenue=clients*deal,perClient=deal*margin/100
+ const capacity=lost*close/100*perClient
+ const contribution=capacity*rate/100
+ const net=contribution-fee,period=annual?12:1
+ const threshold=capacity?fee*100/capacity:Infinity
+ const thresholdLabel=threshold>100?'Out of reach':fmt(Math.ceil(threshold*100)/100)+'%'
+ const profit=ready?usd(net*period):'—'
+ const result=ready?fmt(net/fee*100,1)+'%':'—'
+ const hint=fee<=0?'Enter your monthly quote.':'Enter client revenue and completed forms.'
+ return <><BlogNav/><main id="roi">
+ <style>{`#roi .pDock{position:sticky;top:96px;z-index:30;width:min(680px,94%);margin:auto;padding:6px;border-radius:20px;border:1px solid #ffffff26;background:linear-gradient(150deg,#242427ed,#111114f5);backdrop-filter:blur(22px);box-shadow:0 12px 34px #0008}
+.pDock>div{position:relative;display:grid;grid-template-columns:repeat(4,1fr)}
+#roi .pDock a{display:flex;position:relative;align-items:center;justify-content:center;height:48px;color:#bbbcc4;font-size:14px;gap:8px;font-weight:540;border-radius:14px}
+#roi .pDock a:is([aria-current],:hover){color:white}
+.pDock a[aria-current] svg{color:var(--orange)}
+.pDock i{width:25%;position:absolute;inset:0 auto 0 0;background:linear-gradient(110deg,#4f2b1f,#2d201c);border:1px solid #ff804952;border-radius:14px;transition:transform .4s var(--ease)}
+
+#roi{--orange:#ff945b;--ease:cubic-bezier(.2,.8,.25,1);--line:#ffffff21;background:#09090a;color:#fafafa;font-family:var(--font-geist-sans),sans-serif;letter-spacing:-.015em;overflow:clip}
+#roi *{box-sizing:border-box;min-width:0}
+#roi :is(h1,h2,h3,p,dl,dd){margin:0}
+#roi :is(h1,h2,h3){font-weight:630;letter-spacing:-.058em;line-height:1.02;text-wrap:balance}
+#roi h1{font-size:clamp(48px,5.2vw,78px)}
+#roi h2{font-size:clamp(36px,4.1vw,60px)}
+#roi h3{font-size:26px;margin-bottom:20px}
+#roi em{color:#a5a4ab;font-style:normal}
+#roi p{font-size:clamp(16px,1.23vw,19px);line-height:1.56;color:#bfbfc7;text-wrap:pretty}
+#roi :is(h1,h2,p)+p{margin-top:18px;max-width:51ch}
+#roi a{color:var(--orange);text-decoration:none}
+#roi :focus-visible{outline:2px solid var(--orange);outline-offset:4px}
+#roi .qWrap{width:min(1160px,90%);margin:auto}
+#roi .qGrid{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(38px,6vw,92px)}
+#roi .qHero{padding:clamp(120px,9.5vw,156px) 0 52px}
+#roi .qK{font-size:11px;text-transform:uppercase;color:var(--orange);font-weight:650;letter-spacing:.15em}
+#roi p.qK{margin-bottom:18px}
+#roi .qK:before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#ff7d39;box-shadow:0 0 14px #ff752a;margin-right:9px;vertical-align:1px}
+#roi .qFields{display:grid;grid-template-columns:1fr 1fr;gap:18px 14px;margin-top:28px}
+#roi label{display:block;font-size:14px;color:#dedde1;font-weight:510;line-height:1.4}
+#roi :is(input,button,select){color:inherit;font:inherit}
+#roi :is(input:not([type=range]),select){display:block;width:100%;margin-top:8px;background:#151517;border:1px solid #ffffff2b;color:white;border-radius:11px;font-size:16px;padding:0 13px;height:50px;color-scheme:dark;transition:border-color .25s}
+#roi :is(button,select,input[type=range],summary){cursor:pointer}
+#roi :is(input,select):hover{border-color:#ff945b99}
+#roi .qRange{margin-top:23px}
+#roi .qRange span,#roi .qTop,#roi dl>div,#roi .qEnd{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#roi .qRange b{font-size:18px;color:#ffab77;font-weight:600}
+#roi input[type=range]{appearance:none;display:block;width:100%;height:32px;margin:3px 0;background:linear-gradient(90deg,#ff7537,#ffac74 var(--pct),#ffffff26 var(--pct)) center/100% 6px no-repeat}
+#roi input[type=range]::-webkit-slider-thumb{appearance:none;background:#ffa66c;width:17px;height:17px;border-radius:50%;border:2px solid #ffe3c8;box-shadow:0 0 15px #ff692aa8}
+#roi input[type=range]::-moz-range-thumb{background:#ffa66c;border:2px solid #ffe3c8;border-radius:50%}
+#roi small{display:block;font-size:13px;color:#b5b4bd;line-height:1.55;margin-top:9px}
+#roi .qCard{border:1px solid #ffffff29;border-radius:24px;padding:clamp(23px,2.7vw,38px);background:linear-gradient(140deg,#1b1b1f,#111113 80%);box-shadow:0 20px 54px #0005;container-type:inline-size;font-variant-numeric:tabular-nums}
+#roi .qMain{background:radial-gradient(ellipse 89% 68% at 88% 27%,#ff79221a,transparent),linear-gradient(145deg,#1e1d20,#101012 77%);border-color:#ffae7a4a}
+#roi .qTop{padding-bottom:18px;border-bottom:1px solid var(--line)}
+#roi .qTabs{display:flex;padding:4px;background:#09090ba6;border:1px solid var(--line);border-radius:13px}
+#roi button{border:0;background:transparent;padding:10px 14px;color:#bcbac2;font-size:13px;border-radius:9px;transition:.3s}
+#roi button[aria-pressed=true]{color:#ffc093;background:linear-gradient(120deg,#523322,#2a201c);box-shadow:inset 0 0 0 1px #ffab7244}
+#roi .qBig{display:block;line-height:1.1;font-weight:640;letter-spacing:-.062em;padding:19px 0 5px;overflow-wrap:anywhere;animation:qIn .42s var(--ease)}
+#roi .qMain p{font-size:15px}
+#roi .qPlot svg{display:block;width:100%;margin:12px 0 4px}
+#roi .qBeam{animation:qTrace 3.8s ease-in-out infinite}
+@keyframes qTrace{from{stroke-dashoffset:10}to{stroke-dashoffset:-108}}
+@keyframes qIn{from{opacity:0;transform:translateY(8px)}}
+#roi .qLegend{display:flex;gap:21px;font-size:12px;color:#cccbd1}
+#roi .qLegend span{flex:1;overflow-wrap:anywhere}#roi .qLegend b{display:block;margin-top:4px;color:#f8f7f5;font-size:clamp(15px,4.4cqw,21px);letter-spacing:-.035em;font-weight:580}#roi .qLegend span:before{content:'';display:inline-block;width:17px;margin-right:7px;border-top:2px solid #ff9252;vertical-align:middle}
+#roi .qLegend span+span:before{border-top:2px dashed #e6d4c5}
+#roi .qStats{display:grid;grid-template-columns:1fr 1.2fr;border-top:1px solid var(--line);margin-top:14px;padding-top:21px;color:#c4c3cc;font-size:14px}
+#roi .qStats div+div{border-left:1px solid var(--line);padding-left:20px}
+#roi .qStats b{display:block;color:#ffae7b;margin-top:6px;font-size:clamp(19px,6cqw,32px);letter-spacing:-.045em;overflow-wrap:anywhere}
+#roi .qInline{display:flex;flex-wrap:wrap;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:18px}#roi .qInline b{font-size:24px;letter-spacing:-.04em;color:#ffae79;overflow-wrap:anywhere}#roi .qBlock{padding:clamp(58px,7vw,104px) 0;border-top:1px solid var(--line)}
+#roi section,#roi #projection{scroll-margin-top:180px}
+#roi .qHero{scroll-margin-top:0}
+#roi .pDock{margin-bottom:28px}
+#roi .qCard>.qRange:first-child{margin-top:0}
+#roi .qCard>.qRange+label:last-of-type{margin-top:24px}
+#roi .qLedger{margin:38px 0 26px;gap:24px;align-items:stretch}
+#roi dl>div{border-top:1px solid var(--line);padding:15px 0;color:#c3c3cb;font-size:15px}
+#roi dd{color:white;text-align:right;font-weight:590;overflow-wrap:anywhere;max-width:56%}
+#roi dl>div:last-child dd,#roi dl>div:nth-child(5) dd{color:#ffae79}
+#roi .qBtn{display:inline-flex;padding:16px 22px;background:linear-gradient(#ff965f,#ff7137);color:#170d08;border-radius:12px;font-weight:620;white-space:nowrap}
+#roi .qBtn:hover{filter:brightness(1.1)}
+#roi .qEnd p{max-width:55ch}
+#roi .qNotes details{border-bottom:1px solid var(--line);padding:20px 0}
+#roi summary{font-weight:560;font-size:17px;line-height:1.4}
+#roi summary::marker{color:var(--orange)}
+#roi details p{font-size:15px;margin-top:14px;animation:qIn .4s var(--ease)}
+#roi #method a{display:inline-block;margin-top:26px}
+@media(max-width:900px){#roi .qWrap{width:min(610px,91%)}#roi .qGrid{grid-template-columns:1fr;gap:28px}#roi .qHero{padding:110px 0 36px}#roi .qEnd{align-items:start;flex-direction:column;gap:20px}#roi .pDock{top:82px}#roi .pDock a{flex-direction:column;font-size:12px;gap:5px;height:50px}}
+@media(max-width:520px){#roi .qCard{padding:18px;border-radius:19px}#roi .qFields{gap:14px 8px}#roi label{font-size:13px}#roi .qFields :is(input,select){padding:0 7px}#roi .qStats{font-size:12px}#roi .qStats div+div{padding-left:11px}#roi .qLegend{gap:12px;font-size:11px}#roi button{padding:10px 9px}#roi .qK{font-size:10px}#roi .qTop{gap:4px}#roi dl>div{font-size:14px}#roi .qHero{padding-top:98px}}
+@media(max-width:380px){#roi .qFields{grid-template-columns:1fr}#roi .qTop button{font-size:12px;padding:9px 7px}#roi .qLegend span:before{width:10px}#roi .qStats{font-size:11px}}
+@media(prefers-reduced-motion:reduce){#roi *{animation:none!important;transition:none!important}}`}</style>
+ <div className="qWrap">
+ <section className="qGrid qHero" id="estimate">
+ <div>
+ <p className="qK">ROI calculator</p>
+ <h1>What could you <em>win back?</em></h1>
+ <p>Start with a sample or enter your monthly numbers. See what’s left after serving new clients and paying for ReCapture.</p>
+ <div className="qFields">
+ <label>Industry sample<select value={industry} onChange={e=>preset(e.target.value)}><option value="">General business</option>{INDUSTRIES.map(i=><option value={i.value} key={i.value}>{i.label}</option>)}</select></label>
+ <label>Monthly plan<select value={plan} onChange={e=>setPlan(+e.target.value)}>{plans.map((p,i)=><option key={p} value={i}>{p}{i<5?' · '+usd(fees[i]):' quote'}</option>)}</select></label>
+ <Field label="Revenue per client ($)" value={value} onChange={v=>{edit(v!=='');setValue(v)}}/>
+ <Field label="Completed forms" whole value={count} onChange={setCount}/>
+ {plan===5&&<Field label="Monthly quote ($)" value={quote} onChange={setQuote}/>}
+ </div>
+ <Range label="Contribution margin" value={margin} onChange={setMargin}/>
+ <small>Enter the share left after direct costs. Use 50% if a $2,000 client costs $1,000 to serve.</small>
+ </div>
+ <div className="qCard qMain" id="projection">
+ <div className="qTop"><span className="qK">Estimate</span><div className="qTabs">{['Monthly','Annual'].map((t,i)=><button key={t} aria-pressed={annual===!!i} onClick={()=>setAnnual(!!i)}>{t}</button>)}</div></div>
+ <div aria-live="polite"><strong key={String(annual)+'-'+plan} className="qBig" style={{fontSize:profit.length>12?'clamp(18px,6cqw,36px)':profit.length>8?'10cqw':'14cqw'}}>{profit}</strong>
+ <p>{ready?(annual?'Annual':'Monthly')+' contribution after the plan fee':hint}</p></div>
+ <Curve period={period} ready={ready} capacity={capacity} rate={rate} fee={fee} choose={setRate}/>
+ <div className="qStats"><div>Return on fee<b>{result}</b></div><div>Break-even recovery<b>{ready?thresholdLabel:'—'}</b></div></div>
+ </div>
+ </section></div>
+ <RoiNav/>
+ <div className="qWrap">
+ <section id="rates" className="qGrid qBlock">
+ <div><p className="qK">Recovery assumptions</p><h2>Which leads <em>become clients?</em></h2>
+ <p>With {fmt(sub)} completed forms and {abandon}% abandonment, an estimated {fmt(lost)} inquiries went unfinished.</p>
+ <p>At {rate}% recovery and a {close}% close rate, that’s <b>{fmt(clients,3)} additional paying clients per month</b> on average.</p>{ready&&<p className="qInline">After the monthly fee <b>{usd(net)}</b></p>}</div>
+ <div className="qCard">
+ <Range label="Form abandonment" value={abandon} max={99} onChange={setAbandon}/>
+ <Range label="Unfinished forms recovered" value={rate} onChange={setRate}/>
+ <Range label="Recovered leads that close" value={close} onChange={setClose}/>
+ <Field label="Monthly ad spend ($)" optional value={spend} onChange={setSpend}/>
+ <small>Ad spend only affects the cost-per-lead comparison. The model assumes your existing budget stays the same.</small>
+ </div></section>
+ <section id="breakdown" className="qBlock">
+ <p className="qK">Monthly breakdown</p><h2>From form starts <em>to revenue.</em></h2>
+ {ready?<><div className="qGrid qLedger">
+ <div className="qCard"><h3>Lead recovery</h3><Rows rows={[
+ ['Estimated starts',fmt(sub+lost)],['Completed forms',fmt(sub)],['Unfinished forms',fmt(lost)],['Estimated mobile drop-offs',fmt(lost*(selected?.mobileTraffic??65)/100)],['Recovered leads',fmt(recovered)],['New clients',fmt(clients,3)],
+ ['Fee per recovered lead',recovered?usd(fee/recovered):'—'],
+ ...(ads>0?[['Ad cost per lead before',sub?usd(ads/sub):'—'],['Ad cost per lead after',sub+recovered?usd(ads/(sub+recovered)):'—']]:[])
+ ]}/></div>
+ <div className="qCard"><h3>Return on recovery</h3><Rows rows={[
+ ['Recovered revenue',usd(revenue)],['Direct costs',usd(contribution-revenue)],['Client contribution',usd(contribution)],[plans[plan]+' subscription',usd(-fee)],['After the fee',usd(net)],['Monthly clients to cover fee',perClient?fmt(Math.ceil(fee/perClient)):'Out of reach'],['Time to cover one fee',contribution>0?fmt(Math.max(1,Math.ceil(fee*30/contribution)))+' days':'—'],['Annual recovered revenue',usd(revenue*12)],['Annual contribution after fees',usd(net*12)]
+ ]}/></div></div>
+ <div className="qEnd"><p>{threshold>100?'Even full recovery won’t cover this fee at these assumptions.':net<0?'The current estimate falls short of the fee by '+usd(-net)+' per month.':'Estimated monthly contribution covers the fee with '+usd(net)+' left.'}</p><Link href="/pricing" className="qBtn">Compare plans →</Link></div></>:<p>{hint} <a href="#estimate">Edit inputs ↑</a></p>}
+ </section>
+ <section id="method" className="qGrid qBlock">
+ <div><p className="qK">The math</p><h2>What goes into <em>your estimate?</em></h2>
+ <p>Industry values are illustrative starting points. Your actual results depend on lead quality, follow-up and costs.</p>
+ <Link href="/demo" className="qBtn">Try the live demo →</Link></div>
+ <div className="qNotes">{[
+ ['How are incomplete forms estimated?', 'Completed forms × abandonment rate ÷ completion rate. We use '+(selected?.mobileTraffic??65)+'% as an illustrative mobile share of unfinished forms. Mobile share does not affect revenue.'],
+ ['Why are clients shown as decimals?', 'Unfinished forms × recovery rate × close rate gives an expected average. A result of 0.5 means roughly one new client every two months. Revenue uses the unrounded average. Counts are rounded for display.'],
+ ['What does return on fee mean?', 'Multiply new clients by revenue per client and contribution margin. Subtract the subscription, then divide by the subscription for the return percentage. The model assumes these sales are incremental. It excludes other overhead, taxes and any extra follow-up costs outside your margin.'],
+ ['How do I read the chart?', 'The copper line shows contribution before the fee at different recovery rates. The dotted line is your subscription. Where they meet, you break even. Both amounts scale by twelve for an annual view.'],
+ ['What does payback assume?', 'Time to cover one monthly fee assumes contribution arrives evenly over 30 days. More than 30 days means the current pace doesn’t cover recurring monthly fees. Annual figures repeat the same month twelve times.']
+ ].map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}
+ <Link href="/start-trial" className="qTrial">Start your 7-day free trial →</Link></div>
+ </section></div></main><Footer/></>
 }
