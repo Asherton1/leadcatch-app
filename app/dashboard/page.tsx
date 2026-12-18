@@ -3115,25 +3115,24 @@ function RescueActions({lead,review}:{lead:Lead;review:(lead:Lead)=>void}){
 function RevenueRescue({rows,visits,review,period,limited,loading,error}:{
   rows:Lead[];visits:(lead:Lead)=>number;review:(lead:Lead)=>void;period:string;limited:boolean;loading:boolean;error:boolean
 }){
-  const [demo,setDemo]=useState(false),[open,setOpen]=useState(true)
+  const [demo,setDemo]=useState(()=>typeof window!=='undefined'&&window.location.hash==='#rescue-example'),[open,setOpen]=useState(true)
   const [filter,setFilter]=useState(0),[focus,setFocus]=useState<string|null>(null),[limit,setLimit]=useState(5)
   const [query,setQuery]=useState('')
   const [now,tick]=useState(Date.now)
   function reset(i:number){setFilter(i);setFocus(null);setLimit(5)}
   function searchQueue(text:string){setQuery(text);reset(filter)}
+  function switchQueue(sample:boolean){setDemo(sample);setQuery('');setOpen(true);reset(0)}
   useEffect(()=>{
     const timer=window.setInterval(()=>tick(Date.now()),60000)
-    function sync(){
-      const sample=location.hash==='#rescue-example'
-      setDemo(sample)
-      setQuery('')
-      if(sample||location.hash==='#rescue'){
-        setOpen(true);reset(0)
-
-      }else{reset(0)}
+    function sync(){switchQueue(window.location.hash==='#rescue-example')}
+    sync()
+    window.addEventListener('hashchange',sync)
+    window.addEventListener('popstate',sync)
+    return ()=>{
+      clearInterval(timer)
+      window.removeEventListener('hashchange',sync)
+      window.removeEventListener('popstate',sync)
     }
-    sync();window.addEventListener('hashchange',sync)
-    return ()=>{clearInterval(timer);window.removeEventListener('hashchange',sync)}
   },[])
   const pending=!demo&&(loading||error)
   const items=demo?rescueExamples:pending?[]:rescueQueue(rows,now,visits)
@@ -3173,7 +3172,12 @@ function RevenueRescue({rows,visits,review,period,limited,loading,error}:{
 #rescue .rr-tabs button{padding:10px 3px;font-size:12px}
 }`}</style>
     <div className="rr-head"><strong className="rr-title"><svg width="26" height="24" viewBox="0 0 26 24" fill="none" aria-hidden="true"><path d="M1 13h6l4-10 4 18 4-12 2 4h4" stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round"/></svg>Revenue Rescue</strong>
-      <a href={demo?'#rescue':'#rescue-example'}>{demo?'Return to live data':'Try example'}</a></div>
+      <a href={demo?'#rescue':'#rescue-example'} onClick={e=>{
+        if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0)return
+        e.preventDefault()
+        window.history.pushState(null,'',demo?'#rescue':'#rescue-example')
+        switchQueue(!demo)
+      }}>{demo?'Return to live data':'Try example'}</a></div>
     <button type="button" className="rr-bar" aria-expanded={open} onClick={()=>setOpen(v=>!v)}>
       <span><span className="rr-count">{pending?(error?'Could not load inquiries':'Loading inquiries…'):items.length?items.length+(items.length===1?' inquiry to review':' inquiries to review'):'No follow-ups flagged'}</span>
       <small>{demo?'Example data':period}{!pending&&value>0?' · '+money(value)+' estimated pipeline':''}{!demo&&limited?' · Limited to loaded records':''}</small></span>
