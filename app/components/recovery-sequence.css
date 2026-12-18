@@ -1,693 +1,635 @@
-/* ============================================================
-   THE RECOVERY SEQUENCE
-   Centred, stacked composition: small eyebrow, large headline, a
-   short body, then the surface it is talking about. Measured
-   against apple.com/macbook-neo, whose section headlines run
-   96px / weight 600 / 1.04 leading / -0.015em at a 1440 viewport.
-
-   Everything is scrubbed from one scroll playhead in
-   RecoverySequence.tsx. Nothing here toggles a visibility class,
-   so nothing pops.
-   ============================================================ */
-
-.rseq {
-  position: relative;
-  background:
-    radial-gradient(ellipse at 50% 0%, rgba(255, 107, 53, 0.07) 0%, transparent 60%),
-    #0a0a0a;
-  border-top: 1px solid rgba(255, 255, 255, 0.07);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+.rxSequence {
+  --progress: 0;
+  background: #0a0a0c;
+  color: #fafafa;
+  border-block: 1px solid #ffffff12;
 }
-
-.rseq-pin {
-  min-height: 100vh;
+.rxPin {
+  display: grid;
+  place-items: center;
   min-height: 100svh;
+  padding: 88px 5% 32px;
+  background: radial-gradient(ellipse at 70% 54%, #ff74210e, transparent 49%);
+  overflow: clip;
+}
+.rxFrame {
+  width: min(100%, 1080px);
+  min-width: 0;
+}
+.rxHeading,
+.rxIndex,
+.rxLabel,
+.rxBack,
+.rxStub,
+.rxRating {
   display: flex;
   align-items: center;
-  overflow: hidden;
 }
-
-.rseq-inner {
-  width: 100%;
-  max-width: 1080px;
-  margin: 0 auto;
-  /* Extra top padding clears the fixed nav, which was cropping the
-     eyebrow while the section is pinned. */
-  padding: 6rem 2rem 3rem;
-  text-align: center;
-}
-
-.rseq-copy { margin: 0 auto; }
-
-/* Label, playhead, counter on one line. */
-.rseq-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  column-gap: 0.9rem;
-  row-gap: 0.7rem;
-  margin: 0 0 1.5rem;
-}
-
-.rseq-eyebrow {
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
+.rxHeading {
+  justify-content: space-between;
+  margin-bottom: 18px;
+  color: #ff935e;
   text-transform: uppercase;
-  color: #ff6b35;
-  margin: 0;
+  letter-spacing: 0.16em;
+  font-size: 12px;
+  font-weight: 650;
 }
-
-/* The five copy blocks share one space and cross-fade through it, so
-   the column never reflows while the playhead moves. */
-.rseq-blocks {
-  position: relative;
-  min-height: clamp(190px, 26vh, 260px);
-  margin-bottom: 1.5rem;
+.rxIndex {
+  color: #929197;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  font-size: 15px;
+  gap: 9px;
 }
-
-.rseq-block {
-  position: absolute;
-  inset: 0;
-  will-change: opacity, transform;
-  backface-visibility: hidden;
+.rxIndex > div {
+  overflow: hidden;
+  height: 1em;
+  font-size: 29px;
+  color: white;
+  letter-spacing: -0.055em;
 }
-
-/* Exactly .section-title from landing.css, with the -0.035em that
-   .landing .section-title sets, so it matches every other heading on
-   the live site. */
-.rseq-title {
-  font-size: clamp(1.35rem, 5vw, 3.25rem);
-  font-weight: 800;
-  line-height: 1.2;
-  letter-spacing: -0.035em;
-  color: #fff;
-  margin: 0 auto 1.1rem;
-  max-width: 22ch;
-  text-wrap: balance;
+.rxReel span {
+  display: block;
+  height: 1em;
+  line-height: 1;
 }
-
-/* Exactly .section-subtitle from landing.css. */
-.rseq-body {
-  font-size: clamp(0.875rem, 2.5vw, 1.25rem);
-  line-height: 1.7;
-  color: #a0a0a0;
-  margin: 0 auto;
-  max-width: 58ch;
-  text-wrap: pretty;
-}
-
-/* ---------- Progress rail ---------- */
-
-/* The numerals are the indicator.
-
-   A dot on a rail was a blob, and five equal bars was the carousel
-   widget every app ships. Both were graphics standing in for a count
-   that the section was already printing in words two inches away as
-   03 / 05. So the count is the object: 01 02 03 04 05, set once, with
-   a rule that glides under the one you are on. It absorbs the separate
-   counter rather than sitting next to it, which takes the header from
-   three things to two. Nothing here is decoration: every mark on it is
-   either a number you can read or the line telling you which number
-   you are on. */
-
-.rseq-rail {
+.rxNav {
   position: relative;
   display: grid;
   grid-template-columns: repeat(5, 1fr);
+  border-block: 1px solid #ffffff1a;
+}
+.rxSequence .rxNav button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 64px;
+  font-size: 15px;
+  font-weight: 560;
+  color: #a6a5ad;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  padding: 0;
+  transition: color 0.2s;
+}
+.rxNav svg,
+.rxLabel svg,
+.rxBack svg,
+.rxSheet svg,
+.rxEndpoints div div svg {
+  width: 1.35em;
   flex: none;
-  width: 138px;
-  margin: 0;
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
 }
-
-.rseq-dot {
-  text-align: center;
-  /* grey while it is ahead of you, orange once you have reached it */
-  color: color-mix(in srgb, #ff6b35 calc(var(--tone, 0) * 100%), #55555d);
-  opacity: calc(0.42 + var(--near, 0) * 0.58);
+.rxSequence .rxNav button[aria-pressed='true'],
+.rxSequence .rxNav button:hover {
+  color: white;
 }
-
-/* One cell wide, moved by whole cells. --i is continuous, so between
-   two steps the rule is genuinely between them rather than snapped to
-   one. The inner line is narrower than the cell so it sits under the
-   digits instead of spanning the gap. */
-.rseq-mark {
+.rxNav [aria-pressed='true'] svg {
+  color: #ff894e;
+  filter: drop-shadow(0 0 7px #ff722875);
+}
+.rxNav i {
   position: absolute;
-  bottom: -7px;
+  bottom: -1px;
   left: 0;
   width: 20%;
-  display: flex;
-  justify-content: center;
-  transform: translateX(calc(var(--i, 0) * 100%));
-  will-change: transform;
-}
-
-.rseq-mark i {
-  display: block;
-  width: 62%;
-  height: 1px;
-  background: #ff6b35;
-}
-
-/* The headline already names the step, so the kicker is for screen
-   readers rather than the eye. */
-.rseq-dot-label {
-  position: absolute;
-  width: 1px; height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-/* ---------- The card stack ---------- */
-/* Every card lands in the same place. A new one rises into it while the
-   one before recedes, scales back and blurs. That depth is what makes
-   the sequence read as motion rather than as slides. */
-
-.rseq-stage {
-  position: relative;
-  min-height: clamp(240px, 33vh, 300px);
-}
-
-.rseq-card {
-  position: absolute;
-  left: 50%;
-  top: 0;
-  width: min(380px, 92%);
-  transform: translate3d(-50%, 0, 0);
-  background: linear-gradient(168deg, #17171a 0%, #0e0e10 100%);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 18px;
-  box-shadow: 0 34px 90px rgba(0, 0, 0, 0.72);
-  padding: 1.3rem;
-  text-align: left;
-  opacity: 0;
-  will-change: opacity, transform, filter;
-  backface-visibility: hidden;
-  pointer-events: none;
-}
-
-.rseq-card [data-row] { will-change: opacity, transform; }
-
-.rseq-form {
-  --dead: 0;
-  filter: saturate(calc(1 - var(--dead) * 0.75));
-}
-
-/* No rule here. It was 1.5px solid at 7% sitting directly above four
-   separators that fade out to nothing, so the card carried two
-   different line languages and the heavy one was on top, reading as a
-   seam rather than a divider. Space separates the header instead. */
-.rseq-form-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 1.35rem;
-}
-
-.rseq-chip-stack { position: relative; display: inline-grid; }
-.rseq-chip-stack > .rseq-chip { grid-area: 1 / 1; }
-
-.rseq-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-size: 0.5625rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: #8e8e98;
-  white-space: nowrap;
-}
-
-.rseq-chip i { width: 5px; height: 5px; border-radius: 50%; background: #ff6b35; display: inline-block; }
-.rseq-chip.gone { opacity: 0; }
-.rseq-chip.gone i { background: #6f6f76; }
-.rseq-chip.hot { color: #ff6b35; }
-.rseq-chip.hot i { background: #ff6b35; }
-
-.rseq-time {
-  font-family: var(--font-geist-mono), monospace;
-  font-size: 0.625rem;
-  color: #91919a;
-  letter-spacing: 0.08em;
-}
-
-/* This card is a contact form on somebody's website with a person
-   halfway through it, and it was drawn as a settings panel: label in
-   grey on the left, value in white on the right, four rows, a receipt.
-   A form has fields. A label sits above its field and the field has a
-   line under it, and the one they never reached is visibly empty with
-   the caret still in it. Read at a glance that is three answers, one
-   blank and a button nobody pressed, which is the entire first act. */
-.rseq-field {
-  display: grid;
-  gap: 0.3rem;
-  padding: 0 0 0.5rem;
-  margin-bottom: 0.85rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.11);
-}
-
-.rseq-field-label {
-  font-size: 0.625rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: #9c9ca4;
-}
-
-.rseq-field-value {
-  font-size: 0.9375rem;
-  line-height: 1.3;
-  color: #fff;
-}
-
-/* the field they never got to */
-.rseq-field.is-empty { border-bottom-color: rgba(255, 255, 255, 0.05); }
-.rseq-field.is-empty .rseq-field-label { color: #85858d; }
-
-.rseq-field-value.empty {
-  position: relative;
-  color: transparent;
-}
-
-.rseq-field-value.empty::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 2px;
-  width: 1px;
-  height: 15px;
-  background: rgba(255, 107, 53, 0.65);
-  animation: rseqCaret 1.15s steps(1) infinite;
-}
-
-@keyframes rseqCaret { 0%, 55% { opacity: 1; } 56%, 100% { opacity: 0; } }
-
-/* Never pressed. The form goes cold around it. */
-.rseq-submit {
-  margin-top: 1.15rem;
-  padding: 0.7rem 1rem;
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  text-align: center;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: #85858d;
-  background: rgba(255, 255, 255, 0.015);
-}
-
-/* No filled pill. These were #4ade80 chips, the success green that
-   ships with every component kit, and nothing else on this site is
-   green. On this page orange means ReCapture did something, which is
-   what these confirmations are, so they are set in the mono face at
-   the end of their own row with no box around them. */
-.rseq-pill {
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
-  font-size: 0.5625rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: #ff6b35;
-  white-space: nowrap;
-  flex: 0 0 auto;
-}
-
-.rseq-score {
-  font-family: var(--font-geist-mono), monospace;
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: #ff6b35;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-}
-
-/* No empty rail: at a score of zero the track was all you saw, a line
-   straight across the card. Same mistake as the one on the try-it
-   panel. The fill is the whole thing. */
-.rseq-meter {
-  height: 2px;
-  border-radius: 0;
-  background: none;
-  overflow: hidden;
-  margin: 0.55rem 0 0.75rem;
-}
-
-.rseq-meter i {
-  display: block;
   height: 100%;
-  width: 100%;
-  background: linear-gradient(90deg, #ff6b35, #ff8659);
-  transform-origin: left center;
-  transform: scaleX(0);
-  will-change: transform;
+  pointer-events: none;
+  background: linear-gradient(transparent, #ff73221c);
+  border-bottom: 2px solid #ff803f;
+  transform: translateX(calc(var(--progress) * 100%));
 }
-
-/* ---------- Mobile ---------- */
-/* The pinned, scrubbed composition runs on phones too. Only the sizing
-   and padding change; the structure does not, or the pin has nothing to
-   hold. The budget at 393x852: 96 top + 48 bottom padding, ~93 for the
-   header row (label and counter on one line, the playhead under them),
-   221 for the copy well and 281 for the card stage, which is about 740
-   of 852. The playhead used to take its 38px between the copy and the
-   stage; it takes the same height at the top now. */
-
-@media (max-width: 900px) {
-  /* The whole composition has to clear a phone's smallest viewport, because
-     it is pinned: anything past the fold is not scrolled to, it is simply
-     never seen. Measured at 390x844, the four cards used to run 32px past
-     the bottom and the form's submit button was cut off for the length of
-     the pin. The numbers below bring head, copy, stage and card to 653px
-     together, inside the ~740px an iPhone leaves with its chrome showing. */
-  .rseq-inner {
-    max-width: 100%;
-    padding: 2.5rem 1.25rem 1.25rem;
-  }
-
-  .rseq-head { margin-bottom: 0.9rem; }
-
-  .rseq-blocks { min-height: clamp(160px, 23vh, 195px); margin-bottom: 1rem; }
-
-  .rseq-title { max-width: 100%; }
-  .rseq-body  { max-width: 100%; }
-
-  /* At 393px the label is 207px and the numerals 138px, which is 8px
-     over the 337px column. Rather than squeeze either, the numerals
-     take their own line under the label and start where it starts, so
-     they read as its caption instead of a right-aligned orphan. */
-  .rseq-rail { flex-basis: 100%; max-width: 138px; }
-
-  /* Sized to the tallest card, the form, so the stage does not resize
-     under a cross-dissolve. The three shorter cards share its top edge. */
-  .rseq-stage { min-height: 330px; }
-
-  .rseq-card {
-    width: 100%;
-    padding: 0.85rem 0.9rem;
-    border-radius: 14px;
-  }
-
-  .rseq-form-head { margin-bottom: 0.85rem; }
-  /* body prefix: .rseq .rseq-field further down the file sets 0.62rem and
-     would otherwise win on specificity, whatever the media query says. */
-  body .rseq .rseq-field { padding: 0.3rem 0; margin-bottom: 0.375rem; }
-  .rseq-submit { margin-top: 0.5rem; padding: 0.6rem 1rem; }
-  .rseq-field-value { font-size: 0.875rem; }
-  .rseq-score { font-size: 1.35rem; }
-}
-
-/* ---------- Reduced motion ---------- */
-/* No pin and no playhead: the five steps become a plain vertical
-   narrative with every card simply present and readable. */
-
-@media (prefers-reduced-motion: reduce) {
-  .rseq-pin { min-height: 0; display: block; overflow: visible; }
-
-  .rseq-inner {
-    padding: 3.5rem 1.25rem;
-    text-align: left;
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-  }
-
-  .rseq-eyebrow { order: 0; margin: 0; }
-  .rseq-copy, .rseq-head, .rseq-blocks, .rseq-stage { display: contents; }
-
-  .rseq-block { position: static; opacity: 1 !important; transform: none !important; filter: none !important; }
-  .rseq-block:nth-of-type(1) { order: 1; }
-  .rseq-block:nth-of-type(2) { order: 3; }
-  .rseq-block:nth-of-type(3) { order: 4; }
-  .rseq-block:nth-of-type(4) { order: 6; }
-  .rseq-block:nth-of-type(5) { order: 8; }
-
-  .rseq-card {
-    position: static;
-    width: 100%;
-    transform: none !important;
-    opacity: 1 !important;
-    filter: none !important;
-    margin: 0;
-  }
-  .rseq-card:nth-of-type(1) { order: 2; }
-  .rseq-card:nth-of-type(2) { order: 5; }
-  .rseq-card:nth-of-type(3) { order: 7; }
-  .rseq-card:nth-of-type(4) { order: 9; }
-
-  .rseq-title { max-width: 100%; margin: 0 0 0.75rem; }
-  .rseq-body { margin: 0; max-width: 100%; }
-  .rseq-rail { display: none; }
-  .rseq-field-value.empty::before { animation: none; opacity: 1; }
-  .rseq-form { filter: none; }
-  .rseq-chip.gone { display: none; }
-  .rseq-meter i { transform: scaleX(0.84); }
-}
-
-
-/* ------------------------------------------------------------------
-   DESKTOP: split the pinned stage in two.
-   Everything used to sit in one centred 1080px column, which left the
-   cards as a 380px tile under the copy with most of the width unused.
-   The copy takes the left column and the cards get a column of their
-   own at roughly 560px, so the thing the section is actually about is
-   the biggest object on screen.
-
-   CSS only. The scrub writes translate3d(-50%, ...) to the cards, so
-   they stay absolutely positioned at left:50% of the stage and the
-   existing playhead keeps working untouched.
-
-   Scoped away from reduced motion, which unpins the section and lays
-   it out as a plain vertical narrative further up this file.
-   ------------------------------------------------------------------ */
-@media (min-width: 901px) and (prefers-reduced-motion: no-preference) {
-  .rseq-inner {
-    max-width: 1240px;
-    display: grid;
-    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1fr);
-    gap: 4.5rem;
-    align-items: center;
-    text-align: left;
-    padding: 6rem 2.5rem 3.5rem;
-  }
-
-  .rseq-copy { margin: 0; }
-  .rseq-blocks { min-height: clamp(260px, 32vh, 340px); margin-bottom: 2.25rem; }
-  .rseq-title {
-    margin: 0 0 1.15rem;
-    max-width: 16ch;
-    font-size: clamp(2rem, 2.9vw, 3rem);
-  }
-  .rseq-body { margin: 0; max-width: 44ch; font-size: 1.0625rem; }
-
-  /* ---- the card stage ---- */
-  .rseq-stage { min-height: clamp(360px, 46vh, 450px); }
-
-  .rseq-card {
-    width: 100%;
-    /* The card is not border-box by default here, so width:100% plus the
-       padding pushed it 66px wider than its own column. */
-    box-sizing: border-box;
-    padding: 1.9rem 2rem;
-    border-radius: 22px;
-    border-color: rgba(255, 255, 255, 0.12);
-    background:
-      radial-gradient(110% 80% at 100% 0%, rgba(255, 107, 53, 0.10), transparent 62%),
-      linear-gradient(168deg, #17171a 0%, #0e0e10 100%);
-    box-shadow: 0 40px 110px rgba(0, 0, 0, 0.78);
-  }
-
-  /* A lit top edge, so a card reads as a surface rather than a panel. */
-  /* ---- everything inside scales with the card ---- */
-  .rseq-form-head { padding-bottom: 1.1rem; margin-bottom: 1.15rem; }
-  .rseq-chip { font-size: 0.6875rem; }
-  .rseq-time { font-size: 0.8125rem; }
-
-  .rseq-field { padding: 0.82rem 0; }
-  .rseq-field-label { font-size: 0.6875rem; letter-spacing: 0.12em; }
-  .rseq-field-value { font-size: 1.0625rem; }
-
-  .rseq-log { font-size: 0.9375rem; padding: 0.75rem 0; gap: 0.9rem; }
-  .rseq-kept-row { padding: 0.6rem 0; }
-  .rseq-kept-row b { font-size: 0.9375rem; }
-  .rseq-pill { font-size: 0.625rem; padding: 0.3rem 0.6rem; border-radius: 6px; }
-
-  /* The intent score is the number the whole section builds to. */
-  .rseq-score { font-size: 2.75rem; }
-  .rseq-meter { height: 6px; }
-}
-
-/* ==================================================================
-   MATERIAL PASS
-
-   The choreography here was already right: one playhead, cards rising
-   and receding, copy travelling. What let it down was the surface. The
-   card was a flat fill with a flat 1px border and one big soft shadow,
-   which is a sticker floating on a background rather than an object in
-   a room, and against the particle field it read as a grey box.
-
-   Nothing below touches the playhead. It is all material.
-   ================================================================== */
-
-/* ---------- the card as a lit object ---------- */
-
-.rseq .rseq-card {
-  /* The flat border goes. A real edge catches more light at the top than
-     at the bottom, which is what tells you something is solid. */
-  border: 0;
-  /* No top wash either. It sat directly under the rim, so the first few
-     pixels of the card carried an edge and a highlight at once. */
-  background: linear-gradient(168deg, #17171a 0%, #0e0e10 100%);
-  box-shadow:
-    /* contact: tight and dark, sits it on the surface */
-    0 2px 6px rgba(0, 0, 0, 0.6),
-    /* the room shadow it already had */
-    0 34px 90px rgba(0, 0, 0, 0.72),
-    /* the warm source this page is lit by, bottom left, very faint */
-    -18px 26px 70px rgba(255, 107, 53, 0.055);
-}
-
-/* THE LINE ON TOP OF THE CARD.
-
-   This was a 1px rim with a gradient running 168deg from
-   rgba(255,255,255,0.22) at the top down to almost nothing. The intent
-   was an edge catching light from above. On a near-black card at this
-   size that is not an edge, it is a bright line drawn across the top,
-   and it is the line Ash pointed at four times while I went looking
-   for borders between rows.
-
-   An even edge instead. The card still reads as solid because the
-   shadow under it does that work, not a highlight on its lip. */
-.rseq .rseq-card::after {
+.rxNav i:after {
   content: '';
+  display: block;
   position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  background: rgba(255, 255, 255, 0.10);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-          mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-          mask-composite: exclude;
+  width: 40%;
+  height: 1px;
+  background: #ffcc9d;
+  bottom: -2px;
+  left: 30%;
+  box-shadow: 0 0 12px 2px #ff7a367c;
+}
+.rxScenes,
+.rxMoment,
+.rxArt {
+  display: grid;
+}
+.rxScenes {
+  margin-top: clamp(10px, 3vh, 40px);
+  isolation: isolate;
+}
+.rxMoment {
+  grid-area: 1/1;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 4%;
+  opacity: var(--fade, 1);
+}
+.rxMoment[aria-hidden='true'] {
+  visibility: hidden;
   pointer-events: none;
 }
-
-/* ---------- the rows ---------- */
-
-.rseq .rseq-field {
-  padding: 0.62rem 0;
-  /* a rule that fades out to the right, so the card does not read as a table */
-  border-bottom: 0;
-  background-image: linear-gradient(90deg, rgba(255, 255, 255, 0.085), rgba(255, 255, 255, 0));
-  background-size: 100% 1px;
-  background-repeat: no-repeat;
-  background-position: 0 100%;
+.rxMoment[aria-hidden='true'] * {
+  animation: none !important;
 }
-.rseq .rseq-field:last-child { background-image: none; }
-
-.rseq .rseq-field-value {
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.005em;
+.rxWords {
+  grid-area: 1/1;
+  transform: translateY(calc(-25px * var(--shift, 0)));
 }
-
-/* ---------- the rail, as a timeline rather than a progress bar ---------- */
-
-/* The rule is the one lit thing in the row, so it carries a low bloom.
-   It does not change size, so nothing in the header moves as you
-   scroll. */
-.rseq .rseq-mark i {
-  box-shadow: 0 0 5px rgba(255, 107, 53, 0.55);
+#rc-home .rxWords h2.rxTitle,
+.rxWords h2.rxTitle {
+  color: white;
+  font-size: clamp(36px, 4vw, 58px) !important;
+  line-height: 1.04;
+  letter-spacing: -0.06em;
+  font-weight: 660;
+  text-wrap: balance;
+  margin: 0;
 }
-
-/* ---------- one piece of furniture, not two stacked ---------- */
-
-.rseq .rseq-eyebrow { display: inline-block; vertical-align: baseline; }
-.rseq .rseq-eyebrow { margin: 0; }
-
-
-
-/* ==================================================================
-   One record, four states
-
-   The four cards were four different boxes: a form, then a label-and-
-   value table with a progress bar, then two cards holding two lines
-   each. Nothing tied them together, so the sequence read as four
-   unrelated panels rather than one thing moving through four moments.
-
-   They share a head now, the same status chip and clock the form
-   already had, and the same hairline under every row. What changes
-   between them is what is in the rows, which is the point.
-   ================================================================== */
-
-/* 03: the same three values, now kept. One line each rather than the
-   form's stacked fields, because these are filed, not being typed. */
-.rseq-kept-row {
+.rxWords em {
+  font-style: normal;
+  color: #ff793e;
+}
+.rxWords p {
+  font-size: 18px;
+  color: #b9b8bf;
+  line-height: 1.58;
+  margin: 22px 0 0;
+  max-width: 44ch;
+  text-wrap: pretty;
+}
+.rxArt {
+  width: min(100%, 510px, 61svh);
+  aspect-ratio: 1.1;
+  place-items: center;
+  container-type: inline-size;
+  justify-self: center;
+  position: relative;
+  perspective: 1100px;
+  transform: translateY(calc(-56px * var(--shift, 0)))
+    rotate(calc(-6deg * var(--shift, 0)));
+}
+.rxArt:before {
+  content: '';
+  position: absolute;
+  inset: -6%;
+  background:
+    radial-gradient(ellipse, #ff6a1833, transparent 65%),
+    radial-gradient(#ffffff21 0.8px, transparent 1px) center/16px 16px;
+  mask-image: radial-gradient(ellipse, #000 38%, transparent 73%);
+}
+.rxArt > div {
+  position: relative;
+  font-size: 4cqw;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+.rxArt strong {
+  display: block;
+  color: #fff;
+  letter-spacing: -0.05em;
+  font-size: 5.8cqw;
+  font-weight: 640;
+}
+.rxPlate {
+  background: linear-gradient(145deg, #343437, #19191c 68%, #161618);
+  box-shadow:
+    inset 0 1px #ffffff38,
+    0 1.3cqw #0b0a0a,
+    0 6cqw 10cqw #000a;
+  border: 1px solid #ffffff35;
+  border-radius: 5cqw;
+}
+.rxLabel,
+.rxBack {
+  font-size: 3.6cqw;
+  color: #ffab79;
+  gap: 2cqw;
+  font-weight: 560;
+}
+.rxLabel span,
+.rxBack span {
+  margin-left: auto;
+  color: #cac9cd;
+  font-size: 3.3cqw;
+}
+.rxContact {
+  width: 81%;
+  transform: rotateY(-10deg) rotateZ(-4deg);
+}
+.rxBack {
+  background: linear-gradient(120deg, #a8491c, #482417 71%);
+  color: white;
+  padding: 3cqw 5cqw 10cqw;
+  border-radius: 5cqw 5cqw 0 0;
+  border: 1px solid #ff964d;
+  margin: 0 2cqw -7cqw;
+}
+.rxBack svg,
+.rxChip svg,
+.rxScore .rxLabel svg {
+  stroke-width: 3.2;
+}
+.rxSheet {
+  padding: 4cqw 5cqw;
+}
+.rxSheet strong {
+  margin: 0 0 2.6cqw;
+}
+.rxSheet > div {
+  border-top: 1px solid #ffffff18;
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.5rem 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  gap: 3cqw;
+  align-items: center;
+  padding: 2.4cqw 0;
+  animation: rxIn 0.45s both;
 }
-
-.rseq-kept-row span {
-  font-size: 0.625rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: #9c9ca4;
+.rxSheet > div:nth-child(3) {
+  animation-delay: 0.17s;
+}
+.rxSheet > div:nth-child(4) {
+  animation-delay: 0.32s;
+}
+.rxSheet > div:last-child {
+  color: #aaa9af;
+  animation-delay: 0.5s;
+}
+.rxSheet svg {
+  color: #adacb1;
+  width: 4.6cqw;
+}
+.rxSheet span + svg {
+  margin-left: auto;
+  color: #ff9658;
+}
+.rxTear {
+  width: 78%;
+  transform: rotateY(9deg) rotateZ(4deg);
+}
+.rxTicket {
+  padding: 5cqw 6cqw;
+  border-bottom: 1px dashed #b9aca3;
+  border-radius: 5cqw 5cqw 2cqw 2cqw;
+}
+.rxTicket > svg {
+  display: block;
+  margin: 5cqw auto;
+  width: 100%;
+  mask-image: linear-gradient(90deg, #000 66%, #fff7);
+  animation: rxScan 1.1s ease-out both;
+}
+.rxStub {
+  border-radius: 2cqw 2cqw 5cqw 5cqw;
+  padding: 3cqw 5cqw;
+  gap: 2cqw;
+  background: linear-gradient(125deg, #ffb177, #ff7837 70%);
+  color: #241107;
+  font-weight: 600;
+  box-shadow:
+    inset 0 1px #ffddbd,
+    0 1cqw #8e401c,
+    0 4cqw 8cqw #0008;
+  transform-origin: left top;
+  transform: rotate(7deg) translateY(1.2cqw);
+  animation: rxRip 0.74s cubic-bezier(0.16, 0.88, 0.4, 1.4) both;
+}
+.rxStub b {
+  font-size: 10cqw;
+  letter-spacing: -0.06em;
+}
+.rxStub span {
+  margin-left: auto;
+  display: flex;
+  gap: 0.52cqw;
+  height: 8cqw;
+  width: 21cqw;
+  overflow: hidden;
+}
+.rxStub i {
+  background: currentColor;
   flex: none;
 }
-
-.rseq-kept-row b {
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: #fff;
-  text-align: right;
-  min-width: 0;
+.rxScore {
+  width: 85%;
+  padding: 5cqw 6cqw;
+  isolation: isolate;
+  overflow: hidden;
+  transform: rotateY(-12deg) rotateZ(-5deg);
+  border-color: #ffa46399;
+  background: linear-gradient(142deg, #473027, #1a1616 45%, #181113);
 }
-
-.rseq-scoreline {
+.rxScore strong {
+  margin-top: 5cqw;
+  font-size: 7.4cqw;
+}
+.rxScore strong + div,
+.rxRating span {
+  color: #ccc5c1;
+  font-size: 3.5cqw;
+}
+.rxRating {
+  margin-top: 10cqw;
+  gap: 3cqw;
+}
+.rxRating b {
+  font-size: 16cqw;
+  line-height: 1;
+  letter-spacing: -0.075em;
+}
+.rxTopo {
+  position: absolute;
+  width: 104%;
+  bottom: 0;
+  left: 0;
+  z-index: -1;
+  mask-image: linear-gradient(90deg, transparent 42%, #000 72%);
+  animation: rxScan 0.8s ease both;
+}
+.rxDispatch {
+  width: 82%;
+  color: #c8c7cd;
+}
+.rxDispatch .rxPlate {
+  width: 91%;
+  padding: 5cqw;
+  transform: rotate(-5deg);
+  animation: rxIn 0.52s both;
+}
+.rxDispatch strong {
+  margin: 3cqw 0 1cqw;
+}
+.rxDispatch .rxPlate + .rxPlate {
+  position: relative;
+  margin: 1cqw 0 0 auto;
+  transform: rotate(4deg);
+  background: linear-gradient(130deg, #783715, #2e1c16);
+  border-color: #ff934f;
+  animation-delay: 0.25s;
+}
+.rxDelivery {
+  width: 96%;
+  text-align: center;
+}
+.rxEndpoints {
   display: flex;
-  align-items: baseline;
   justify-content: space-between;
-  gap: 1rem;
-  margin-top: 1.15rem;
 }
-
-.rseq-score-label {
-  font-size: 0.625rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: #9c9ca4;
+.rxEndpoints .rxPlate {
+  width: 45%;
+  padding: 3.2cqw 0;
+  transform: rotate(-4deg);
+  box-shadow:
+    inset 0 1px #fff4,
+    0 1cqw #151214,
+    0 3cqw 7cqw #0007;
+  animation: rxAck 1s 0.45s both;
 }
-
-.rseq-scorenote {
-  margin: 0;
-  font-size: 0.75rem;
-  line-height: 1.5;
-  color: #9c9ca4;
+.rxEndpoints .rxPlate + .rxPlate {
+  transform: rotate(4deg);
+  animation-delay: 0.63s;
 }
-
-/* 04 and 05: a log. What happened, and that it did. */
-.rseq-log {
+.rxEndpoints .rxPlate > svg {
+  width: 10cqw;
+}
+.rxEndpoints strong {
+  font-size: 4.9cqw;
+}
+.rxEndpoints .rxPlate div {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.9rem;
-  padding: 0.65rem 0;
-  font-size: 0.8125rem;
-  color: #b4b4b4;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  justify-content: center;
+  gap: 1cqw;
+  color: #ffa369;
+  font-size: 3.6cqw;
+  margin-top: 1.4cqw;
+  animation: rxIn 0.32s 0.9s both;
 }
-
-.rseq-log:last-child { border-bottom: 0; }
-.rseq-log strong { color: #fff; font-weight: 600; }
-.rseq-log-text { flex: 1 1 auto; min-width: 0; }
-
-@media (max-width: 900px) {
-  .rseq-kept-row b { font-size: 0.8125rem; }
-  .rseq-log { font-size: 0.78125rem; padding: 0.55rem 0; }
+.rxEndpoints .rxPlate + div div {
+  animation-delay: 1.08s;
+}
+.rxFibers {
+  display: block;
+  width: 100%;
+  height: 27cqw;
+  position: relative;
+  z-index: -1;
+  margin: -1cqw 0 -5cqw;
+  filter: drop-shadow(0 0 1.2cqw #ff6f2760);
+}
+.rxFibers use {
+  animation: rxPulse 1.45s infinite linear;
+}
+.rxChip {
+  margin: auto;
+  display: grid;
+  place-items: center;
+  width: 16cqw;
+  height: 16cqw;
+  border-radius: 4cqw;
+  background: linear-gradient(140deg, #ffac66, #ed5011);
+  box-shadow:
+    inset 0 1px 2px #ffeddd,
+    0 0 0 1.2cqw #402317,
+    0 0 0 1.5cqw #f78a4b,
+    0 0 10cqw #ff6b25aa;
+}
+.rxChip svg {
+  width: 11cqw;
+}
+.rxEvent {
+  margin-top: 4cqw;
+  font-size: 4.8cqw;
+  font-weight: 600;
+}
+.rxEvent span {
+  color: #ff8c4c;
+}
+.rxMeta {
+  margin-top: 1.1cqw;
+  font-size: 3.45cqw;
+  color: #bcb9bb;
+}
+@keyframes rxPulse {
+  from {
+    stroke-dashoffset: 10;
+  }
+  to {
+    stroke-dashoffset: -90;
+  }
+}
+@keyframes rxAck {
+  55% {
+    border-color: #ffa76c;
+    box-shadow: 0 0 6cqw #ff762c52;
+  }
+  100% {
+    border-color: #f7905277;
+  }
+}
+@keyframes rxIn {
+  from {
+    opacity: 0;
+    translate: 0 3cqw;
+  }
+}
+@keyframes rxRip {
+  from {
+    transform: rotate(0);
+  }
+}
+@keyframes rxScan {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@media (max-width: 860px) {
+  .rxPin {
+    padding: 76px 5% 18px;
+    background: radial-gradient(ellipse at center, #ff74210b, transparent 58%);
+  }
+  .rxFrame {
+    max-width: 540px;
+  }
+  .rxHeading {
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    margin: 0 0 12px;
+  }
+  .rxIndex {
+    font-size: 12px;
+  }
+  .rxIndex > div {
+    font-size: 23px;
+  }
+  .rxSequence .rxNav button {
+    flex-direction: column;
+    font-size: clamp(10px, 2.94vw, 14px);
+    gap: 5px;
+    min-height: 61px;
+  }
+  .rxNav svg {
+    width: 19px;
+  }
+  .rxScenes {
+    margin-top: 1svh;
+  }
+  .rxMoment {
+    grid-template-columns: 100%;
+    gap: 1.7svh;
+    grid-template-rows: auto 1fr;
+  }
+  .rxArt {
+    width: min(100%, 46svh, 435px);
+  }
+  .rxWords {
+    grid-area: 2/1;
+    text-align: center;
+  }
+  #rc-home .rxWords h2.rxTitle,
+  .rxWords h2.rxTitle {
+    font-size: clamp(26px, 7.6vw, 38px) !important;
+  }
+  .rxWords p {
+    font-size: clamp(14px, 3.8vw, 17px);
+    line-height: 1.5;
+    margin: 14px auto 0;
+    text-wrap: balance;
+  }
+}
+@media (max-height: 700px) and (max-width: 860px) {
+  .rxPin {
+    padding-top: 70px;
+    padding-bottom: 10px;
+  }
+  .rxArt {
+    width: 39svh;
+  }
+  .rxSequence .rxNav button {
+    min-height: 48px;
+  }
+  .rxWords p {
+    font-size: 13px;
+    margin-top: 8px;
+    line-height: 1.38;
+  }
+  #rc-home .rxWords h2.rxTitle,
+  .rxWords h2.rxTitle {
+    font-size: 24px !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rxSequence * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.rxFrame[data-running='false'] * {
+  animation-play-state: paused !important;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rxReel {
+    transition: transform 0.32s cubic-bezier(0.16, 0.78, 0.23, 1);
+  }
+  .rxMoment[aria-hidden='false'] .rxArt > div {
+    animation: rxFocus 0.36s cubic-bezier(0.2, 0.74, 0.2, 1) both;
+  }
+  @keyframes rxFocus {
+    from {
+      scale: 0.94;
+      opacity: 0.5;
+    }
+  }
+}
+@media (max-height: 500px) and (min-width: 560px) {
+  .rxPin {
+    padding: 65px 4% 6px;
+  }
+  .rxHeading {
+    margin-bottom: 5px;
+    font-size: 10px;
+  }
+  .rxIndex > div {
+    font-size: 18px;
+  }
+  .rxSequence .rxNav button {
+    min-height: 37px;
+    flex-direction: row;
+    gap: 6px;
+    font-size: 12px;
+  }
+  .rxNav svg {
+    width: 15px;
+  }
+  .rxFrame {
+    max-width: 940px;
+  }
+  .rxMoment {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto;
+  }
+  .rxWords {
+    grid-area: 1/1;
+    text-align: center;
+  }
+  .rxWords p {
+    font-size: 13px;
+    line-height: 1.35;
+    margin: 8px auto 0;
+  }
+  #rc-home .rxWords h2.rxTitle,
+  .rxWords h2.rxTitle {
+    font-size: 23px !important;
+  }
+  .rxArt {
+    width: min(100%, calc(105svh - 150px));
+  }
+  .rxScenes {
+    margin-top: 5px;
+  }
 }
