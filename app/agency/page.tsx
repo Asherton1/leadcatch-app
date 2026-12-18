@@ -13,6 +13,7 @@ import {
 import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
+import Logo from '../components/Logo'
 import AdminNav from '../components/AdminNav'
 import '../dashboard/dashboard.css'
 import './agency.css'
@@ -34,6 +35,7 @@ interface ClientRow {
 }
 
 interface LeadRow extends RevenueRow {
+  visitor_session_id?: string | null
   client_id: string
   status: string | null
   estimated_value: number | null
@@ -104,6 +106,19 @@ function age(now: number, then: number) {
         : Math.floor(mins / 1440) + 'd ago'
 }
 export default function AgencyConsole() {
+  const [fragment, update] = useState<string | null>(null)
+  useEffect(() => {
+    function change() {
+      update(window.location.hash.startsWith('#report=') ? window.location.hash.slice(8) : '')
+    }
+    change()
+    window.addEventListener('hashchange', change)
+    return () => window.removeEventListener('hashchange', change)
+  }, [])
+  if (fragment === null) return null
+  return fragment ? <SharedReport key={fragment} token={fragment} /> : <AgencyWorkspace />
+}
+function AgencyWorkspace() {
   const router = useRouter()
   const [loading, setLoading] = useState(true)
   const [agency, setAgency] = useState<Agency | null>(null)
@@ -172,7 +187,7 @@ export default function AgencyConsole() {
           } = await supabase
             .from('leads')
             .select(
-              'id, client_id, name, status, estimated_value, converted_value, created_at, meta_conversion_sent, google_conversion_sent, suppressed_at, email, phone, suspected_bot, disqualified_at, proof_events',
+              'id, client_id, visitor_session_id, name, status, estimated_value, converted_value, created_at, meta_conversion_sent, google_conversion_sent, suppressed_at, email, phone, suspected_bot, disqualified_at, proof_events',
               { count: 'exact' },
             )
             .in('client_id', ids.slice(start, start + 40))
@@ -256,6 +271,7 @@ function Portfolio({
   admin: boolean
   open: (id: string) => void
 }) {
+  const [reportId, reportFor] = useState('')
   const [period, range] = useState(30)
   const [query, search] = useState('')
   const [view, select] = useState('Clients')
@@ -315,6 +331,18 @@ function Portfolio({
       el?.scrollIntoView({ block: 'start' })
     })
   }
+  if (reportId)
+    return (
+      <Reports
+        key={reportId}
+        clients={clients}
+        agency={agency}
+        leads={leads}
+        now={now}
+        initial={reportId}
+        close={() => reportFor('')}
+      />
+    )
   return (
     <main className="book">
       <style>{bookStyles}</style>
@@ -328,6 +356,12 @@ function Portfolio({
           </p>
         </div>
         <div className="bkTools">
+          <button
+            disabled={!clients.length}
+            onClick={() => reportFor(selected?.c.id || clients[0]?.id || '')}
+          >
+            Client reports
+          </button>
           <select
             aria-label="Reporting period"
             value={period}
@@ -423,6 +457,14 @@ function Portfolio({
               {admin && <button onClick={() => open(focus)}>Open dashboard</button>}
             </div>
             <h2>{selected.name}</h2>
+            <button
+              onClick={() => {
+                reportFor(selected.c.id)
+                window.scrollTo(0, 0)
+              }}
+            >
+              Client report
+            </button>
             <p>
               {selected.c.active ? 'Active' : 'Inactive'} · {selected.rows.length} inquiries ·{' '}
               {selected.waiting.length} awaiting follow-up
@@ -566,6 +608,7 @@ const bookStyles = `.book{max-width:1160px;margin:auto;padding:36px 24px;--accen
 .book input{cursor:text;min-width:0}
 .book button:hover{border-color:var(--accent)}
 .book :focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.book header .bkTools{flex-wrap:wrap;justify-content:center}
 .book header,.bkLine,.bkTools,.book nav,.book .bkAttention{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .book header{margin-bottom:24px}
 .book small{color:var(--accent);font-weight:650;text-transform:uppercase;letter-spacing:.16em;font-size:11px}
@@ -617,3 +660,492 @@ const bookStyles = `.book{max-width:1160px;margin:auto;padding:36px 24px;--accen
 .book .bkTools select{max-width:55%}
 .book header .bkTools select{max-width:none}
 }`
+type Visit = {
+  session_id: string
+  utm_source: string | null
+  utm_medium: string | null
+  gclid: string | null
+  fbclid: string | null
+  page_url: string | null
+}
+function channel(v?: Visit) {
+  if (!v) return 'Unknown'
+  const src = (v.utm_source || '').toLowerCase(),
+    m = (v.utm_medium || '').toLowerCase(),
+    url = (v.page_url || '').toLowerCase()
+  if (
+    /[?&](?:utm_source|utm_medium|utm_campaign)=lsa(?:&|$)/.test(url) ||
+    (url.includes('gad_source') && url.includes('local')) ||
+    src.includes('lsa')
+  )
+    return 'Local Services Ads'
+  if (v.gclid || (src === 'google' && ['cpc', 'ppc', 'paid'].includes(m))) return 'Google Ads'
+  if (v.fbclid || ['facebook', 'meta', 'ig', 'instagram'].includes(src))
+    return v.fbclid || /cpc|paid/.test(m) ? 'Meta ads' : 'Organic social'
+  if (/cpc|ppc|paid/.test(m)) return 'Other paid'
+  if (m.includes('email')) return 'Email'
+  if (m.includes('organic')) return 'Organic search'
+  return src ? 'Referral' : 'Direct'
+}
+async function sourcesFor(id: string, rows: LeadRow[], signal: AbortSignal) {
+  const ids = Array.from(new Set(rows.map((l) => l.visitor_session_id).filter(Boolean) as string[]))
+  const map = new Map<string, string>()
+  for (let i = 0; i < ids.length; i += 40) {
+    const { data, error } = await supabase
+      .from('visitors')
+      .select('session_id,utm_source,utm_medium,gclid,fbclid,page_url')
+      .eq('client_id', id)
+      .in('session_id', ids.slice(i, i + 40))
+      .abortSignal(signal)
+    if (error || !data) throw Error()
+    for (const v of data) map.set(v.session_id, channel(v))
+  }
+  return map
+}
+function iso(t: number) {
+  return new Date(t).toISOString().slice(0, 10)
+}
+function dateLabel(t: number) {
+  return new Date(t).toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+    timeZone: 'UTC',
+  })
+}
+function periods(now: number) {
+  const today = Date.parse(iso(now))
+  const d = new Date(today),
+    monday = today - ((d.getUTCDay() + 6) % 7) * day
+  const month = (n: number) => Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - n, 1)
+  const weeks = Array.from({ length: 12 }, (_, i) => ({
+    label: 'Week of ' + dateLabel(monday - (i + 1) * 7 * day),
+    from: monday - (i + 1) * 7 * day,
+    to: monday - i * 7 * day,
+    prior: monday - (i + 2) * 7 * day,
+  }))
+  const months = Array.from({ length: 12 }, (_, i) => ({
+    label: new Date(month(i + 1)).toLocaleDateString('en-US', {
+      month: 'long',
+      year: 'numeric',
+      timeZone: 'UTC',
+    }),
+    from: month(i + 1),
+    to: month(i),
+    prior: month(i + 2),
+  }))
+  return [
+    { label: 'Last 30 full days', from: today - 30 * day, to: today, prior: today - 60 * day },
+    ...months,
+    ...weeks,
+  ]
+}
+type Span = { from: number; to: number; prior: number }
+function aggregate(rows: LeadRow[]) {
+  return {
+    inquiries: rows.length,
+    paid: rows.filter((l) => paidCents(l) > 0).length,
+    cash: sumDollars(rows, paidCents),
+    sales: sumDollars(rows, saleCents),
+  }
+}
+function snapshot(
+  agency: string,
+  client: string,
+  now: number,
+  span: Span,
+  rows: LeadRow[],
+  sources: Map<string, string>,
+) {
+  const { from, to, prior } = span
+  const before: LeadRow[] = [],
+    during: LeadRow[] = [],
+    groups = new Map<string, LeadRow[]>()
+  for (const l of rows) {
+    const t = Date.parse(l.created_at)
+    if (t >= prior && t < from) before.push(l)
+    if (t >= from && t < to) {
+      during.push(l)
+      const name = sources.get(l.visitor_session_id || '') || 'Unknown'
+      if (!groups.has(name)) groups.set(name, [])
+      groups.get(name)!.push(l)
+    }
+  }
+  return {
+    agency,
+    client,
+    now,
+    from,
+    to,
+    prior,
+    summary: aggregate(during),
+    previous: aggregate(before),
+    channels: Array.from(groups, ([name, list]) => ({ name, ...aggregate(list) })).sort(
+      (a, b) => b.cash - a.cash || b.inquiries - a.inquiries,
+    ),
+  }
+}
+type ReportData = ReturnType<typeof snapshot>
+const encode = (b: Uint8Array) =>
+  btoa(Array.from(b, (n) => String.fromCharCode(n)).join(''))
+    .replaceAll('+', '-')
+    .replaceAll('/', '_')
+    .replace(/=+$/, '')
+const decode = (s: string) =>
+  Uint8Array.from(atob(s.replaceAll('-', '+').replaceAll('_', '/')), (c) => c.charCodeAt(0))
+async function sealReport(report: ReportData) {
+  const key = crypto.getRandomValues(new Uint8Array(32)),
+    iv = crypto.getRandomValues(new Uint8Array(12))
+  const k = await crypto.subtle.importKey('raw', key, 'AES-GCM', false, ['encrypt'])
+  const result = await crypto.subtle.encrypt(
+    { name: 'AES-GCM', iv },
+    k,
+    new TextEncoder().encode(JSON.stringify(report)),
+  )
+  return { pass: encode(key), token: encode(iv) + '.' + encode(new Uint8Array(result)) }
+}
+async function readReport(token: string, pass: string): Promise<ReportData> {
+  const [iv, data] = token.split('.')
+  const key = await crypto.subtle.importKey('raw', decode(pass.trim()), 'AES-GCM', false, ['decrypt'])
+  const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: decode(iv) }, key, decode(data))
+  const r = JSON.parse(new TextDecoder().decode(plain))
+  if (!Array.isArray(r.channels) || !r.summary || !r.previous) throw Error()
+  return r
+}
+function PrintReport({ r }: { r: ReportData }) {
+  const range = (from: number, to: number) => dateLabel(from) + ' – ' + dateLabel(to - day)
+  return (
+    <article className="rpPaper">
+      <div className="rpLine">
+        <Logo />
+        <b>{r.agency}</b>
+      </div>
+      <small>Client recovery report</small>
+      <h1>{r.client}</h1>
+      <p>{range(r.from, r.to)} · UTC</p>
+      <section className="rpTotals">
+        {(['cash', 'sales', 'paid', 'inquiries'] as const).map((k, i) => {
+          const val = r.summary[k],
+            old = r.previous[k],
+            fmt = (n: number) => (i < 2 ? money(n) : String(n))
+          return (
+            <div key={k}>
+              {['Logged payments', 'Recorded sales', 'Paid inquiries', 'Inquiries'][i]}
+              <strong>{fmt(val)}</strong>
+              <span>Prior {fmt(old)}</span>
+              <b>
+                {old
+                  ? ((val - old) / old).toLocaleString('en-US', {
+                      style: 'percent',
+                      maximumFractionDigits: 1,
+                      signDisplay: 'exceptZero',
+                    })
+                  : val
+                    ? 'New'
+                    : 'No change'}
+              </b>
+            </div>
+          )
+        })}
+      </section>
+      <p>Prior period · {range(r.prior, r.from)}</p>
+      <h2>Performance by source</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Source</th>
+            <th>Inquiries</th>
+            <th>Paid</th>
+            <th>Sales</th>
+            <th>Payments</th>
+          </tr>
+        </thead>
+        <tbody>
+          {r.channels.map((c) => (
+            <tr key={c.name}>
+              <th>
+                {c.name}
+                <i style={{ width: (r.summary.cash ? (100 * c.cash) / r.summary.cash : 0) + '%' }} />
+              </th>
+              <td>{c.inquiries}</td>
+              <td>{c.paid}</td>
+              <td>{money(c.sales)}</td>
+              <td>{money(c.cash)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {!r.channels.length && <p>No eligible inquiries for this period.</p>}
+      <p>
+        Grouped by inquiry date. Payments show the latest net amounts logged for these inquiries as of{' '}
+        {dateLabel(r.now)}. Sales and payments can differ after refunds or installments.
+      </p>
+      <p>
+        Source reflects the linked visit. Unknown means no matching visit was available. Figures do not
+        establish advertising lift or verify bank deposits.
+      </p>
+    </article>
+  )
+}
+function SharedReport({ token }: { token: string }) {
+  const [pass, enter] = useState(''),
+    [error, fail] = useState(false),
+    [report, show] = useState<ReportData | null>(null)
+  return (
+    <main className="rp">
+      <style>{reportStyles}</style>
+      {report ? (
+        <>
+          <button onClick={() => window.print()}>Print / Save PDF</button>
+          <PrintReport r={report} />
+        </>
+      ) : (
+        <form
+          onSubmit={async (e) => {
+            e.preventDefault()
+            try {
+              show(await readReport(token, pass))
+              enter('')
+            } catch {
+              fail(true)
+            }
+          }}
+        >
+          <Logo />
+          <h1>Client report</h1>
+          <label>
+            Report passcode
+            <input
+              required
+              type="password"
+              autoComplete="off"
+              value={pass}
+              onChange={(e) => enter(e.target.value)}
+            />
+          </label>
+          <button>Open report</button>
+          {error && <p role="alert">Check the passcode and the full link.</p>}
+        </form>
+      )}
+    </main>
+  )
+}
+function Share({ r }: { r: ReportData }) {
+  const [link, set] = useState<{ pass: string; token: string } | null>(null),
+    [error, fail] = useState(false)
+  const [preview, test] = useState(false)
+  if (!link)
+    return (
+      <div>
+        <button
+          onClick={async () => {
+            try {
+              set(await sealReport(r))
+            } catch {
+              fail(true)
+            }
+          }}
+        >
+          Create protected link
+        </button>
+        {error && <p role="alert">Protected links require a secure browser context.</p>}
+      </div>
+    )
+  const offline = location.protocol === 'file:' || location.protocol === 'blob:'
+  return (
+    <div className="rpShare">
+      {offline ? (
+        <p>Offline test only. No public link was created.</p>
+      ) : (
+        <label>
+          Snapshot link
+          <input
+            readOnly
+            onFocus={(e) => e.target.select()}
+            value={location.origin + '/agency#report=' + link.token}
+          />
+        </label>
+      )}
+      <label>
+        Passcode
+        <input readOnly onFocus={(e) => e.target.select()} value={link.pass} />
+      </label>
+      <p>
+        Share the passcode separately. Anyone with both can open this snapshot. It has no expiry or
+        revocation.
+      </p>
+      <button onClick={() => test(!preview)}>{preview ? 'Close test' : 'Test passcode'}</button>
+      {preview && <SharedReport token={link.token} />}
+    </div>
+  )
+}
+
+function Reports({
+  clients,
+  agency,
+  leads,
+  now,
+  initial,
+  close,
+}: {
+  clients: ClientRow[]
+  agency: Agency
+  leads: LeadRow[]
+  now: number
+  initial: string
+  close: () => void
+}) {
+  const options = periods(now)
+  const [id, pick] = useState(initial),
+    [preset, change] = useState(0)
+  const [start, setStart] = useState(iso(options[0].from)),
+    [end, setEnd] = useState(iso(options[0].to - day))
+  const [sources, set] = useState<Map<string, string> | null>(null),
+    [failed, fail] = useState(false),
+    [attempt, retry] = useState(0)
+  const rows = useMemo(() => leads.filter((l) => l.client_id === id), [id, leads])
+  useEffect(() => {
+    const control = new AbortController()
+    set(null)
+    fail(false)
+    sourcesFor(id, rows, control.signal)
+      .then((result) => {
+        if (!control.signal.aborted) set(result)
+      })
+      .catch(() => {
+        if (!control.signal.aborted) fail(true)
+      })
+    return () => control.abort()
+  }, [rows, id, attempt])
+  const from = Date.parse(start),
+    to = Date.parse(end) + day
+  const custom = { from, to, prior: from - (to - from) }
+  const span = options[preset] || custom
+  const valid = span.from < span.to && span.to <= Date.parse(iso(now)) + day
+  const client = clients.find((c) => c.id === id)
+  const r =
+    client && sources && valid ? snapshot(agency.name, nameOf(client), now, span, rows, sources) : null
+  return (
+    <main className="rp">
+      <style>{reportStyles}</style>
+      <div className="rpLine">
+        <button onClick={close}>Back to agency</button>
+        <b>Client reporting</b>
+      </div>
+      <div className="rpControls">
+        <label>
+          Client
+          <select
+            value={id}
+            onChange={(e) => {
+              pick(e.target.value)
+              set(null)
+            }}
+          >
+            {clients.map((c) => (
+              <option key={c.id} value={c.id}>
+                {nameOf(c)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Report period
+          <select value={preset} onChange={(e) => change(Number(e.target.value))}>
+            <option value={0}>{options[0].label}</option>
+            <option value={-1}>Custom dates</option>
+            <optgroup label="Completed months">
+              {options.slice(1, 13).map((p, i) => (
+                <option value={i + 1} key={p.from}>
+                  {p.label}
+                </option>
+              ))}
+            </optgroup>
+            <optgroup label="Completed weeks">
+              {options.slice(13).map((p, i) => (
+                <option value={i + 13} key={p.from}>
+                  {p.label}
+                </option>
+              ))}
+            </optgroup>
+          </select>
+        </label>
+        {preset === -1 && (
+          <>
+            <label>
+              From
+              <input type="date" max={iso(now)} value={start} onChange={(e) => setStart(e.target.value)} />
+            </label>
+            <label>
+              Through
+              <input type="date" max={iso(now)} value={end} onChange={(e) => setEnd(e.target.value)} />
+            </label>
+          </>
+        )}
+      </div>
+      {failed ? (
+        <p role="alert">
+          Source data unavailable. <button onClick={() => retry((n) => n + 1)}>Try again</button>
+        </p>
+      ) : !valid ? (
+        <p role="alert">Choose a valid date range ending today or earlier.</p>
+      ) : r ? (
+        <>
+          <div className="rpActions">
+            <button className="rpMain" onClick={() => window.print()}>
+              Print / Save PDF
+            </button>
+            <Share key={JSON.stringify([id, span])} r={r} />
+          </div>
+          <PrintReport r={r} />
+        </>
+      ) : (
+        <p role="status">Matching visits…</p>
+      )}
+    </main>
+  )
+}
+const reportStyles = `
+.rp{background:#0a0a0c;color:#fff;max-width:940px;padding:28px 20px;margin:auto;font:15px/1.5 var(--font-geist-sans,Geist),sans-serif;min-height:100vh;color-scheme:dark}
+.rp *{box-sizing:border-box}
+.rp :is(button,select,input){border-radius:9px;border:1px solid #414146;padding:11px 14px;color:white;background:#18181b;cursor:pointer;font:inherit;min-height:44px}
+.rp :is(select,input){display:block;width:100%;margin-top:5px;font-size:16px}
+.rp label,.rp p{color:#bcbcc5;font-size:13px;display:block;margin:8px 0}
+.rp .rpMain{color:#160902;background:#ff8046;font-weight:650}
+.rpLine,.rpActions{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.rpActions{justify-content:flex-start;align-items:start;margin-bottom:18px}
+.rpActions>div{flex:1;min-width:200px}
+.rp .rp{min-height:auto}
+.rp form{max-width:460px;margin:40px auto}
+.rpControls,.rpTotals{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.rpPaper{border-radius:18px;padding:clamp(20px,4vw,40px);background:linear-gradient(135deg,#1f1c1a,#111114 48%);border:1px solid #38383e;overflow-wrap:anywhere}
+.rpPaper .rpLine{padding-bottom:20px;margin-bottom:26px;border-bottom:1px solid #444}
+.rpPaper small{color:#ff965e;text-transform:uppercase;font-size:11px;letter-spacing:.16em;font-weight:700}
+.rpPaper h1{letter-spacing:-.05em;font-size:clamp(26px,5vw,42px);margin:6px 0;line-height:1.12}
+.rpPaper h2{font-size:21px;margin:26px 0 8px;letter-spacing:-.03em}
+.rpTotals{grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;border-radius:12px;background:#3a3735;overflow:hidden}
+.rpTotals div{padding:14px;background:#212124;font-size:12px;color:#ceced5}
+.rpTotals strong{display:block;font-size:clamp(18px,2.5vw,25px);color:#fff;letter-spacing:-.04em;margin:7px 0}
+.rpTotals div:first-child strong,.rpTotals b{color:#ff965e}
+.rpTotals b{display:block}
+.rpPaper table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums;margin-bottom:25px}
+.rpPaper :is(td,th){text-align:right;padding:11px 0;border-bottom:1px solid #35353b}
+.rpPaper th:first-child{text-align:left;width:29%}
+.rpPaper th i{height:4px;display:block;margin-top:6px;background:#ff793d;border-radius:1px}
+.rpPaper thead{color:#bcbcc5}
+@media screen and (max-width:660px){
+.rp{padding:16px 10px}.rpControls{grid-template-columns:1fr;gap:0}.rpTotals{grid-template-columns:1fr 1fr}.rpPaper{padding:16px}.rpPaper table{font-size:12px}.rpPaper :is(th,td){padding:10px 2px}.rpPaper tr{display:grid;grid-template-columns:1fr .7fr 1.3fr 1.3fr}.rpPaper th:first-child{width:100%;grid-column:1/-1;border:0;padding-bottom:0}.rpPaper thead th:first-child{display:none}.rpPaper :is(th,td):nth-child(2){text-align:left}.rpActions>div{flex-basis:100%}}
+@media print{
+ @page{margin:12mm}
+ body:has(.rpPaper){background:white!important;margin:0!important}
+ body:has(.rpPaper) :is(header,nav,footer,.sample,.rpActions,.rpControls,.rp>button,.rp>.rpLine,.rpShare,.admin-nav){display:none!important}
+ body:has(.rpPaper) :is(.ag-wrap,.rp){background:white!important;padding:0!important;min-height:0!important}
+ .rpPaper{background:white!important;color:#151518!important;border:0;padding:0;--logo-ink:#111;--logo-brand-ink:#c44712;print-color-adjust:exact}
+ .rpPaper .recapture-logo{--logo-brand-ink:#ff6b35}
+ .rpPaper .rpLine{margin-bottom:14px;padding-bottom:12px}
+ .rpPaper p,.rpPaper thead{color:#45454b;font-size:11px}
+ .rpPaper :is(td,th){padding:7px 0;border-color:#ddd;font-size:12px}
+ .rpPaper tr,.rpTotals{break-inside:avoid}
+ .rpPaper small{color:#af3d0b}
+}
+`
