@@ -1579,3 +1579,10 @@ html
     padding-right: 8px !important;
   }
 }
+
+/* Only keyframes that belong to an offscreen public illustration. */
+html body [data-rc-wait],
+html body [data-rc-wait]::before,
+html body [data-rc-wait]::after {
+  animation-play-state: paused !important;
+}

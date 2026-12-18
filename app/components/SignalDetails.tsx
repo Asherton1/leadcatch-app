@@ -1,4 +1,5 @@
 'use client'
+import { useReached } from './useSectionPlayback'
 import { useState, useEffect, useRef } from 'react'
 
 export function Benchmark() {
@@ -6,22 +7,12 @@ export function Benchmark() {
   const lost = mobile ? 52 : 48
   const root = useRef<HTMLDivElement>(null)
   const [count, setCount] = useState(48)
-  const [started, start] = useState(false)
+  const reached = useReached(root)
+  const [manual, start] = useState(false)
+  const started = manual || reached
   const current = useRef(0)
   useEffect(() => {
-    const el = root.current!
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setCount(0)
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          start(true)
-          observer.disconnect()
-        }
-      },
-      { threshold: 0.32 },
-    )
-    observer.observe(el)
-    return () => observer.disconnect()
   }, [])
   useEffect(() => {
     if (!started) return

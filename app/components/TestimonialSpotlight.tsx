@@ -1,6 +1,7 @@
 'use client'
+import { useAutoplay } from './useSectionPlayback'
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import './testimonial-spotlight.css'
 
 const TESTIMONIALS = [
@@ -26,30 +27,23 @@ const TESTIMONIALS = [
 
 export default function TestimonialSpotlight() {
   const [i, setI] = useState(0)
-  const [reduced, setReduced] = useState(false)
-  useEffect(() => {
-    const media = matchMedia('(prefers-reduced-motion: reduce)')
-    const sync = () => setReduced(media.matches)
-    sync()
-    media.addEventListener('change', sync)
-    return () => media.removeEventListener('change', sync)
-  }, [])
-
+  const panel = useRef<HTMLDivElement>(null)
+  const playing = useAutoplay(panel)
   const go = useCallback((n: number) => {
     setI((n + TESTIMONIALS.length) % TESTIMONIALS.length)
   }, [])
 
   useEffect(() => {
-    if (reduced) return
+    if (!playing) return
     const t = setTimeout(() => setI((p) => (p + 1) % TESTIMONIALS.length), 6500)
     return () => clearTimeout(t)
-  }, [reduced, i])
+  }, [playing, i])
 
   const t = TESTIMONIALS[i]
 
   return (
     <div
-      className="ts-wrap"
+      ref={panel} className="ts-wrap"
     >
       <div className="ts-card">
         <div className="ts-mark" aria-hidden="true">&ldquo;</div>

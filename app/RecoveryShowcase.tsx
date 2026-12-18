@@ -1,4 +1,5 @@
 'use client'
+import { useSectionPlayback } from './components/useSectionPlayback'
 
 import { type ReactNode, useCallback, useLayoutEffect, useEffect, useRef, useState } from 'react'
 
@@ -109,10 +110,10 @@ function Film({mode,advance,legal=false,story}:{story?:SectorStory;mode:number;a
     events:[['Form left unfinished','Sun · 9:47 PM'],['Reply received','Mon · 8:26 AM'],[story.booked,'Mon · 8:40 AM'],[story.outcome,story.when]]
   }:legal?exampleFirm:cases[mode]
   const [time,seek] = useState(0)
-  const [visible,setVisible] = useState(false)
   const [paused,pause] = useState(false)
   const [reduced,reduce] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
+  const visible = useSectionPlayback(ref)
   const elapsed = useRef(0)
   const done = time>=duration
   const chapter = Math.max(0,Math.min(3,Math.floor(time/2400)))
@@ -148,17 +149,7 @@ function Film({mode,advance,legal=false,story}:{story?:SectorStory;mode:number;a
     }
     preference()
     motion.addEventListener('change',preference)
-    const node=ref.current
-    let inView=false
-    function visibility(){setVisible(inView && !document.hidden)}
-    const observer=typeof IntersectionObserver!=='undefined'?new IntersectionObserver(([e])=>{
-      inView=e.intersectionRatio>=.36
-      visibility()
-    },{threshold:[0,.36]}):null
-    if(observer&&node) observer.observe(node)
-    else {inView=true;visibility()}
-    document.addEventListener('visibilitychange',visibility)
-    return ()=>{observer?.disconnect();document.removeEventListener('visibilitychange',visibility);motion.removeEventListener('change',preference)}
+    return ()=>motion.removeEventListener('change',preference)
   },[])
   useEffect(()=>{
     if(paused||done||!visible)return

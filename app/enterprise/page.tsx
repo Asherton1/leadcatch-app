@@ -1,6 +1,7 @@
 'use client'
+import { useSectionPlayback } from '../components/useSectionPlayback'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import BlogNav from '../components/BlogNav'
 import Footer from '../components/Footer'
 import '../blog/blog.css'
@@ -536,17 +537,19 @@ function Network({active}:{active:number}){
  </g></svg>
 }
 function Demo(){
+ const panel=useRef<HTMLDivElement>(null)
+ const visible=useSectionPlayback(panel)
  const [active,select]=useState(0)
  const [running,play]=useState(false)
  useEffect(()=>{play(!matchMedia('(prefers-reduced-motion: reduce)').matches)},[])
  useEffect(()=>{
-  if(!running)return
+  if(!running||!visible)return
   const timer=setInterval(()=>select(i=>(i+1)%4),4100)
   return ()=>clearInterval(timer)
- },[running])
+ },[running,visible])
  const total=branches.reduce((a,b)=>({leads:a.leads+b.leads,cash:a.cash+b.cash,paid:a.paid+b.paid,open:a.open+b.open}),{leads:0,cash:0,paid:0,open:0})
  const data=branches[active-1]||total
- return <div className="nCard" data-run={running}>
+ return <div className="nCard" ref={panel} data-run={running&&visible}>
   <div className="nTop"><span>Sample · Last 30 days</span><button type="button" onClick={()=>play(!running)}>{running?'Ⅱ  Pause':'▷  Play'}</button></div>
   <Network active={active}/>
   <div className="nTabs">{['All',...branches.map(b=>b.name)].map((name,i)=><button key={name} type="button" aria-pressed={i===active} onClick={()=>{select(i);play(false)}}>{name}</button>)}</div>

@@ -1,4 +1,5 @@
 'use client'
+import { useReached } from './useSectionPlayback'
 
 import { useEffect, useRef, useState } from 'react'
 import './industry-drawers.css'
@@ -99,19 +100,7 @@ export default function IndustryDrawers() {
 
   // Panels stagger up as the section arrives. One-shot: it must not
   // replay on every scroll past, which reads as a glitch.
-  useEffect(() => {
-    const grid = gridRef.current
-    if (!grid) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      grid.classList.add('ind-in')
-      return
-    }
-    const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting) { grid.classList.add('ind-in'); io.disconnect() }
-    }, { threshold: 0.12 })
-    io.observe(grid)
-    return () => io.disconnect()
-  }, [])
+  const reached = useReached(gridRef)
 
   return (
     <div className="ind-railwrap">
@@ -128,7 +117,7 @@ export default function IndustryDrawers() {
 .dir .ind-grid .ind-active .ind-tag{padding-right:14px}
 }`}</style>
     <div className="ind-rail">
-    <div className="ind-grid" ref={gridRef}>
+    <div className={reached ? 'ind-grid ind-in' : 'ind-grid'} ref={gridRef}>
       {INDUSTRIES.map((ind, i) => {
         const isOpen = open === ind.slug
         const isActive = isOpen

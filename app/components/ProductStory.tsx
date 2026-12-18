@@ -1,4 +1,5 @@
 'use client'
+import { useAutoplay } from './useSectionPlayback'
 import { useState, useEffect, useRef, type CSSProperties } from 'react'
 import Link from 'next/link'
 const range = (n: number) => Array.from({ length: n }, (_, k) => k)
@@ -6,24 +7,7 @@ const time = (n: number) => ({ '--n': n }) as CSSProperties
 function useCycle(n: number, ms: number) {
   const ref = useRef<HTMLDivElement>(null)
   const [state, set] = useState({ i: 0, id: 0 })
-  const [on, run] = useState(false)
-  useEffect(() => {
-    const m = matchMedia('(prefers-reduced-motion: reduce)')
-    let visible = false
-    const sync = () => run(visible && !m.matches && !document.hidden)
-    const observer = new IntersectionObserver(([e]) => {
-      visible = e.isIntersecting
-      sync()
-    })
-    observer.observe(ref.current!)
-    document.addEventListener('visibilitychange', sync)
-    m.addEventListener('change', sync)
-    return () => {
-      observer.disconnect()
-      document.removeEventListener('visibilitychange', sync)
-      m.removeEventListener('change', sync)
-    }
-  }, [])
+  const on = useAutoplay(ref)
   useEffect(() => {
     if (!on) return
     const id = setTimeout(

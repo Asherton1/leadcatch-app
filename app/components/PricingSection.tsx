@@ -1,5 +1,6 @@
 'use client'
-import { useState, useEffect, useRef } from 'react'
+import { useReached } from './useSectionPlayback'
+import { useState, useRef } from 'react'
 import Link from 'next/link'
 import { FEATURE_INFO, PRO_FEATURES, GROUP_FEATURES } from './plan-data'
 
@@ -11,7 +12,6 @@ export default function PricingSection() {
   const [formData, setFormData] = useState({ name: '', email: '', company: '', locations: '', message: '' })
   const [submitted, setSubmitted] = useState(false)
   const [sending, setSending] = useState(false)
-  const [visible, setVisible] = useState(false)
   const wrapRef = useRef<HTMLDivElement>(null)
 
   // Monthly only. Stripe has no yearly price for these plans, so an
@@ -19,21 +19,7 @@ export default function PricingSection() {
   // See PlanResolver.tsx for the full trace and the steps to add one.
   const pro = 397
 
-  useEffect(() => {
-    const el = wrapRef.current
-    if (!el) return
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setVisible(true)
-          observer.disconnect()
-        }
-      },
-      { threshold: 0.15 },
-    )
-    observer.observe(el)
-    return () => observer.disconnect()
-  }, [])
+  const visible = useReached(wrapRef)
 
   const handleEnterprise = async (e: React.FormEvent) => {
     e.preventDefault()

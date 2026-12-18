@@ -1,22 +1,23 @@
 'use client'
+import { useSectionPlayback } from './useSectionPlayback'
 import { useState, useEffect, useRef } from 'react'
 
 const demos = [
   {
     name: 'Intent Signals',
-    title: 'A third visit means more than a click.',
-    copy: 'Spot people who come back and start a form. Connect each inquiry to its campaign and send Meta and Google a single event for each action.',
+    title: 'Who’s worth a call?',
+    copy: 'Sarah came back twice after clicking your ad. On visit three, she left a phone number on an unfinished form.',
     notes: [
       'First visit from Google Ads',
-      'A third visit raises the score',
-      'Contact details add a stronger signal',
+      'Two more visits to the same site',
+      'Phone number saved · Follow up',
     ],
     icon: 'M2 13h4l3-9 5 16 3-10 2 3h3',
   },
   {
     name: 'Exclusion Signals',
-    title: 'Show your campaigns what to skip.',
-    copy: 'Bot traffic, quick bounces and leads your team marks as junk become exclusion signals for Meta and Google. Keep the feedback from genuine prospects separate.',
+    title: 'Keep junk out of your campaigns.',
+    copy: 'Separate bots, quick exits and junk leads from the visits you send back to Meta and Google.',
     notes: [
       'Incoming sessions',
       'Low-quality visits flagged',
@@ -26,8 +27,8 @@ const demos = [
   },
   {
     name: 'Breakpoint',
-    title: 'Find the field that costs you leads.',
-    copy: 'Compare where mobile and desktop visitors leave a form. See how many reach each field, including the people who never submit.',
+    title: 'Where do people give up?',
+    copy: 'Switch between mobile and desktop to see which field costs you the most leads.',
     notes: [
       '100 form starts per device',
       'Compare field completion',
@@ -38,7 +39,7 @@ const demos = [
   {
     name: 'Finish Anywhere',
     title: 'One text can finish the form.',
-    copy: 'With SMS consent in place, ask for the missing detail by text. The reply goes straight into the original lead record, with no second visit or retyping.',
+    copy: 'With SMS consent, ask for the missing detail by text. The reply goes into the original inquiry.',
     notes: [
       'One answer missing',
       'Sarah replies by text',
@@ -48,8 +49,8 @@ const demos = [
   },
   {
     name: 'Live Visitors',
-    title: 'Watch a visit become an inquiry.',
-    copy: 'Follow traffic sources, active pages and engagement as they change. See when a visitor starts a form and when an unfinished inquiry is captured.',
+    title: 'Catch the inquiry before it’s lost.',
+    copy: 'Follow one visit from a Google ad to an unfinished form. See which details were saved.',
     notes: [
       'Visitor arrives from paid search',
       'Consultation form opened',
@@ -59,8 +60,8 @@ const demos = [
   },
   {
     name: 'Response Guard',
-    title: 'See who’s still waiting for a call.',
-    copy: 'See the value of unanswered inquiries. Reminders escalate after 5, 15 and 30 business minutes. The clock stops when your team marks the lead contacted.',
+    title: 'Who’s still waiting?',
+    copy: 'Reminders escalate after 5, 15 and 30 business minutes. Mark the lead contacted to stop them.',
     notes: [
       '5 minutes · First reminder',
       '15 minutes · Follow-up due',
@@ -71,7 +72,7 @@ const demos = [
   {
     name: 'Measurement Integrity',
     title: 'Quiet week or broken tracking?',
-    copy: 'Check script coverage, loading, domain, account key and capture activity. If a form stops reporting, see which page needs attention and why.',
+    copy: 'Visits keep coming in, but the form goes silent. See which page needs a fix.',
     notes: [
       'Checking pages with forms',
       'A script failed to load',
@@ -80,381 +81,94 @@ const demos = [
     icon: 'M12 2l9 4v6q-1 6-9 10-8-4-9-10V6zM8 12l3 3 5-6',
   },
 ]
-function Dial({
-  value,
-  label,
-  sub,
-}: {
-  value: number
-  label: string
-  sub: string
-}) {
-  return (
-    <div className="st-dial">
-      <svg viewBox="0 0 220 220" aria-hidden="true">
-        <circle
-          cx="110"
-          cy="110"
-          r="105"
-          stroke="#ffffff25"
-          strokeDasharray="1 5"
-          strokeWidth="6"
-        />
-        <circle cx="110" cy="110" r="92" stroke="#ffffff13" strokeWidth="7" />
-        <circle
-          cx="110"
-          cy="110"
-          r="92"
-          pathLength="100"
-          stroke="#ff773c"
-          strokeWidth="7"
-          strokeLinecap="round"
-          strokeDasharray="100"
-          className="st-arc"
-          style={{ strokeDashoffset: 100 - value }}
-          transform="rotate(-90 110 110)"
-        />
-      </svg>
-      <strong key={label}>{label}</strong>
-      <small>{sub}</small>
-    </div>
-  )
-}
-function Demo({
-  index,
-  beat,
-  done,
-  contact,
-}: {
-  index: number
-  beat: number
-  done: boolean
-  contact: (v: boolean) => void
-}) {
-  const [device, swap] = useState(0)
-
-  if (index === 0)
-    return (
-      <div className="st-flow">
-        <svg
-          viewBox="0 0 600 220"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-        >
-          {[0, 1, 2].map((i) => (
-            <g key={i} opacity={i <= beat ? 1 : 0.14}>
-              <path
-                d={
-                  'M120 ' +
-                  (45 + i * 65) +
-                  ' C190 ' +
-                  (45 + i * 65) +
-                  ' 161 110 239 110'
-                }
-              />
-              <path
-                className="spark"
-                pathLength="100"
-                d={
-                  'M120 ' +
-                  (45 + i * 65) +
-                  ' C190 ' +
-                  (45 + i * 65) +
-                  ' 161 110 239 110'
-                }
-              />
-            </g>
-          ))}
-          {[74, 146].map((y) => (
-            <g key={y}>
-              <path d={'M360 110 C440 110 405 ' + y + ' 487 ' + y} />
-              <path
-                className="spark"
-                pathLength="100"
-                d={'M360 110 C440 110 405 ' + y + ' 487 ' + y}
-              />
-            </g>
-          ))}
-        </svg>
-        <div>
-          {['Ad click', 'Visit 03', 'Form fill'].map((n, i) => (
-            <span key={n} className={i <= beat ? 'lit' : ''}>
-              {n}
-            </span>
-          ))}
-        </div>
-        <Dial
-          value={[18, 52, 84][beat]}
-          label={String([18, 52, 84][beat])}
-          sub="Intent score"
-        />
-        <div>
-          <span>Meta</span>
-          <span>Google</span>
-        </div>
-      </div>
-    )
-  if (index === 1)
-    return (
-      <div className="st-filter">
-        {['Return visit', 'Bot activity', '4 sec bounce', 'Marked junk'].map(
-          (v, i) => (
-            <div key={v} className={beat > 0 ? 'lit' : ''}>
-              <b>{v}</b>
-              <i />
-              <span>
-                {beat === 0 ? 'Reviewing' : i === 0 ? 'Keep' : 'Exclude'}
-              </span>
-            </div>
-          ),
-        )}
-      </div>
-    )
-  if (index === 2)
-    return (
-      <div className="st-funnel">
-        <div role="group" aria-label="Compare devices">
-          {['Mobile', 'Desktop'].map((v, i) => (
-            <button key={v} aria-pressed={device === i} onClick={() => swap(i)}>
-              {v}
-            </button>
-          ))}
-        </div>
-        {['Name', 'Email', 'Phone', 'Service'].map((v, i) => {
-          const n = [
-            [100, 92, 54, 49],
-            [100, 95, 88, 82],
-          ][device][i]
-          return (
-            <div key={v} className="st-bar">
-              <span>{v}</span>
-              <i>
-                <em
-                  style={{
-                    width: n + '%',
-                    background: i === 2 ? '#ff773c' : '',
-                  }}
-                />
-              </i>
-              <b>{n}%</b>
-            </div>
-          )
-        })}
-      </div>
-    )
-  if (index === 3)
-    return (
-      <div className="st-chat">
-        <p>
-          Hi Sarah, this is Northgate. What service do you need? Reply STOP to
-          opt out.
-        </p>
-        {beat === 0 ? (
-          <i>
-            Typing<span>•••</span>
-          </i>
-        ) : (
-          <p>Estate planning, please.</p>
-        )}
-        {beat === 2 && <b>✓ Service saved · Estate planning</b>}
-      </div>
-    )
-  if (index === 4)
-    return (
-      <div className="st-live">
-        <style>{`
-          .st-stage .st-live{display:grid;grid-template-columns:36% 44%;column-gap:9%;max-width:700px;justify-content:center;container-type:inline-size}
-          .st-live .st-radar{width:100%}
-          .st-stage .st-live .st-radar + div{max-width:none;min-width:0}
-          .st-stage .st-live strong{font-size:clamp(18px,6.45cqw,42px);white-space:nowrap}
-          @media(max-width:860px){.st-stage .st-live{grid-template-columns:41% 53%;column-gap:6%}.st-stage .st-live strong{font-size:clamp(17px,7.4cqw,32px)}}
-        `}</style>
-        <div className="st-radar">
-          {[0, 1, 2, 3, 4, 5, 6].map((i) => (
-            <i
-              key={i}
-              style={{
-                left: 18 + ((i * 31) % 67) + '%',
-                top: 23 + ((i * 22) % 54) + '%',
-                animationDelay: -i * 0.42 + 's',
-              }}
-            />
-          ))}
-        </div>
-        <div>
-          <small>Google Ads · Dallas</small>
-          <strong key={beat}>
-            {['/services', '/consultation', 'Lead saved'][beat]}
-          </strong>
-          <span>
-            {['Exploring services', '3 fields entered', 'Sarah Mitchell'][beat]}
-          </span>
-        </div>
-      </div>
-    )
-  if (index === 5)
-    return (
-      <div className="st-guard">
-        <Dial
-          value={done ? 100 : [17, 50, 100][beat]}
-          label={done ? '✓' : ['05', '15', '30'][beat]}
-          sub={done ? 'Contacted' : 'Minutes'}
-        />
-        <div>
-          <small>Megan Whitfield</small>
-          <strong>$6,500</strong>
-          <span>Estimated value</span>
-          <button onClick={() => contact(!done)}>
-            {done ? 'Reset example' : 'Mark contacted'}
-          </button>
-        </div>
-      </div>
-    )
-  return <IntegrityDemo beat={beat} />
-}
-function IntegrityDemo({ beat }: { beat: number }) {
-  const blocked = beat > 0
-  return (
-    <div className={'rc-health rc-step-' + beat}>
-      <style>{`
-    .rc-health{width:min(100%,570px);margin:auto;min-width:0;color:#f7f6f5;font-size:14px;font-weight:500;letter-spacing:-.02em}
-    .rc-health header,.rc-status,.rc-tests,.rc-tests span,.rc-trace>div{display:flex;align-items:center}
-    .rc-health header,.rc-tests,.rc-trace>div{justify-content:space-between}
-    .rc-health header{font-size:16px;letter-spacing:-.03em}
-    .rc-status{font-size:12px;gap:7px;color:#ffac7c;letter-spacing:0}
-    .rc-status:before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 10px #ff7839}
-    .rc-traces{border-block:1px solid #ffffff19;margin:12px 0;padding:8px 0;background:linear-gradient(90deg,#ffffff09 1px,transparent 1px) center/10% 100%,linear-gradient(#ffffff06 1px,transparent 1px) center/100% 25%}
-    .rc-trace{color:#a3edcf;position:relative}
-    .rc-trace+ .rc-trace{color:#ff884b;margin-top:5px}
-    .rc-trace>div{font-size:13px;line-height:20px}
-    .rc-trace span:first-child{color:#e0dee0}
-    .rc-graph{position:relative;height:43px;margin:0 5px;clip-path:inset(-12px calc(48% - 4px) -12px -12px);transition:clip-path 1.25s cubic-bezier(.3,.65,.35,1);animation:rc-reveal 1.7s ease-out}
-    .rc-step-1 .rc-traffic,.rc-step-2 .rc-graph{clip-path:inset(-12px)}
-    .rc-graph svg{stroke:none;width:100%;height:100%;display:block;overflow:visible}
-    .rc-graph path{vector-effect:non-scaling-stroke}
-    .rc-light{stroke-dasharray:6 94;animation:rc-pass 2.8s linear infinite;filter:drop-shadow(0 0 3px currentColor)}
-    .rc-end{position:absolute;left:52%;top:59%;width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 9px currentColor;transform:translate(-50%,-50%);transition:opacity .3s}
-    .rc-end:after{content:'';position:absolute;inset:-5px;border:1px solid;border-radius:50%;animation:rc-echo 1.8s ease-out infinite}
-    .rc-end:last-child,.rc-step-1 .rc-traffic .rc-end,.rc-step-2 .rc-graph .rc-end{opacity:0}
-    .rc-graph .rc-end:last-child{left:100%;top:25%}
-    .rc-capture .rc-end:last-child{top:85%}
-    .rc-step-1 .rc-traffic .rc-end:last-child,.rc-step-2 .rc-graph .rc-end:last-child{opacity:1;transition-delay:1.15s}
-    .rc-tests{gap:4px;color:#d5d5da;font-size:13px}
-    .rc-tests span{gap:6px;animation:rc-test .45s both}
-    .rc-tests svg{width:16px;height:16px;flex:none}
-    .rc-message{display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;min-height:37px;margin-top:12px;padding:6px 4px;border-radius:10px;color:#cbcbd0;border:1px solid #ffffff14;background:#ffffff05}
-    .rc-message.rc-alert{color:#ffb88e;border-color:#ff874442;background:linear-gradient(100deg,#ff7c3510,#ff6a2327,#ff7c3510);animation:rc-test .45s both}
-    .rc-message svg{flex:none}
-    @keyframes rc-pass{to{stroke-dashoffset:-100}}
-    @keyframes rc-test{from{opacity:0;transform:translateY(4px)}}
-    @keyframes rc-reveal{from{clip-path:inset(-12px 100% -12px -12px)}to{clip-path:inset(-12px calc(48% - 4px) -12px -12px)}}
-    @keyframes rc-echo{from{transform:scale(.45);opacity:1}to{transform:scale(1.5);opacity:0}}
-    @media(max-width:600px){.rc-health header{font-size:14px}.rc-tests,.rc-status{font-size:11px}.rc-tests span{gap:3px}.rc-tests svg{width:13px}.rc-message{font-size:12px;gap:5px}.rc-graph{height:36px}}
-    `}</style>
-      <header>
-        /consultation
-        <span className="rc-status">
-          {blocked ? 'Issue detected' : 'Running checks'}
-        </span>
-      </header>
-      <div className="rc-traces">
-        {['Traffic', 'Captures'].map((name, i) => {
-          const d = i
-            ? 'M0 34H20Q24 34 28 22T36 10C42 10 40 34 50 34H80C89 34 86 16 95 16S101 34 110 34H136C145 34 141 6 151 6S157 34 167 34H188C195 34 195 23.6 208 23.6S216 34 228 34H400'
-            : 'M0 30C14 30 15 13 30 15S48 29 60 22S76 3 87 5S104 27 119 25S136 11 150 15S164 28 177 22S193 15 208 23.6S228 5 244 7S260 26 278 20S296 3 309 6S331 29 344 21S357 8 369 15S386 10 400 10'
-          const id = 'rc-fill-' + i
-          return (
-            <div key={name} className="rc-trace">
-              <div>
-                <span>{name}</span>
-                <span>
-                  {i ? (beat === 2 ? 'No captures' : 'Checking…') : 'Active'}
-                </span>
-              </div>
-              <div className={'rc-graph ' + (i ? 'rc-capture' : 'rc-traffic')}>
-                <svg
-                  viewBox="0 0 400 40"
-                  preserveAspectRatio="none"
-                  aria-hidden="true"
-                >
-                  <defs>
-                    <linearGradient id={id} x2="0" y2="1">
-                      <stop stopColor="currentColor" stopOpacity=".32" />
-                      <stop
-                        offset="1"
-                        stopColor="currentColor"
-                        stopOpacity="0"
-                      />
-                    </linearGradient>
-                  </defs>
-                  <path
-                    stroke="none"
-                    d={d + 'V40H0Z'}
-                    fill={'url(#' + id + ')'}
-                  />
-                  <path
-                    d={d}
-                    stroke="currentColor"
-                    fill="none"
-                    strokeWidth="1.8"
-                  />
-                  <path
-                    className="rc-light"
-                    d={d}
-                    pathLength="100"
-                    stroke="#fff"
-                    strokeOpacity=".83"
-                    fill="none"
-                    strokeWidth="2"
-                  />
-                </svg>
-                <i className="rc-end" />
-                <i className="rc-end" />
-              </div>
-            </div>
-          )
-        })}
-      </div>
-      <div className="rc-tests">
-        {['Script installed', 'Domain', 'Account key'].map((s, i) => (
-          <span key={s} style={{ animationDelay: 0.2 + 0.55 * i + 's' }}>
-            <svg viewBox="0 0 18 18" role="img" aria-label="Passed">
-              <circle cx="9" cy="9" r="8" fill="#88ffd51c" stroke="#97edce88" />
-              <path
-                d="m5.5 9 2.4 2.5 4.7-5"
-                stroke="#a3edcf"
-                strokeWidth="1.6"
-                strokeLinecap="round"
-                fill="none"
-              />
-            </svg>
-            {s}
-          </span>
-        ))}
-      </div>
-      <div className={'rc-message' + (blocked ? ' rc-alert' : '')}>
-        {blocked && (
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 16 16"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.4"
-            aria-hidden="true"
-          >
-            <circle cx="8" cy="8" r="6.6" />
-            <path d="M8 4v5m0 1.5V12" />
-          </svg>
-        )}
-        {blocked
-          ? 'Consent banner blocked the script'
-          : 'Checking script loading…'}
-      </div>
-    </div>
-  )
+function Journey({beat}: {beat:number}) {
+  const path="M0 105 C31 105 27 86 53 86 S108 93 126 72 S144 55 170 55 S209 65 235 36 S266 17 287 17 H340"
+  const x=[53,170,287], y=[86,55,17]
+  return <>
+    <div className="film-label">Google Ads · Consultation</div>
+    <div key={beat} className="film-title">{['First visit','Third visit','Call Sarah Mitchell'][beat]}</div>
+    <svg viewBox="0 0 340 128" className="film-plot" aria-hidden="true">
+      <defs>
+        <linearGradient id="intentGold"><stop stopColor="#ff5a1a"/><stop offset="1" stopColor="#ffc489"/></linearGradient>
+        <linearGradient id="intentWash" x2="0" y2="1"><stop stopColor="#ff7632" stopOpacity=".42"/><stop offset="1" stopColor="#ff6120" stopOpacity="0"/></linearGradient>
+        <clipPath id="intentClip"><rect width="340" height="130" style={{transform:'scaleX('+x[beat]/340+')'}} className="film-sweep"/></clipPath>
+      </defs>
+      {[20,52,84,116].map(v=><path key={v} stroke="#ffffff17" strokeDasharray="2 5" d={'M0 '+v+'h340'}/>)}
+      <path stroke="#ffffff26" strokeWidth="1.5" d={path}/>
+      <g clipPath="url(#intentClip)">
+        <path d={path+' V130 H0 Z'} fill="url(#intentWash)" stroke="none"/>
+        {Array.from({length:17},(_,i)=><path key={i} d={path} transform={'translate(0 '+(i+1)*7+') scale(1 '+(1-i*.052)+')'} stroke="#ff8139" opacity={.42-i*.021} strokeWidth=".65"/>)}
+        <path d={path} stroke="url(#intentGold)" strokeWidth="2.6" className="film-glow"/>
+      </g>
+      {x.map((v,i)=><g key={v} transform={'translate('+v+' '+y[i]+')'}>
+        <path d={'M0 0 V'+(120-y[i])} stroke={i<=beat?'#ffa06a88':'#ffffff20'} strokeDasharray="2 4"/>
+        <circle r="4" stroke={i<=beat?'#ff965e':'#605754'} fill="#171619" strokeWidth="2"/>
+      </g>)}
+      <g className="film-cursor" style={{transform:'translate('+x[beat]+'px,'+y[beat]+'px)'}}>
+        <circle r="13" stroke="#ff884a" className="film-pulse"/>
+        <circle r="5" fill="white" stroke="#ff7738" strokeWidth="2.5" className="film-glow"/>
+      </g>
+    </svg>
+    <div className="film-axis">{['Ad click','Returned','Form started'].map((s,i)=><span key={s} data-on={i<=beat}>{s}</span>)}</div>
+  </>
 }
 
+function Demo({index,beat,done,contact}:{index:number,beat:number,done:boolean,contact:(v:boolean)=>void}) {
+  const [device,swap]=useState(0)
+  const mobile=[100,92,54,49], desktop=[100,95,88,82]
+  const values=device?desktop:mobile
+  const progress=done?2:beat
+  return <div className="film">
+    {index===0 && <Journey beat={beat}/>}
+    {index===1 && <>
+      <div className="film-label">Campaign feedback</div>
+      <div className="film-title" key={beat}>{['4 visits to review','3 flagged visits','1 genuine prospect'][beat]}</div>
+      <div className="film-grid">{['Return visit','Bot activity','4 sec bounce','Marked junk'].map((s,i)=>
+        <div className="film-row" key={s} style={{transitionDelay:i*70+'ms',opacity:beat===2&&i>0?.55:1}}>
+          <span>{s}</span><span className={beat&&i===0?'film-hot':''} key={beat}>{beat===0?'Checking…':i===0?'Keep':'Exclude'}</span>
+        </div>)}</div>
+    </>}
+    {index===2 && <>
+      <div className="film-toggle" role="group" aria-label="Compare devices">{['Mobile','Desktop'].map((v,i)=><button key={v} aria-pressed={i===device} onClick={()=>swap(i)}>{v}</button>)}</div>
+      <div className="film-bars">{['Name','Email','Phone','Service'].map((s,i)=>
+        <div key={s} className={i===2&&beat>0?'film-hot':''}><span>{s}</span>
+          <div><i style={{width:(beat||i===0?values[i]:0)+'%',transitionDelay:i*100+'ms'}}/></div>
+          <span>{beat||!i?values[i]+'%':'…'}</span>
+        </div>)}</div>
+      <div className="film-label">{['100 starts per device','Field completion','Phone · 34 point gap'][beat]}</div>
+    </>}
+    {index===3 && <>
+      <div className="film-label">Sarah Mitchell · SMS</div>
+      <div className="film-chat">
+        <div>Hi Sarah, this is Northgate. What service do you need? Reply STOP to opt out.</div>
+        <div key={beat>0?'reply':'wait'}>{beat?'Estate planning, please.':<span className="film-dots"><i/><i/><i/></span>}</div>
+      </div>
+      <div className="film-row"><span>Service</span><span key={beat===2?'saved':'empty'} className={beat===2?'film-hot':''}>{beat===2?'Estate planning ✓':'Missing'}</span></div>
+    </>}
+    {index===4 && <>
+      <div className="film-label">Google Ads · Single session</div>
+      <div className="film-title" key={beat}>{['Visitor 042','Consultation form','Sarah Mitchell'][beat]}</div>
+      <div className="film-trail">{['Viewed services','Entered contact details','Left without submitting'].map((label,i)=>
+        <div key={label} data-on={i<=beat}><i/>{label}<time>{['9:40','9:42','9:43'][i]}</time></div>)}</div>
+    </>}
+    {index===5 && <>
+      <div className="film-label">Megan Whitfield · $6,500 estimate</div>
+      <div className="film-title" key={done?'done':beat}>{done?'Contacted': ['5 min waiting','15 min waiting','30 min waiting'][beat]}</div>
+      <div className="film-clock">{Array.from({length:31},(_,i)=><i key={i} data-on={i<=[5,15,30][progress]} style={{transitionDelay:(i%15)*38+'ms'}}/>)}</div>
+      <div className="film-times"><span>0</span><span>15</span><span>30 min</span></div>
+      <button className="film-call" disabled={done} onClick={()=>contact(true)}>{done?'✓ Reminders stopped':'Mark contacted'}</button>
+    </>}
+    {index===6 && <>
+      <div className="film-label">/consultation · Tracking health</div>
+      <div className="film-title" key={beat}>{['Checking activity','Script failed to load','Check this page'][beat]}</div>
+      {['Page visits','Form captures'].map((s,i)=><div key={s} className="film-trace"><span>{s}</span>
+        <svg viewBox="0 0 200 50" aria-hidden="true">
+          <path d="M0 43 H200" stroke="#ffffff26"/>
+          <path d={'M0 35 L14 27 21 31 35 8 49 26 65 17 76 23 88 12 101 31 '+(i&&beat?'110 43 H200':'110 25 126 11 140 32 158 20 168 27 185 10 200 21')} key={i&&beat?'failed':'ok'} pathLength="1" className="film-line" stroke={i?'#ff8a50':'#eee'} strokeWidth="2"/>
+        </svg></div>)}
+    </>}
+  </div>
+}
 // Lead with recovery and follow-up, then show diagnosis and measurement.
 const order = [3,5,0,2,4,1,6]
 const chapters = order.map(id=>demos[id])
@@ -463,9 +177,9 @@ export default function FeatureStudio() {
   const [index, pick] = useState(0),
     [beat, setBeat] = useState(0),
     [paused, pause] = useState(false),
-    [seen, show] = useState(false),
     [cycle, restart] = useState(0)
   const root = useRef<HTMLDivElement>(null)
+  const seen = useSectionPlayback(root)
   const [done, contact] = useState(false)
   const [open, expand] = useState(false)
   const trigger = useRef<HTMLButtonElement>(null)
@@ -491,13 +205,8 @@ export default function FeatureStudio() {
       if (media.matches) setBeat(2)
     }
     sync()
-    const observer = new IntersectionObserver(([e]) => show(e.isIntersecting), {
-      threshold: 0.35,
-    })
-    observer.observe(root.current!)
     media.addEventListener('change', sync)
     return () => {
-      observer.disconnect()
       media.removeEventListener('change', sync)
     }
   }, [])
@@ -517,7 +226,7 @@ export default function FeatureStudio() {
           queue((index + 1) % chapters.length)
         }
       },
-      beat === 2 ? 4700 : 2900,
+      beat === 2 ? 3400 : 2400,
     )
     return () => clearTimeout(timer)
   }, [paused, hold, open, pending, seen, beat, index, cycle])
@@ -540,6 +249,63 @@ export default function FeatureStudio() {
       }}
       data-recapture="ignore"
     >
+      <style>{`#rc-home .studio .st-stage:before{background:radial-gradient(ellipse at 50% 64%,#ff69220f,transparent 70%)}
+#rc-home .studio .st-copy{min-height:158px}
+#rc-home .studio .st-stage{padding-block:12px 18px;min-height:300px}
+#rc-home .studio .st-foot p{margin:3px 0 0}
+#rc-home .studio .st-actions button{font-size:20px}
+.film{width:100%;max-width:470px;margin:auto;display:flex;flex-direction:column;justify-content:center;gap:12px;color:#faf9f7;font-size:14px;text-align:center;font-variant-numeric:tabular-nums}
+.film-label{font-size:11px;font-weight:600;letter-spacing:.095em;color:#ff9764;text-transform:uppercase}
+.film-title{font-size:clamp(24px,6.7vw,34px);font-weight:620;line-height:1.1;letter-spacing:-.05em}
+.film-title,.film-chat>div,.film-row span:last-child{animation:filmIn .52s cubic-bezier(.16,1,.3,1) both}
+.film-plot{width:100%;overflow:visible}
+.film-glow{filter:drop-shadow(0 0 5px #ff6925)}
+.film-sweep,.film-cursor{transition:transform 1s cubic-bezier(.32,0,.19,1)}
+.film-pulse{transform-box:fill-box;transform-origin:center;animation:filmPulse 1.7s ease-out infinite}
+.film-axis,.film-times{display:grid;grid-template-columns:repeat(3,1fr);color:#908e94;font-size:12px}
+.film-axis [data-on=true],.film-hot{color:#ffa271}
+.film-axis span{transition:color .5s .36s}
+.film-row,.film-bars>div,.film-trace{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:39px;border-top:1px solid #ffffff15;transition:opacity .5s}
+.film-row span:last-child:not(.film-hot){color:#b0adb4}
+.film-toggle{display:flex;margin:auto;padding:3px;border:1px solid #ffffff22;border-radius:12px;background:#08080a}
+.studio .film-toggle button,.studio .film-call{min-height:44px;padding:0 18px;border-radius:9px;font-size:14px;color:#bbb}
+.studio .film-toggle button[aria-pressed=true]{background:#30241f;color:#ffa778}
+.film-bars>div{border:0;display:grid;grid-template-columns:54px 1fr 44px;text-align:left}
+.film-bars span:last-child{text-align:right}
+.film-bars>div>div{background:#ffffff13}
+.film-bars i{display:block;height:5px;background:currentColor;border-radius:3px;transition:width .7s}
+.film-chat{display:grid;gap:10px;font-size:14px;text-align:left;line-height:1.45}
+.film-chat>div{background:#29292e;border-radius:17px 17px 17px 4px;padding:12px 15px;max-width:92%;justify-self:start}
+.film-chat>div+div{justify-self:end;color:#140a05;background:linear-gradient(125deg,#ffa368,#ff712e);border-radius:17px 17px 4px 17px;font-weight:550}
+.film-dots{display:flex;gap:4px;padding:7px 0}
+.film-dots i{width:6px;height:6px;background:#451b0a;border-radius:50%;animation:filmDot .9s infinite alternate}
+.film-dots i+i{animation-delay:.2s}.film-dots i:last-child{animation-delay:.4s}
+.film-trail>div{display:flex;gap:12px;align-items:center;height:47px;color:#87848b;transition:color .5s}
+.film-trail [data-on=true]{color:white}
+.film-trail i{width:9px;height:9px;border-radius:50%;background:#504946;position:relative}
+.film-trail>div:not(:first-child) i:before{content:'';position:absolute;width:1px;height:38px;background:inherit;left:4px;bottom:9px}
+.film-trail [data-on=true] i,.film-clock [data-on=true]{background:#ff8546;box-shadow:0 0 10px #ff651e70}
+.film time{margin-left:auto;font-size:12px;color:#b1acaa}
+.film-clock{display:flex;justify-content:space-between;height:52px;align-items:end}
+.film-clock i{height:58%;width:3px;background:#474344;transition:background .3s}
+.film-clock i:nth-child(5n+1){height:100%}
+.film-times span:first-child{text-align:left}.film-times span:last-child{text-align:right}
+.studio .film-call{align-self:center;color:#ffac81;border:1px solid #ff8a5259;background:#ff732412}
+.film-trace svg{width:60%;overflow:visible}
+.film-line{stroke-dasharray:1;animation:filmDraw 1.2s ease both}
+.studio:is(.st-paused,.st-open) .film :is(.film-pulse,.film-dots i){animation-play-state:paused}
+@keyframes filmDraw{from{stroke-dashoffset:1}}
+@keyframes filmIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes filmDot{to{transform:translateY(-3px);opacity:.4}}
+@keyframes filmPulse{from{transform:scale(.42);opacity:1}to{transform:scale(1.3);opacity:0}}
+@media(max-width:800px){
+ #rc-home .studio .st-copy{min-height:148px}
+ #rc-home .studio .st-stage{min-height:274px}
+ #rc-home .studio .st-foot{min-height:0;gap:6px}
+ #rc-home .studio .st-foot>div:first-child{min-height:46px}
+}
+@media(max-width:370px){.film{font-size:12px}.film-axis,.film-label{font-size:10px}#rc-home .studio .st-copy{min-height:185px}}
+`}</style>
       <button
         ref={trigger}
         className="st-select"
@@ -595,8 +361,8 @@ export default function FeatureStudio() {
               if (v) {
                 contact(true)
                 setBeat(2)
-                restart((v) => v + 1)
-              } else select(order.indexOf(5))
+
+              }
             }}
           />
         </div>

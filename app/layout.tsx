@@ -1,3 +1,4 @@
+import ViewportMotion from './components/ViewportMotion'
 import './globals.css'
 import { Geist, Geist_Mono } from 'next/font/google'
 import SmoothScroll from './components/SmoothScroll'
@@ -132,6 +133,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           }}
         />
         <SmoothScroll />
+        <ViewportMotion />
         <PremiumEffects />
         <PageTransitions />
         {children}
