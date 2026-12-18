@@ -3339,9 +3339,9 @@ function Heartbeat({ account, status, count }: {
       <b>{displayName(account)}</b>
       <dl>
         <div><dt>Tracking</dt><dd>{label}</dd></div>
-        <div><dt>Live visitors</dt><dd>{!available ? '—' : count ?? 'Unavailable'}</dd></div>
+        <div><dt>Live visitors</dt><dd>{!available ? 'Not tracking' : count ?? 'Unavailable'}</dd></div>
         <div><dt>Last activity</dt><dd>{last ? <time dateTime={last}>{new Date(last).toLocaleString(undefined, {dateStyle:'medium', timeStyle:'short'})}</time>
-          : !available ? '—' : tone === 'checking' ? 'Checking…' : tone === 'error' ? 'Unavailable' : tone === 'live' ? 'Now' : 'None recorded'}</dd></div>
+          : !available ? 'Not tracking' : tone === 'checking' ? 'Checking…' : tone === 'error' ? 'Unavailable' : tone === 'live' ? 'Now' : 'None recorded'}</dd></div>
       </dl>
       <p>{note}</p>
     </section>
