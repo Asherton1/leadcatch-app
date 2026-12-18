@@ -119,13 +119,13 @@ export default function IndustryDrawers() {
       <div id="ivExample" ref={panel} data-rc-independent="" data-ready={reached} aria-live="polite" aria-atomic="true">
         <div key={current.url} className="ivScene">
           <div className="ivValue">
-            <div><small>Example value</small><strong>{current.amount}</strong><span>{current.unit}</span></div>
+            <div><small className="ind-tag">Example value</small><strong>{current.amount}</strong><span>{current.unit}</span></div>
             <Engraving lines={current.lines} />
           </div>
           <div className="ivStory">
             <h3>{current.title}</h3>
             <p>{current.story}</p>
-            <a href={current.url}>Explore ReCapture for {current.name.toLowerCase()}</a>
+            <a className="ind-link" href={current.url}>Explore ReCapture for {current.name.toLowerCase()}</a>
           </div>
         </div>
       </div>
