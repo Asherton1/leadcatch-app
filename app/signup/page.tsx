@@ -55,7 +55,6 @@ function SignupForm() {
   const sessionRef = useRef<{ access_token: string } | null>(null)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
-  const [baaAccepted, setBaaAccepted] = useState(false)
   const searchParams = useSearchParams()
   const [plan, setPlan] = useState<'pro' | 'group'>('pro')
 
@@ -67,10 +66,8 @@ function SignupForm() {
   const isGroup = plan === 'group'
   const planPrice = isGroup ? 897 : 397
   const planName = isGroup ? 'Group' : 'Pro'
-  const planBlurb = isGroup
-    ? 'Two to four locations, one rolled-up dashboard'
-    : 'Automated recovery, campaign attribution, HIPAA-ready'
-
+  const [visible,reveal]=useState(false)
+  const [created,markCreated]=useState(false)
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     if (loading) return
@@ -109,6 +106,7 @@ function SignupForm() {
       if (authErr) { setError(authErr.message); setLoading(false); return }
       session = data.session
       sessionRef.current = session
+      if(session?.access_token)markCreated(true)
     }
 
     if (!session?.access_token) {
@@ -138,131 +136,168 @@ function SignupForm() {
       setLoading(false)
     }
   }
-
   return (
-    <div style={s.page}>
-      <div style={s.logoWrap}>
-        <span style={{ fontSize: '1.5rem', fontWeight: 700, letterSpacing: '-0.03em' }}>
-          
-            <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}><Logo /></span>
-        </span>
-      </div>
-      <div style={s.card}>
-        <button aria-label="Back" style={s.closeBtn} onClick={() => { if (typeof window !== 'undefined' && window.history.length > 1) router.back(); else router.push('/pricing') }}>✕</button>
-        <div style={s.cardHeader}>
-          <h1 style={s.title}>Start your {planName} trial</h1>
-          <p style={s.subtitle}>7 days free, then ${planPrice}/month. Next, connect your website.</p>
-        </div>
-        <form onSubmit={handleSubmit} style={s.form}>
-          <p style={s.sectionLabel}>Your Info</p>
-          <div style={s.row} className="signup-name-row">
-            <div style={s.field}>
-              <label htmlFor="first" style={s.label}>First Name <span style={s.req}>*</span></label>
-              <input id="first" style={s.input} type="text" placeholder="Jane" value={firstName} onChange={e => setFirstName(e.target.value)} required autoComplete="given-name" />
+    <>
+    <main className="rcJoin">
+      <style>{joinStyles}</style>
+      <div className="joinShell">
+        <div className="joinTop"><Logo/><div>Already registered? <Link href="/login">Sign in</Link></div></div>
+        <header><small>ReCapture · 7-day free trial</small>
+          <h1>Set up your <span>workspace.</span></h1>
+          <p>Choose a plan and create your account. Next, you’ll connect your website.</p>
+        </header>
+        <form onSubmit={handleSubmit} aria-busy={loading}>
+          <aside>
+            <fieldset disabled={loading} className="joinPlans">
+              <legend>Your plan</legend>
+              {(['pro','group'] as const).map(p=>
+                <label key={p} className={plan===p?'selected':''}>
+                  <input type="radio" name="plan" value={p} checked={plan===p} onChange={()=>setPlan(p)}/>
+                  <span><b>{p==='pro'?'Pro':'Group'}</b>{p==='pro'?'One website':'2 to 4 locations'}</span>
+                  <span><b>{p==='pro'?'$397':'$897'}</b>per month</span>
+                </label>)}
+            </fieldset>
+            <div className="joinReceipt" aria-live="polite">
+              <div><small>{planName} trial</small><span>7 days</span></div>
+              <div><b>Due today</b><strong>$0</strong></div>
+              <div className="joinDays" aria-hidden="true">{Array.from({length:7},(_,i)=><i key={i}/>)}</div>
+              <div><span>{trialEndDate()}</span><b key={plan} className="joinPrice">${planPrice}/month</b></div>
+              <p>Cancel before your trial ends to avoid the first charge.</p>
             </div>
-            <div style={s.field}>
-              <label htmlFor="last" style={s.label}>Last Name <span style={s.req}>*</span></label>
-              <input id="last" style={s.input} type="text" autoComplete="family-name" placeholder="Smith" value={lastName} onChange={e => setLastName(e.target.value)} required />
+            <Link href="/enterprise">More than four locations?</Link>
+          </aside>
+          <section>
+          <fieldset disabled={loading || created}>
+          <legend>Business details</legend>
+          <div className="joinrow signup-name-row">
+            <div className="joinfield">
+              <label htmlFor="first" className="joinlabel">First Name <span className="joinreq">*</span></label>
+              <input id="first" className="joininput" type="text" placeholder="Jane" value={firstName} onChange={e => setFirstName(e.target.value)} required autoComplete="given-name" />
+            </div>
+            <div className="joinfield">
+              <label htmlFor="last" className="joinlabel">Last Name <span className="joinreq">*</span></label>
+              <input id="last" className="joininput" type="text" autoComplete="family-name" placeholder="Smith" value={lastName} onChange={e => setLastName(e.target.value)} required />
             </div>
           </div>
-          <div style={s.field}>
-            <label htmlFor="company" style={s.label}>Company Name <span style={s.optional}>(optional)</span></label>
-            <input id="company" style={s.input} type="text" autoComplete="organization" placeholder="Acme Med Spa" value={companyName} onChange={e => setCompanyName(e.target.value)} />
+          <div className="joinfield">
+            <label htmlFor="company" className="joinlabel">Company Name <span className="joinoptional">(optional)</span></label>
+            <input id="company" className="joininput" type="text" autoComplete="organization" placeholder="Northgate Studio" value={companyName} onChange={e => setCompanyName(e.target.value)} />
           </div>
-          <div style={s.field}>
-            <label htmlFor="website" style={s.label}>Website domain *</label>
+          <div className="joinfield">
+            <label htmlFor="website" className="joinlabel">Website domain *</label>
             <input id="website"
-              style={s.input}
+              className="joininput"
               type="text" inputMode="url" autoCapitalize="none"
-              placeholder="acmemedspa.com"
+              placeholder="northgate.example.com"
               value={websiteDomain}
               onChange={e => { e.target.setCustomValidity(''); setWebsiteDomain(e.target.value) }}
               required
               autoComplete="url"
             />
             <p style={{ fontSize: '0.75rem', color: '#91919a', margin: '0.4rem 0 0' }}>
-              We’ll use the hostname to check your installation. You can paste a full website address.
-            </p>
-          </div>
-          <div style={s.divider} />
-          <p style={s.sectionLabel}>Login</p>
-          <div style={s.field}>
-            <label htmlFor="email" style={s.label}>Email Address <span style={s.req}>*</span></label>
-            <input id="email" style={s.input} type="email" placeholder="jane@company.com" value={email} onChange={e => setEmail(e.target.value)} required autoComplete="email" />
-          </div>
-          <div style={s.field}>
-            <label htmlFor="password" style={s.label}>Password <span style={s.req}>*</span></label>
-            <input id="password" style={s.input} type="password" minLength={8} placeholder="Min. 8 characters" value={password} onChange={e => setPassword(e.target.value)} required autoComplete="new-password" />
-          </div>
-          <div style={s.divider} />
-          <p style={s.sectionLabel}>Your Plan</p>
-          <div style={{ padding: '1.25rem', background: '#0d0d0d', border: '2px solid #ff6b35', borderRadius: '10px', textAlign: 'center' as const, marginBottom: '0.25rem', position: 'relative' as const }}>
-            <div style={{ fontSize: '0.75rem', fontWeight: 700, color: '#ff6b35', textTransform: 'uppercase' as const, letterSpacing: '0.08em', marginBottom: '0.4rem' }}>{planName} Plan</div>
-            <div style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff', lineHeight: 1 }}>${planPrice}<span style={{ fontSize: '0.875rem', color: '#91919a', fontWeight: 400 }}>/mo</span></div>
-            <div style={{ fontSize: '0.8125rem', color: '#888', marginTop: '0.5rem' }}>{planBlurb}</div>
-            <div style={{ fontSize: '0.6875rem', color: '#91919a', marginTop: '0.5rem' }}>{isGroup ? 'More than four locations? ' : 'More than one location? '}<a href="/enterprise" style={{ color: '#ff6b35', textDecoration: 'none' }}>See all plans →</a></div>
-          </div>
-          <div style={s.divider} />
-          <p style={s.sectionLabel}>Payment Method</p>
-          <div style={s.field}>
-            <label style={s.label}>Card Details <span style={s.req}>*</span></label>
-            <div style={s.cardWrap}>
-              <CardElement options={CARD_OPTIONS} onChange={e => setCardError(e.error?.message ?? '')} />
-            </div>
-            {cardError && <span style={s.fieldErr}>{cardError}</span>}
-          </div>
-          <div style={s.trialBox}>
-            <div style={s.trialBoxTop}>
-              <span style={s.trialIcon}>Secure</span>
-              <span style={s.trialTitle}>Free Trial, No Charge Today</span>
-            </div>
-            <p style={s.trialSub}>
-              Plan: <strong style={s.trialAmount}>{planName}</strong> · Your card will be charged <strong style={s.trialAmount}>${planPrice}/month</strong> on <strong style={s.trialAmount}>{trialEndDate()}</strong>. Cancel anytime before then and you won&apos;t be billed.
+              {siteHost(websiteDomain)?'You’ll connect '+siteHost(websiteDomain)+' after signup.':'Paste your website address or just the domain.'}
             </p>
           </div>
 
-          {error && <p role="alert" style={s.errorMsg}>{error}</p>}
-          <button type="submit" style={{ ...s.submitBtn, opacity: loading ? 0.65 : 1 }} disabled={loading}>
-            {loading ? 'Creating account…' : 'Start my 7-day free trial'}
+          <h2>Sign-in details</h2>
+          <div className="joinfield">
+            <label htmlFor="email" className="joinlabel">Email Address <span className="joinreq">*</span></label>
+            <input id="email" className="joininput" type="email" placeholder="jane@company.com" value={email} onChange={e => setEmail(e.target.value)} required autoComplete="email" />
+          </div>
+          <div className="joinfield">
+            <label htmlFor="password" className="joinlabel">Password <span className="joinreq">*</span></label>
+            <button type="button" className="joinReveal" aria-controls="password" onClick={()=>reveal(v=>!v)}>{visible?'Hide':'Show'} password</button>
+            <input id="password" className="joininput" type={visible?'text':'password'} minLength={8} placeholder="Min. 8 characters" value={password} onChange={e => setPassword(e.target.value)} required autoComplete="new-password" />
+          </div>
+          </fieldset>
+          <h2>Payment method</h2>
+          <div className="joinfield">
+            <span className="joinlabel">Card details *</span>
+            <div className="joinCard">
+              <CardElement options={CARD_OPTIONS} onChange={e => setCardError(e.error?.message ?? '')} />
+            </div>
+            {cardError && <p className="joinError" role="alert">{cardError}</p>}
+          </div>
+          <p className="joinTerms">Your {planName} trial is free for 7 days. You’ll be charged <b>${planPrice}/month</b> starting <b>{trialEndDate()}</b> unless you cancel before then.</p>
+          {error && <p role="alert" className="joinError">{error}</p>}
+          <button className="joinSubmit" type="submit" disabled={loading}>
+            {loading?'Creating account…':'Start my 7-day free trial'}
           </button>
+          </section>
         </form>
-        <p style={s.footerText}>
-          Already have an account?{' '}
-          <Link href="/login" style={s.footerLink}>Sign in</Link>
-        </p>
       </div>
-      <Footer />
-    </div>
+    </main>
+    <Footer />
+    </>
   )
 }
 
-const s: Record<string, React.CSSProperties> = {
-  page: { minHeight: '100vh', background: '#0a0a0a', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '3rem 1rem', fontFamily: "var(--font-geist-sans), -apple-system, BlinkMacSystemFont, sans-serif", WebkitFontSmoothing: 'antialiased' },
-  logoWrap: { marginBottom: '2rem' },
-  card: { position: 'relative', background: '#141414', border: '1px solid #1e1e1e', borderRadius: '16px', padding: 'clamp(20px,5vw,40px)', width: '100%', maxWidth: '500px' },
-  closeBtn: { position: 'absolute', top: '1.25rem', right: '1.25rem', background: 'transparent', border: '1px solid #2a2a2a', borderRadius: '6px', color: '#91919a', fontSize: '1rem', width: '32px', height: '32px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'inherit' },
-  cardHeader: { marginBottom: '1.75rem' },
-  title: { fontSize: '1.5rem', fontWeight: 700, color: '#fff', marginBottom: '0.375rem', letterSpacing: '-0.02em' },
-  subtitle: { fontSize: '0.875rem', color: '#85858d', lineHeight: 1.5 },
-  form: { display: 'flex', flexDirection: 'column', gap: '1.125rem' },
-  row: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' },
-  field: { display: 'flex', flexDirection: 'column', gap: '0.375rem' },
-  divider: { height: '1px', background: '#1e1e1e', margin: '0.25rem 0' },
-  sectionLabel: { fontSize: '0.6875rem', fontWeight: 700, color: '#85858d', textTransform: 'uppercase', letterSpacing: '0.12em', marginBottom: '-0.25rem' },
-  label: { fontSize: '0.75rem', fontWeight: 600, color: '#9c9ca4', textTransform: 'uppercase', letterSpacing: '0.08em' },
-  req: { color: '#ff6b35', fontWeight: 700 },
-  optional: { color: '#85858d', fontWeight: 400, textTransform: 'none', letterSpacing: 0, fontSize: '0.7rem' },
-  input: { minWidth: 0, width: '100%', padding: '0.75rem 1rem', background: '#0d0d0d', border: '1px solid #2a2a2a', borderRadius: '8px', fontSize: '1rem', color: '#fff', outline: 'none', fontFamily: 'inherit', transition: 'border-color 0.15s' },
-  cardWrap: { padding: '0.75rem 1rem', background: '#0d0d0d', border: '1px solid #2a2a2a', borderRadius: '8px' },
-  fieldErr: { fontSize: '0.75rem', color: '#f87171', marginTop: '0.125rem' },
-  trialBox: { background: '#161616', borderLeft: '3px solid #ff6b35', borderRadius: '0 8px 8px 0', padding: '1rem 1.25rem' },
-  trialBoxTop: { display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' },
-  trialIcon: { fontSize: '0.9375rem', lineHeight: 1, color: '#ff6b35', fontWeight: 600 },
-  trialTitle: { fontSize: '0.9375rem', fontWeight: 700, color: '#fff', letterSpacing: '-0.01em' },
-  trialSub: { fontSize: '0.8125rem', color: '#91919a', lineHeight: 1.6 },
-  trialAmount: { color: '#ccc', fontWeight: 600 },
-  errorMsg: { fontSize: '0.8125rem', color: '#f87171', background: 'rgba(248,113,113,0.07)', border: '1px solid rgba(248,113,113,0.2)', borderRadius: '6px', padding: '0.625rem 0.875rem', lineHeight: 1.5 },
-  submitBtn: { marginTop: '0.375rem', padding: '0.9375rem', background: '#ff6b35', color: '#000', border: 'none', borderRadius: '8px', fontSize: '0.9375rem', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', letterSpacing: '-0.01em', boxShadow: '0 4px 16px rgba(255,107,53,0.25)', transition: 'opacity 0.2s' },
-  footerText: { marginTop: '1.5rem', fontSize: '0.875rem', color: '#85858d', textAlign: 'center' },
-  footerLink: { color: '#ff6b35', textDecoration: 'none', fontWeight: 600 },
+const joinStyles=`.rcJoin{--accent:#ff874f;--edge:#343437;--muted:#b6b6bf;color:#fafafa;background:radial-gradient(ellipse at 40% 0,#29170e,transparent 54%),#09090b;min-height:100vh;padding:22px 24px 72px;font:15px/1.5 var(--font-geist-sans,Geist),sans-serif}
+.rcJoin *{box-sizing:border-box}
+.joinShell{max-width:1000px;margin:auto}
+.joinTop,.joinReceipt>div,.joinPlans label{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.joinTop{padding-bottom:19px;border-bottom:1px solid #ffffff15;color:var(--muted);font-size:14px}
+.rcJoin a,.rcJoin .joinReveal{color:var(--accent);text-decoration:none}
+.rcJoin a:hover,.rcJoin .joinReveal:hover{text-decoration:underline;text-underline-offset:4px}
+.rcJoin header{text-align:center;padding:42px 0 34px}
+.rcJoin small{font-size:11px;letter-spacing:.15em;font-weight:650;text-transform:uppercase;color:var(--accent)}
+.rcJoin h1{margin:10px 0;font-size:clamp(35px,5vw,56px);line-height:1.06;letter-spacing:-.055em;text-wrap:balance}
+.rcJoin h1 span{color:var(--accent)}
+.rcJoin p{color:var(--muted);margin:0;overflow-wrap:anywhere}
+.rcJoin form{display:grid;align-items:start;grid-template-columns:minmax(0, .88fr) minmax(0,1.32fr);gap:20px}
+.rcJoin aside,.rcJoin section{border:1px solid var(--edge);background:linear-gradient(135deg,#1a1a1d,#101012);border-radius:20px;padding:clamp(20px,3vw,32px);min-width:0}
+.rcJoin aside{background:radial-gradient(ellipse at bottom left,#342017,transparent 60%),#151517}
+@media(min-width:761px) and (min-height:650px){.rcJoin aside{position:sticky;top:20px}}
+.rcJoin fieldset{padding:0;border:0;min-width:0;margin:0}
+.rcJoin h2,.rcJoin legend{font-size:21px;line-height:1.2;font-weight:650;letter-spacing:-.035em;margin:0;padding:0;color:#fff}
+.rcJoin h2{padding-top:22px;border-top:1px solid var(--edge);margin-top:24px}
+.joinPlans label{margin-top:14px;border-radius:12px;border:1px solid var(--edge);background:#111113;padding:15px;cursor:pointer;color:var(--muted);font-size:13px}
+.joinPlans label.selected{background:linear-gradient(110deg,#3a261c,#211b1a);border-color:var(--accent)}
+.joinPlans span:first-of-type{flex:1}
+.joinPlans span:last-child{text-align:right}
+.joinPlans input{width:17px;height:17px;accent-color:var(--accent);margin:0}
+.joinPlans b{display:block;color:white;font-size:17px;letter-spacing:-.02em}
+.joinReceipt{margin:24px 0 16px;border-top:1px dashed #ffffff35;padding-top:20px;font-size:14px}
+.joinReceipt span,.joinReceipt p,.rcJoin aside>a{font-size:13px;color:var(--muted)}
+.joinReceipt strong{font-size:38px;letter-spacing:-.06em}.joinPrice{animation:joinRise .32s ease-out}
+.joinReceipt .joinDays{gap:5px;margin:6px 0 18px}
+.joinDays i{flex:1;height:6px;background:linear-gradient(110deg,#ff7336,#ffad70);border-radius:2px}
+.joinReceipt p{margin-top:10px}
+.rcJoin aside>a{color:var(--accent)}
+.joinrow{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.joinfield{position:relative;min-width:0;margin-top:15px}
+.joinlabel{font-size:13px;color:#eee;font-weight:550}
+.joinoptional{color:var(--muted);font-weight:400}
+.joininput,.joinCard{display:block;width:100%;border:1px solid #404044;background:#0d0d0f;color:white;border-radius:9px;padding:12px 14px;font:inherit;font-size:16px;margin-top:6px;min-height:48px}
+.joininput::placeholder{color:#94949f}
+.rcJoin :focus-visible,.joinCard:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.joinCard{padding:15px 10px}
+.joinReveal{position:absolute;right:0;top:-6px;font:inherit;font-size:12px;padding:8px 0;cursor:pointer;background:none;border:0}
+.rcJoin .joinTerms{font-size:13px;margin:18px 0}
+.joinTerms b{color:#fafafa;font-weight:570}
+.rcJoin .joinError{color:#ffac92;margin:12px 0;font-size:14px}
+.joinSubmit{width:100%;padding:15px;background:linear-gradient(#ff925e,#ff702f);color:#140c07;border:0;box-shadow:inset 0 1px #ffffff77;border-radius:10px;cursor:pointer;font:inherit;font-weight:680}
+.joinSubmit:disabled{opacity:.65;cursor:wait}
+@keyframes joinRise{from{opacity:.6;transform:translateY(5px)}}
+@media(prefers-reduced-motion:reduce){.joinPrice{animation:none}}
+@media(max-width:760px){
+.rcJoin{padding:16px 14px 42px}
+.rcJoin form{grid-template-columns:100%;gap:14px}
+.joinTop{font-size:12px}
+.joinTop>div:last-child{text-align:right;max-width:115px}
+.rcJoin header{padding:28px 0}
+.rcJoin header p{font-size:14px;text-wrap:balance}
+.rcJoin aside,.rcJoin section{padding:18px}
+.rcJoin aside{text-align:center}
+.joinPlans{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.joinPlans legend{width:100%}
+.joinPlans label{display:grid;justify-items:center;justify-content:stretch;align-content:start;gap:6px;padding:12px 4px;font-size:12px}
+.joinPlans span:last-child{text-align:center}
+.joinReceipt{margin:16px 0 8px;padding-top:14px}
+.joinReceipt strong{font-size:29px}
+.joinReceipt .joinDays{margin-bottom:12px}
+.joinReceipt p{font-size:12px}
+.joinrow{gap:9px}
 }
+@media(max-width:360px){.joinrow{grid-template-columns:100%}.joinPlans label{font-size:11px}}
+`
