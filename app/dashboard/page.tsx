@@ -1061,8 +1061,8 @@ export default function Dashboard() {
   const [statusFilter, setStatusFilter]         = useState<'all' | 'hot' | 'warm' | 'cold' | 'contacted' | 'converted'>('all')
   const [cardFilter, setCardFilter]             = useState<'none' | 'completion-desc' | 'value-desc' | 'emails-only'>('none')
   const [selectedClient, setSelectedClient]     = useState<Client | null>(null)
-  const [liveSample, setLiveSample] = useState<{ id: string, count: number } | null>(null)
-  const liveVisitors = liveSample && liveSample.id === selectedClient?.id ? liveSample.count : 0
+  const [liveSample, setLiveSample] = useState<{ id: string, count: number | null } | null>(null)
+  const liveVisitors = liveSample && liveSample.id === selectedClient?.id ? (liveSample.count ?? 0) : 0
   const tracking = useTrackingStatus(selectedClient, liveVisitors > 0)
   const [capture, setCapture] = useState<CaptureHealth | null>(null)
   /**
@@ -1167,7 +1167,7 @@ export default function Dashboard() {
           headers: { 'x-recapture-key': selectedClient.api_key },
         })
         const data = await res.json()
-        if (!cancelled) setLiveSample({ id: selectedClient.id, count: res.ok ? Number(data.live_visitors) || 0 : 0 })
+        if (!cancelled) setLiveSample({ id: selectedClient.id, count: res.ok && data.live_visitors != null && Number.isFinite(Number(data.live_visitors)) ? Number(data.live_visitors) : null })
       } catch { if (!cancelled) setLiveSample(null) }
     }
     fetchLive()
@@ -2118,9 +2118,8 @@ export default function Dashboard() {
         </nav>
         {isAdmin ? <ClientSelector clients={allClients} selected={selectedClient} loading={clientsLoading}
           onSelect={c=>{if(c.id!==selectedClient?.id){setMomPeriod(null);setLeads([]);setCampaignRows([]);setLeadsLoading(true);setModalLead(null);setSelectedClient(c)}}}/> : <ThemeToggle />}
-        {selectedClient && <div className="rcTracking" role="status" data-seen={tracking.seen}>
-          <span>Tracking</span><strong>{tracking.label}</strong>
-        </div>}
+        {selectedClient && <Heartbeat key={selectedClient.id} account={selectedClient} status={tracking}
+          count={liveSample && liveSample.id === selectedClient.id ? liveSample.count : null} />}
       </div>
       <div className="rcHeading">
         <div><small>{selectedClient?displayName(selectedClient):'ReCapture'}</small><h1>{workspaceNames[tab]}</h1></div>
@@ -3245,7 +3244,7 @@ type VisitState = 'checking' | 'seen' | 'none' | 'unavailable'
 function useTrackingStatus(account: Client | null, live: boolean) {
   const id = account?.id
   const enabled = !!(account?.active && account.api_key)
-  const [result, setResult] = useState<{ id: string, state: VisitState } | null>(null)
+  const [result, setResult] = useState<{ id: string, state: VisitState, last: string | null } | null>(null)
   useEffect(() => {
     if (!id || !enabled) {
       setResult(null)
@@ -3258,16 +3257,21 @@ function useTrackingStatus(account: Client | null, live: boolean) {
       if (cancelled || pending || document.hidden) return
       pending = true
       let state: VisitState = 'unavailable'
+      let last: string | null = null
       try {
         const { data, error } = await supabase.from('visitors')
           .select('last_ping_at')
           .eq('client_id', clientId)
-          .gte('last_ping_at', new Date(Date.now() - 86400000).toISOString())
+          .order('last_ping_at', { ascending: false, nullsFirst: false })
           .limit(1)
-        if (!error) state = data?.length ? 'seen' : 'none'
+        if (!error) {
+          const stamp = data?.[0]?.last_ping_at
+          if (stamp && Number.isFinite(Date.parse(stamp))) last = stamp
+          state = last && Date.parse(last) >= Date.now() - 86400000 ? 'seen' : 'none'
+        }
       } catch { /* Show an explicit unavailable state on network errors. */ }
       pending = false
-      if (!cancelled) setResult({ id: clientId, state })
+      if (!cancelled) setResult({ id: clientId, state, last })
     }
     refresh()
     const timer = window.setInterval(refresh, 60000)
@@ -3284,7 +3288,64 @@ function useTrackingStatus(account: Client | null, live: boolean) {
   const label = !account ? 'Select a website' : !account.active ? 'Account inactive'
     : !enabled ? 'Setup needed' : live ? 'Live visit detected' : seen ? 'Visit detected in last 24h'
     : recent === 'checking' ? 'Checking activity…' : recent === 'unavailable' ? 'Activity unavailable' : 'No visits in last 24h'
-  return { seen, label }
+  const tone = !enabled ? 'off' : live ? 'live' : seen ? 'recent'
+    : recent === 'unavailable' ? 'error' : recent === 'checking' ? 'checking' : 'quiet'
+  const last = enabled && result && result.id === id ? result.last : null
+  return { seen, label, tone, last }
+}
+
+function Heartbeat({ account, status, count }: {
+  account: Client
+  status: ReturnType<typeof useTrackingStatus>
+  count: number | null
+}) {
+  const [open, setOpen] = useState(false)
+  const wrap = useRef<HTMLDivElement>(null)
+  const trigger = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    if (!open) return
+    function outside(e: PointerEvent) {
+      if (!wrap.current?.contains(e.target as Node)) setOpen(false)
+    }
+    function close(e: KeyboardEvent) {
+      if (e.key === 'Escape') { setOpen(false); trigger.current?.focus() }
+    }
+    document.addEventListener('pointerdown', outside)
+    document.addEventListener('keydown', close)
+    return () => {
+      document.removeEventListener('pointerdown', outside)
+      document.removeEventListener('keydown', close)
+    }
+  }, [open])
+  const { tone, label, last } = status
+  const available = account.active && !!account.api_key
+  const note = !account.active ? 'This account is inactive.'
+    : !account.api_key ? 'Complete website setup to begin tracking.'
+    : tone === 'error' ? 'We couldn’t check recent visits. We’ll retry automatically.'
+    : tone === 'quiet' ? 'A quiet day can mean low traffic. Open your site to check for a new visit.'
+    : 'Visits show page activity. Check Inquiries for captured forms.'
+  return <div className="rcTracking" data-tone={tone} ref={wrap}
+    onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOpen(false) }}>
+    <button type="button" className="hbTrigger" ref={trigger} aria-expanded={open}
+      aria-controls="hbDetails" onClick={() => setOpen(v => !v)}>
+      <svg className="hbIcon" aria-hidden="true" viewBox="0 0 24 24" width="21" height="21">
+        <path fill="currentColor" d="M12 21C10 19.6 1.5 13.8 1.5 7.9A5.65 5.65 0 0 1 12 5a5.65 5.65 0 0 1 10.5 2.9C22.5 13.8 14 19.6 12 21Z"/>
+        <path d="M4.5 11h4l1.7-3.4 3 7.1 1.8-3.7h4.4" fill="none" stroke="var(--db-bg)" strokeWidth="1.45" strokeLinejoin="round" strokeLinecap="round"/>
+      </svg>
+      <span>Heartbeat</span><strong aria-live="polite">{label}</strong>
+      <svg className="hbCue" aria-hidden="true" width="12" height="12" viewBox="0 0 12 12"><path d="m2 4 4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.5"/></svg>
+    </button>
+    <section tabIndex={-1} id="hbDetails" aria-label="Website activity" hidden={!open}>
+      <b>{displayName(account)}</b>
+      <dl>
+        <div><dt>Tracking</dt><dd>{label}</dd></div>
+        <div><dt>Live visitors</dt><dd>{!available ? 'Not tracking' : count ?? 'Unavailable'}</dd></div>
+        <div><dt>Last activity</dt><dd>{last ? <time dateTime={last}>{new Date(last).toLocaleString(undefined, {dateStyle:'medium', timeStyle:'short'})}</time>
+          : !available ? 'Not tracking' : tone === 'checking' ? 'Checking…' : tone === 'error' ? 'Unavailable' : tone === 'live' ? 'Now' : 'None recorded'}</dd></div>
+      </dl>
+      <p>{note}</p>
+    </section>
+  </div>
 }
 
 function FirstInquiry({ account, seen, visit }: {
@@ -3904,12 +3965,32 @@ const ownerStyles=`.rcDesk .rcBox.fiStart{display:grid;grid-template-columns:1.0
 @media(prefers-reduced-motion:reduce){.rcDesk .rcPanel .table-row{animation:none}}
 .rcDesk .rcContext{position:sticky;top:0;z-index:35;background:var(--db-bg);padding-top:6px}
 .rcDesk .rcContext{row-gap:0}
-.rcDesk .rcTracking{display:flex;align-items:center;justify-content:flex-end;flex:1 0 100%;gap:9px;min-height:34px;border-top:1px solid var(--edge);font-size:12px;color:var(--dim);padding:6px 0}
-.rcDesk .rcTracking span{font-weight:550}
-.rcDesk .rcTracking strong{display:flex;gap:7px;align-items:center;color:var(--db-text-strong);font-weight:600}
-.rcDesk .rcTracking strong:before{content:"";width:7px;height:7px;flex:none;border-radius:50%;background:var(--dim)}
-.rcDesk .rcTracking[data-seen=true] strong:before{background:var(--db-brand);box-shadow:0 0 0 3px rgba(var(--db-brand-rgb),.14)}
-@media(max-width:800px){.rcDesk .rcTracking{justify-content:center;margin-top:5px}}
+.rcDesk .rcTracking{position:relative;display:flex;justify-content:flex-end;flex:1 0 100%;border-top:1px solid var(--edge);--beat:var(--dim)}
+.rcDesk .rcTracking[data-tone=live]{--beat:var(--db-good)}
+.rcDesk .rcTracking[data-tone=recent]{--beat:var(--accent)}
+.rcDesk .rcTracking[data-tone=error]{--beat:var(--db-danger)}
+.rcDesk .rcTracking .hbTrigger{display:flex;align-items:center;gap:9px;min-height:44px;cursor:pointer;color:var(--dim);background:none;border:0;padding:5px 3px;font-size:12px;font-weight:550}
+.rcDesk .hbTrigger strong{font-weight:600;color:var(--db-text-strong)}
+.rcDesk .hbTrigger:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.rcDesk .hbIcon{color:var(--beat);flex:none;overflow:visible;transform-origin:center}
+.rcDesk .hbTrigger[aria-expanded=true] .hbCue{transform:rotate(180deg)}
+.rcDesk .hbTrigger:hover .hbCue{color:var(--accent)}
+.rcDesk #hbDetails{box-sizing:border-box;position:absolute;right:0;top:100%;width:min(340px,100%);padding:18px 20px;background:var(--db-surface);border:1px solid var(--edge);border-radius:14px;box-shadow:0 12px 36px rgba(var(--db-ink),.15);color:var(--db-text-strong);font-size:13px;line-height:1.5;overflow-wrap:anywhere;max-height:50vh;overflow:auto}
+.rcDesk #hbDetails b{font-size:15px}
+.rcDesk #hbDetails dl{margin:12px 0}
+.rcDesk #hbDetails dl div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--edge);padding:8px 0}
+.rcDesk #hbDetails dt{color:var(--dim);flex:none}
+.rcDesk #hbDetails dd{margin:0;text-align:right;font-weight:550}
+.rcDesk #hbDetails p{margin:0;color:var(--dim)}
+@media(max-width:800px){.rcDesk .rcTracking{justify-content:center;margin-top:5px}.rcDesk #hbDetails{inset-inline:0;margin:auto}}
+@media(max-width:375px){.rcDesk .rcTracking .hbTrigger{gap:6px;font-size:11px}}
+@media(prefers-reduced-motion:no-preference){
+ .rcDesk [data-tone=live] .hbIcon{animation:rcDoubleBeat 1.16s infinite}
+ .rcDesk [data-tone=recent] .hbIcon{animation:rcDoubleBeat 1.85s infinite}
+ .rcDesk [data-tone=error] .hbIcon{animation:rcAlertBeat 2.4s ease-in-out infinite}
+}
+@keyframes rcDoubleBeat{0%,30%,100%{transform:scale(1)}8%{transform:scale(1.16)}14%{transform:scale(.97)}21%{transform:scale(1.09)}}
+@keyframes rcAlertBeat{50%{opacity:.62}}
 .rcDesk .rcPanel #proof{scroll-margin-block-start:100vh!important;width:100%;max-width:none;font-size:12px}
 .rcDesk .rcPanel #proof .amount{font-size:clamp(27px,3vw,43.5px)}
 .rcDesk #proof .stages b{font-size:19.5px}
