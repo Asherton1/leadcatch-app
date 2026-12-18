@@ -1,174 +1,134 @@
 'use client'
-import { useReached } from './useSectionPlayback'
 
-import { useEffect, useRef, useState } from 'react'
+import { useId, useRef, useState } from 'react'
+import { useReached } from './useSectionPlayback'
 import './industry-drawers.css'
 
-type Industry = {
-  slug: string
-  label: string
-  headline: string
-  value: string
-  detail: string[]
-  icon: React.ReactNode
-}
-
-const INDUSTRIES: Industry[] = [
+const industries = [
   {
-    slug: '/for-legal',
-    label: 'Law Firms',
-    headline: 'Most intake forms are never submitted',
-    value: 'Typical matter: $20,000. One recovered case covers the year many times over.',
-    detail: [
-      'Legal intake forms are long by necessity: matter type, county, a description of the situation. People start them at eleven at night, after something happened, and often stop partway through.',
-      'Recovery holds for conflict-check review, so nothing goes out until your intake team clears it. Messages never reference the matter type or anything the person typed about their circumstances.',
+    name: 'Law firms', url: '/for-legal', amount: '$20,000', unit: 'Legal matter',
+    title: 'An intake request after hours',
+    story: 'A prospect leaves midway through intake. Your team can review the contact for conflicts before anyone follows up.',
+    lines: [
+      'M16 67 100 20 184 67Z M34 61 100 26 166 61Z M15 73H185 M24 79H176',
+      'M22 132H178V137H22Z M14 142H186 M6 147H194',
+      'M100 34V57M83 42H117M88 42 81 52H95ZM112 42 105 52H119ZM92 57H108',
+      ...[30,54,78,102,126,150].map(x => 'M'+x+' 81h19l-3 5H'+(x+3)+'Z m4 6v38h11V87m-7 2v34m4 0V89m-13 40h22'),
     ],
-    icon: <><path d="M12 3v18"/><path d="M5 7h14"/><path d="M6.5 7 4 14h5z"/><path d="M17.5 7 15 14h5z"/><path d="M4 14a2.5 2.5 0 0 0 5 0"/><path d="M15 14a2.5 2.5 0 0 0 5 0"/><path d="M8 21h8"/></>,
   },
   {
-    slug: '/for-luxury-real-estate',
-    label: 'Luxury Real Estate',
-    headline: 'Property inquiries leak before they reach your CRM',
-    value: 'Typical commission: $12,000. One recovered buyer pays for the entire year.',
-    detail: [
-      'Buyers browse listings across days and devices before they inquire. The ones who start a form and get pulled away are frequently the most serious, because they were far enough along to type their details.',
-      'Every recovered inquiry carries the listing they were looking at and the campaign that brought them, so follow-up starts where they left off rather than from scratch.',
+    name: 'Luxury real estate', url: '/for-luxury-real-estate', amount: '$12,000', unit: 'Commission',
+    title: 'A buyer returns to a listing',
+    story: 'A buyer starts a tour request but leaves before choosing a time. The saved inquiry shows your agent which listing to discuss and which campaign brought the buyer in.',
+    lines: [
+      'M10 97 87 67 190 91V97L87 74 10 103Z M19 101V138L87 120V74 M87 120 181 137V97',
+      'M46 82V51L100 30 167 45V85 M38 54 100 30 174 46V40L100 24 38 48Z M100 30V69',
+      'M55 77V54L92 40V68 M68 49V74 M82 44V69 M107 72V40L157 51V83 M120 43V74 M139 47V79',
+      'M30 135V103L74 87V124 M42 99V131 M57 94V127 M98 122V87L168 103V135 M114 91V125 M135 96V128 M151 99V132',
+      'M8 142 87 123 192 141 M63 145H162 M86 150H143 M98 155H130',
     ],
-    icon: <><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></>,
   },
   {
-    slug: '/for-plastic-surgery',
-    label: 'Plastic Surgery',
-    headline: 'Consultation forms are where hesitation shows up',
-    value: 'Typical procedure: $6,500. Recover the patients who got cold feet.',
-    detail: [
-      'Elective procedures involve real deliberation. Someone starts a consultation request, hesitates, and closes the tab, then comes back a week later and starts again. Both attempts are invisible to your practice.',
-      'We surface the repeat visits, so your coordinator knows which enquiries are genuinely considering rather than browsing. Contact fields only, never anything typed into a free-text box.',
+    name: 'Plastic surgery', url: '/for-plastic-surgery', amount: '$6,500', unit: 'Procedure',
+    title: 'A second visit to the consultation page',
+    story: 'Someone starts a request twice in one week. Your coordinator can see the return visit and use the saved contact details to offer a consultation.',
+    lines: [
+      'M43 145Q86 130 73 105C19 23 122 0 138 54L136 68 149 86Q150 90 138 91L140 98 135 102 139 106Q134 109 135 115Q136 127 109 121Q101 132 118 147',
+      'M109 121Q95 118 88 104 M115 73Q123 77 130 71 M112 66Q122 61 131 66 M126 102L135 102 M96 78C77 55 79 103 94 97',
+      ...Array.from({length:7},(_,i) => 'M'+(35+i*5)+' 136C'+(94-i*3)+' 93 '+(3+i*5)+' '+(20+i*3)+' 102 '+(18+i*3)),
+      'M96 48Q96 65 82 68 M60 148Q82 143 84 122',
     ],
-    icon: <><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></>,
   },
   {
-    slug: '/for-property-management',
-    label: 'Property Management',
-    headline: 'Leasing inquiries abandon on mobile, constantly',
-    value: 'Typical lease: $3,200/yr. One dashboard across 10 to 500+ properties.',
-    detail: [
-      'Renters inquire from phones, usually in the evening, often across several properties in one session. Tour request forms are long, and most people do not finish them.',
-      'Every property reports into one console with its own view, so a regional manager sees the whole portfolio and each site sees only itself.',
+    name: 'Property management', url: '/for-property-management', amount: '$3,200', unit: 'Annual lease',
+    title: 'A tour request without a date',
+    story: 'A renter leaves a tour request unfinished. The leasing team can pick it up at the right property while the regional manager sees activity across the portfolio.',
+    lines: [
+      'M15 144H185 M29 144V70L68 55 83 60 M83 144V32L119 17 152 31V144 M152 76 174 84V144 M68 55V144 M119 17V144',
+      ...Array.from({length:8},(_,i) => 'M89 '+(40+i*13)+'l30-12 27 11v5l-27-11-30 12Z'),
+      ...Array.from({length:5},(_,i) => 'M34 '+(78+i*13)+'l29-11v5l-29 11Z'),
+      'M99 144V130L115 124V144 M159 88V137 M167 92V137 M12 150H188',
     ],
-    icon: <><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01"/><path d="M16 6h.01"/><path d="M8 10h.01"/><path d="M16 10h.01"/><path d="M8 14h.01"/><path d="M16 14h.01"/></>,
   },
   {
-    slug: '/for-med-spas',
-    label: 'Med Spas',
-    headline: 'You already paid to acquire the people who did not finish',
-    value: 'Typical client value: $2,800. Recover the leads your ads bought.',
-    detail: [
-      'Med spa traffic is overwhelmingly paid and overwhelmingly mobile. When someone abandons a consultation form, that click has already cost you, and your ad platforms never learn that person was interested.',
-      'Recovered inquiries go back to Meta and Google as conversion events, so campaigns optimise against real demand rather than the fraction who submitted.',
+    name: 'Med spas', url: '/for-med-spas', amount: '$2,800', unit: 'Client value',
+    title: 'A consultation starts with an ad',
+    story: 'A visitor taps your ad and starts a consultation form. If they leave, your team can still see which campaign brought in the inquiry.',
+    lines: [
+      ...[-62,-42,-22,0,22,42,62].map(angle => {
+        const r = angle * Math.PI / 180
+        const length = 111 - Math.abs(angle) * .52
+        const x = 100 + length * Math.sin(r), y = 138 - length * Math.cos(r)
+        const a = Math.cos(r) * 32, b = Math.sin(r) * 32
+        const u = (100 + x) / 2, v = (138 + y) / 2
+        return 'M100 138Q'+(u-a)+' '+(v-b)+' '+x+' '+y+'Q'+(u+a)+' '+(v+b)+' 100 138Z'
+      }),
+      'M100 138Q51 83 13 120Q45 148 100 138Q149 83 187 120Q155 148 100 138Z M49 146H151 M76 152H124',
     ],
-    icon: <><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/></>,
   },
   {
-    slug: '/for-dental',
-    label: 'Dental Practices',
-    headline: 'Appointment requests start after hours and stall',
-    value: 'Typical patient value: $1,500+. Most inquiries arrive when nobody is at the desk.',
-    detail: [
-      'Dental appointment forms get started in the evening, when the practice is closed and nobody is answering. By morning the person has often booked somewhere else.',
-      'Recovery runs on the schedule you set, so follow-up lands the moment the office opens rather than three days later.',
+    name: 'Dental practices', url: '/for-dental', amount: '$1,500+', unit: 'Patient value',
+    title: 'An appointment request at night',
+    story: 'A patient starts booking while the office is closed. Your front desk can schedule follow-up for opening time and help them find an appointment.',
+    lines: [
+      'M98 34C45 2 30 54 52 87C59 98 59 143 78 144C89 144 86 96 100 96C114 96 111 144 122 144C141 143 141 98 148 87C170 54 155 2 98 34Z',
+      'M80 25Q107 48 122 38 M57 65Q52 37 74 37 M67 47L65 56 M140 50L153 50 M146 44V56',
+      ...[0,1,2,3].map(i=>'M'+(58+i*6)+' 80Q'+(68+i*6)+' 88 '+(76+i*3)+' '+(132-i*10)+' M'+(142-i*6)+' 80Q'+(132-i*6)+' 88 '+(124-i*3)+' '+(132-i*10)),
     ],
-    icon: <><path d="M7 2C4 2 2 5 2 8c0 3 1 5 2 7s2 5 3 7c.5 1 1.5 1 2 0 .5-1.5 1-3 3-3s2.5 1.5 3 3c.5 1 1.5 1 2 0 1-2 2-5 3-7s2-4 2-7c0-3-2-6-5-6-1.5 0-2.5.5-3 2-.5-1.5-1.5-2-3-2z"/></>,
   },
 ]
 
-export default function IndustryDrawers() {
-  const [open, setOpen] = useState<string | null>(null)
-
-  useEffect(() => {
-    const mobile = window.matchMedia('(max-width: 900px)')
-    const sync = () => {
-      if (!mobile.matches) return
-      if (!open) setOpen(INDUSTRIES[0].slug)
-    }
-    sync()
-    mobile.addEventListener('change', sync)
-    return () => mobile.removeEventListener('change', sync)
-  }, [open])
-
-  const gridRef = useRef<HTMLDivElement | null>(null)
-
-  // Panels stagger up as the section arrives. One-shot: it must not
-  // replay on every scroll past, which reads as a glitch.
-  const reached = useReached(gridRef)
-
+function Engraving({ lines }: { lines: string[] }) {
+  const id = useId()
   return (
-    <div className="ind-railwrap">
-    <style>{`.ind-grid .ind-trigger{position:relative}
-.ind-grid .ind-trigger:after{content:'+';font:400 22px/1 var(--font-geist-sans),sans-serif;color:#ff955f;display:block;margin-top:auto;transition:transform .4s}
-.ind-grid .ind-active .ind-trigger:after{transform:rotate(45deg);position:absolute;right:12px;top:12px}
-.ind-grid .ind-more{display:none!important}
-.dir .ind-grid .ind-card:not(.ind-active){flex:1 1 0!important;min-width:0}
-.dir .ind-grid:has(.ind-active) .ind-card:not(.ind-active){flex:0 0 clamp(54px,6vw,96px)!important}
-.dir .ind-grid .ind-card.ind-active{flex:1 1 0!important}
-@media(prefers-reduced-motion:no-preference){.dir .ind-grid.ind-in .ind-card{transition:flex .55s cubic-bezier(.22,1,.36,1),opacity .5s,transform .5s,border-color .3s!important}}
-@media(max-width:900px){
-.dir .ind-grid:has(.ind-active) .ind-card:not(.ind-active){flex:0 0 1.6rem!important}
-.dir .ind-grid .ind-active .ind-tag{padding-right:14px}
-}`}</style>
-    <div className="ind-rail">
-    <div className={reached ? 'ind-grid ind-in' : 'ind-grid'} ref={gridRef}>
-      {INDUSTRIES.map((ind, i) => {
-        const isOpen = open === ind.slug
-        const isActive = isOpen
-        return (
-          <div
-            className={'ind-card' + (isOpen ? ' ind-open' : '') + (isActive ? ' ind-active' : '')}
-            key={ind.slug}
-            style={{ ['--i' as string]: i }}
+    <svg aria-hidden="true" viewBox="0 0 200 160" className="ivEtch" fill="none">
+      <defs>
+        <linearGradient id={id} gradientUnits="userSpaceOnUse" x2="44" y2="150">
+          <stop stopColor="#ff894d" />
+          <stop offset=".52" stopColor="#ffdfae" />
+          <stop offset="1" stopColor="#fa793a" />
+        </linearGradient>
+      </defs>
+      <g stroke="#ff8845" strokeWidth=".85" opacity=".34">
+        {Array.from({length:55},(_,i) => (
+          <path key={i} d="M100 5V13" transform={'rotate(' + (i-27)*5 + ' 100 86)'} />
+        ))}
+      </g>
+      <g stroke={'url(#'+id+')'} strokeWidth="1.65" strokeLinejoin="round" strokeLinecap="round">
+        {lines.map((d,i) => <path key={i} d={d} pathLength="1" style={{ animationDelay: i * 30 + 'ms' }} />)}
+      </g>
+    </svg>
+  )
+}
 
-          >
-            <button
-              className="ind-trigger"
-              type="button"
-              aria-expanded={isOpen}
-
-              onClick={() => { setOpen(isOpen && !window.matchMedia('(max-width: 900px)').matches ? null : ind.slug) }}
-            >
-              <span className="ind-tag">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ff6b35" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{ind.icon}</svg>
-                {ind.label}
-              </span>
-              <span className="ind-headline">{ind.headline}</span>
-              <span className="ind-value">{ind.value}</span>
-              <span className="ind-more">
-                {isOpen ? 'Less' : 'More'}
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="ind-chev">
-                  <polyline points="6 9 12 15 18 9"/>
-                </svg>
-              </span>
-            </button>
-
-            <div className="ind-drawer" aria-hidden={!isOpen}>
-              <div className="ind-drawer-inner">
-                <div className="ind-drawer-body">
-                  {ind.detail.map((d, i) => <p key={i}>{d}</p>)}
-                  <a tabIndex={isOpen ? 0 : -1} href={ind.slug} className="ind-link">
-                    See how it works for {ind.label.toLowerCase()}
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-                  </a>
-                </div>
-              </div>
-            </div>
+export default function IndustryDrawers() {
+  const [index, select] = useState(0)
+  const panel = useRef<HTMLDivElement>(null)
+  const reached = useReached(panel)
+  const current = industries[index]
+  return (
+    <div className="ivExplorer" id="industries">
+      <div className="ivMenu" role="group" aria-label="Choose an industry">
+        {industries.map(({ name }, i) => (
+          <button type="button" key={name} aria-pressed={index === i}
+            aria-controls="ivExample" onClick={() => select(i)}>
+            {name}
+          </button>
+        ))}
+      </div>
+      <div id="ivExample" ref={panel} data-rc-independent="" data-ready={reached} aria-live="polite" aria-atomic="true">
+        <div key={current.url} className="ivScene">
+          <div className="ivValue">
+            <div><small className="ind-tag">Example value</small><strong>{current.amount}</strong><span>{current.unit}</span></div>
+            <Engraving lines={current.lines} />
           </div>
-        )
-      })}
-    </div>
-    </div>
-
-    {/* The numeral rail went with the carousel. It existed to show which
-        of six cards you had swiped to; the strips now show that
-        themselves, standing beside the open one. */}
+          <div className="ivStory">
+            <h3>{current.title}</h3>
+            <p>{current.story}</p>
+            <a className="ind-link" href={current.url}>Explore ReCapture for {current.name.toLowerCase()}</a>
+          </div>
+        </div>
+      </div>
     </div>
   )
 }
