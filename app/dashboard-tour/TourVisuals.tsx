@@ -1,21 +1,12 @@
 'use client'
+import { useAutoplay, useSectionPlayback } from '../components/useSectionPlayback'
 
 import { useEffect, useRef, useState } from 'react'
 import './tour-visuals.css'
 
 function useInView<T extends HTMLElement>() {
   const ref = useRef<T | null>(null)
-  const [seen, setSeen] = useState(false)
-  useEffect(() => {
-    const el = ref.current
-    if (!el || seen) return
-    const io = new IntersectionObserver(
-      ([e]) => { if (e.isIntersecting) { setSeen(true); io.disconnect() } },
-      { threshold: 0.35 }
-    )
-    io.observe(el)
-    return () => io.disconnect()
-  }, [seen])
+  const seen = useSectionPlayback(ref)
   return { ref, seen }
 }
 
@@ -299,7 +290,7 @@ export function IntentSignals() {
 /* ─── Reporting window + export ─────────────────────── */
 export function ReportingWindow() {
   const { ref, seen } = useInView<HTMLDivElement>()
-  const [active, setActive] = useState(2)
+  const [active, setActive] = useState(0)
   const windows = ['7d', '14d', '30d', '90d', 'MTD']
   const data = [
     { leads: 12, rate: 61, delta: '+9%' },
@@ -644,18 +635,16 @@ function Lines8({ n }: { n: number }) {
   )
 }
 function useCycle9(n: number, delay: number) {
-  const [frame, move] = useState({ i: 0 })
-  const [manual,hold]=useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+  const active = useAutoplay(ref)
+  const [frame, move] = useState(0)
+  const [manual, hold] = useState(false)
   useEffect(() => {
-    if(manual)return
-    const mode = matchMedia('(prefers-reduced-motion: reduce)')
-    const timer = setInterval(() => {
-      if (!mode.matches && !document.hidden)
-        move((prev) => ({ i: (prev.i + 1) % n }))
-    }, delay)
-    return () => clearInterval(timer)
-  }, [n, delay, frame, manual])
-  return [frame.i, (i: number) => {hold(true);move({ i })}] as const
+    if (!active || manual) return
+    const timer = setTimeout(() => move(i => (i + 1) % n), delay)
+    return () => clearTimeout(timer)
+  }, [active, frame, n, delay, manual])
+  return [frame, (i: number) => { hold(true); move(i) }, ref] as const
 }
 function ReportArt9({
   mode,
@@ -984,8 +973,6 @@ const milestones=['Captured','Contacted','Sold','Part paid','Paid']
 function PracticeDesk(){
   const [who,pickLead]=useState(0)
   const [steps,update]=useState([0,0,0])
-  const [playing,play]=useState(false)
-  const [seen,show]=useState(false)
   const panel=useRef<HTMLDivElement>(null)
   const lead=practiceLeads[who], step=steps[who]
   const sold=step>=2?lead.price:0
@@ -1000,21 +987,17 @@ function PracticeDesk(){
     'Balance cleared. Both payments belong to one sale from '+lead.source+'.'
   ]
   const actions=['Mark contacted','Record '+dollars8(lead.price)+' sale','Log '+dollars8(lead.part)+' payment','Collect '+dollars8(sold-paid)+' balance','Next inquiry']
-  useEffect(()=>{
-    const media=matchMedia('(prefers-reduced-motion: reduce)')
-    const sync=()=>play(!media.matches)
+  const visible = useSectionPlayback(panel)
+  const [playing,play] = useState(false)
+  useEffect(() => {
+    const m = matchMedia('(prefers-reduced-motion: reduce)')
+    const sync = () => play(!m.matches)
     sync()
-    const node=panel.current
-    let inView=false
-    const view=()=>show(inView&&!document.hidden)
-    const obs=new IntersectionObserver(([entry])=>{inView=entry.intersectionRatio>=.35;view()},{threshold:[0,.35]})
-    if(node)obs.observe(node)
-    document.addEventListener('visibilitychange',view)
-    media.addEventListener('change',sync)
-    return ()=>{obs.disconnect();document.removeEventListener('visibilitychange',view);media.removeEventListener('change',sync)}
+    m.addEventListener('change',sync)
+    return () => m.removeEventListener('change',sync)
   },[])
   useEffect(()=>{
-    if(!playing||!seen)return
+    if(!playing || !visible)return
     const timer=window.setTimeout(()=>{
       if(step===4){
         const next=(who+1)%practiceLeads.length
@@ -1023,7 +1006,7 @@ function PracticeDesk(){
       }else update(prev=>prev.map((v,i)=>i===who?step+1:v))
     },3200)
     return ()=>window.clearTimeout(timer)
-  },[playing,seen,step,who])
+  },[playing,visible,step,who])
   function jump(n:number){
     update(prev=>prev.map((v,i)=>i===who?n:v))
   }
@@ -1060,9 +1043,9 @@ export default function GuidedDashboard() {
     [done, mark] = useState<number[]>([]),
     [device, swap] = useState(0),
     [office, location8] = useState(0)
-  const [report, choose] = useCycle9(5, 7400)
-  const [channel, source] = useCycle9(5, 5300)
-  const [focus9] = useCycle9(3, 4600)
+  const [report, choose, reportRef] = useCycle9(5, 7400)
+  const [channel, source, channelRef] = useCycle9(5, 5300)
+  const [focus9, , callsRef] = useCycle9(3, 4600)
   const active9 =
     [focus9, (focus9 + 1) % 3, (focus9 + 2) % 3].find(
       (n) => !done.includes(n),
@@ -1365,7 +1348,7 @@ export default function GuidedDashboard() {
           </p>
         </div>
         <div className="queue8">
-          <div className="call9">
+          <div className="call9" ref={callsRef}>
             <div className="orbit9">
               <svg viewBox="0 0 172 172" aria-hidden="true">
                 <circle
@@ -1483,7 +1466,7 @@ export default function GuidedDashboard() {
         <h2>
           Find the point <span>people leave.</span>
         </h2>
-        <div className="glass8 board8">
+        <div className="glass8 board8" ref={reportRef}>
           <Strip8
             items={reports8.map((r) => r[0])}
             label="Report"
@@ -1608,7 +1591,7 @@ export default function GuidedDashboard() {
             pick={source}
           />
         </div>
-        <div className="journey9">
+        <div className="journey9" ref={channelRef}>
           <svg
             viewBox="0 0 1200 280"
             preserveAspectRatio="none"
