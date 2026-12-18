@@ -186,80 +186,65 @@ function Threads4({ end = false }: { end?: boolean }) {
     </svg>
   )
 }
-function Mail4() {
-  return (
-    <div className="dx-art" aria-hidden="true">
-      <Threads4 />
-      <div className="dx-float">
-        <div className="dx-back" />
-        <div className="dx-paper">
-          <div>
-            <i>+</i> ReCapture
-          </div>
-          <div className="dx-person">
-            <b>SW</b>
-            <span>
-              Sarah Whitfield<small>s.whitfield@example.com</small>
-            </span>
-          </div>
-          <div className="dx-ink">
-            <i />
-            <i />
-            <i />
-          </div>
-        </div>
-        <svg className="dx-envelope" viewBox="0 0 360 214">
-          <defs>
-            <linearGradient id="dx-sides" x2=".5" y2="1">
-              <stop stopColor="#ffb473" />
-              <stop offset=".21" stopColor="#fa6829" />
-              <stop offset=".68" stopColor="#a73209" />
-              <stop offset="1" stopColor="#ff7229" />
-            </linearGradient>
-            <linearGradient id="dx-lip" x2=".9" y2=".65">
-              <stop stopColor="#ffc88e" />
-              <stop offset=".25" stopColor="#ff8840" />
-              <stop offset=".63" stopColor="#fd5d16" />
-              <stop offset="1" stopColor="#b7390b" />
-            </linearGradient>
-            <linearGradient id="dx-rim">
-              <stop stopColor="#ff9a62" />
-              <stop offset=".42" stopColor="#fff3d2" />
-              <stop offset=".65" stopColor="#ffbc8b" />
-              <stop offset="1" stopColor="#ff813e" />
-            </linearGradient>
-          </defs>
-          <path
-            d="M2 4 Q2 0 8 3 L180 109 352 3 Q358 0 358 5 V184 Q358 212 331 212 H29 Q2 212 2 184Z"
-            fill="url(#dx-sides)"
-            stroke="url(#dx-rim)"
-            strokeWidth="2"
-          />
-          <path
-            d="M5 193 142 86 180 109 218 86 355 193Q349 211 330 211H30Q10 211 5 193"
-            fill="#862800"
-            opacity=".48"
-          />
-          <path
-            d="M6 198 149 96Q180 74 211 96L354 198Q348 212 330 212H30Q12 212 6 198"
-            fill="url(#dx-lip)"
-            stroke="url(#dx-rim)"
-            strokeWidth="1.6"
-          />
-          <path
-            d="M12 9 149 94M349 9 211 94"
-            stroke="#ffd5a6"
-            fill="none"
-            strokeWidth="1.5"
-          />
-        </svg>
-        <div className="dx-seal">
-          <Check4 />
-        </div>
-      </div>
-    </div>
-  )
+const pathSteps = ['Capture','Follow-up','Invoice','Proof']
+const captions = [
+ 'Sarah leaves before submitting. Four fields are already in the lead record.',
+ 'With permission to follow up, the team sends a booking link. Sarah replies.',
+ 'Sarah books. Her invoice is open, so recovered revenue is still $0.',
+ 'The sample Stripe payment matches her invoice. Recovery Proof records $2,800.',
+]
+function Journey(){
+ const [step,setStep]=useState(0)
+ const [playing,play]=useState(false)
+ const panel=useRef<HTMLDivElement>(null)
+ useEffect(()=>{
+  const media=matchMedia('(prefers-reduced-motion: reduce)')
+  const sync=()=>play(!media.matches)
+  sync()
+  media.addEventListener('change',sync)
+  return ()=>media.removeEventListener('change',sync)
+ },[])
+ useEffect(()=>{
+  if(!playing)return
+  let timer:ReturnType<typeof setTimeout>|undefined
+  let visible=false
+  function schedule(){
+   clearTimeout(timer)
+   if(visible&&!document.hidden)timer=setTimeout(()=>setStep(i=>(i+1)%4),4500)
+  }
+  const io=new IntersectionObserver(([s])=>{visible=s.isIntersecting;schedule()},{threshold:.3})
+  io.observe(panel.current!)
+  document.addEventListener('visibilitychange',schedule)
+  return ()=>{clearTimeout(timer);io.disconnect();document.removeEventListener('visibilitychange',schedule)}
+ },[step,playing])
+ return <div className="jBox" ref={panel} data-playing={playing}>
+ <div className="jHead"><b>Sample journey</b><button type="button" onClick={()=>play(!playing)}>{playing?'Ⅱ   Pause':'▷   Play'}</button></div>
+ <div className="jID"><span>SW</span>Sarah Whitfield<small>0{step+1} / 04</small></div>
+ <div className="jStage">
+ <Threads4/>
+ <div key={step} className="jScene">
+ {step===0?<div className="jSheet">
+ <div className="jTitle"><b>Consultation form</b><small>Unsent</small></div>
+ {['Sarah Whitfield',sample.email,sample.phone,'Med Spa'].map((s,i)=><div key={s} className="jLine" style={{animationDelay:i*.34+'s'}}><Check4/>{s}</div>)}
+ <div className="jTrack"><i/></div>
+ </div>:step===1?<div className="jChat">
+ <div><small>Team · 10:12 AM</small>Hi Sarah, would you like to finish booking your consultation?</div>
+ <div><small>Sarah · 10:16 AM</small>Yes, Thursday works!</div>
+ </div>:<div className="jSheet jInvoice">
+ <div className="jTitle"><b>{step===2?'Invoice 0002':'Recovery Proof'}</b><small>{step===2?'Open':'Matched'}</small></div>
+ <strong>{step===2?'$0':'$2,800'}</strong>Recovered revenue
+ <div className="jDetail"><span>Invoice total</span><b>$2,800</b></div>
+ <div className="jDetail"><span>Stripe payment</span><b>{step===2?'Pending':'Paid'}</b></div>
+ {step===3&&<div className="jSeal"><Check4/></div>}
+ </div>}
+ </div></div>
+ <div className="jKeys" role="group" aria-label="Sample stages">{pathSteps.map((label,i)=><button key={label} type="button" aria-pressed={i===step} onClick={()=>{play(false);setStep(i)}}>
+ <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round"><path d={['M4 3h16v18H4zM8 8h8M8 12h6M8 16h3','M3 4h18v13H9l-6 4zM7 9h10M7 13h6','M5 2l3 2 4-2 4 2 3-2v20l-3-2-4 2-4-2-3 2ZM9 9h6M9 14h4','M12 2l9 4v6q-1 7-9 10-8-3-9-10V6ZM8 12l3 3 5-6'][i]}/></svg>{label}
+ </button>)}</div>
+ <div className="jCaption" aria-live={playing?'off':'polite'}><div key={step}>{captions[step]}</div></div>
+ </div>
 }
+
 function Meter4({ value }: { value: number }) {
   const [amount, setAmount] = useState(0)
   const last = useRef(0)
@@ -556,19 +541,63 @@ export default function TestForm() {
 .dx-reply span{color:#ffac77}
 @keyframes dx-message{0%,100%{transform:translateY(3px)}45%,70%{transform:translateY(-3px);border-color:#ff873c55}}
 .dx-after+.dx-end{margin-top:0;border-top:1px solid #ffffff15}
+.dx .dx-go{border-radius:12px}
+.dx-top{gap:5%;grid-template-columns:1fr 1.1fr}
+.jBox{min-width:0;text-align:left;container-type:inline-size;padding:clamp(18px,2.2vw,32px);background:linear-gradient(145deg,#1c1c20,#0e0e10 70%);box-shadow:inset 0 1px #ffffff12,0 26px 62px #0008;border:1px solid #ffffff29;border-radius:24px;font-variant-numeric:tabular-nums}
+.jHead,.jID,.jTitle,.jDetail,.jLine{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.jHead{border-bottom:1px solid var(--edge);padding-bottom:10px}
+.jHead b{font-size:11px;text-transform:uppercase;letter-spacing:.13em}
+.jHead b:before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#ff7941;box-shadow:0 0 12px #ff742e;margin-right:9px}
+.dx .jHead button{font-size:13px;padding:10px 3px;color:#ddd}
+.jID{font-size:15px;font-weight:580;margin-top:15px}
+.jID span{background:#38221a;border:1px solid #ff955750;color:#ffac77;font-size:12px;border-radius:50%;width:32px;line-height:30px;text-align:center}
+.jID small{margin-left:auto;color:#b5b4bf;letter-spacing:.08em}
+.jStage{position:relative;isolation:isolate;background:radial-gradient(ellipse,#ff762928,transparent 70%);margin:0 -12px;overflow:hidden}
+.jStage:before{content:'';background:radial-gradient(#ffdbb923 1px,transparent 1px) center/14px 14px;position:absolute;inset:0;mask-image:linear-gradient(transparent,#000 24% 76%,transparent)}
+.jStage .dx-lines{opacity:.66;z-index:-1}
+.jScene{height:clamp(265px,63cqw,330px);display:grid;place-items:center;position:relative;animation:jIn .52s cubic-bezier(.2,.84,.23,1) both}
+.jSheet,.jChat{width:min(82%,342px);font-size:clamp(13px,3.5cqw,16px)}
+.jSheet,.jChat>div{padding:clamp(14px,4.5cqw,24px);background:linear-gradient(146deg,#322e2d,#151517 73%);border:1px solid #ffffff3d;box-shadow:inset 0 1px #ffffff12,0 3px #332924,0 14px 32px #0009;border-radius:17px;position:relative}
+.jTitle small,.jChat small{color:#ffac74;font-weight:550}
+.jTitle{padding-bottom:10px;border-bottom:1px solid #ffffff20}
+.jLine{justify-content:start;margin-top:10px;animation:jIn .55s both}
+.jLine svg{width:18px;color:#ffa26b}
+.jTrack{margin-top:15px;background:#ffffff18;height:5px;border-radius:5px}
+.jTrack i{display:block;width:66.666%;height:100%;border-radius:inherit;background:linear-gradient(90deg,#ff6931,#ffb777);animation:jFill 1.55s both;transform-origin:left}
+.jChat>div{width:89%;border-radius:16px 16px 16px 3px}
+.jChat small{display:block;margin-bottom:5px}
+.jChat>div+div{margin:12px 0 0 auto;width:77%;border-radius:16px 16px 3px 16px;background:linear-gradient(145deg,#70381f,#351d16);animation:jIn .55s .7s both}
+.jInvoice{color:#bdbdc5}
+.jInvoice b,.jInvoice strong{color:white}
+.jInvoice strong{display:block;font-size:clamp(40px,11cqw,57px);letter-spacing:-.06em;line-height:1.1;margin-top:12px}
+.jDetail{margin-top:9px}
+.jDetail:last-of-type b{color:#ffad78}
+.jSeal{position:absolute;right:9%;top:35%;width:17%;aspect-ratio:1;border-radius:14px;background:linear-gradient(150deg,#ffb372,#f45619);color:#21110a;display:grid;place-items:center;box-shadow:0 0 26px #ff772b55,inset 0 1px #fff8;animation:jIn .55s .2s both}
+.jSeal svg{width:80%}
+.jKeys{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.dx .jKeys button{min-width:0;padding:11px 0;border-radius:6px;border-top:2px solid #ffffff29;color:#c5c4cc;font-size:clamp(11px,3cqw,14px);transition:.32s}
+.jKeys svg{display:block;width:18px;margin:0 auto 6px}
+.dx .jKeys button[aria-pressed=true]{background:linear-gradient(125deg,#ff945536,#ffffff0e);border-color:#ff8541;color:#ffae77}
+.jCaption{border-top:1px solid var(--edge);padding-top:15px;margin-top:15px;min-height:62px;color:#ceccd1;font-size:14px;line-height:1.5}
+.jCaption div{animation:jIn .45s both}
+.jBox[data-playing=false] .dx-lines *{animation-play-state:paused}
+@keyframes jIn{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes jFill{from{transform:scaleX(0)}}
+@media(max-width:800px){.dx-top{grid-template-columns:1fr;gap:28px;padding-top:103px}.jBox{width:100%;max-width:540px;margin:auto}.dx .dx-top{width:min(93%,600px)}}
+@container(max-width:365px){.jSheet,.jChat{width:92%}.jCaption{font-size:13px;min-height:77px}.jID{font-size:13px}.jKeys{gap:2px}.jHead b{letter-spacing:.07em}.jHead{gap:3px}}
+
 @media(prefers-reduced-motion:reduce){.dx *,.dx *:after{animation:none!important;transition:none!important}}
 `}</style>
         <section className="dx-top dx-width">
           <div>
             <p className="dx-k">Live demo</p>
             <h1>
-              Skip Submit.
+              From form
               <br />
-              <span>See what stays.</span>
+              <span>to payment.</span>
             </h1>
             <p>
-              Watch an unfinished form become a lead. Then try it yourself and
-              see what your team could follow up on.
+              Follow one unfinished inquiry to a matched payment. This simulation uses sample data. No messages or payments are sent.
             </p>
             <a
               href="#live-demo"
@@ -582,10 +611,10 @@ export default function TestForm() {
               className="dx-watch"
               onClick={() => setExample(true)}
             >
-              Watch the example
+              See the form
             </a>
           </div>
-          <Mail4 />
+          <Journey />
         </section>
         <section ref={stage} className="dx-work dx-width" id="live-demo">
           <div className="dx-bar">
@@ -744,7 +773,7 @@ export default function TestForm() {
               <div className="dx-signal" aria-hidden="true">
                 <Threads4 />
                 <div className="dx-chip">
-                  {abandoned || done ? <Check4 /> : <span>+</span>}
+                  {abandoned || done ? <Check4 /> : <span>↗</span>}
                 </div>
               </div>
               <div className="dx-metrics">
@@ -827,55 +856,6 @@ export default function TestForm() {
         </section>
         <section className="dx-after">
           <div className="dx-width">
-            <div className="dx-motion" aria-hidden="true">
-              <svg viewBox="0 0 660 150" preserveAspectRatio="none">
-                <defs>
-                  <linearGradient id="after-wire">
-                    <stop stopColor="#ff833d" stopOpacity="0" />
-                    <stop offset=".48" stopColor="#ffbc78" />
-                    <stop offset=".55" stopColor="#ff7425" />
-                    <stop offset="1" stopColor="#ff6927" stopOpacity="0" />
-                  </linearGradient>
-                </defs>
-                {Array.from({ length: 19 }, (_, k) => (
-                  <g
-                    key={k}
-                    fill="none"
-                    style={{ animationDelay: k * -0.28 + 's' }}
-                  >
-                    <path
-                      stroke="url(#after-wire)"
-                      strokeWidth=".8"
-                      opacity=".46"
-                      pathLength="100"
-                      id={'after-' + k}
-                      d={
-                        'M0 ' +
-                        (10 + k * 7) +
-                        ' C190 ' +
-                        (168 - k * 10) +
-                        ' 218 75 330 75 S490 ' +
-                        (-15 + k * 9) +
-                        ' 660 ' +
-                        (140 - k * 7)
-                      }
-                    />
-                    {k % 4 === 0 && (
-                      <use
-                        href={'#after-' + k}
-                        stroke="#ffc493"
-                        strokeWidth="1.4"
-                        strokeDasharray="3 97"
-                        style={{ animationDelay: -k * 0.51 + 's' }}
-                      />
-                    )}
-                  </g>
-                ))}
-              </svg>
-              <div className="dx-orb">
-                <span>+</span>
-              </div>
-            </div>
             <p className="dx-k">After the tab closes</p>
             <h2>
               She got interrupted.
