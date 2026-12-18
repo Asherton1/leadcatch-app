@@ -407,7 +407,11 @@ function Portfolio({
                   <b>{format(amount(r))}</b>
                 </span>
                 <span className="bkTrack">
-                  <i style={{ width: (100 * amount(r)) / amount(leaders[0]) + '%' }} />
+                  <i
+                    style={{
+                      width: (100 * amount(r)) / amount(leaders[0]) + '%',
+                    }}
+                  />
                 </span>
               </button>
             ))
@@ -785,7 +789,165 @@ function snapshot(
     ),
   }
 }
-type ReportData = ReturnType<typeof snapshot>
+type Identity = { enabled: boolean; name: string; color: string; logo: string; mark: string }
+function safeLogo(value: string) {
+  try {
+    const url = new URL(value)
+    return url.protocol === 'https:' && !url.username && !url.password && value.length <= 500
+      ? url.href
+      : ''
+  } catch {
+    return ''
+  }
+}
+function profile(agency: Agency, input?: Partial<Identity>): Identity {
+  const name = input?.name?.trim().slice(0, 80) || agency.name
+  const color = input?.color || agency.brand_color || ''
+  return {
+    enabled: agency.white_label === true && (input?.enabled ?? true),
+    name,
+    color: /^#[0-9a-f]{6}$/i.test(color) ? color : '#69d7bb',
+    logo: safeLogo(input?.logo ?? agency.logo_url ?? ''),
+    mark: input?.mark?.trim().slice(0, 3).toUpperCase() || name.split(/\s+/)[0].slice(0, 2).toUpperCase(),
+  }
+}
+function AgencyMark({ brand }: { brand: Identity }) {
+  const [broken, hide] = useState('')
+  const logo = safeLogo(brand.logo)
+  const color = /^#[0-9a-f]{6}$/i.test(brand.color) ? brand.color : '#69d7bb'
+  const rgb = [1, 3, 5]
+    .map((i) => parseInt(color.slice(i, i + 2), 16) / 255)
+    .map((n) => (n <= 0.04045 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4))
+  const dark = rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722 > 0.179
+  return (
+    <div className="rpIdentity">
+      {logo && broken !== logo ? (
+        <img src={logo} alt="" referrerPolicy="no-referrer" onError={() => hide(logo)} />
+      ) : (
+        <span style={{ backgroundColor: color, color: dark ? 'black' : 'white' }}>{brand.mark}</span>
+      )}
+      <b>{brand.name}</b>
+    </div>
+  )
+}
+function BrandPanel({
+  brand,
+  update,
+  agency,
+}: {
+  brand: Identity
+  update: (b: Identity) => void
+  agency: Agency
+}) {
+  const [message, notify] = useState('')
+  const [url, setUrl] = useState(brand.logo)
+  const apply = (changes: Partial<Identity>) => {
+    update({ ...brand, ...changes })
+    notify('')
+  }
+  const invalid = !!url && !safeLogo(url)
+  return (
+    <details className="rpBrand">
+      <summary>
+        Report branding <span>{brand.enabled ? 'Agency only' : 'ReCapture'}</span>
+      </summary>
+      <div className="rpControls">
+        <label>
+          Report header
+          <select
+            value={brand.enabled ? 'agency' : 'standard'}
+            onChange={(e) => apply({ enabled: e.target.value === 'agency' })}
+          >
+            <option value="agency">Agency only</option>
+            <option value="standard">ReCapture + agency</option>
+          </select>
+        </label>
+        <label>
+          Display name
+          <input
+            maxLength={80}
+            placeholder={agency.name}
+            value={brand.name}
+            onChange={(e) => apply({ name: e.target.value })}
+          />
+        </label>
+        {brand.enabled && (
+          <>
+            <label>
+              Logo URL (optional)
+              <input
+                placeholder="https://"
+                type="url"
+                value={url}
+                onChange={(e) => {
+                  setUrl(e.target.value)
+                  apply({ logo: safeLogo(e.target.value) })
+                }}
+              />
+              {invalid && <span role="alert">Use a public HTTPS image URL under 500 characters.</span>}
+            </label>
+            <label>
+              Fallback initials
+              <input
+                maxLength={3}
+                value={brand.mark}
+                onChange={(e) => apply({ mark: e.target.value.toUpperCase() })}
+              />
+            </label>
+            <label>
+              Accent · {brand.color.toUpperCase()}
+              <input type="color" value={brand.color} onChange={(e) => apply({ color: e.target.value })} />
+            </label>
+            <div className="rpSwatches">
+              {['#69d7bb', '#9aaaff', '#ff8046', '#e4bd78', '#ef90ba'].map((color) => (
+                <button
+                  key={color}
+                  aria-label={'Use ' + color}
+                  aria-pressed={color === brand.color}
+                  style={{ backgroundColor: color }}
+                  onClick={() => apply({ color })}
+                />
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+      <p>
+        Changes preview below. Saved defaults apply to this agency in this browser. Existing snapshots stay
+        unchanged. A hosted logo loads from its provider when a report opens.
+      </p>
+      <div className="rpActions">
+        <button
+          className="rpMain"
+          disabled={invalid && brand.enabled}
+          onClick={() => {
+            try {
+              localStorage.setItem('agency-report:' + agency.id, JSON.stringify(profile(agency, brand)))
+              notify('Saved in this browser.')
+            } catch {
+              notify('Storage unavailable. Preview only.')
+            }
+          }}
+        >
+          Save defaults
+        </button>
+        <button
+          onClick={() => {
+            const original = profile(agency)
+            update(original)
+            setUrl(original.logo)
+            notify('Original settings previewed. Save to keep them.')
+          }}
+        >
+          Restore original
+        </button>
+      </div>
+      <p role="status">{message}</p>
+    </details>
+  )
+}
+
+type ReportData = ReturnType<typeof snapshot> & { brand?: Identity }
 const encode = (b: Uint8Array) =>
   btoa(Array.from(b, (n) => String.fromCharCode(n)).join(''))
     .replaceAll('+', '-')
@@ -802,10 +964,13 @@ async function sealReport(report: ReportData) {
     k,
     new TextEncoder().encode(JSON.stringify(report)),
   )
-  return { pass: encode(key), token: encode(iv) + '.' + encode(new Uint8Array(result)) }
+  return {
+    pass: encode(key),
+    token: (report.brand?.enabled ? 'agency.' : '') + encode(iv) + '.' + encode(new Uint8Array(result)),
+  }
 }
 async function readReport(token: string, pass: string): Promise<ReportData> {
-  const [iv, data] = token.split('.')
+  const [iv, data] = token.replace(/^agency[.]/, '').split('.')
   const key = await crypto.subtle.importKey('raw', decode(pass.trim()), 'AES-GCM', false, ['decrypt'])
   const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: decode(iv) }, key, decode(data))
   const r = JSON.parse(new TextDecoder().decode(plain))
@@ -815,10 +980,19 @@ async function readReport(token: string, pass: string): Promise<ReportData> {
 function PrintReport({ r }: { r: ReportData }) {
   const range = (from: number, to: number) => dateLabel(from) + ' – ' + dateLabel(to - day)
   return (
-    <article className="rpPaper">
+    <article
+      className={r.brand?.enabled ? 'rpPaper rpCustom' : 'rpPaper'}
+      style={r.brand?.enabled ? { borderTop: '4px solid ' + r.brand.color } : undefined}
+    >
       <div className="rpLine">
-        <Logo />
-        <b>{r.agency}</b>
+        {r.brand?.enabled ? (
+          <AgencyMark brand={r.brand} />
+        ) : (
+          <>
+            <Logo />
+            <b>{r.agency}</b>
+          </>
+        )}
       </div>
       <small>Client recovery report</small>
       <h1>{r.client}</h1>
@@ -865,7 +1039,12 @@ function PrintReport({ r }: { r: ReportData }) {
             <tr key={c.name}>
               <th>
                 {c.name}
-                <i style={{ width: (r.summary.cash ? (100 * c.cash) / r.summary.cash : 0) + '%' }} />
+                <i
+                  style={{
+                    backgroundColor: r.brand?.color,
+                    width: (r.summary.cash ? (100 * c.cash) / r.summary.cash : 0) + '%',
+                  }}
+                />
               </th>
               <td>{c.inquiries}</td>
               <td>{c.paid}</td>
@@ -911,7 +1090,7 @@ function SharedReport({ token }: { token: string }) {
             }
           }}
         >
-          <Logo />
+          {!token.startsWith('agency.') && <Logo />}
           <h1>Client report</h1>
           <label>
             Report passcode
@@ -995,6 +1174,14 @@ function Reports({
   initial: string
   close: () => void
 }) {
+  const [brand, updateBrand] = useState(() => {
+    try {
+      return profile(agency, JSON.parse(localStorage.getItem('agency-report:' + agency.id) || 'null'))
+    } catch {
+      return profile(agency)
+    }
+  })
+  const identity = profile(agency, brand)
   const options = periods(now)
   const [id, pick] = useState(initial),
     [preset, change] = useState(0)
@@ -1024,7 +1211,19 @@ function Reports({
   const valid = span.from < span.to && span.to <= Date.parse(iso(now)) + day
   const client = clients.find((c) => c.id === id)
   const r =
-    client && sources && valid ? snapshot(agency.name, nameOf(client), now, span, rows, sources) : null
+    client && sources && valid
+      ? {
+          ...snapshot(
+            agency.white_label ? identity.name : agency.name,
+            nameOf(client),
+            now,
+            span,
+            rows,
+            sources,
+          ),
+          brand: identity.enabled ? identity : undefined,
+        }
+      : null
   return (
     <main className="rp">
       <style>{reportStyles}</style>
@@ -1032,6 +1231,7 @@ function Reports({
         <button onClick={close}>Back to agency</button>
         <b>Client reporting</b>
       </div>
+      {agency.white_label && <BrandPanel brand={brand} agency={agency} update={updateBrand} />}
       <div className="rpControls">
         <label>
           Client
@@ -1095,7 +1295,7 @@ function Reports({
             <button className="rpMain" onClick={() => window.print()}>
               Print / Save PDF
             </button>
-            <Share key={JSON.stringify([id, span])} r={r} />
+            <Share key={JSON.stringify([id, span, identity])} r={r} />
           </div>
           <PrintReport r={r} />
         </>
@@ -1133,12 +1333,24 @@ const reportStyles = `
 .rpPaper th:first-child{text-align:left;width:29%}
 .rpPaper th i{height:4px;display:block;margin-top:6px;background:#ff793d;border-radius:1px}
 .rpPaper thead{color:#bcbcc5}
+.rpBrand{border-block:1px solid #353539;margin-top:18px;padding:14px 0}
+.rpBrand summary{cursor:pointer;font-weight:650;padding:6px 0}
+.rpBrand summary span{float:right;color:#ff965e;font-size:13px}
+.rpSwatches,.rpIdentity{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rpSwatches{align-self:center;margin-top:18px}
+.rpSwatches button{width:44px}
+.rpSwatches button[aria-pressed=true]{outline:2px solid white;outline-offset:2px}
+.rpIdentity{font-size:18px;letter-spacing:-.025em;min-width:0}
+.rpIdentity img{max-width:150px;max-height:54px;object-fit:contain}
+.rpIdentity span{display:grid;place-items:center;width:48px;height:48px;font-weight:750;border-radius:10px}
+.rpCustom.rpPaper{background:#131416}
+.rpCustom.rpPaper :is(small,.rpTotals b,.rpTotals strong){color:#fafafa}
 @media screen and (max-width:660px){
 .rp{padding:16px 10px}.rpControls{grid-template-columns:1fr;gap:0}.rpTotals{grid-template-columns:1fr 1fr}.rpPaper{padding:16px}.rpPaper table{font-size:12px}.rpPaper :is(th,td){padding:10px 2px}.rpPaper tr{display:grid;grid-template-columns:1fr .7fr 1.3fr 1.3fr}.rpPaper th:first-child{width:100%;grid-column:1/-1;border:0;padding-bottom:0}.rpPaper thead th:first-child{display:none}.rpPaper :is(th,td):nth-child(2){text-align:left}.rpActions>div{flex-basis:100%}}
 @media print{
  @page{margin:12mm}
  body:has(.rpPaper){background:white!important;margin:0!important}
- body:has(.rpPaper) :is(header,nav,footer,.sample,.rpActions,.rpControls,.rp>button,.rp>.rpLine,.rpShare,.admin-nav){display:none!important}
+ body:has(.rpPaper) :is(header,nav,footer,.sample,.rpBrand,.rpActions,.rpControls,.rp>button,.rp>.rpLine,.rpShare,.admin-nav){display:none!important}
  body:has(.rpPaper) :is(.ag-wrap,.rp){background:white!important;padding:0!important;min-height:0!important}
  .rpPaper{background:white!important;color:#151518!important;border:0;padding:0;--logo-ink:#111;--logo-brand-ink:#c44712;print-color-adjust:exact}
  .rpPaper .recapture-logo{--logo-brand-ink:#ff6b35}
@@ -1146,6 +1358,6 @@ const reportStyles = `
  .rpPaper p,.rpPaper thead{color:#161619;font-size:11px}
  .rpPaper :is(td,th){padding:7px 0;border-color:#ddd;font-size:12px}
  .rpPaper tr,.rpTotals{break-inside:avoid}
- .rpPaper small{color:#af3d0b}
+ .rpPaper small,.rpCustom.rpPaper small{color:#161619}
 }
 `
