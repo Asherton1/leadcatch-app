@@ -96,7 +96,7 @@ function resolve(locations: number): Resolved {
     note: 'Priced by footprint, from five locations up to franchise systems.',
     desc: 'We install ReCapture across your sites. Your team gets a dedicated contact and a BAA up front.',
     features: [],
-    cta: { label: 'Explore multi-location plans', href: '/enterprise' },
+    cta: { label: 'Explore Enterprise', href: '/enterprise' },
   }
 }
 
@@ -217,11 +217,23 @@ export default function PricingPage(){
 #rcPrice .pPicks button{width:44px;height:44px;border-radius:11px!important;color:#cccbd2;border:1px solid #ffffff12;background:#ffffff04!important;font-weight:550}
 #rcPrice .pPicks button:hover{border-color:var(--orange)}
 #rcPrice .pPicks button[aria-pressed=true]{background:#49291c!important;color:#ff9a69;border-color:#ff794477}
-#rcPrice .pMoney{position:relative;isolation:isolate;padding:34px 0 22px}
-.pArt{position:absolute;width:54%;height:100%;right:-6%;top:0;z-index:-1}
+#rcPrice .pMoney{position:relative;isolation:isolate;container-type:inline-size;padding:34px 0 22px}
+.pArt{position:absolute;width:51%;height:100%;right:-5%;top:0;z-index:-1}
+#rcPrice .pMoney[data-wide=true] .pArt{width:40%;right:-4%}
+#rcPrice .pMoney[data-wide=true] .pDigits{font-size:clamp(36px,12cqw,62px)}
+@container(max-width:410px){
+#rcPrice .pMoney[data-wide=true] .pArt{width:34%;right:-5%}
+#rcPrice .pMoney[data-wide=true] .pDigits small{font-size:13px}
+}
+@container(max-width:300px){
+#rcPrice .pMoney .pArt{width:37%;right:-5%}
+#rcPrice .pMoney[data-wide=true] .pArt{width:29%;right:-6%}
+#rcPrice .pMoney[data-wide=true] .pDigits{font-size:32px}
+#rcPrice .pMoney[data-wide=true] .pDigits small{font-size:12px}
+}
 .pDigits{font-size:clamp(46px,4.4vw,68px);letter-spacing:-.065em;line-height:1.08;font-weight:640;margin:15px 0 10px}
 #rcPrice .pDigits small{font-size:17px}
-#rcPrice .pPlan p{min-height:82px;font-size:16px;margin:6px 0 25px}
+#rcPrice .pPlan p{min-height:76px;font-size:16px;margin:6px 0 25px}
 #rcPrice .pAction{display:flex;align-items:center;justify-content:center;gap:12px;padding:16px 20px;text-align:center;min-height:52px;border-radius:12px;background:linear-gradient(#ff8c54,#ff6b32);color:#170e08;font-weight:620;font-size:16px;letter-spacing:-.02em;box-shadow:0 8px 30px #ff702015}
 #rcPrice .pAction:hover{filter:brightness(1.1)}
 #rcPrice .pFine{display:block;margin:15px auto 0;min-height:40px;font-size:13px;max-width:44ch;text-align:center}
@@ -315,7 +327,7 @@ export default function PricingPage(){
      <div className="pCard pPlan">
        <div className="pBar"><span>Locations</span>{choices}</div>
        <div key={sites} className="pSwitch" aria-live="polite">
-         <div className="pMoney"><PriceArt sites={sites}/><div className="pk">{plan.name} · {plan.scope}</div>
+         <div className="pMoney" data-wide={enterprise}><PriceArt sites={sites}/><div className="pk">{plan.name} · {enterprise?'5+ locations':plan.scope}</div>
           <div className="pDigits">{enterprise&&<small>From </small>}{usd(fee)}<small> / mo</small></div>
           <small>{enterprise?'Custom quote by location count':sites===1?'All forms, pages and subdomains':(fee/sites).toLocaleString('en-US',{style:'currency',currency:'USD'})+' per location on average'}</small>
          </div>
