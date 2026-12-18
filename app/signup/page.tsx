@@ -11,6 +11,17 @@ import Footer from '../components/Footer'
 import '../landing.css'
 import Logo from '../components/Logo'
 
+function siteHost(value: string) {
+  const raw = value.trim()
+  if (!raw || /[\s\\]/.test(raw)) return ''
+  try {
+    const url = new URL(/^https?:\/\//i.test(raw) ? raw : 'https://' + raw)
+    if (url.username || url.password || url.port) return ''
+    const host = url.hostname.replace(/\.$/, '')
+    return host.length <= 253 && /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]+$/i.test(host) ? host : ''
+  } catch { return '' }
+}
+
 const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? '')
 
 const CARD_OPTIONS = {
@@ -21,7 +32,7 @@ const CARD_OPTIONS = {
   hidePostalCode: true,
 }
 
-const trialEndDate = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
+const trialEndDate = () => new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
 
 export default function SignupPage() {
   return <Suspense><Elements stripe={stripePromise}><SignupForm /></Elements></Suspense>
@@ -62,13 +73,25 @@ function SignupForm() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    if (!stripe || !elements) return
+    if (loading) return
+    const website = siteHost(websiteDomain)
+    if (!website) {
+      const field = e.currentTarget.querySelector<HTMLInputElement>('#website')
+      field?.setCustomValidity('Enter your website, for example yourcompany.com.')
+      field?.reportValidity()
+      return
+    }
+    if (!stripe || !elements) {
+      setError('The secure card form is still loading. Try again in a moment.')
+      return
+    }
     // BAA acknowledgment removed from Pro signup flow, BAAs are activated only on Enterprise contracts
     setError(''); setCardError(''); setLoading(true)
 
     // The card is validated before the account is created. A declined card is
     // the common failure here, and taking it first means a decline no longer
     // leaves an auth user behind with no subscription attached to it.
+    try {
     const cardElement = elements.getElement(CardElement)
     if (!cardElement) { setError('Card element not found, please refresh and try again.'); setLoading(false); return }
     const { paymentMethod, error: pmErr } = await stripe.createPaymentMethod({
@@ -81,13 +104,18 @@ function SignupForm() {
     if (!session) {
       const { data, error: authErr } = await supabase.auth.signUp({
         email, password,
-        options: { data: { first_name: firstName.trim(), last_name: lastName.trim(), company_name: companyName.trim() || null } },
+        options: { data: { first_name: firstName.trim(), last_name: lastName.trim(), company_name: companyName.trim() || null, onboarding_host: website } },
       })
       if (authErr) { setError(authErr.message); setLoading(false); return }
       session = data.session
       sessionRef.current = session
     }
 
+    if (!session?.access_token) {
+      setError('Check your email to confirm your account, then sign in to continue.')
+      setLoading(false)
+      return
+    }
     const setupRes = await fetch('/api/stripe/setup', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -105,6 +133,10 @@ function SignupForm() {
       return
     }
     router.replace('/get-started')
+    } catch {
+      setError('We couldn’t confirm your trial. Check your account or contact support before trying again.')
+      setLoading(false)
+    }
   }
 
   return (
@@ -116,51 +148,51 @@ function SignupForm() {
         </span>
       </div>
       <div style={s.card}>
-        <button style={s.closeBtn} onClick={() => { if (typeof window !== 'undefined' && window.history.length > 1) router.back(); else router.push('/pricing') }}>✕</button>
+        <button aria-label="Back" style={s.closeBtn} onClick={() => { if (typeof window !== 'undefined' && window.history.length > 1) router.back(); else router.push('/pricing') }}>✕</button>
         <div style={s.cardHeader}>
-          <h1 style={s.title}>Create your account</h1>
-          <p style={s.subtitle}>Start your 7-day free trial, no charge today</p>
+          <h1 style={s.title}>Start your {planName} trial</h1>
+          <p style={s.subtitle}>7 days free, then ${planPrice}/month. Next, connect your website.</p>
         </div>
-        <form onSubmit={handleSubmit} style={s.form} noValidate>
+        <form onSubmit={handleSubmit} style={s.form}>
           <p style={s.sectionLabel}>Your Info</p>
           <div style={s.row} className="signup-name-row">
             <div style={s.field}>
-              <label style={s.label}>First Name <span style={s.req}>*</span></label>
-              <input style={s.input} type="text" placeholder="Jane" value={firstName} onChange={e => setFirstName(e.target.value)} required autoFocus />
+              <label htmlFor="first" style={s.label}>First Name <span style={s.req}>*</span></label>
+              <input id="first" style={s.input} type="text" placeholder="Jane" value={firstName} onChange={e => setFirstName(e.target.value)} required autoComplete="given-name" />
             </div>
             <div style={s.field}>
-              <label style={s.label}>Last Name <span style={s.req}>*</span></label>
-              <input style={s.input} type="text" placeholder="Smith" value={lastName} onChange={e => setLastName(e.target.value)} required />
+              <label htmlFor="last" style={s.label}>Last Name <span style={s.req}>*</span></label>
+              <input id="last" style={s.input} type="text" autoComplete="family-name" placeholder="Smith" value={lastName} onChange={e => setLastName(e.target.value)} required />
             </div>
           </div>
           <div style={s.field}>
-            <label style={s.label}>Company Name <span style={s.optional}>(optional)</span></label>
-            <input style={s.input} type="text" placeholder="Acme Med Spa" value={companyName} onChange={e => setCompanyName(e.target.value)} />
+            <label htmlFor="company" style={s.label}>Company Name <span style={s.optional}>(optional)</span></label>
+            <input id="company" style={s.input} type="text" autoComplete="organization" placeholder="Acme Med Spa" value={companyName} onChange={e => setCompanyName(e.target.value)} />
           </div>
           <div style={s.field}>
-            <label style={s.label}>Website domain *</label>
-            <input
+            <label htmlFor="website" style={s.label}>Website domain *</label>
+            <input id="website"
               style={s.input}
-              type="text"
+              type="text" inputMode="url" autoCapitalize="none"
               placeholder="acmemedspa.com"
               value={websiteDomain}
-              onChange={e => setWebsiteDomain(e.target.value)}
+              onChange={e => { e.target.setCustomValidity(''); setWebsiteDomain(e.target.value) }}
               required
               autoComplete="url"
             />
             <p style={{ fontSize: '0.75rem', color: '#91919a', margin: '0.4rem 0 0' }}>
-              Where you'll install the ReCapture tracker. Subdomains are covered automatically.
+              We’ll use the hostname to check your installation. You can paste a full website address.
             </p>
           </div>
           <div style={s.divider} />
           <p style={s.sectionLabel}>Login</p>
           <div style={s.field}>
-            <label style={s.label}>Email Address <span style={s.req}>*</span></label>
-            <input style={s.input} type="email" placeholder="jane@company.com" value={email} onChange={e => setEmail(e.target.value)} required autoComplete="email" />
+            <label htmlFor="email" style={s.label}>Email Address <span style={s.req}>*</span></label>
+            <input id="email" style={s.input} type="email" placeholder="jane@company.com" value={email} onChange={e => setEmail(e.target.value)} required autoComplete="email" />
           </div>
           <div style={s.field}>
-            <label style={s.label}>Password <span style={s.req}>*</span></label>
-            <input style={s.input} type="password" placeholder="Min. 8 characters" value={password} onChange={e => setPassword(e.target.value)} required autoComplete="new-password" />
+            <label htmlFor="password" style={s.label}>Password <span style={s.req}>*</span></label>
+            <input id="password" style={s.input} type="password" minLength={8} placeholder="Min. 8 characters" value={password} onChange={e => setPassword(e.target.value)} required autoComplete="new-password" />
           </div>
           <div style={s.divider} />
           <p style={s.sectionLabel}>Your Plan</p>
@@ -185,13 +217,13 @@ function SignupForm() {
               <span style={s.trialTitle}>Free Trial, No Charge Today</span>
             </div>
             <p style={s.trialSub}>
-              Plan: <strong style={s.trialAmount}>{planName}</strong> · Your card will be charged <strong style={s.trialAmount}>${planPrice}/month</strong> on <strong style={s.trialAmount}>{trialEndDate}</strong>. Cancel anytime before then and you won&apos;t be billed.
+              Plan: <strong style={s.trialAmount}>{planName}</strong> · Your card will be charged <strong style={s.trialAmount}>${planPrice}/month</strong> on <strong style={s.trialAmount}>{trialEndDate()}</strong>. Cancel anytime before then and you won&apos;t be billed.
             </p>
           </div>
 
-          {error && <p style={s.errorMsg}>{error}</p>}
+          {error && <p role="alert" style={s.errorMsg}>{error}</p>}
           <button type="submit" style={{ ...s.submitBtn, opacity: loading ? 0.65 : 1 }} disabled={loading}>
-            {loading ? 'Creating account…' : 'Create Account →'}
+            {loading ? 'Creating account…' : 'Start my 7-day free trial'}
           </button>
         </form>
         <p style={s.footerText}>
@@ -207,7 +239,7 @@ function SignupForm() {
 const s: Record<string, React.CSSProperties> = {
   page: { minHeight: '100vh', background: '#0a0a0a', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '3rem 1rem', fontFamily: "var(--font-geist-sans), -apple-system, BlinkMacSystemFont, sans-serif", WebkitFontSmoothing: 'antialiased' },
   logoWrap: { marginBottom: '2rem' },
-  card: { position: 'relative', background: '#141414', border: '1px solid #1e1e1e', borderRadius: '16px', padding: '2.5rem', width: '100%', maxWidth: '500px' },
+  card: { position: 'relative', background: '#141414', border: '1px solid #1e1e1e', borderRadius: '16px', padding: 'clamp(20px,5vw,40px)', width: '100%', maxWidth: '500px' },
   closeBtn: { position: 'absolute', top: '1.25rem', right: '1.25rem', background: 'transparent', border: '1px solid #2a2a2a', borderRadius: '6px', color: '#91919a', fontSize: '1rem', width: '32px', height: '32px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'inherit' },
   cardHeader: { marginBottom: '1.75rem' },
   title: { fontSize: '1.5rem', fontWeight: 700, color: '#fff', marginBottom: '0.375rem', letterSpacing: '-0.02em' },
@@ -220,7 +252,7 @@ const s: Record<string, React.CSSProperties> = {
   label: { fontSize: '0.75rem', fontWeight: 600, color: '#9c9ca4', textTransform: 'uppercase', letterSpacing: '0.08em' },
   req: { color: '#ff6b35', fontWeight: 700 },
   optional: { color: '#85858d', fontWeight: 400, textTransform: 'none', letterSpacing: 0, fontSize: '0.7rem' },
-  input: { padding: '0.75rem 1rem', background: '#0d0d0d', border: '1px solid #2a2a2a', borderRadius: '8px', fontSize: '1rem', color: '#fff', outline: 'none', fontFamily: 'inherit', transition: 'border-color 0.15s' },
+  input: { minWidth: 0, width: '100%', padding: '0.75rem 1rem', background: '#0d0d0d', border: '1px solid #2a2a2a', borderRadius: '8px', fontSize: '1rem', color: '#fff', outline: 'none', fontFamily: 'inherit', transition: 'border-color 0.15s' },
   cardWrap: { padding: '0.75rem 1rem', background: '#0d0d0d', border: '1px solid #2a2a2a', borderRadius: '8px' },
   fieldErr: { fontSize: '0.75rem', color: '#f87171', marginTop: '0.125rem' },
   trialBox: { background: '#161616', borderLeft: '3px solid #ff6b35', borderRadius: '0 8px 8px 0', padding: '1rem 1.25rem' },
