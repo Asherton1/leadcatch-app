@@ -1,25 +1,14 @@
 'use client'
+import { useAutoplay } from './useSectionPlayback'
 
 import { useEffect, useRef, useState } from 'react'
 
 const NAME = 'Sarah Whitfield'
 const MAIL = 's.whitfield@gmail.com'
 
-function useInView<T extends HTMLElement>() {
-  const ref = useRef<T | null>(null)
-  const [seen, setSeen] = useState(false)
-  useEffect(() => {
-    const el = ref.current
-    if (!el || seen) return
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setSeen(true); io.disconnect() } }, { threshold: 0.35 })
-    io.observe(el)
-    return () => io.disconnect()
-  }, [seen])
-  return { ref, seen }
-}
-
 export default function EmptyPanel({ variant }: { variant: 'arrive' | 'typing' | 'gone' }) {
-  const { ref, seen } = useInView<HTMLDivElement>()
+  const ref = useRef<HTMLDivElement>(null)
+  const seen = useAutoplay(ref)
   const [views, setViews] = useState(1204)
   const [typed, setTyped] = useState(0)
   const [wiped, setWiped] = useState(false)
@@ -34,11 +23,9 @@ export default function EmptyPanel({ variant }: { variant: 'arrive' | 'typing' |
   // 02: the form types itself, on a loop
   useEffect(() => {
     if (!seen || variant !== 'typing') return
-    let i = 0
     const total = NAME.length + MAIL.length
     const iv = setInterval(() => {
-      i = i >= total + 14 ? 0 : i + 1
-      setTyped(i)
+      setTyped(i => i >= total + 14 ? 0 : i + 1)
     }, 110)
     return () => clearInterval(iv)
   }, [seen, variant])
