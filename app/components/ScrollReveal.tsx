@@ -13,7 +13,7 @@ import { useEffect } from 'react'
  * on desktop: it had no .revealed class however far you scrolled.
  *
  * It now keeps watching for new ones. There is also a three second
- * failsafe in the root layout that shows everything regardless, but
+ * failsafe in the root layout if the observer fails to mount, but
  * that is a safety net, not a substitute for revealing on time.
  */
 export default function ScrollReveal() {
@@ -27,13 +27,13 @@ export default function ScrollReveal() {
           }
         })
       },
-      { threshold: 0.05, rootMargin: '0px 0px 100px 0px' }
+      { threshold: 0.05, rootMargin: '0px' }
     )
 
     const seen = new WeakSet<Element>()
 
     const scan = () => {
-      document.querySelectorAll('.reveal, .word-reveal').forEach((el) => {
+      document.querySelectorAll('.reveal, .word-reveal, .reveal-stagger').forEach((el) => {
         if (seen.has(el) || el.classList.contains('revealed')) return
         seen.add(el)
         const rect = el.getBoundingClientRect()
@@ -60,8 +60,10 @@ export default function ScrollReveal() {
       })
     })
     mo.observe(document.body, { childList: true, subtree: true })
+    document.documentElement.classList.add('rc-reveal-ready')
 
     return () => {
+      document.documentElement.classList.remove('rc-reveal-ready')
       mo.disconnect()
       observer.disconnect()
     }
