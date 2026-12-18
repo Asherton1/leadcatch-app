@@ -107,7 +107,8 @@
   font-weight: 580;
   font-size: 15px;
   line-height: 1.45;
-  padding: 10px 0;
+  min-height: 44px;
+  padding: 12px 0;
   text-wrap: balance;
 }
 .ivStory a:hover { color: #ffdabd; }
@@ -133,7 +134,7 @@
   }
   .ivValue { padding: 16px 4% 16px 6%; }
   .ivValue strong { font-size: clamp(32px,9.75vw,62px); margin: 6px 0; }
-  .ivValue small { font-size: 10px; letter-spacing: .12em; }
+  .ivValue small { font-size: 11px; letter-spacing: .12em; }
   .ivValue span { font-size: 13px; }
   .ivStory { padding: 23px 6% 15px; text-align: center; }
   .ivStory p { text-wrap: balance; margin: 12px auto 8px; max-width: 50ch; }
