@@ -1,6 +1,7 @@
 'use client'
+import { useReached } from './useSectionPlayback'
 
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import './steps-flow.css'
 
 const STEPS = [
@@ -32,19 +33,8 @@ const STEPS = [
 
 export default function StepsFlow() {
   const ref = useRef<HTMLDivElement | null>(null)
-  const [on, setOn] = useState(false)
+  const on = useReached(ref)
   const [open, setOpen] = useState<string | null>(null)
-
-  useEffect(() => {
-    const el = ref.current
-    if (!el || on) return
-    const io = new IntersectionObserver(
-      ([e]) => { if (e.isIntersecting) { setOn(true); io.disconnect() } },
-      { threshold: 0.25 }
-    )
-    io.observe(el)
-    return () => io.disconnect()
-  }, [on])
 
   return (
     <div className={'sfl' + (on ? ' sfl-on' : '')} ref={ref}>
