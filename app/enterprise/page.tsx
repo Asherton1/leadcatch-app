@@ -470,9 +470,9 @@ function EnterpriseLadder({onTier}:{onTier:(n:number)=>void}) {
 }
 
 const branches=[
- {name:'Uptown',leads:64,paid:8,cash:12400,open:3},
- {name:'Plano',leads:72,paid:5,cash:8650,open:11},
- {name:'Frisco',leads:48,paid:6,cash:9900,open:4},
+ {name:'Location 01',leads:64,paid:8,cash:12400,open:3},
+ {name:'Location 02',leads:72,paid:5,cash:8650,open:11},
+ {name:'Location 03',leads:48,paid:6,cash:9900,open:4},
 ]
 const money=(n:number)=>'$'+n.toLocaleString('en-US')
 const navItems=[['compare','Compare'],['coverage','Plans'],['features','Features'],['enterprise-inquiry','Contact']]
@@ -562,7 +562,7 @@ function Compare(){
  return <section id="compare" className="r5-wrap r5-part r5-sides">
  <div><p className="r5-k">Location comparison · Sample</p>
  <h2>Where should your team <span>focus today?</span></h2>
- <p key={metric} className="nEnter">{['Uptown recovered $12,400 from eight paying clients. Compare the call lists to see where there’s still work to do.','Plano has 11 of the 18 calls waiting across the group. Start there, then work through the four in Frisco and three in Uptown.','Frisco brought in six paying clients from 48 unfinished inquiries. Plano had 72 inquiries and five paying clients.'][metric]}</p></div>
+ <p key={metric} className="nEnter">{['Location 01 recovered $12,400 from eight paying clients. Compare the call lists to see where there’s still work to do.','Location 02 has 11 of the 18 calls waiting across the group. Start there, then work through the four at Location 03 and three at Location 01.','Location 03 brought in six paying clients from 48 unfinished inquiries. Location 02 had 72 inquiries and five paying clients.'][metric]}</p></div>
  <div className="nCard"><div className="nTabs">{['Revenue','To call','Paid clients'].map((label,i)=><button key={label} aria-pressed={i===metric} onClick={()=>set(i)}>{label}</button>)}</div>
  {branches.map(b=><div className="nBar" key={b.name}><span>{b.name}</span><b>{metric?b[field]:money(b.cash)}</b><i><em style={{width:100*b[field]/max+'%'}}/></i></div>)}
  <small>Sample data · Last 30 days</small></div>
@@ -740,6 +740,8 @@ export default function EnterprisePage() {
 .nRay{stroke-dasharray:15 85;animation:nFlow 2.1s linear infinite}
 @keyframes nFlow{from{stroke-dashoffset:15}to{stroke-dashoffset:-85}}
 .nCard[data-run=false] :is(.nRay,.rcSweep){animation-play-state:paused}
+.r5-hero .nTabs{display:grid;grid-template-columns:.65fr repeat(3,1fr)}
+@media(max-width:400px){.r5-hero .nTabs{grid-template-columns:repeat(2,1fr)}}
 .nTabs{display:flex;gap:3px;background:#09090b;border:1px solid #ffffff18;padding:4px;border-radius:14px}
 .r5 .nTabs button{flex:1;border-radius:10px;min-height:42px}
 .r5 .nTabs button[aria-pressed=true]{background:linear-gradient(130deg,#502f20,#261e19);box-shadow:inset 0 0 0 1px #ff95534a;color:#ffad76}
