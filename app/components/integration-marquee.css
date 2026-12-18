@@ -124,3 +124,79 @@
     color: #ffab7e;
   }
 }
+
+/* Preserve the compact board, including its original line icons. */
+.pfInstrument { display: none; }
+@media (min-width: 900px) {
+  @container (min-width: 640px) {
+    .pfRow {
+      grid-template-columns: 12% 25% 59%;
+      padding: 0;
+      min-height: 110px;
+    }
+    .pfRow > svg { display: none; }
+    .pfInstrument {
+      display: grid;
+      place-items: center;
+      position: relative;
+      isolation: isolate;
+    }
+    .pfInstrument::before {
+      content: '';
+      position: absolute;
+      inset: -12% -18%;
+      z-index: -1;
+      background: radial-gradient(ellipse, #ff742336, #f8631100 69%);
+    }
+    .pfInstrument svg {
+      width: 100%;
+      display: block;
+      overflow: visible;
+      filter: drop-shadow(0 5px 4px #070404ab);
+    }
+    .pfLabel {
+      font-size: clamp(19px, 2.9cqw, 22px);
+      letter-spacing: -.04em;
+      font-weight: 680;
+    }
+    .pfLabel small {
+      margin-top: 5px;
+      color: #c5bcb7;
+      font-weight: 450;
+    }
+    .pfInstrument[data-strike="true"]::before { animation: pfWarm 950ms ease-out; }
+    .pfInstrument[data-strike="true"] .pfReply,
+    .pfInstrument[data-strike="true"] .pfBar {
+      transform-box: fill-box;
+      transform-origin: center bottom;
+      animation: pfRise 570ms cubic-bezier(.2,.85,.27,1.18) both;
+    }
+    .pfInstrument[data-strike="true"] .pfDot { animation: pfBounce 340ms ease-in-out; }
+    .pfInstrument[data-strike="true"] .pfContact { animation: pfFile 720ms ease-in-out; }
+    .pfInstrument[data-strike="true"] .pfPage { animation: pfBounce 400ms ease-in-out; }
+    .pfInstrument[data-strike="true"] .pfTick {
+      stroke-dasharray: 1;
+      animation: pfConfirm 410ms 210ms ease-out both;
+    }
+    .pfBoard[data-moving="false"] .pfInstrument::before,
+    .pfBoard[data-moving="false"] .pfInstrument * {
+      animation-play-state: paused;
+    }
+  }
+}
+@keyframes pfWarm {
+  35% { transform: scale(1.18); filter: brightness(1.85); }
+}
+@keyframes pfRise {
+  from { transform: scaleY(.3); opacity: .35; }
+  to { transform: scaleY(1); opacity: 1; }
+}
+@keyframes pfBounce { 50% { transform: translateY(-5px); } }
+@keyframes pfFile {
+  0% { transform: translateY(0); }
+  28% { transform: translateY(19px); opacity: 0; }
+  29% { transform: translateY(-11px); opacity: 0; }
+  74% { transform: translateY(3px); opacity: 1; }
+  100% { transform: translateY(0); }
+}
+@keyframes pfConfirm { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
