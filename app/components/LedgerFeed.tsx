@@ -1,4 +1,5 @@
 'use client'
+import { useReached } from './useSectionPlayback'
 
 import { useEffect, useRef, useState } from 'react'
 import './ledger-feed.css'
@@ -23,6 +24,7 @@ function Count({ to, prefix, suffix, run }: { to: number; prefix: string; suffix
   const [v, setV] = useState(0)
   useEffect(() => {
     if (!run) return
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { setV(to); return }
     let f = 0
     const start = performance.now()
     const tick = (now: number) => {
@@ -38,22 +40,12 @@ function Count({ to, prefix, suffix, run }: { to: number; prefix: string; suffix
 
 export default function LedgerFeed() {
   const ref = useRef<HTMLDivElement | null>(null)
-  const [on, setOn] = useState(false)
+  const on = useReached(ref)
   const [landed, setLanded] = useState<number>(-1)
 
   useEffect(() => {
-    const el = ref.current
-    if (!el || on) return
-    const io = new IntersectionObserver(
-      ([e]) => { if (e.isIntersecting) { setOn(true); io.disconnect() } },
-      { threshold: 0.25 }
-    )
-    io.observe(el)
-    return () => io.disconnect()
-  }, [on])
-
-  useEffect(() => {
     if (!on) return
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { setLanded(LEADS.length - 1); return }
     const timers = LEADS.map((_, i) =>
       setTimeout(() => setLanded(i), 900 + i * 380)
     )
