@@ -1,4 +1,5 @@
 'use client'
+import { useReached } from './useSectionPlayback'
 
 import { useState, useEffect, useRef } from 'react'
 import './audit-form.css'
@@ -21,22 +22,13 @@ export default function AuditForm() {
   const [stage, setStage] = useState(0)
   const nextRef = useRef<HTMLDivElement | null>(null)
 
+  const reached = useReached(nextRef)
   useEffect(() => {
-    const el = nextRef.current
-    if (!el) return
-    const io = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return
-      io.disconnect()
-      const t = [
-        setTimeout(() => setStage(1), 350),
-        setTimeout(() => setStage(2), 900),
-        setTimeout(() => setStage(3), 1450),
-      ]
-      return () => t.forEach(clearTimeout)
-    }, { threshold: 0.4 })
-    io.observe(el)
-    return () => io.disconnect()
-  }, [])
+    if (!reached) return
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { setStage(3); return }
+    const timers = [350,900,1450].map((delay,i) => setTimeout(() => setStage(i+1),delay))
+    return () => timers.forEach(clearTimeout)
+  }, [reached])
 
   function toggle(p: string) {
     setPlatforms(prev => prev.includes(p) ? prev.filter(x => x !== p) : [...prev, p])
