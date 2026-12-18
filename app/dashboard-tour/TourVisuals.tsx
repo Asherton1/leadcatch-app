@@ -995,7 +995,7 @@ function ReportArt9({
 const practiceLeads = [
   {name:'Sarah M.',source:'Google Ads',detail:'Consultation request',age:'12 min',score:96,price:5000,part:1250},
   {name:'Jordan L.',source:'Instagram',detail:'Private showing',age:'38 min',score:92,price:8000,part:4000},
-  {name:'Alex R.',source:'Organic search',detail:'New patient visit',age:'2 hr',score:87,price:400,part:100}
+  {name:'Alex R.',source:'Organic',detail:'New patient visit',age:'2 hr',score:87,price:400,part:100}
 ]
 const milestones=['Captured','Contacted','Sold','Part paid','Paid']
 function PracticeDesk(){
@@ -1007,14 +1007,14 @@ function PracticeDesk(){
   const lead=practiceLeads[who], step=steps[who]
   const sold=step>=2?lead.price:0
   const paid=step===4?sold:step===3?lead.part:0
-  const amount=step===0?lead.score:step===1?lead.price:step===2?sold:paid
+  const amount=step===0?lead.score:step===1?lead.price:paid
   const titles=['Intent score','Estimated value','Sale recorded','Payment logged','Paid in full']
   const descriptions=[
     'Left the form '+lead.age+' ago. Check the source and decide who to call.',
     'Contacted. The estimate stays out of recorded sales until the lead converts.',
-    'The sale is on the books. No payment has been logged yet.',
+    dollars8(sold)+' recorded from '+lead.source+'. Log the first payment to see the balance fall.',
     dollars8(paid)+' received. The outstanding balance is '+dollars8(sold-paid)+'.',
-    'Balance cleared. The payments count toward one sale from '+lead.source+'.'
+    'Balance cleared. Both payments belong to one sale from '+lead.source+'.'
   ]
   const actions=['Mark contacted','Record '+dollars8(lead.price)+' sale','Log '+dollars8(lead.part)+' payment','Collect '+dollars8(sold-paid)+' balance','Next inquiry']
   useEffect(()=>{
@@ -1046,7 +1046,7 @@ function PracticeDesk(){
     update(prev=>prev.map((v,i)=>i===who?n:v))
   }
   function choose(i:number){play(false);pickLead(i)}
-  const frac=[lead.score/100,.5,0,lead.part/lead.price,1][step]
+  const frac=[lead.score/100,1,0,lead.part/lead.price,1][step]
   return <div id="practice" ref={panel} data-recapture="ignore" role="group" aria-label="Interactive sample dashboard">
     <div className="pdHead"><span><i/>Sample workspace</span><div>
       <button onClick={()=>{play(false);pickLead(0);update([0,0,0])}}>Reset</button>
@@ -1060,13 +1060,13 @@ function PracticeDesk(){
           <circle cx="90" cy="90" r="75" fill="none" stroke="#ffffff13" strokeWidth="4"/>
           <circle cx="90" cy="90" r="75" fill="none" stroke="#ff7944" strokeWidth="4" pathLength="100" strokeDasharray="100" strokeDashoffset={100*(1-frac)} strokeLinecap="round" transform="rotate(-90 90 90)"/>
         </svg>
-        <strong key={who+'-'+(step===0?'score':'price')}><Number8 n={amount} money={step!==0}/></strong>
-        <small>{['Intent / 100','Potential sale','0% collected',Math.round(frac*100)+'% collected','Collected'][step]}</small>
+        <strong key={who+'-'+(step===0?'score':step===1?'estimate':'cash')}><Number8 n={amount} money={step!==0}/></strong>
+        <small>{['Intent / 100','Potential sale','Collected',Math.round(frac*100)+'% collected','Collected'][step]}</small>
       </div>
       <div className="pdCopy" key={who+'-'+step}><small>{lead.detail}</small><h3>{titles[step]}</h3><p>{descriptions[step]}</p></div>
     </div>
     <div className="pdPath" role="group" aria-label="Select a stage">{milestones.map((s,i)=><button key={s} aria-pressed={i===step} data-lit={i<=step} onClick={()=>jump(i)}>{s}</button>)}</div>
-    <div className="pdTotals" aria-live={playing?'off':'polite'}>{['Recorded sale','Collected','Balance'].map((label,i)=><div key={label}><small>{label}</small><b><Number8 money n={[sold,paid,sold-paid][i]}/></b></div>)}</div>
+    <div className="pdTotals" key={who} aria-live={playing?'off':'polite'}>{['Recorded sale','Collected','Balance'].map((label,i)=><div key={label}><small>{label}</small><b><Number8 money n={[sold,paid,sold-paid][i]}/></b></div>)}</div>
     <button className="pdNext" onClick={()=>step===4?choose((who+1)%3):jump(step+1)}>{actions[step]}<span aria-hidden="true">→</span></button>
     <small className="pdNote">Simulation only. No calls, messages or payments are sent.</small>
   </div>
@@ -1289,7 +1289,7 @@ export default function GuidedDashboard() {
             </h2>
           </div>
           <p>
-            Explore a separate sample month. Change the date range and select a metric to see what it
+            Explore a separate set of sample data. Change the date range and select a metric to see what it
             tells you. The visitor count always reflects the present.
           </p>
         </div>
