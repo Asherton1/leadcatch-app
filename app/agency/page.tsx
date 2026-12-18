@@ -1143,7 +1143,7 @@ const reportStyles = `
  .rpPaper{background:white!important;color:#151518!important;border:0;padding:0;--logo-ink:#111;--logo-brand-ink:#c44712;print-color-adjust:exact}
  .rpPaper .recapture-logo{--logo-brand-ink:#ff6b35}
  .rpPaper .rpLine{margin-bottom:14px;padding-bottom:12px}
- .rpPaper p,.rpPaper thead{color:#45454b;font-size:11px}
+ .rpPaper p,.rpPaper thead{color:#161619;font-size:11px}
  .rpPaper :is(td,th){padding:7px 0;border-color:#ddd;font-size:12px}
  .rpPaper tr,.rpTotals{break-inside:avoid}
  .rpPaper small{color:#af3d0b}
