@@ -3344,6 +3344,24 @@ function Heartbeat({ account, status, count }: {
           : !available ? 'Not tracking' : tone === 'checking' ? 'Checking…' : tone === 'error' ? 'Unavailable' : tone === 'live' ? 'Now' : 'None recorded'}</dd></div>
       </dl>
       <p>{note}</p>
+      <div className="hbLegend">
+        <h3>Heartbeat colors</h3>
+        <ul>
+          {[
+            ['live', 'Green', 'Visitors online now'],
+            ['recent', 'Orange', 'Visit in the last 24 hours'],
+            ['quiet', 'Gray', 'No recent visits or tracking inactive'],
+            ['error', 'Red', 'Activity check failed'],
+          ].map(([key, color, meaning]) => (
+            <li key={key} data-tone={key}>
+              <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="currentColor" d="M12 21C10 19.6 1.5 13.8 1.5 7.9A5.65 5.65 0 0 1 12 5a5.65 5.65 0 0 1 10.5 2.9C22.5 13.8 14 19.6 12 21Z"/>
+              </svg>
+              <strong>{color}</strong><span>{meaning}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
     </section>
   </div>
 }
@@ -3966,9 +3984,9 @@ const ownerStyles=`.rcDesk .rcBox.fiStart{display:grid;grid-template-columns:1.0
 .rcDesk .rcContext{position:sticky;top:0;z-index:35;background:var(--db-bg);padding-top:6px}
 .rcDesk .rcContext{row-gap:0}
 .rcDesk .rcTracking{position:relative;display:flex;justify-content:flex-end;flex:1 0 100%;border-top:1px solid var(--edge);--beat:var(--dim)}
-.rcDesk .rcTracking[data-tone=live]{--beat:var(--db-good)}
-.rcDesk .rcTracking[data-tone=recent]{--beat:var(--accent)}
-.rcDesk .rcTracking[data-tone=error]{--beat:var(--db-danger)}
+.rcDesk :is(.rcTracking,.hbLegend li)[data-tone=live]{--beat:var(--db-good)}
+.rcDesk :is(.rcTracking,.hbLegend li)[data-tone=recent]{--beat:var(--accent)}
+.rcDesk :is(.rcTracking,.hbLegend li)[data-tone=error]{--beat:var(--db-danger)}
 .rcDesk .rcTracking .hbTrigger{display:flex;align-items:center;gap:9px;min-height:44px;cursor:pointer;color:var(--dim);background:none;border:0;padding:5px 3px;font-size:12px;font-weight:550}
 .rcDesk .hbTrigger strong{font-weight:600;color:var(--db-text-strong)}
 .rcDesk .hbTrigger:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
@@ -3976,6 +3994,13 @@ const ownerStyles=`.rcDesk .rcBox.fiStart{display:grid;grid-template-columns:1.0
 .rcDesk .hbTrigger[aria-expanded=true] .hbCue{transform:rotate(180deg)}
 .rcDesk .hbTrigger:hover .hbCue{color:var(--accent)}
 .rcDesk #hbDetails{box-sizing:border-box;position:absolute;right:0;top:100%;width:min(340px,100%);padding:18px 20px;background:var(--db-surface);border:1px solid var(--edge);border-radius:14px;box-shadow:0 12px 36px rgba(var(--db-ink),.15);color:var(--db-text-strong);font-size:13px;line-height:1.5;overflow-wrap:anywhere;max-height:50vh;overflow:auto}
+.rcDesk .hbLegend{border-top:1px solid var(--edge);margin-top:14px;padding-top:12px}
+.rcDesk .hbLegend h3{font:inherit;font-weight:650;margin:0 0 8px}
+.rcDesk .hbLegend ul{list-style:none;display:grid;gap:7px;margin:0;padding:0}
+.rcDesk .hbLegend li{display:grid;grid-template-columns:14px 48px 1fr;gap:7px;align-items:baseline;font-size:12px;line-height:1.45;--beat:var(--dim)}
+.rcDesk .hbLegend svg{align-self:start;margin-top:2px;color:var(--beat)}
+.rcDesk .hbLegend strong{font-weight:600}
+.rcDesk .hbLegend span{color:var(--dim)}
 .rcDesk #hbDetails b{font-size:15px}
 .rcDesk #hbDetails dl{margin:12px 0}
 .rcDesk #hbDetails dl div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--edge);padding:8px 0}
