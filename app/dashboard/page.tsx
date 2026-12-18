@@ -1061,7 +1061,9 @@ export default function Dashboard() {
   const [statusFilter, setStatusFilter]         = useState<'all' | 'hot' | 'warm' | 'cold' | 'contacted' | 'converted'>('all')
   const [cardFilter, setCardFilter]             = useState<'none' | 'completion-desc' | 'value-desc' | 'emails-only'>('none')
   const [selectedClient, setSelectedClient]     = useState<Client | null>(null)
-  const [liveVisitors, setLiveVisitors] = useState<number>(0)
+  const [liveSample, setLiveSample] = useState<{ id: string, count: number } | null>(null)
+  const liveVisitors = liveSample && liveSample.id === selectedClient?.id ? liveSample.count : 0
+  const tracking = useTrackingStatus(selectedClient, liveVisitors > 0)
   const [capture, setCapture] = useState<CaptureHealth | null>(null)
   /**
    * The read must not start rotating over a set of slides that is still
@@ -1165,13 +1167,13 @@ export default function Dashboard() {
           headers: { 'x-recapture-key': selectedClient.api_key },
         })
         const data = await res.json()
-        if (!cancelled) setLiveVisitors(data.live_visitors || 0)
-      } catch { /* silent */ }
+        if (!cancelled) setLiveSample({ id: selectedClient.id, count: res.ok ? Number(data.live_visitors) || 0 : 0 })
+      } catch { if (!cancelled) setLiveSample(null) }
     }
     fetchLive()
     const iv = setInterval(fetchLive, 5000)
     return () => { cancelled = true; clearInterval(iv) }
-  }, [selectedClient?.api_key])
+  }, [selectedClient?.id, selectedClient?.api_key])
 
   useEffect(() => {
     if (!liveDrawerOpen || !selectedClient?.api_key) return
@@ -2116,6 +2118,9 @@ export default function Dashboard() {
         </nav>
         {isAdmin ? <ClientSelector clients={allClients} selected={selectedClient} loading={clientsLoading}
           onSelect={c=>{if(c.id!==selectedClient?.id){setMomPeriod(null);setLeads([]);setCampaignRows([]);setLeadsLoading(true);setModalLead(null);setSelectedClient(c)}}}/> : <ThemeToggle />}
+        {selectedClient && <div className="rcTracking" role="status" data-seen={tracking.seen}>
+          <span>Tracking</span><strong>{tracking.label}</strong>
+        </div>}
       </div>
       <div className="rcHeading">
         <div><small>{selectedClient?displayName(selectedClient):'ReCapture'}</small><h1>{workspaceNames[tab]}</h1></div>
@@ -2141,7 +2146,7 @@ export default function Dashboard() {
       <div className="rcViewport"><div className="rcPanel" ref={panel}>
         {tab==='Overview' && (isLoading?<p role="status">Loading inquiries…</p>:leadsError?<p role="alert">Could not load inquiries. Refresh to retry.</p>:!selectedClient?<p>No account available.</p>:
           !isAdmin && !leads.some(l => l.client_id === selectedClient.id)
-            ? <FirstInquiry key={selectedClient.id} account={selectedClient} live={liveVisitors > 0} visit={visit} />
+            ? <FirstInquiry key={selectedClient.id} account={selectedClient} seen={tracking.seen} visit={visit} />
             : <OwnerOverview rows={ownerRows} earlier={leads.some(l=>l.client_id===selectedClient.id&&eligibleInquiry(l))} all={()=>setMomPeriod('all')} visits={rcFor} review={setModalLead} visit={visit} period={momPeriod}
             source={l=>{const session=sessions.get(l.visitor_session_id||'');return session?classify(session,null).channel:'Unknown'}}/>)}
         {tab==='Proof' && <>
@@ -3235,35 +3240,59 @@ function Trend({rows,period}:{rows:Lead[];period:Period}){
 const statIcons=['M12 2v20m5-16H9a3 3 0 0 0 0 6h6a3 3 0 0 1 0 6H6','M3 5h18v14H3z M3 12h5l2 3h4l2-3h5','M2 12h5l3-9 4 18 3-9h5','M3 5h18v16H3zM3 10h18M8 3v4m8-4v4m-8 8 3 3 5-5']
 // A visit is evidence of page activity only. Never infer email delivery or
 // successful form capture from an empty inquiry list.
-function FirstInquiry({ account, live, visit }: {
+type VisitState = 'checking' | 'seen' | 'none' | 'unavailable'
+
+function useTrackingStatus(account: Client | null, live: boolean) {
+  const id = account?.id
+  const enabled = !!(account?.active && account.api_key)
+  const [result, setResult] = useState<{ id: string, state: VisitState } | null>(null)
+  useEffect(() => {
+    if (!id || !enabled) {
+      setResult(null)
+      return
+    }
+    const clientId = id
+    let cancelled = false
+    let pending = false
+    async function refresh() {
+      if (cancelled || pending || document.hidden) return
+      pending = true
+      let state: VisitState = 'unavailable'
+      try {
+        const { data, error } = await supabase.from('visitors')
+          .select('last_ping_at')
+          .eq('client_id', clientId)
+          .gte('last_ping_at', new Date(Date.now() - 86400000).toISOString())
+          .limit(1)
+        if (!error) state = data?.length ? 'seen' : 'none'
+      } catch { /* Show an explicit unavailable state on network errors. */ }
+      pending = false
+      if (!cancelled) setResult({ id: clientId, state })
+    }
+    refresh()
+    const timer = window.setInterval(refresh, 60000)
+    document.addEventListener('visibilitychange', refresh)
+    return () => {
+      cancelled = true
+      window.clearInterval(timer)
+      document.removeEventListener('visibilitychange', refresh)
+    }
+  }, [id, enabled, live])
+
+  const recent = result && result.id === id ? result.state : 'checking'
+  const seen = enabled && (live || recent === 'seen')
+  const label = !account ? 'Select a website' : !account.active ? 'Account inactive'
+    : !enabled ? 'Setup needed' : live ? 'Live visit detected' : seen ? 'Visit detected in last 24h'
+    : recent === 'checking' ? 'Checking activity…' : recent === 'unavailable' ? 'Activity unavailable' : 'No visits in last 24h'
+  return { seen, label }
+}
+
+function FirstInquiry({ account, seen, visit }: {
   account: Client
-  live: boolean
+  seen: boolean
   visit: (tab: Workspace) => void
 }) {
-  const [recent, setRecent] = useState<'checking' | 'none' | 'seen' | 'unavailable'>('checking')
-  const recorded = recent === 'seen'
-  useEffect(() => {
-    if (!account.api_key || !account.active || recorded) return
-    if (live) { setRecent('seen'); return }
-    let cancelled = false
-    const since = new Date(Date.now() - 86400000).toISOString()
-    async function lookup() {
-      const { data, error } = await supabase.from('visitors')
-        .select('last_ping_at')
-        .eq('client_id', account.id)
-        .gte('last_ping_at', since)
-        .limit(1)
-      if (!cancelled) setRecent(error ? 'unavailable' : data?.length ? 'seen' : 'none')
-    }
-    lookup().catch(() => { if (!cancelled) setRecent('unavailable') })
-    return () => { cancelled = true }
-  }, [account.id, account.active, account.api_key, live, recorded])
-
   const inactive = !account.active
-  const ready = !inactive && !!account.api_key
-  const seen = ready && (live || recent === 'seen')
-  const label = inactive ? 'Account inactive' : !ready ? 'Setup needed' : seen ? 'Visit detected'
-    : recent === 'checking' ? 'Checking activity' : recent === 'unavailable' ? 'Activity unavailable' : 'No visits detected in 24 hours'
   const title = inactive ? 'Review your account.' : seen ? 'Your site has sent a visit.' : 'Connect your first form.'
   const copy = inactive ? 'Check your account settings before installing the tracker.'
     : seen ? 'Page activity reached this account. We haven’t seen a qualifying unfinished inquiry yet. Check your form coverage in Analytics.'
@@ -3271,7 +3300,7 @@ function FirstInquiry({ account, live, visit }: {
 
   return <section className="rcBox fiStart" aria-labelledby="firstInquiry">
     <div className="fiCopy">
-      <span className="fiStatus" role="status">{label}</span>
+      <span className="fiStatus">First inquiry</span>
       <h2 id="firstInquiry">{title}</h2>
       <p>{copy}</p>
       <div className="fiActions">
@@ -3874,6 +3903,13 @@ const ownerStyles=`.rcDesk .rcBox.fiStart{display:grid;grid-template-columns:1.0
 @media(prefers-reduced-motion:reduce){.rcDesk .rcNav:after{transition:none}}
 @media(prefers-reduced-motion:reduce){.rcDesk .rcPanel .table-row{animation:none}}
 .rcDesk .rcContext{position:sticky;top:0;z-index:35;background:var(--db-bg);padding-top:6px}
+.rcDesk .rcContext{row-gap:0}
+.rcDesk .rcTracking{display:flex;align-items:center;justify-content:flex-end;flex:1 0 100%;gap:9px;min-height:34px;border-top:1px solid var(--edge);font-size:12px;color:var(--dim);padding:6px 0}
+.rcDesk .rcTracking span{font-weight:550}
+.rcDesk .rcTracking strong{display:flex;gap:7px;align-items:center;color:var(--db-text-strong);font-weight:600}
+.rcDesk .rcTracking strong:before{content:"";width:7px;height:7px;flex:none;border-radius:50%;background:var(--dim)}
+.rcDesk .rcTracking[data-seen=true] strong:before{background:var(--db-brand);box-shadow:0 0 0 3px rgba(var(--db-brand-rgb),.14)}
+@media(max-width:800px){.rcDesk .rcTracking{justify-content:center;margin-top:5px}}
 .rcDesk .rcPanel #proof{scroll-margin-block-start:100vh!important;width:100%;max-width:none;font-size:12px}
 .rcDesk .rcPanel #proof .amount{font-size:clamp(27px,3vw,43.5px)}
 .rcDesk #proof .stages b{font-size:19.5px}
