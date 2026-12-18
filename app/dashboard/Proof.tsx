@@ -41,6 +41,31 @@ function example(){
  return {id:'sample-'+i,name,email:null,created_at:stamp(0),email_sent_at:stamp(6),status:amount?'converted':i<6?'contacted':'abandoned',estimated_value:850,converted_value:amount?amount/100+(i===0?350:0):null,proof_events}
  })
 }
+type InvoiceFigures={net:number;total:number;remaining:number;refunds:number}
+const cases=[
+  {name:'Paid in full',net:375000,total:375000,remaining:0,refunds:0},
+  {name:'Refund',net:300000,total:375000,remaining:0,refunds:75000},
+  {name:'Installments',net:250000,total:375000,remaining:125000,refunds:0}
+]
+function InvoiceBreakdown({figures,exampleName}:{figures:InvoiceFigures;exampleName?:string}){
+ const {net,refunds,total,remaining}=figures
+ const slices=[['Net paid',net],['Refunded',refunds],['Outstanding',remaining]] as const
+ const scale=Math.max(total,net+refunds+remaining,1)
+ return <div className="pfSlip" aria-live="polite">
+   <div className="pfTop"><span>{exampleName||'Invoice breakdown'}</span><span>Invoice total <b>{money(total)}</b></span></div>
+   <div className="pfRail" aria-hidden="true">{slices.map(([key,n])=><i key={key} style={{width:100*n/scale+'%'}}/>)}</div>
+   <div className="pfSplit">{slices.map(([key,n])=><div key={key}><span>{key}</span><strong>{money(n)}</strong></div>)}</div>
+   {exampleName&&<p>{remaining?'Two $1,250 payments received. One $1,250 installment remains.':refunds?'A $750 refund reduced the original $3,750 payment to $3,000.':'One $3,750 payment covered the full invoice.'}</p>}
+ </div>
+}
+function SampleReceipts(){
+ const [active,setActive]=useState(0)
+ return <section className="pfExamples" aria-label="Sample invoice scenarios">
+   <div className="pfTop"><strong>Sample invoices</strong><span>Illustrations only · Excluded from totals</span></div>
+   <div className="pfOptions">{cases.map((c,i)=><button type="button" key={c.name} aria-pressed={active===i} onClick={()=>setActive(i)}>{c.name}</button>)}</div>
+   <InvoiceBreakdown figures={cases[active]} exampleName={cases[active].name}/>
+ </section>
+}
 export default function Proof({rows,period,account,onSave,loading,error,limited}:{rows:Row[];period:string;account:string;onSave:(id:string,events:Evidence[])=>void;loading:boolean;error:boolean;limited:boolean}){
  const links=useRef(new Map<string,string>())
  const [demo,setDemo]=useState(false), [samples,setSamples]=useState<Row[]>([])
@@ -107,12 +132,12 @@ export default function Proof({rows,period,account,onSave,loading,error,limited}
   <p role="status">{new URLSearchParams(window.location.search).get('invoiceConnection') === 'review'
     ? 'Open an inquiry to review the Stripe account within 10 minutes.'
     : 'No account was saved. Open an inquiry to try again.'}</p>}
- <header><div><b className="eyebrow">ReCapture Proof</b><span className="period">{demo?'Example data':period}</span></div>
+ <header><div><b className="eyebrow">Recovery Proof</b><span className="period">{demo?'Example data':period}</span></div>
  <div className="actions">{demo?<a onClick={navigate} href="#proof">Return to live data</a>:<a onClick={navigate} href="#proof-example">Try example</a>}
  <button type="button" aria-expanded={open} onClick={()=>expand(!open)}>{open?'Close':'View proof'} {open?'−':'+'}</button></div></header>
  {unavailable?<p>{error?'Could not load outcomes. Refresh to retry.':'Loading outcomes…'}</p>:<>
  <div className="overview">
- <div><div className="amount">{money(summary.total)}</div><strong>Collected from {summary.paid.length} {summary.paid.length===1?'inquiry':'inquiries'}</strong></div>
+ <div><div className="amount">{money(summary.total)}</div><strong>Logged payments from {summary.paid.length} {summary.paid.length===1?'inquiry':'inquiries'}</strong></div>
  <div className="stages">{groups.slice(0,4).map((g,i)=><button key={i} aria-pressed={open&&index===i} type="button" onClick={()=>{reset();choose(i);expand(true)}}>
  <b>{g.length}</b><span>{titles[i]}</span><i><u style={{width:(100*g.length/Math.max(1,summary.leads.length))+'%'}}/></i></button>)}</div>
  </div>
@@ -123,7 +148,8 @@ export default function Proof({rows,period,account,onSave,loading,error,limited}
  <div>Open pipeline estimate <b>{money(summary.estimate)}</b></div>
  <button type="button" aria-pressed={index===5} onClick={()=>{reset();choose(5)}}>Review amounts <b>{summary.review.length}</b></button>
  </div>
- <p>{demo?'Sample account. Changes reset when you leave. ':''}Grouped by inquiry date. Each outcome counts once per inquiry and stands on its own. Your team logs payments manually. ReCapture does not verify bank deposits or measure incremental revenue here.</p>
+ <p>{demo?'Sample account. Changes reset when you leave. ':''}Grouped by inquiry date. Logged payments are cumulative totals entered by your team. Invoice checks are separate. These figures do not verify bank deposits or measure incremental revenue.</p>
+ {demo&&!lead&&<SampleReceipts/>}
  {lead?<div className="receipt"><button type="button" onClick={()=>select('')}>← Back to inquiries</button>
  <h3>{lead.name||lead.email||'Unnamed inquiry'}</h3>
  <div className="proofAmounts">
@@ -144,15 +170,20 @@ export default function Proof({rows,period,account,onSave,loading,error,limited}
  <label>Checked against<select value={source} onChange={e=>setSource(e.target.value)}>{sources[kind].map(s=><option key={s}>{s}</option>)}</select></label>
  {kind==='payment'&&<label>Total collected (USD)<input inputMode="decimal" required value={amount} placeholder="0.00" onChange={e=>setAmount(e.target.value)}/></label>}
  </div>
- <p>{kind==='payment'?'Enter the full amount received to date. This replaces the prior total. ':''}Confirm only what you checked. This logs evidence without changing sales status or sending ad events.</p>
+ <p>{kind==='payment'?'Enter the net total received to date after refunds. Include earlier installments. This replaces the prior total. ':''}Confirm only what you checked. This logs evidence without changing sales status or sending ad events.</p>
  <div className="actions"><button type="submit" disabled={busy}>{busy?'Saving…':demo?'Try confirmation':'Confirm outcome'}</button>
  {current(lead,kind)&&<button type="button" disabled={busy} onClick={()=>save(lead,true)}>Withdraw confirmation</button>}</div>
  <span role="status">{message}</span>
  </form></div>:summary.leads.length?<>
   {index===5&&<p>These inquiries have a sale or payment on only one side, or the amounts differ. Check the invoice or receipt before updating a total. A difference may reflect a partial payment.</p>}
  <div className="filter"><strong>{titles[index]} · {matches.length}</strong><input type="search" aria-label="Find inquiry" placeholder="Search name or email" value={query} onChange={e=>{search(e.target.value);more(6)}}/></div>
+ <div className="pfList">
  {matches.slice(0,count).map(l=><button type="button" className="entry" key={l.id} onClick={()=>{select(l.id);pick(index>=4?'payment':kinds.find(k=>!current(l,k))||'payment')}}>
- <span>{l.name||l.email||'Unnamed inquiry'}<small>{date(l.created_at)}</small></span>{index>=4?<span className="proofComparison">{comparison(l)}<small>{saleCents(l)?'Sale '+money(saleCents(l)):'No sale amount'} · {paidCents(l)?'Paid '+money(paidCents(l)):'No payment logged'}</small></span>:<b>{current(l,'payment')?money(current(l,'payment')!.cents):current(l,'booking')?'Booked':current(l,'reply')?'Replied':'Review'} ›</b>}</button>)}
+ <span>{l.name||l.email||'Unnamed inquiry'}<small>{date(l.created_at)}</small></span>
+ <span>{comparison(l)||(current(l,'booking')?'Booked':current(l,'reply')?'Replied':'No outcome yet')}<small>{saleCents(l)?'Sale '+money(saleCents(l)):'No sale amount'}</small></span>
+ <span className="pfNet">{paidCents(l)?money(paidCents(l)):'None logged'}<small>Payment</small></span>
+ <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>)}
+ </div>
  {!matches.length&&<p>{index===5&&!query.trim()?'No differences to review for this period.':'No matching inquiries. Select Unfinished to review every eligible inquiry.'}</p>}
  {matches.length>count&&<button type="button" onClick={()=>more(count+12)}>Show more</button>}
  </>:<p>No eligible inquiries in this period. Change the dashboard period or <a onClick={navigate} href="#proof-example">explore an example</a>.</p>}
@@ -199,6 +230,57 @@ const styles=`
 .rcp form [role=status]{display:block;margin-top:12px;color:#ffc096}
 @media(max-width:590px){.rcp .stages{grid-template-columns:1fr 1fr}.rcp .overview{gap:12px;margin-top:15px}.rcp .context{gap:4px;flex-direction:column;align-items:start}.rcp .actions{width:100%;justify-content:space-between}.rcp .inputs{gap:0}.rcp label{flex-basis:100%}.rcp .filter input{width:100%}}
 @media(prefers-reduced-motion:reduce){.rcp .stages u{transition:none}}
+#proof.rcp{--ink:var(--db-text-strong);--muted:var(--db-text-muted);--hot:var(--db-brand-ink);--edge:rgba(var(--db-ink),.15);background:radial-gradient(ellipse at 0 0,rgba(var(--db-brand-rgb),.075),transparent 46%),var(--db-surface)}
+#proof.rcp .overview{display:grid;grid-template-columns:minmax(210px,1fr) minmax(0,2fr);margin:24px 0}
+#proof.rcp .amount{color:var(--hot);margin-bottom:6px}
+#proof.rcp .stages button{border:1px solid var(--edge);padding:12px}
+#proof.rcp .stages button[aria-pressed=true],#proof.rcp .pfOptions button[aria-pressed=true],#proof.rcp .context button[aria-pressed=true]{border-color:var(--hot);background:rgba(var(--db-brand-rgb),.08);color:var(--hot)}
+#proof.rcp .context{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0;padding-top:16px}
+#proof.rcp .context>*{text-align:left;padding:12px;border:1px solid var(--edge);border-radius:10px;overflow-wrap:anywhere}
+#proof.rcp .context b{display:block;font-size:20px;margin:5px 0 0;line-height:1.25}
+#proof.rcp .pfExamples,#proof.rcp .pfSlip{padding:18px;border:1px solid var(--edge);border-radius:14px;margin-top:16px;background:var(--db-bg)}
+#proof.rcp .pfTop{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 18px;font-size:14px}
+#proof.rcp .pfTop span{font-size:13px;color:var(--muted)}
+#proof.rcp .pfTop b{color:var(--ink)}
+#proof.rcp .pfOptions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:14px}
+#proof.rcp .pfOptions button{padding:7px 3px;letter-spacing:-.02em}
+#proof.rcp .pfSlip{background:linear-gradient(110deg,rgba(var(--db-brand-rgb),.07),transparent),var(--db-surface)}
+#proof.rcp .pfRail{display:flex;height:12px;border-radius:4px;background:var(--edge);overflow:hidden;margin:18px 0}
+#proof.rcp .pfRail i:first-child{background:linear-gradient(90deg,var(--db-brand),var(--hot))}
+#proof.rcp .pfRail i:nth-child(2){background:repeating-linear-gradient(-45deg,var(--muted) 0 2px,transparent 2px 5px)}
+#proof.rcp .pfRail i:last-child{background:rgba(var(--db-ink),.15)}
+#proof.rcp .pfSplit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;color:var(--muted);font-size:13px}
+#proof.rcp .pfSplit strong{display:block;font-size:clamp(16px,2vw,24px);color:var(--ink);letter-spacing:-.035em;overflow-wrap:anywhere}
+#proof.rcp .pfSplit div:first-child strong{color:var(--hot)}
+#proof.rcp .pfSlip p{margin:12px 0 0}
+#proof.rcp .pfList .entry{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr) 18px;gap:14px;padding:15px 10px;border:0;border-bottom:1px solid var(--edge);border-radius:0}
+#proof.rcp .pfList .entry span{font-size:14px;min-width:0}
+#proof.rcp .pfList .entry .pfNet{text-align:right;color:var(--hot)}
+#proof.rcp .pfList .entry svg{color:var(--hot)}
+#proof.rcp .pfList .entry small{font-weight:400;font-size:12px;margin-top:3px}
+#proof.rcp .pfList .entry:hover{background:rgba(var(--db-brand-rgb),.055)}
+#proof.rcp :is(p,button,time,label,.context,.overview strong){font-size:13px;line-height:1.5}
+#proof.rcp button{min-height:44px}
+#proof.rcp input,#proof.rcp select{background-color:var(--db-bg);border-color:var(--edge);color-scheme:inherit}
+#proof.rcp :focus-visible{outline:2px solid var(--hot);outline-offset:-2px}
+@media(prefers-reduced-motion:no-preference){#proof.rcp .pfRail i{transition:width .45s ease}}
+@media(max-width:860px){#proof.rcp .overview{grid-template-columns:1fr;gap:16px}}
+@media(max-width:600px){
+#proof.rcp header .period{display:block;margin:4px 0 0}
+#proof.rcp .context{grid-template-columns:1fr;align-items:stretch;gap:6px}
+#proof.rcp .context>*{display:flex;justify-content:space-between;gap:10px;align-items:center}
+#proof.rcp .context b{font-size:16px;margin:0}
+#proof.rcp .stages{grid-template-columns:repeat(2,minmax(0,1fr))}
+#proof.rcp .pfExamples,#proof.rcp .pfSlip{padding:12px}
+#proof.rcp .pfSplit{grid-template-columns:1fr}
+#proof.rcp .pfSplit div{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#proof.rcp .pfOptions button{font-size:12px;overflow-wrap:anywhere}
+#proof.rcp .pfList .entry{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 16px;padding-inline:0;gap:8px}
+#proof.rcp .pfList .entry>span:first-child{grid-column:1/-1}
+#proof.rcp .pfList .entry>span:first-child small{margin:0}
+#proof.rcp .proofAmounts{grid-template-columns:1fr}
+}
+@media(max-width:370px){#proof.rcp .pfOptions{grid-template-columns:1fr}}
 `
 type InvoiceState = {
   disabled?: boolean
@@ -364,10 +446,9 @@ function InvoicePanel({
                   : e.refunds
                     ? 'Fully refunded'
                     : 'No payment verified'}{' '}
-                · {money(e.net)} of {money(e.total)}
-                {e.remaining > 0 ? ' · ' + money(e.remaining) + ' outstanding' : ''}
-                {e.refunds > 0 ? ' · ' + money(e.refunds) + ' refunded' : ''}
+
               </p>
+            <InvoiceBreakdown figures={e}/>
               {e.live && e.net !== logged && (
                 <p>
                   Difference from logged payment ·{' '}
