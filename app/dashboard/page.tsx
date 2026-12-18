@@ -3720,26 +3720,26 @@ function OfferReview({ clientId }: { clientId: string | null }) {
   </>
 }
 
-const ownerStyles=`.rcDesk .fiStart{display:grid;grid-template-columns:1.05fr 1fr;gap:clamp(20px,4vw,56px);align-items:center;margin:0 0 20px;background-image:radial-gradient(ellipse at top left,rgba(var(--db-brand-rgb),.09),transparent 65%)}
-.rcDesk .fiStart .fiStatus{display:block;color:var(--accent);font-size:12px;letter-spacing:.09em;text-transform:uppercase;font-weight:680}
-.rcDesk .fiStart h2{font-size:clamp(26px,2.7vw,38px);line-height:1.1;letter-spacing:-.045em;margin:14px 0}
-.rcDesk .fiStart p{font-size:15px;line-height:1.55;color:var(--dim);margin:0;text-wrap:pretty}
-.rcDesk .fiStart .fiActions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
-.rcDesk .fiActions :is(a,button){display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--edge);color:var(--db-text-strong);background:var(--db-surface);border-radius:10px;padding:12px 16px;min-height:46px;text-decoration:none;cursor:pointer;font:inherit;font-size:14px;font-weight:650}
-.rcDesk .fiActions :first-child{background:var(--db-brand);color:var(--db-on-brand);border-color:transparent}
-.rcDesk .fiActions :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.rcDesk .fiSteps>div{display:grid;grid-template-columns:34px 1fr;gap:12px;padding:16px 0}
-.rcDesk .fiSteps>div+div{border-top:1px solid var(--edge)}
-.rcDesk .fiSteps>div>span{font-variant-numeric:tabular-nums;color:var(--accent);font-size:16px;font-weight:650}
-.rcDesk .fiSteps b{font-size:16px}
-.rcDesk .fiSteps p{font-size:14px;margin-top:4px}
+const ownerStyles=`.rcDesk .rcBox.fiStart{display:grid;grid-template-columns:1.05fr 1fr;gap:clamp(20px,4vw,56px);align-items:center;margin:0 0 20px;background-image:radial-gradient(ellipse at top left,rgba(var(--db-brand-rgb),.09),transparent 65%)}
+.rcDesk .rcBox.fiStart .fiStatus{display:block;color:var(--accent);font-size:12px;letter-spacing:.09em;text-transform:uppercase;font-weight:680}
+.rcDesk .rcBox.fiStart h2{font-size:clamp(26px,2.7vw,38px);line-height:1.1;letter-spacing:-.045em;margin:14px 0}
+.rcDesk .rcBox.fiStart .fiCopy p{font-size:15px;line-height:1.55;color:var(--dim);margin:0;text-wrap:pretty}
+.rcDesk .rcBox.fiStart .fiActions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.rcDesk .rcPanel .fiActions :is(a,button){display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--edge);color:var(--db-text-strong);background:var(--db-surface);border-radius:10px;padding:12px 16px;min-height:46px;text-decoration:none;cursor:pointer;font:inherit;font-size:14px;font-weight:650}
+.rcDesk .rcPanel .fiActions :first-child{background:var(--db-brand);color:var(--db-on-brand);border-color:transparent}
+.rcDesk .rcPanel .fiActions :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.rcDesk .fiStart .fiSteps>div{display:grid;grid-template-columns:34px 1fr;gap:12px;padding:16px 0}
+.rcDesk .fiStart .fiSteps>div+div{border-top:1px solid var(--edge)}
+.rcDesk .fiStart .fiSteps>div>span{font-variant-numeric:tabular-nums;color:var(--accent);font-size:16px;font-weight:650}
+.rcDesk .fiStart .fiSteps b{font-size:16px}
+.rcDesk .fiStart .fiSteps p{font-size:14px;line-height:1.5;margin:4px 0 0;color:var(--dim)}
 @media(max-width:800px){
- .rcDesk .fiStart{grid-template-columns:1fr;gap:10px}
+ .rcDesk .rcBox.fiStart{grid-template-columns:1fr;gap:10px}
  .rcDesk .fiCopy{text-align:center}
- .rcDesk .fiActions{justify-content:center}
- .rcDesk .fiSteps>div{grid-template-columns:25px 1fr}
+ .rcDesk .rcPanel .fiActions{justify-content:center}
+ .rcDesk .fiStart .fiSteps>div{grid-template-columns:25px 1fr}
 }
-@media(max-width:470px){.rcDesk .fiActions :is(a,button){width:100%}}
+@media(max-width:470px){.rcDesk .rcPanel .fiActions :is(a,button){width:100%}}
 
 .rcDesk .empty-state .fiActions{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:16px}
 .dashboard.rcDesk{max-width:1460px;padding:22px clamp(18px,4vw,56px) 52px;margin:auto;color:var(--db-text-strong);font-family:var(--font-geist-sans),sans-serif;--edge:rgba(var(--db-ink),.125);--accent:var(--db-brand-ink);--dim:var(--db-text-muted)}
