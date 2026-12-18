@@ -49,13 +49,7 @@ export default function LandingPage() {
 #rc-home .st-actions svg{fill:currentColor;stroke:none}
 @media(max-width:800px){
 #rc-home .ts-wrap{padding-inline:0!important}
-#rc-home .dir-sec.lcd{display:block!important}
-#rc-home .lcd-grid{grid-template-columns:minmax(0,1fr)!important}
-#rc-home .lcd-grid>*{min-width:0;overflow-wrap:anywhere}
-#rc-home .lcd-input{font-size:16px;box-sizing:border-box}
-#rc-home .signal-demo-controls{flex-wrap:wrap;gap:8px}
-#rc-home .signal-demo-controls button{min-height:44px;flex:1 1 112px}
-#rc-home .lcd-panel{border-top:1px solid var(--rc-line);border-left:none}
+#rc-home .dir-sec.lcd{display:none!important}
 }
 /* Shared homepage styles. Keep the demo frame fixed while content changes. */
 #rc-home{--rc-accent:#ff7645;--rc-line:#343436;--rc-copy:#b3b3bb;--rc-frame:24px;--rc-ease:cubic-bezier(.18,.78,.2,1);--rc-gutter:clamp(20px,4vw,54px)}
