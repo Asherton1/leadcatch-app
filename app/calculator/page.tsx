@@ -128,7 +128,7 @@ function RoiNav(){
 const navItems=[['estimate','Inputs'],['rates','Rates'],['breakdown','Results'],['method','Math']]
 const plans=['Pro','Group','Multi','Network','Scale','Custom']
 const fees=[397,897,1997,3997,6997,0]
-const fmt=(v:number,d=2)=>Number(v.toFixed(d)).toLocaleString('en-US',{maximumFractionDigits:d})
+const fmt=(v:number,d=2)=>v.toLocaleString('en-US',{maximumFractionDigits:d})
 const usd=(v:number)=>(Math.abs(v)<.005?0:v).toLocaleString('en-US',{style:'currency',currency:'USD',minimumFractionDigits:0,maximumFractionDigits:2})
 const num=(s:string)=>Number(s)||0
 
@@ -145,7 +145,7 @@ function Field({label,value,onChange,whole=false,optional=false}:{label:string;v
 function Rows({rows}:{rows:string[][]}){
  return <dl>{rows.map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
 }
-function Curve({capacity,fee,rate,choose}:{capacity:number;fee:number;rate:number;choose:(n:number)=>void}){
+function Curve({capacity,fee,rate,choose,period,ready}:{period:number;ready:boolean;capacity:number;fee:number;rate:number;choose:(n:number)=>void}){
  // Linear sensitivity, with a zero line and a marker at the selected recovery rate.
  const limit=100
  const ceiling=capacity*limit/100
@@ -163,16 +163,21 @@ function Curve({capacity,fee,rate,choose}:{capacity:number;fee:number;rate:numbe
  </defs>
  <rect x="12" y="16" width="456" height="146" fill="url(#qDots)"/>
  {Array.from({length:13},(_,i)=><line key={i} x1={12+i*38} x2={12+i*38} y1="16" y2="162" stroke="#ffffff10"/>)}
- <path d={line+'V162Z'} fill="url(#qWash)"/>
+ <path d={line+'V162Z'} fill="url(#qWash)" opacity=".52"/>
+ <path d={'M12 162L'+x+' '+tip+'V162Z'} fill="url(#qWash)"/>
+ <path d={'M'+x+' '+tip+'V'+z} stroke="#ffad68" strokeOpacity=".34" strokeWidth="8"/>
  <path d={'M12 '+z+'H468'} stroke="#e6d4c5" strokeDasharray="4 5" opacity=".8"/>
  <path d={line} stroke="url(#qCopper)" strokeWidth="3.2" fill="none"/>
  <path d={line} stroke="#fff7dc" strokeWidth="3.5" pathLength="100" strokeDasharray="8 110" className="qBeam"/>
  <line x1={x} x2={x} y1={tip} y2="162" stroke="#ffc18b" strokeWidth="1.5"/>
+ <g transform={'translate('+Math.max(51,Math.min(x,429))+' '+(tip<52?tip+32:tip-32)+')'}>
+ <rect x="-36" y="-16" width="72" height="32" rx="8" stroke="#ff994a" fill="#291d18"/>
+ <text y="6" fontSize="18" fontWeight="620" textAnchor="middle" fill="#ffbe8e">{rate}%</text></g>
  <circle cx={x} cy={tip} r="12" fill="#ff8038" opacity=".28"/>
  <circle cx={x} cy={tip} r="5.5" fill="#fff7dc" stroke="#ff7935" strokeWidth="3"/>
  {[0,1,2,3,4].map(i=><text key={i} x={12+i*114} y="189" fill="#d4cfd0" fontSize="16" textAnchor={i===0?'start':i===4?'end':'middle'}>{fmt(i*limit/4,1)}%</text>)}
  </svg>
- <div className="qLegend"><span>Client contribution</span><span>Plan fee</span></div>
+ <div className="qLegend"><span>Client contribution<b>{ready?usd(capacity*rate/100*period):"—"}</b></span><span>Plan fee<b>{fee?usd(fee*period):"—"}</b></span></div>
  <Range label="Recovery rate" value={rate} onChange={choose}/>
  </div>
 }
@@ -261,12 +266,12 @@ export default function CalculatorPage(){
 @keyframes qTrace{from{stroke-dashoffset:10}to{stroke-dashoffset:-108}}
 @keyframes qIn{from{opacity:0;transform:translateY(8px)}}
 #roi .qLegend{display:flex;gap:21px;font-size:12px;color:#cccbd1}
-#roi .qLegend span:before{content:'';display:inline-block;width:17px;margin-right:7px;border-top:2px solid #ff9252;vertical-align:middle}
+#roi .qLegend span{flex:1;overflow-wrap:anywhere}#roi .qLegend b{display:block;margin-top:4px;color:#f8f7f5;font-size:clamp(15px,4.4cqw,21px);letter-spacing:-.035em;font-weight:580}#roi .qLegend span:before{content:'';display:inline-block;width:17px;margin-right:7px;border-top:2px solid #ff9252;vertical-align:middle}
 #roi .qLegend span+span:before{border-top:2px dashed #e6d4c5}
 #roi .qStats{display:grid;grid-template-columns:1fr 1.2fr;border-top:1px solid var(--line);margin-top:14px;padding-top:21px;color:#c4c3cc;font-size:14px}
 #roi .qStats div+div{border-left:1px solid var(--line);padding-left:20px}
 #roi .qStats b{display:block;color:#ffae7b;margin-top:6px;font-size:clamp(19px,6cqw,32px);letter-spacing:-.045em;overflow-wrap:anywhere}
-#roi .qBlock{padding:clamp(58px,7vw,104px) 0;border-top:1px solid var(--line)}
+#roi .qInline{display:flex;flex-wrap:wrap;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:18px}#roi .qInline b{font-size:24px;letter-spacing:-.04em;color:#ffae79;overflow-wrap:anywhere}#roi .qBlock{padding:clamp(58px,7vw,104px) 0;border-top:1px solid var(--line)}
 #roi section,#roi #projection{scroll-margin-top:180px}
 #roi .qHero{scroll-margin-top:0}
 #roi .pDock{margin-bottom:28px}
@@ -308,7 +313,7 @@ export default function CalculatorPage(){
  <div className="qTop"><span className="qK">Estimate</span><div className="qTabs">{['Monthly','Annual'].map((t,i)=><button key={t} aria-pressed={annual===!!i} onClick={()=>setAnnual(!!i)}>{t}</button>)}</div></div>
  <div aria-live="polite"><strong key={String(annual)+'-'+plan} className="qBig" style={{fontSize:profit.length>12?'clamp(18px,6cqw,36px)':profit.length>8?'10cqw':'14cqw'}}>{profit}</strong>
  <p>{ready?(annual?'Annual':'Monthly')+' contribution after the plan fee':hint}</p></div>
- <Curve capacity={capacity} rate={rate} fee={fee} choose={setRate}/>
+ <Curve period={period} ready={ready} capacity={capacity} rate={rate} fee={fee} choose={setRate}/>
  <div className="qStats"><div>Return on fee<b>{result}</b></div><div>Break-even recovery<b>{ready?thresholdLabel:'—'}</b></div></div>
  </div>
  </section></div>
@@ -317,7 +322,7 @@ export default function CalculatorPage(){
  <section id="rates" className="qGrid qBlock">
  <div><p className="qK">Recovery assumptions</p><h2>Which leads <em>become clients?</em></h2>
  <p>With {fmt(sub)} completed forms and {abandon}% abandonment, an estimated {fmt(lost)} inquiries went unfinished.</p>
- <p>At {rate}% recovery and a {close}% close rate, that’s <b>{fmt(clients)} additional paying clients per month</b> on average.</p></div>
+ <p>At {rate}% recovery and a {close}% close rate, that’s <b>{fmt(clients,3)} additional paying clients per month</b> on average.</p>{ready&&<p className="qInline">After the monthly fee <b>{usd(net)}</b></p>}</div>
  <div className="qCard">
  <Range label="Form abandonment" value={abandon} max={99} onChange={setAbandon}/>
  <Range label="Unfinished forms recovered" value={rate} onChange={setRate}/>
@@ -329,7 +334,7 @@ export default function CalculatorPage(){
  <p className="qK">Monthly breakdown</p><h2>From form starts <em>to revenue.</em></h2>
  {ready?<><div className="qGrid qLedger">
  <div className="qCard"><h3>Lead recovery</h3><Rows rows={[
- ['Estimated starts',fmt(sub+lost)],['Completed forms',fmt(sub)],['Unfinished forms',fmt(lost)],['Estimated mobile drop-offs',fmt(lost*(selected?.mobileTraffic??65)/100)],['Recovered leads',fmt(recovered)],['New clients',fmt(clients)],
+ ['Estimated starts',fmt(sub+lost)],['Completed forms',fmt(sub)],['Unfinished forms',fmt(lost)],['Estimated mobile drop-offs',fmt(lost*(selected?.mobileTraffic??65)/100)],['Recovered leads',fmt(recovered)],['New clients',fmt(clients,3)],
  ['Fee per recovered lead',recovered?usd(fee/recovered):'—'],
  ...(ads>0?[['Ad cost per lead before',sub?usd(ads/sub):'—'],['Ad cost per lead after',sub+recovered?usd(ads/(sub+recovered)):'—']]:[])
  ]}/></div>
@@ -344,9 +349,9 @@ export default function CalculatorPage(){
  <Link href="/demo" className="qBtn">Try the live demo →</Link></div>
  <div className="qNotes">{[
  ['How are incomplete forms estimated?', 'Completed forms × abandonment rate ÷ completion rate. We use '+(selected?.mobileTraffic??65)+'% as an illustrative mobile share of unfinished forms. Mobile share does not affect revenue.'],
- ['Why are clients shown as decimals?', 'Unfinished forms × recovery rate × close rate gives an expected average. A result of 0.5 means roughly one new client every two months. We only round for display.'],
+ ['Why are clients shown as decimals?', 'Unfinished forms × recovery rate × close rate gives an expected average. A result of 0.5 means roughly one new client every two months. Revenue uses the unrounded average. Counts are rounded for display.'],
  ['What does return on fee mean?', 'Multiply new clients by revenue per client and contribution margin. Subtract the subscription, then divide by the subscription for the return percentage. The model assumes these sales are incremental. It excludes other overhead, taxes and any extra follow-up costs outside your margin.'],
- ['How do I read the chart?', 'The copper line shows contribution before the fee at different recovery rates. The dotted line is your subscription. Where they meet, you break even. Both scale by twelve for an annual view.'],
+ ['How do I read the chart?', 'The copper line shows contribution before the fee at different recovery rates. The dotted line is your subscription. Where they meet, you break even. Both amounts scale by twelve for an annual view.'],
  ['What does payback assume?', 'Time to cover one monthly fee assumes contribution arrives evenly over 30 days. More than 30 days means the current pace doesn’t cover recurring monthly fees. Annual figures repeat the same month twelve times.']
  ].map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}
  <Link href="/start-trial" className="qTrial">Start your 7-day free trial →</Link></div>
