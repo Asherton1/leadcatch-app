@@ -1058,7 +1058,7 @@ export default function Dashboard() {
   const [userEmail, setUserEmail]               = useState('')
   const [loggingOut, setLoggingOut]             = useState(false)
   const [allClients, setAllClients]             = useState<Client[]>([])
-  const [statusFilter, setStatusFilter]         = useState<'all' | 'hot' | 'warm' | 'cold' | 'contacted' | 'converted'>('all')
+  const [statusFilter, setStatusFilter]         = useState<'all' | 'hot' | 'warm' | 'cold' | 'contacted' | 'converted' | 'paid'>('all')
   const [cardFilter, setCardFilter]             = useState<'none' | 'completion-desc' | 'value-desc' | 'emails-only'>('none')
   const [selectedClient, setSelectedClient]     = useState<Client | null>(null)
   const [liveSample, setLiveSample] = useState<{ id: string, count: number | null } | null>(null)
@@ -1429,42 +1429,48 @@ export default function Dashboard() {
     })
     return active ? '7d' : 'all'
   }, [chosenPeriod, leads, selectedClient?.id])
+  // Return count per identity, used to weight lead scoring.
+  const returnCounts = useMemo(() => {
+    const m = new Map<string, number>()
+    for (const l of leads) {
+      const key = (l.email ?? l.phone ?? '').trim().toLowerCase()
+      if (!key) continue
+      m.set(key, (m.get(key) ?? 0) + 1)
+    }
+    return m
+  }, [leads])
+
+  const rcFor = (l: Lead) => {
+    const key = (l.email ?? l.phone ?? '').trim().toLowerCase()
+    return key ? (returnCounts.get(key) ?? 1) : 1
+  }
+  const [inboxOrder,setInboxOrder]=useState('newest')
+  const inboxMatches=useMemo(()=>{
+    const rows=withinWindow(realLeads,momPeriod).filter(l=>l.client_id===selectedClient?.id)
+    const matches=search.trim()?rows.filter(lead=>rescueMatches({name:lead.name||'',lead},search)):rows
+    return cardFilter==='emails-only'?matches.filter(l=>l.email_sent):matches
+  },[realLeads,momPeriod,search,cardFilter,selectedClient?.id])
+  const inboxScores=useMemo(()=>new Map(inboxMatches.map(l=>[l.id,scoreLead(l,rcFor(l))])),[inboxMatches,returnCounts])
+  function inGroup(l:Lead,group:typeof statusFilter){
+    if(group==='all')return true
+    if(group==='paid')return paidCents(l)>0
+    if(group==='converted'||group==='contacted')return l.status===group
+    return inboxScores.get(l.id)?.label.toLowerCase()===group
+  }
   const filteredLeads = useMemo(() => {
-    let rows = withinWindow(realLeads, momPeriod)
-    if (search.trim()) {
-      const q = search.toLowerCase()
-      rows = rows.filter(l =>
-        l.name?.toLowerCase().includes(q) ||
-        l.email?.toLowerCase().includes(q) ||
-        l.phone?.toLowerCase().includes(q)
-      )
+    const rows=inboxMatches.filter(l=>inGroup(l,statusFilter))
+    if(cardFilter==='completion-desc'){
+      const completion=(l:Lead)=>l.total_fields>0?l.fields_completed/l.total_fields:0
+      return rows.sort((a,b)=>completion(b)-completion(a))
     }
-    // Status filter chips: hot/warm/cold use score thresholds, contacted/converted match status field
-    if (statusFilter === 'hot') {
-      rows = rows.filter(l => scoreLead(l, rcFor(l)).score >= 70)
-    } else if (statusFilter === 'warm') {
-      rows = rows.filter(l => { const s = scoreLead(l, rcFor(l)).score; return s >= 50 && s < 70 })
-    } else if (statusFilter === 'cold') {
-      rows = rows.filter(l => scoreLead(l, rcFor(l)).score < 50)
-    } else if (statusFilter === 'contacted') {
-      rows = rows.filter(l => l.status === 'contacted')
-    } else if (statusFilter === 'converted') {
-      rows = rows.filter(l => l.status === 'converted')
-    }
-    // Stat card click-throughs
-    if (cardFilter === 'completion-desc') {
-      rows = [...rows].sort((a, b) => {
-        const aPct = a.total_fields > 0 ? a.fields_completed / a.total_fields : 0
-        const bPct = b.total_fields > 0 ? b.fields_completed / b.total_fields : 0
-        return bPct - aPct
-      })
-    } else if (cardFilter === 'value-desc') {
-      rows = [...rows].sort((a, b) => pipelineCents(b) - pipelineCents(a))
-    } else if (cardFilter === 'emails-only') {
-      rows = rows.filter(l => l.email_sent === true)
-    }
+    if(cardFilter==='value-desc')return rows.sort((a,b)=>pipelineCents(b)-pipelineCents(a))
+    if(inboxOrder==='intent')return rows.sort((a,b)=>(inboxScores.get(b.id)?.score??0)-(inboxScores.get(a.id)?.score??0))
+    if(inboxOrder==='paid')return rows.sort((a,b)=>paidCents(b)-paidCents(a))
+    if(inboxOrder==='oldest')return rows.sort((a,b)=>Date.parse(a.created_at)-Date.parse(b.created_at))
     return rows
-  }, [realLeads, momPeriod, search, statusFilter, cardFilter, showBots])
+  }, [inboxMatches,inboxScores,inboxOrder,statusFilter,cardFilter])
+  function clearInbox(){setSearch('');setStatusFilter('all');setCardFilter('none');setInboxOrder('newest')}
+
 
   const stats = useMemo(() => {
     const total_leads        = filteredLeads.length
@@ -1504,21 +1510,6 @@ export default function Dashboard() {
     return { total_leads, emails_deployed, openPipeline, avg_completion_rate, avg_time_on_form, meta_signals, google_signals, returning_people, returning_attempts, most_attempts, suppressed_count, match_avg, match_scored, missing_phone, missing_email }
   }, [filteredLeads])
 
-  // Return count per identity, used to weight lead scoring.
-  const returnCounts = useMemo(() => {
-    const m = new Map<string, number>()
-    for (const l of leads) {
-      const key = (l.email ?? l.phone ?? '').trim().toLowerCase()
-      if (!key) continue
-      m.set(key, (m.get(key) ?? 0) + 1)
-    }
-    return m
-  }, [leads])
-
-  const rcFor = (l: Lead) => {
-    const key = (l.email ?? l.phone ?? '').trim().toLowerCase()
-    return key ? (returnCounts.get(key) ?? 1) : 1
-  }
 
   async function handleBulkDelete() {
     if (selectedIds.size === 0) return
@@ -2094,11 +2085,12 @@ export default function Dashboard() {
     setConfirmBulk(false)
     setSelectedIds(new Set())
     setSelectMode(false)
-  },[selectedClient?.id,tab,momPeriod,statusFilter,search,showBots])
+  },[selectedClient?.id,tab,momPeriod,statusFilter,search,showBots,inboxOrder])
   useEffect(()=>{
     setModalLead(null)
     setStatusFilter('all')
     setCardFilter('none')
+    setInboxOrder('newest')
     setShowBots(false)
     setSearch('')
   },[selectedClient?.id,tab])
@@ -2205,48 +2197,22 @@ export default function Dashboard() {
             period={monthCompare.periodLabel} notes={readLines} settled={readSettled} onHealth={setCapture}/>
         </>)}
         {tab==='Inquiries' && <>
-      {/* ── Status filter chips ─────────────────────────────────────────────── */}
-      <div className="status-chips">
-        {([
-          { v: 'all', label: 'All Leads' },
-          { v: 'hot', label: 'Hot', dot: 'var(--db-danger)' },
-          { v: 'warm', label: 'Warm', dot: 'var(--db-warn)' },
-          { v: 'cold', label: 'Cold', dot: 'var(--db-text-faint)' },
-          { v: 'contacted', label: 'Contacted', dot: 'var(--db-warn)' },
-          { v: 'converted', label: 'Converted', dot: 'var(--db-good-deep)' },
-        ] as const).map(c => (
-          <button
-            key={c.v}
-            className={`chip${statusFilter === c.v ? ' active' : ''}`}
-            onClick={() => setStatusFilter(c.v)}
-            type="button"
-          >
-            {'dot' in c && <span className="chip-dot" style={{ background: c.dot }} />}
-            {c.label}
-          </button>
-        ))}
+      <div className="iqFilters" role="group" aria-label="Filter inquiries">
+        {(['all','hot','warm','cold','contacted','converted','paid'] as const).map(group=>
+          <button key={group} type="button" aria-pressed={statusFilter===group} onClick={()=>setStatusFilter(group)}>
+            {group==='all'?'All':group[0].toUpperCase()+group.slice(1)}
+            <b>{inboxMatches.filter(l=>inGroup(l,group)).length}</b>
+          </button>)}
       </div>
-
-
-        <div className="rcTools">
-      <div className="controls">
-        <div className="filters">
-          <span className="filter-scope">
-            Showing {PERIOD_LABELS[momPeriod].toLowerCase()}
-          </span>
-        </div>
-        <div className="search-box">
-          <span className="search-icon">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="11" cy="11" r="8"/>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-            </svg>
-          </span>
-          <input type="text" className="search-input" placeholder="Search leads..."
-            value={search} onChange={e => setSearch(e.target.value)} />
-        </div>
-      </div>
-
+      <div className="iqTools">
+        <label className="iqSearch">
+          <svg aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+          <input type="search" aria-label="Search inquiries" placeholder="Name, email or phone" value={search} onChange={e=>setSearch(e.target.value)}/>
+        </label>
+        <select className="rcSelect" aria-label="Sort inquiries" value={inboxOrder} onChange={e=>setInboxOrder(e.target.value)}>
+          <option value="newest">Newest first</option><option value="oldest">Oldest first</option>
+          <option value="intent">Highest intent</option><option value="paid">Most collected</option>
+        </select>
           <button className="mom-export" onClick={exportCSV} type="button" title="Download the leads currently shown as CSV">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
@@ -2255,6 +2221,9 @@ export default function Dashboard() {
           </button>
 
         </div>
+      <div className="iqSummary"><span role="status">{filteredLeads.length} of {withinWindow(realLeads,momPeriod).length} inquiries · {PERIOD_LABELS[momPeriod]}</span>
+        {(search||statusFilter!=='all'||inboxOrder!=='newest'||cardFilter!=='none')&&<button type="button" onClick={clearInbox}>Clear filters &amp; sort</button>}
+      </div>
       {/* ── Leads Table ─────────────────────────────────────────────────────── */}
       <div className="table-container">
 
@@ -2319,13 +2288,8 @@ export default function Dashboard() {
           )}
         </div>
 
-        <div className={'table-header' + (selectMode ? ' has-check' : '')}>
-          <div className="table-header-cell">Lead Info</div>
-          <div className="table-header-cell">Fields Completed</div>
-          <div className="table-header-cell">Time on Form</div>
-          <div className="table-header-cell">Device</div>
-          <div className="table-header-cell">Value</div>
-          <div className="table-header-cell"></div>
+        <div className={'iqHead'+(selectMode?' has-check':'')} aria-hidden="true">
+          <span>Contact</span><span>Status / opened</span><span>Intent / form</span><span>Source / device</span><span>Value</span><span/>
         </div>
 
         <div
@@ -2362,14 +2326,19 @@ export default function Dashboard() {
             )
           )}
 
-          {!isLoading && filteredLeads.map((lead, i) => {
+          {!isLoading && filteredLeads.map((lead) => {
             const pct = lead.total_fields > 0 ? (lead.fields_completed / lead.total_fields) * 100 : 0
+            const identity=lead.name?.trim()||lead.email||lead.phone||'Unnamed inquiry'
+            const stage=lead.status==='lost'?'Lost':lead.status==='converted'?'Converted':workspaceOutcome(lead,'booking')?'Booked':workspaceOutcome(lead,'reply')?'Replied':lead.status==='contacted'?'Contacted':lead.status==='abandoned'?'Abandoned':'Open'
+            const score=inboxScores.get(lead.id)??scoreLead(lead,rcFor(lead))
+            const session=sessions.get(lead.visitor_session_id||'')
+            const origin=session?classify(session,null):null
             return (
-              <div key={lead.id} className={`table-row${i === 0 ? ' new-entry' : ''}${selectMode && selectedIds.has(lead.id) ? ' row-selected' : ''}`}>
+              <div key={lead.id} className={'iqRow'+(selectMode&&selectedIds.has(lead.id)?' chosen':'')}>
                 {selectMode && (
                   <label className="row-check">
                     <input
-                      type="checkbox"
+                      type="checkbox" aria-label={'Select '+identity}
                       checked={selectedIds.has(lead.id)}
                       onChange={() => {
                         setSelectedIds(prev => {
@@ -2382,59 +2351,33 @@ export default function Dashboard() {
                     />
                   </label>
                 )}
-                <div className="lead-info">
-                  <div className="lead-name">{lead.name ?? 'None'}</div>
-                  {lead.email && <div className="lead-email">{lead.email}</div>}
-                  {lead.phone && <div className="lead-phone">{lead.phone}</div>}
-                  {!lead.email && !lead.phone && <div className="lead-phone">No contact info</div>}
-                  {/* Status pill */}
-                  <div className="lead-status-pill" style={{ color: statusColor(lead.status), borderColor: `${statusColor(lead.status)}40`, background: `${statusColor(lead.status)}12` }}>
-                    {(lead.status ?? 'open').charAt(0).toUpperCase() + (lead.status ?? 'open').slice(1)}
-                  </div>
-                  {/* Lead score badge */}
-                  {(() => { const s = scoreLead(lead, rcFor(lead)); return (
-                    <div className="lead-score-pill" style={{ color: s.color, borderColor: s.color + "40", background: s.bg, display: "inline-flex", alignItems: "center", gap: "4px", padding: "2px 8px", borderRadius: "9999px", fontSize: "0.7rem", fontWeight: 700, border: "1px solid", marginTop: "4px" }}>
-                      <span style={{ width: 6, height: 6, borderRadius: "50%", background: s.color, display: "inline-block" }} /> {s.label} ({s.score})
-
-                    </div>
-                  ); })()}
-                  {(lead as unknown as { form_data?: Record<string, unknown> | null }).form_data?._finished_by_text === true && (
-                    <div
-                      title="This person answered the last question by text after leaving the form"
-                      style={{ display: "inline-flex", alignItems: "center", gap: "5px", padding: "2px 8px", borderRadius: "9999px", fontSize: "0.7rem", fontWeight: 700, border: "1px solid rgba(var(--db-brand-rgb), 0.4)", background: "rgba(var(--db-brand-rgb), 0.1)", color: "var(--db-brand)", marginTop: "4px" }}
-                    >
-                      <span style={{ width: 6, height: 6, borderRadius: "50%", background: "var(--db-brand)", display: "inline-block" }} />
-                      Finished by text
-                    </div>
-                  )}
-                  </div>
-
-                <div className="field-progress">
-                  <div className="progress-header">
-                    <span className="progress-text">{lead.fields_completed}/{lead.total_fields}</span>
-                  </div>
-                  <div className="progress-bar-container">
-                    <div className="progress-bar" style={{ width: `${pct}%` }} />
-                  </div>
-                </div>
-
-                <div className="time-info">
-                  <div className="timestamp">{formatRelativeTime(lead.created_at)}</div>
-                  <div className="duration">{formatDuration(lead.time_on_form)}</div>
-                </div>
-
-                <div><div className="device-badge">{deviceLabel(lead.device_type)}</div></div>
-
-                <div>
-                  <div className="est-value">{inquiryValue(lead)}</div>
-                  {lead.email_sent && (
-                    <div className="email-sent-badge">sent</div>
-                  )}
-                </div>
-
-                <div>
-                  <button className="action-btn" onClick={() => setModalLead(lead)}>→</button>
-                </div>
+                <button type="button" className="iqRecord" onClick={()=>setModalLead(lead)} aria-label={'Open inquiry for '+identity}>
+                  <span className="iqIdentity">
+                    <strong>{identity}</strong>
+                    {lead.name?.trim()&&lead.email&&<small>{lead.email}</small>}
+                    {lead.phone&&lead.phone!==identity&&<small>{lead.phone}</small>}
+                    {!lead.email&&!lead.phone&&<small>No contact details</small>}
+                  </span>
+                  <span className="iqState">
+                    <strong style={{color:paidCents(lead)>0?'var(--db-good)':statusColor(lead.status)}}>{paidCents(lead)>0?'Paid':stage}</strong>
+                    <small>{formatRelativeTime(lead.created_at)}</small>
+                    {lead.suspected_bot&&<small>Flagged as automated</small>}
+                    {lead.suppressed_at&&<small>Suppressed</small>}
+                    {lead.disqualified_at&&<small>Disqualified</small>}
+                    {lead.email_sent&&<small>Email sent</small>}
+                    {(lead.form_data as Record<string,unknown>|null)?._finished_by_text===true&&<small>Finished by text</small>}
+                  </span>
+                  <span className="iqIntent">
+                    <strong><i style={{background:score.color}}/>{score.label} · {score.score}</strong>
+                    <small>{lead.fields_completed}/{lead.total_fields} fields · {formatDuration(lead.time_on_form)}</small>
+                    <span className="iqTrack" aria-hidden="true"><span style={{width:Math.min(100,Math.max(0,pct))+'%'}}/></span>
+                  </span>
+                  <span className="iqSource"><strong>{origin?.platform||'Unknown source'}</strong>
+                    {origin?.campaign&&<small>{origin.campaign}</small>}<small>{deviceLabel(lead.device_type)}</small>
+                  </span>
+                  <span className="iqValue">{inquiryValue(lead)}</span>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+                </button>
               </div>
             )
           })}
@@ -3092,7 +3035,7 @@ function rescueLinks(lead:Lead){
   }
 }
 
-function rescueMatches(item:RescueItem,query:string){
+function rescueMatches(item:Pick<RescueItem,'name'|'lead'>,query:string){
   const needle=query.trim().toLowerCase()
   if(!needle)return true
   const text=[item.name,item.lead?.email,item.lead?.phone].join(' ').toLowerCase()
@@ -4078,6 +4021,52 @@ const ownerStyles=`.rcDesk .rcBox.fiStart{display:grid;grid-template-columns:1.0
 .rcDesk .rcBadge[data-stage=Paid]{color:var(--db-good-deep)}
 .rcDesk .rcBadge[data-stage=Open]{color:var(--accent)}
 .rcDesk .rcBox .rcEntry:last-child{padding-bottom:5px}
+.rcDesk .iqFilters,.rcDesk .iqTools,.rcDesk .iqSummary{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.rcDesk .iqFilters{margin:0 0 16px}
+.rcDesk .iqFilters button,.rcDesk .iqTools .mom-export,.rcDesk .iqSearch{display:flex;align-items:center;justify-content:center;gap:9px;border:1px solid var(--edge);background:var(--db-surface);color:var(--db-text-strong);border-radius:10px;min-height:44px;padding:0 14px;font:inherit;font-weight:550;font-size:13px;cursor:pointer;box-sizing:border-box}
+.rcDesk .iqFilters button b{font-weight:550;color:var(--dim);font-variant-numeric:tabular-nums}
+.rcDesk .iqFilters button[aria-pressed=true]{color:var(--accent);border-color:var(--accent);background:rgba(var(--db-brand-rgb),.09)}
+.rcDesk .iqFilters button[aria-pressed=true] b{color:inherit}
+.rcDesk .iqTools .iqSearch{flex:1 1 235px;min-width:0;justify-content:start;color:var(--dim);cursor:text}
+.rcDesk .iqSearch input{flex:1;min-width:0;border:0;outline:none;background:none;color:var(--db-text-strong);font:inherit;font-size:14px;min-height:40px}
+.rcDesk .iqTools .rcSelect{font-size:13px}
+.rcDesk .iqTools .mom-export{margin:0}
+.rcDesk .iqSummary{padding:12px 0;justify-content:space-between;font-size:13px;color:var(--dim)}
+.rcDesk .iqSummary button{border:0;background:none;cursor:pointer;color:var(--accent);font:inherit;padding:6px}
+.rcDesk .iqHead,.rcDesk .iqRow .iqRecord{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1.1fr) minmax(0,1.1fr) minmax(0,1fr) 20px;align-items:center;gap:20px;width:100%;padding:17px 22px;box-sizing:border-box;text-align:left;overflow-wrap:anywhere}
+.rcDesk .iqHead{font-weight:600;color:var(--dim);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.rcDesk .iqRow{display:flex;align-items:center;border-top:1px solid var(--edge)}
+.rcDesk .iqRow .iqRecord{border:0;font:inherit;font-size:14px;line-height:1.45;cursor:pointer;color:var(--db-text-strong);background:transparent;min-width:0}
+.rcDesk .iqRow .iqRecord:hover,.rcDesk .iqRow.chosen{background:rgba(var(--db-brand-rgb),.055)}
+.rcDesk .iqRow strong,.rcDesk .iqValue{font-weight:600}
+.rcDesk .iqRecord small{display:block;margin-top:3px;font-size:12px;line-height:1.45;color:var(--dim)}
+.rcDesk .iqIntent i{display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;vertical-align:2px}
+.rcDesk .iqTrack{display:block;height:4px;background:var(--edge);border-radius:3px;overflow:hidden;margin-top:7px;max-width:128px}
+.rcDesk .iqTrack span{display:block;height:100%;background:var(--db-brand)}
+.rcDesk .iqRecord svg{color:var(--accent)}
+.rcDesk .iqRow .row-check{display:grid;place-items:center;flex:0 0 44px;margin:0;height:44px}
+.rcDesk .iqHead.has-check{padding-left:66px}
+.rcDesk .iqSearch:focus-within,.rcDesk :is(.iqFilters button,.iqRow .iqRecord,.iqSummary button):focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+@media(max-width:900px){
+.rcDesk .iqHead{display:none}
+.rcDesk .iqRow .iqRecord{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px 12px;padding:18px 16px}
+.rcDesk .iqState{text-align:right}
+.rcDesk .iqRecord .iqSource{text-align:right}
+.rcDesk .iqValue{color:var(--accent)}
+.rcDesk .iqRecord svg{justify-self:end}
+.rcDesk .iqRow .row-check{align-self:flex-start;margin-top:4px}
+.rcDesk .iqRow .row-check+.iqRecord{padding-left:0}
+}
+@media(max-width:600px){
+.rcDesk .iqFilters{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px}
+.rcDesk .iqFilters button{padding:5px 1px;gap:2px;flex-direction:column;font-size:12px}
+.rcDesk .iqFilters button:nth-child(n+5){grid-column:span 4}.rcDesk .iqFilters button{grid-column:span 3}
+.rcDesk .iqTools .iqSearch{flex-basis:100%}
+.rcDesk .iqSearch input{font-size:16px}
+.rcDesk .iqTools :is(.rcSelect,.mom-export){flex:1;min-width:0;width:auto;font-size:12px}
+.rcDesk .iqTools .mom-export{padding:0 6px}
+.rcDesk .iqRow .iqRecord{font-size:13px}
+}
 .rcDesk .rcTools{margin:0 0 22px}
 .rcDesk .rcTools .controls{margin:0;flex:1}
 .rcDesk .rcTools .filters{display:none}
