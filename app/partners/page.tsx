@@ -368,6 +368,7 @@ export default function PartnersPage() {
                   Apply to partner
                 </a>
                 <a href="#earnings">Estimate your earnings</a>
+                <Link href="/agency/partner">Partner sign in</Link>
               </div>
               <p className="prFine">No partner fee, minimum client count or annual contract.</p>
             </div>
