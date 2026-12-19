@@ -49,6 +49,24 @@ export async function POST(req: NextRequest) {
           .update({ active: true, last_payment_at: new Date().toISOString() })
           .eq('stripe_customer_id', customerId)
         console.log('[webhook] Payment succeeded for customer:', customerId)
+        if (
+          process.env.PARTNER_LEDGER_ENABLED === 'true' && event.livemode &&
+          invoice.currency === 'usd' && invoice.amount_paid > 0 && invoice.status === 'paid' &&
+          ['subscription_create', 'subscription_cycle'].includes(invoice.billing_reason || '')
+        ) {
+          const sub = invoice.parent?.subscription_details?.subscription
+          const subscriptionKey = typeof sub === 'string' ? sub : sub?.id
+          if (subscriptionKey) {
+            const { error: ledgerError } = await supabase.rpc('rc_note_invoice', {
+              inv: invoice.id,
+              customer_key: customerId,
+              subscription_key: subscriptionKey,
+              cents: invoice.amount_paid,
+              paid_time: new Date((invoice.status_transitions.paid_at ?? event.created) * 1000).toISOString(),
+            })
+            if (ledgerError) return NextResponse.json({ error: 'Partner ledger unavailable' }, { status: 503 })
+          }
+        }
       }
       break
     }
