@@ -14,6 +14,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import Logo from '../components/Logo'
+import { inviteAgencyClient, reviewAgencyInvite, setupAgencyClient } from './onboarding'
 import AdminNav from '../components/AdminNav'
 import '../dashboard/dashboard.css'
 import './agency.css'
@@ -109,13 +110,20 @@ export default function AgencyConsole() {
   const [fragment, update] = useState<string | null>(null)
   useEffect(() => {
     function change() {
-      update(window.location.hash.startsWith('#report=') ? window.location.hash.slice(8) : '')
+      update(
+        window.location.hash.startsWith('#join=')
+          ? window.location.hash
+          : window.location.hash.startsWith('#report=')
+            ? window.location.hash.slice(8)
+            : '',
+      )
     }
     change()
     window.addEventListener('hashchange', change)
     return () => window.removeEventListener('hashchange', change)
   }, [])
   if (fragment === null) return null
+  if (fragment.startsWith('#join=')) return <AcceptAgency key={fragment} token={fragment.slice(6)} />
   return fragment ? <SharedReport key={fragment} token={fragment} /> : <AgencyWorkspace />
 }
 function AgencyWorkspace() {
@@ -271,6 +279,7 @@ function Portfolio({
   admin: boolean
   open: (id: string) => void
 }) {
+  const [setup, startSetup] = useState<string | null>(null)
   const [reportId, reportFor] = useState('')
   const [period, range] = useState(30)
   const [query, search] = useState('')
@@ -331,6 +340,18 @@ function Portfolio({
       el?.scrollIntoView({ block: 'start' })
     })
   }
+  if (setup !== null)
+    return (
+      <ClientSetup
+        clients={clients}
+        initial={setup}
+        close={() => startSetup(null)}
+        refresh={() => {
+          startSetup(null)
+          refresh()
+        }}
+      />
+    )
   if (reportId)
     return (
       <Reports
@@ -356,6 +377,7 @@ function Portfolio({
           </p>
         </div>
         <div className="bkTools">
+          <button onClick={() => startSetup('')}>Add client</button>
           <button
             disabled={!clients.length}
             onClick={() => reportFor(selected?.c.id || clients[0]?.id || '')}
@@ -461,6 +483,16 @@ function Portfolio({
               {admin && <button onClick={() => open(focus)}>Open dashboard</button>}
             </div>
             <h2>{selected.name}</h2>
+            {selected.c.active && (
+              <button
+                onClick={() => {
+                  startSetup(selected.c.id)
+                  window.scrollTo(0, 0)
+                }}
+              >
+                Tracking setup
+              </button>
+            )}
             <button
               onClick={() => {
                 reportFor(selected.c.id)
@@ -1305,7 +1337,417 @@ function Reports({
     </main>
   )
 }
+function siteHost(value: string) {
+  const raw = value.trim()
+  if (!raw || /[\s\\]/.test(raw)) return ''
+  try {
+    const url = new URL(/^https?:\/\//i.test(raw) ? raw : 'https://' + raw)
+    if (url.username || url.password || url.port) return ''
+    const host = url.hostname.replace(/\.$/, '')
+    return host.length <= 253 && /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]+$/i.test(host)
+      ? host
+      : ''
+  } catch {
+    return ''
+  }
+}
+const setupDemo = false
+async function accessToken() {
+  const { data } = await supabase.auth.getSession()
+  if (!data.session) throw Error()
+  return data.session.access_token
+}
+function AcceptAgency({ token }: { token: string }) {
+  const [details, set] = useState<{ agency: string; client: string } | null>(null)
+  const [status, msg] = useState('Checking invitation…')
+  async function inspect(accept: boolean) {
+    set(null)
+    try {
+      const info = await reviewAgencyInvite(await accessToken(), token, accept)
+      if (!info) throw Error()
+      if (accept) msg('Connected. Your agency can now finish tracking setup.')
+      else {
+        set(info)
+        msg('')
+      }
+    } catch {
+      msg(
+        'Sign in with the invited email and reopen this link. Invitations expire in 72 hours and require an active, unlinked client account.',
+      )
+    }
+  }
+  useEffect(() => {
+    void inspect(false)
+  }, [])
+  return (
+    <main className="rp">
+      <style>{reportStyles}</style>
+      <article className="rpPaper">
+        <Logo />
+        <h1>Agency invitation</h1>
+        {details ? (
+          <>
+            <h2>
+              Connect {details.client} to {details.agency}?
+            </h2>
+            <p>
+              This gives the agency ongoing access to your inquiries, contact information, payment reports
+              and tracking setup. Only approve an agency you recognize. Contact ReCapture to disconnect.
+            </p>
+            <button
+              className="rpMain"
+              onClick={() => {
+                msg('Connecting…')
+                void inspect(true)
+              }}
+            >
+              Approve connection
+            </button>{' '}
+            <a href="/dashboard">Decline</a>
+          </>
+        ) : (
+          <>
+            <p role="status">{status}</p>
+            <div className="rpLine">
+              <a href="/login">Sign in</a>
+              <a href="/signup">Create account</a>
+              <a href="/dashboard">Dashboard</a>
+            </div>
+          </>
+        )}
+      </article>
+    </main>
+  )
+}
+function CopySetup({ text, label }: { text: string; label: string }) {
+  const [note, set] = useState('')
+  return (
+    <>
+      <textarea aria-label={label} readOnly value={text} onFocus={(e) => e.target.select()} />
+      <button
+        className="rpMain"
+        onClick={async () => {
+          try {
+            await navigator.clipboard.writeText(text)
+            set('Copied')
+          } catch {
+            set('Select the text above and copy it manually.')
+          }
+        }}
+      >
+        {label}
+      </button>{' '}
+      <span role="status">{note}</span>
+    </>
+  )
+}
+function ClientSetup({
+  clients,
+  initial,
+  close,
+  refresh,
+}: {
+  clients: ClientRow[]
+  initial: string
+  close: () => void
+  refresh: () => void
+}) {
+  const [id, pick] = useState(initial),
+    [site, edit] = useState(setupDemo ? 'aster.example.com' : ''),
+    [step, go] = useState(0)
+  const [email, address] = useState(''),
+    [invite, show] = useState(''),
+    [pending, busy] = useState(false),
+    [error, fail] = useState('')
+  const [key, install] = useState(''),
+    [seen, confirm] = useState(''),
+    [check, report] = useState(''),
+    [tryAgain, retry] = useState(0)
+  const client = clients.find((c) => c.id === id && c.active),
+    host = siteHost(site)
+  useEffect(() => {
+    if (step !== 2 || !client || !host) return
+    let active = true,
+      timer = 0,
+      count = 0
+    async function watch() {
+      try {
+        const response = await setupAgencyClient(await accessToken(), id, host)
+        if (!active) return
+        if (response.seen) {
+          confirm(response.seen)
+          report('')
+          return
+        }
+        if (++count >= 12) {
+          report(
+            'No matching visit yet. Check the published page, domain and consent settings, then try again.',
+          )
+          return
+        }
+        report('Listening for a visit on ' + host + '…')
+        timer = window.setTimeout(watch, 5000)
+      } catch {
+        if (active) report('Couldn’t check tracking. Try again.')
+      }
+    }
+    void watch()
+    return () => {
+      active = false
+      clearTimeout(timer)
+    }
+  }, [step, id, host, client, tryAgain])
+  async function next() {
+    busy(true)
+    fail('')
+    try {
+      const access = await accessToken()
+      if (!client) {
+        const token = await inviteAgencyClient(access, email)
+        show(
+          setupDemo
+            ? 'Sample invitation for ' + email + ' · Preview only'
+            : location.origin + '/agency#join=' + token,
+        )
+      } else {
+        const response = await setupAgencyClient(access, id, '')
+        if (!response.key) throw Error()
+        install(response.key)
+        go(1)
+      }
+    } catch {
+      fail(
+        client
+          ? 'Tracking setup unavailable. Refresh your client list and try again.'
+          : 'Couldn’t create the invitation. Check your sign-in and use the client’s verified email.',
+      )
+    } finally {
+      busy(false)
+    }
+  }
+  const script = key
+    ? '<script src="https://' +
+      (setupDemo ? 'example.com' : 'www.userecapture.com') +
+      '/track.js?key=' +
+      encodeURIComponent(key) +
+      '"></scr' +
+      'ipt>'
+    : ''
+  return (
+    <main className="rp launch">
+      <style>{reportStyles}</style>
+      <div className="rpLine">
+        <button onClick={close}>Back to agency</button>
+        <b>{setupDemo ? 'Fictional setup' : 'Client onboarding'}</b>
+      </div>
+      <ol>
+        {['Client', 'Install', 'Heartbeat'].map((label, i) => (
+          <li key={label} aria-current={step === i ? 'step' : undefined}>
+            <small>0{i + 1}</small>
+            {label}
+          </li>
+        ))}
+      </ol>
+      <section className="rpPaper" key={step}>
+        <small>{client ? nameOf(client) : 'New connection'}</small>
+        {step === 0 ? (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault()
+              void next()
+            }}
+          >
+            <h1>Connect a client.</h1>
+            <label>
+              Workspace
+              <select
+                disabled={pending}
+                value={id}
+                onChange={(e) => {
+                  pick(e.target.value)
+                  edit('')
+                  show('')
+                  fail('')
+                  install('')
+                }}
+              >
+                <option value="">Invite a new client</option>
+                {clients
+                  .filter((c) => c.active)
+                  .map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {nameOf(c)}
+                    </option>
+                  ))}
+              </select>
+            </label>
+            {client ? (
+              <>
+                <label>
+                  Website
+                  <input
+                    required
+                    disabled={pending}
+                    value={site}
+                    onChange={(e) => edit(e.target.value)}
+                    placeholder="www.example.com"
+                  />
+                </label>
+                <p>
+                  {site && !host
+                    ? 'Enter a valid website domain.'
+                    : 'Use the domain where visitors fill out the form.'}
+                </p>
+              </>
+            ) : (
+              <>
+                <label>
+                  Client email
+                  <input
+                    required
+                    type="email"
+                    disabled={pending}
+                    value={email}
+                    placeholder="owner@example.com"
+                    onChange={(e) => {
+                      address(e.target.value)
+                      show('')
+                    }}
+                  />
+                </label>
+                <p>
+                  The client must sign in or sign up with this address, then reopen the invitation to
+                  approve access. Nothing sends automatically.
+                </p>
+              </>
+            )}
+            {!invite && (
+              <button disabled={pending || (!!client && !host)} className="rpMain">
+                {pending ? 'Preparing…' : client ? 'Get installation code' : 'Create invitation'}
+              </button>
+            )}
+            {error && <p role="alert">{error}</p>}
+          </form>
+        ) : null}
+        {invite && (
+          <>
+            <CopySetup text={invite} label="Copy invitation" />
+            <p>Valid for 72 hours. After approval, refresh the portfolio and select the linked client.</p>
+            <button onClick={refresh}>Refresh portfolio</button>
+            {setupDemo && (
+              <button
+                onClick={() => {
+                  show('')
+                  pick('1')
+                  edit('aster.example.com')
+                }}
+              >
+                Preview approved client
+              </button>
+            )}
+          </>
+        )}
+        {step === 1 && (
+          <>
+            <h1>Install on {host}.</h1>
+            <p>
+              Add this script once to the shared footer before the closing body tag. Publish it on every
+              page with a form.
+            </p>
+            <CopySetup text={script} label="Copy script" />
+            <details>
+              <summary>Hand off to a developer</summary>
+              <CopySetup
+                label="Copy instructions"
+                text={
+                  'Please install this script once before the closing body tag on all form pages at ' +
+                  host +
+                  '. Check for duplicates, publish, then open a live form page.\n\n' +
+                  script
+                }
+              />
+            </details>
+            <div className="rpLine">
+              <button onClick={() => go(0)}>Change site</button>
+              <button
+                onClick={() => {
+                  confirm('')
+                  report('Checking…')
+                  go(2)
+                }}
+              >
+                Check heartbeat
+              </button>
+            </div>
+          </>
+        )}
+        {step === 2 && (
+          <>
+            <svg
+              className={seen ? 'beating' : ''}
+              viewBox="0 0 320 68"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              aria-hidden="true"
+            >
+              <path d="M0 36H110L121 24L133 44L145 6L159 61L172 23L183 36H320" />
+            </svg>
+            <h1>{seen ? 'Heartbeat detected.' : 'Open a live page.'}</h1>
+            <p role="status">
+              {seen
+                ? (setupDemo ? 'Simulated visit' : 'Visit detected') +
+                  ' on ' +
+                  host +
+                  ' · ' +
+                  new Date(seen).toLocaleTimeString()
+                : check}
+            </p>
+            <p>
+              {seen
+                ? 'This confirms a page visit. Check Inquiries separately for captured forms.'
+                : 'Visit ' + host + ' in another tab. We’ll check every five seconds for up to a minute.'}
+            </p>
+            <div className="rpLine">
+              <button onClick={() => go(1)}>Installation</button>
+              {seen ? (
+                <button className="rpMain" onClick={close}>
+                  Finish setup
+                </button>
+              ) : (
+                <button
+                  onClick={() => {
+                    report('Checking…')
+                    retry((n) => n + 1)
+                  }}
+                >
+                  Check now
+                </button>
+              )}
+            </div>
+          </>
+        )}
+      </section>
+    </main>
+  )
+}
+
 const reportStyles = `
+.launch ol{display:grid;grid-template-columns:repeat(3,1fr);padding:0;gap:6px;margin:32px 0 20px}
+.launch li{display:grid;gap:4px;text-align:center;color:#bcbcc5;border-bottom:2px solid #36363a;padding:14px 1px;font-weight:600;font-size:clamp(13px,2vw,16px)}
+.launch li[aria-current]{color:#ff945e;border-color:#ff763a;background:linear-gradient(transparent,#ff682115)}
+.launch .rpPaper{max-width:810px;margin:auto;padding:clamp(20px,5vw,54px)}
+.launch form{margin:12px 0;max-width:none}
+.launch label,.launch .rpPaper p,.launch .rpLine,.launch details{margin:20px 0;font-size:15px}
+.launch summary,.launch button{cursor:pointer}
+.launch button:disabled{opacity:.6;cursor:default}
+.launch textarea{display:block;box-sizing:border-box;background:#09090b;color:#eee;width:100%;padding:18px;min-height:125px;border-radius:12px;border:1px solid #39393d;line-height:1.6;margin:16px 0;resize:vertical}
+.launch svg{display:block;width:100%;margin:25px auto;color:#bcbcc5}
+.launch svg.beating,.rp a{color:#ff8953}
+@media(prefers-reduced-motion:no-preference){.launch svg.beating{stroke-dasharray:460;animation:heartTrace 1.8s ease-out infinite}.launch section{animation:setupIn .28s ease-out}}
+@keyframes heartTrace{from{stroke-dashoffset:460}70%,to{stroke-dashoffset:0}}
+@keyframes setupIn{from{opacity:0;transform:translateY(8px)}}
+
 .rp{background:#0a0a0c;color:#fff;max-width:940px;padding:28px 20px;margin:auto;font:15px/1.5 var(--font-geist-sans,Geist),sans-serif;min-height:100vh;color-scheme:dark}
 .rp *{box-sizing:border-box}
 .rp :is(button,select,input){border-radius:9px;border:1px solid #414146;padding:11px 14px;color:white;background:#18181b;cursor:pointer;font:inherit;min-height:44px}
