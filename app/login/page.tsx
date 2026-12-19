@@ -24,6 +24,18 @@ export default function LoginPage() {
     if (err) { setLoading(false); setError(err.message); return }
     if (data.session) {
       const meta = data.session.user.user_metadata ?? {}
+      if (new URLSearchParams(window.location.search).get('portal') === 'partner') {
+        router.replace('/agency/partner')
+        return
+      }
+      if (meta.checkout_plan === 'group' || meta.checkout_plan === 'pro') {
+        const result = await supabase.from('clients').select('stripe_subscription_id').eq('user_id', data.session.user.id).maybeSingle()
+        if (result.error) { setError('Could not check your subscription. Please try again.'); setLoading(false); return }
+        if (!result.data?.stripe_subscription_id) {
+          router.replace('/signup?plan=' + meta.checkout_plan)
+          return
+        }
+      }
       await ensureClient(data.session.user.id, data.session.user.email ?? email, meta.first_name as string | undefined, meta.last_name as string | undefined, meta.company_name as string | undefined)
     }
     router.replace(new URLSearchParams(window.location.search).get('portal') === 'partner' ? '/agency/partner' : '/dashboard')

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useRef, Suspense } from 'react'
+import { useState, useEffect, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -49,10 +49,10 @@ function SignupForm() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [cardError, setCardError] = useState('')
-  // Holds the account made on a first attempt. A retry after a failed
-  // subscription must not call signUp again: the email is already taken by
-  // then, and the resulting error strands the person on this screen.
-  const sessionRef = useRef<{ access_token: string } | null>(null)
+  const [verified, setVerified] = useState(false)
+  const [sent, setSent] = useState(false)
+  const [code, setCode] = useState('')
+  const [ready, setReady] = useState(false)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [baaAccepted, setBaaAccepted] = useState(false)
@@ -63,6 +63,20 @@ function SignupForm() {
   useEffect(() => {
     const p = searchParams.get('plan')
     if (p === 'pro' || p === 'group') setPlan(p)
+    supabase.auth.getSession().then(({ data }) => {
+      const user = data.session?.user
+      if (user?.email && user.email_confirmed_at) {
+        const meta = user.user_metadata
+        setEmail(user.email)
+        setVerified(true)
+        setFirstName(meta.first_name || '')
+        setLastName(meta.last_name || '')
+        setCompanyName(meta.company_name || '')
+        setWebsiteDomain(meta.onboarding_host || '')
+        if (meta.checkout_plan === 'group' || meta.checkout_plan === 'pro') setPlan(meta.checkout_plan)
+      }
+      setReady(true)
+    })
   }, [searchParams])
 
   const isGroup = plan === 'group'
@@ -82,6 +96,28 @@ function SignupForm() {
       field?.reportValidity()
       return
     }
+    if (!verified) {
+      setError('')
+      setLoading(true)
+      try {
+        if (!sent) {
+          const response = await fetch('/api/trial-account', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ firstName, lastName, companyName, website, partnerRef, email, password, plan }),
+          })
+          if (!response.ok) { setError((await response.json()).error); return }
+          setSent(true)
+        } else {
+          const result = await supabase.auth.verifyOtp({ email: email.trim().toLowerCase(), token: code.trim(), type: 'email' })
+          if (result.error || !result.data.session) { setError('Check your code or request a new one.'); return }
+          setVerified(true)
+          setPassword('')
+          setCode('')
+        }
+      } catch { setError('Could not verify your email. Please try again.') }
+      finally { setLoading(false) }
+      return
+    }
     if (!stripe || !elements) {
       setError('The secure card form is still loading. Try again in a moment.')
       return
@@ -89,9 +125,6 @@ function SignupForm() {
     // BAA acknowledgment removed from Pro signup flow, BAAs are activated only on Enterprise contracts
     setError(''); setCardError(''); setLoading(true)
 
-    // The card is validated before the account is created. A declined card is
-    // the common failure here, and taking it first means a decline no longer
-    // leaves an auth user behind with no subscription attached to it.
     try {
     const cardElement = elements.getElement(CardElement)
     if (!cardElement) { setError('Card element not found, please refresh and try again.'); setLoading(false); return }
@@ -101,19 +134,9 @@ function SignupForm() {
     })
     if (pmErr) { setCardError(pmErr.message ?? 'Invalid card details.'); setLoading(false); return }
 
-    let session = sessionRef.current
-    if (!session) {
-      const { data, error: authErr } = await supabase.auth.signUp({
-        email, password,
-        options: { data: { first_name: firstName.trim(), last_name: lastName.trim(), company_name: companyName.trim() || null, onboarding_host: website, partner_ref: partnerRef } },
-      })
-      if (authErr) { setError(authErr.message); setLoading(false); return }
-      session = data.session
-      sessionRef.current = session
-    }
-
-    if (!session?.access_token) {
-      setError('Check your email to confirm your account, then sign in to continue.')
+    const { data: { session } } = await supabase.auth.getSession()
+    if (!session?.access_token || session.user.email?.toLowerCase() !== email.trim().toLowerCase()) {
+      setError('Please sign in again to continue checkout.')
       setLoading(false)
       return
     }
@@ -190,12 +213,19 @@ function SignupForm() {
           <p style={s.sectionLabel}>Login</p>
           <div style={s.field}>
             <label htmlFor="email" style={s.label}>Email Address <span style={s.req}>*</span></label>
-            <input id="email" style={s.input} type="email" placeholder="jane@company.com" value={email} onChange={e => setEmail(e.target.value)} required autoComplete="email" />
+            <input id="email" readOnly={sent || verified} style={s.input} type="email" placeholder="jane@company.com" value={email} onChange={e => setEmail(e.target.value)} required autoComplete="email" />
           </div>
-          <div style={s.field}>
+          {!verified && !sent && <div style={s.field}>
             <label htmlFor="password" style={s.label}>Password <span style={s.req}>*</span></label>
             <input id="password" style={s.input} type="password" minLength={8} placeholder="Min. 8 characters" value={password} onChange={e => setPassword(e.target.value)} required autoComplete="new-password" />
-          </div>
+          </div>}
+          {sent && !verified && <div style={s.field}>
+            <label htmlFor="code" style={s.label}>Enter the code sent to {email}</label>
+            <input id="code" style={s.input} inputMode="numeric" autoComplete="one-time-code" required autoFocus
+              value={code} onChange={e => setCode(e.target.value)} />
+            <button type="button" style={{ ...s.input, cursor: 'pointer' }} disabled={loading}
+              onClick={() => { setSent(false); setCode(''); setError('') }}>Change email or request another code</button>
+          </div>}
           <div style={s.divider} />
           <p style={s.sectionLabel}>Your Plan</p>
           <div style={{ padding: '1.25rem', background: '#0d0d0d', border: '2px solid #ff6b35', borderRadius: '10px', textAlign: 'center' as const, marginBottom: '0.25rem', position: 'relative' as const }}>
@@ -204,6 +234,7 @@ function SignupForm() {
             <div style={{ fontSize: '0.8125rem', color: '#888', marginTop: '0.5rem' }}>{planBlurb}</div>
             <div style={{ fontSize: '0.6875rem', color: '#91919a', marginTop: '0.5rem' }}>{isGroup ? 'More than four locations? ' : 'More than one location? '}<a href="/enterprise" style={{ color: '#ff6b35', textDecoration: 'none' }}>See all plans →</a></div>
           </div>
+          {verified && <>
           <div style={s.divider} />
           <p style={s.sectionLabel}>Payment Method</p>
           <div style={s.field}>
@@ -223,9 +254,10 @@ function SignupForm() {
             </p>
           </div>
 
+          </>}
           {error && <p role="alert" style={s.errorMsg}>{error}</p>}
-          <button type="submit" style={{ ...s.submitBtn, opacity: loading ? 0.65 : 1 }} disabled={loading}>
-            {loading ? 'Creating account…' : 'Start my 7-day free trial'}
+          <button type="submit" style={{ ...s.submitBtn, opacity: loading ? 0.65 : 1 }} disabled={loading || !ready}>
+            {loading ? 'Please wait…' : !verified ? sent ? 'Verify and continue' : 'Email me a verification code' : 'Start my 7-day free trial'}
           </button>
         </form>
         <p style={s.footerText}>

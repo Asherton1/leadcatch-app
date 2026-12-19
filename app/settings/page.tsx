@@ -1042,7 +1042,7 @@ export default function SettingsPage() {
               <div className="settings-plan-info">
                 <div className="settings-plan-name">{(settings.plan ?? "essentials").charAt(0).toUpperCase() + (settings.plan ?? "essentials").slice(1)}</div>
                 <div className="settings-plan-price">
-                  {settings.plan === "enterprise" ? "Custom pricing" : "$397/mo"}
+                  {settings.plan === "group" ? "$897/mo" : settings.plan === "pro" ? "$397/mo" : "Custom pricing"}
                 </div>
                 {settings.trial_ends_at && (
                   <div className="settings-plan-trial">
@@ -1050,7 +1050,7 @@ export default function SettingsPage() {
                   </div>
                 )}
               </div>
-              {settings.plan !== "pro" && settings.plan !== "enterprise" && (
+              {settings.plan === "essentials" && (
                 <a href="/pricing" className="settings-upgrade-btn">Upgrade to Pro</a>
               )}
             </div>
