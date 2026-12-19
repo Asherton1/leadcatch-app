@@ -195,7 +195,7 @@ export default function PartnersPage() {
       </section>
 
       {/* Apply */}
-      <section className="partners-apply">
+      <section className="partners-apply" id="apply" style={{scrollMarginTop:100}}>
         <div className="partners-apply-inner">
           <p className="partners-apply-eyebrow">Apply</p>
           <h2 className="partners-apply-headline">Let&rsquo;s see if this fits.</h2>
