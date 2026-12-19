@@ -99,3 +99,46 @@ export async function setupAgencyClient(access: string, id: string, host: string
   })
   return { key: '', seen: (match?.last_ping_at || '') as string }
 }
+
+// Only return a timestamp and setup state. Do not send keys or visitor records to the portfolio.
+export async function agencyHeartbeats(access: string, ids: string[]) {
+  const agency = await agencyFor((await owner(access)).id)
+  if (
+    !Array.isArray(ids) ||
+    !ids.length ||
+    ids.length > 20 ||
+    ids.some((i) => typeof i !== 'string' || i.length > 100)
+  )
+    throw Error('Invalid batch')
+  const { data, error } = await db
+    .from('clients')
+    .select('id,api_key,is_admin,plan')
+    .eq('agency_id', agency.id)
+    .eq('active', true)
+    .in('id', ids)
+  if (error || !data) throw Error('Unavailable')
+  const clients = data.filter((c) => !c.is_admin && c.plan !== 'admin')
+  const readings: { id: string; last: string | null; state: 'ok' | 'missing' | 'error' }[] = []
+  for (let i = 0; i < clients.length; i += 4) {
+    await Promise.all(
+      clients.slice(i, i + 4).map(async (c) => {
+        if (!c.api_key) {
+          readings.push({ id: c.id, last: null, state: 'missing' })
+          return
+        }
+        const result = await db
+          .from('visitors')
+          .select('last_ping_at')
+          .eq('client_id', c.id)
+          .order('last_ping_at', { ascending: false, nullsFirst: false })
+          .limit(1)
+        readings.push({
+          id: c.id,
+          last: result.data?.[0]?.last_ping_at ?? null,
+          state: result.error || !result.data ? 'error' : 'ok',
+        })
+      }),
+    )
+  }
+  return readings
+}
