@@ -110,7 +110,7 @@ function Review({rows,submit,sample=false}:{rows:Entry[];submit:(e:Entry,d:Decis
      }},h('span',null,e.account,h('small',null,day(e.at)+' · '+e.id)),h('b',null,usd(e.amount)))))
  })
  return h('main',{className:'rc-review'},h('style',null,css),h('div',null,
-   h('header',null,h(Logo),sample?h('small',null,'Admin preview'):h('nav',{className:'row'},h('a',{href:'/admin/partners/applications'},'Applications'),h('a',{href:'/admin'},'Back to admin'))),
+   h('header',null,h(Logo),sample?h('small',null,'Admin preview'):h('nav',{className:'row'},h('a',{href:'/admin/partners/performance'},'Performance'),h('a',{href:'/admin/partners/applications'},'Applications'),h('a',{href:'/admin'},'Back to admin'))),
    h('div',{className:'intro'},h('p',{className:'label'},'Partner operations'),h('h1',null,'Commission review'),
      h('p',null,sample?'Fictional accounts · Changes last until you reload.':'All partners · USD · Dates shown in UTC')),
    h('div',{className:'totals'},totals),
