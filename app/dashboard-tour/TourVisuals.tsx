@@ -565,7 +565,7 @@ const tourCopy = [
 ]
 const tourClients = [
   ['Aster Legal', 13200, -1800, 2],
-  ['Summit Planning', 6300, 0, 2],
+  ['Summit Planning', 6300, 0, 1],
   ['Northgate Studio', 6250, 0, 2],
   ['Beacon Property', 4590, 4590, 1],
   ['Cedar Dental', 3460, 865, 1],
