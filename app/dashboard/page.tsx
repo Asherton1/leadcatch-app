@@ -15,6 +15,7 @@ import { eligibleInquiry, currentOutcome as workspaceOutcome, paidCents, saleCen
 import Logo from '../components/Logo'
 import ThemeToggle from '../components/ThemeToggle'
 import Proof from './Proof'
+import Activation from './Activation'
 
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -2145,9 +2146,10 @@ export default function Dashboard() {
       </div>
       {leads.length>=1000&&<p role="status">Results cover the latest 1,000 loaded inquiries.</p>}
       <div className="rcViewport"><div className="rcPanel" ref={panel}>
+        {tab==='Overview' && !isAdmin && selectedClient?.active && !isLoading && !leadsError && leads.some(l=>l.client_id===selectedClient.id) && <Activation key={selectedClient.id} account={selectedClient.id} />}
         {tab==='Overview' && (isLoading?<p role="status">Loading inquiries…</p>:leadsError?<p role="alert">Could not load inquiries. Refresh to retry.</p>:!selectedClient?<p>No account available.</p>:
           !isAdmin && !leads.some(l => l.client_id === selectedClient.id)
-            ? <FirstInquiry key={selectedClient.id} account={selectedClient} seen={tracking.seen} visit={visit} />
+            ? <Activation key={selectedClient.id} account={selectedClient.id} fallback={<FirstInquiry account={selectedClient} seen={tracking.seen} visit={visit} />} />
             : <OwnerOverview rows={ownerRows} earlier={leads.some(l=>l.client_id===selectedClient.id&&eligibleInquiry(l))} all={()=>setMomPeriod('all')} visits={rcFor} review={setModalLead} visit={visit} period={momPeriod}
             campaignState={campaignState} source={l=>{const session=sessions.get(l.visitor_session_id||'');return session?classify(session,null):{channel:'Unknown',platform:'Unknown',campaign:null}}}/>) }
         {tab==='Proof' && <>

@@ -1,27 +1,7 @@
 {
   "_comment": [
-    "Where every scheduled job is actually scheduled. Seven of eight were not,",
-    "and nothing in the repo made that visible: Response Guard started a clock",
-    "in /api/track that nothing ever read, and the weekly report has never been",
-    "sent. tests/contracts.test.mjs fails if a route under app/api/cron exists",
-    "and is missing here, so the gap cannot reopen quietly.",
-    "",
-    "runner 'vercel' means vercel.json. Hobby allows two jobs at daily",
-    "frequency, which is why everything else runs elsewhere.",
-    "runner 'external' means an outside scheduler calling the URL with the",
-    "header: Authorization: Bearer <CRON_SECRET>",
-    "runner 'inline' means another part of the app calls it directly.",
-    "",
-    "Jobs registered at cron-job.org run in that job's own timezone, which",
-    "is set to America/Chicago. Their cron expressions here are therefore",
-    "Central time, not UTC, so they hold their local hour across DST rather",
-    "than drifting an hour every spring. The vercel runner is UTC.",
-    "",
-    "All six external jobs are registered and enabled at cron-job.org as of",
-    "2026-12-09. Response Guard is the only one with run history so far:",
-    "it failed 401 at 15:50 and succeeded at 15:55 once the rotated secret",
-    "went live. monday-outreach is deliberately NOT registered: it emails a",
-    "named prospect and stays manual until Ash says otherwise."
+    "Supabase Vault runners use isolated credentials. The old external reminder URLs cannot drain historic mail.",
+    "Registered external jobs listed here may require separate provider verification."
   ],
   "jobs": [
     {
@@ -32,17 +12,18 @@
     },
     {
       "path": "/api/cron/send-emails",
-      "runner": "inline",
-      "calledBy": "app/api/cron/response-guard/route.ts",
-      "why": "Response Guard runs the shared queue every 15 minutes. Items over two hours late are excluded to prevent stale outreach."
+      "runner": "supabase",
+      "why": "Process due recovery email.",
+      "schedule": "*/5 * * * *",
+      "tz": "UTC"
     },
     {
       "path": "/api/cron/response-guard",
-      "runner": "external",
-      "schedule": "*/15 * * * *",
-      "tz": "America/Chicago",
+      "runner": "supabase",
+      "schedule": "*/5 * * * *",
+      "tz": "UTC",
       "registered": true,
-      "why": "Every 15 min, not every 5. Vercel Hobby allows 4h of Fluid Active CPU per rolling 30 days and 1h37m was already spent with no crons running at all, so 288 runs a day was the one job that could have blown it. At 15 min it is 96 a day. The 15 and 30 minute escalation tiers are unaffected; the 5 minute tier now fires at up to 15. Revisit if the CPU meter turns out to have headroom. Escalates a hot lead nobody has marked contacted at 5, 15 and 30 minutes. Computes elapsed working minutes from guard_started_at, so a late run escalates correctly, just late."
+      "why": "Check response timers without sending recovery email."
     },
     {
       "path": "/api/cron/follow-up-sequence",
@@ -54,19 +35,19 @@
     },
     {
       "path": "/api/cron/trial-reminders",
-      "runner": "external",
+      "runner": "retired",
       "schedule": "0 9 * * *",
       "tz": "America/Chicago",
-      "registered": true,
-      "why": "Nudges trials before they lapse. 9am Central."
+      "registered": false,
+      "why": "Disabled permanently. Trial notices use the opt-in activation job."
     },
     {
       "path": "/api/cron/install-nudge",
-      "runner": "external",
-      "schedule": "0 10 * * *",
-      "tz": "America/Chicago",
+      "runner": "supabase",
+      "schedule": "17 * * * *",
+      "tz": "UTC",
       "registered": true,
-      "why": "Chases accounts that signed up and never installed the snippet. 10am Central."
+      "why": "Five opt-in milestones for new accounts only. At most eight reservations per UTC day."
     },
     {
       "path": "/api/cron/weekly-report",
