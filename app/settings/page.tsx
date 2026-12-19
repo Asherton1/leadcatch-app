@@ -1,5 +1,6 @@
 "use client"
 
+import AccountSecurity from './AccountSecurity'
 import Subscription from './Subscription'
 import Drop from '../Drop'
 import { useEffect, useState } from "react"
@@ -158,7 +159,13 @@ export default function SettingsPage() {
   const [isPro, setIsPro] = useState(false)
 
   useEffect(() => {
-    supabase.auth.getSession().then(async ({ data: { session } }) => {
+    let live=true
+    const {data:{subscription}}=supabase.auth.onAuthStateChange((event)=>{
+      if(event==="SIGNED_OUT"){live=false;setSettings(null);setAuthed(false);router.replace("/login")}
+    })
+    supabase.auth.getUser().then(async ({ data: { user } }) => {
+      if(!live)return
+      const session=user?{user}:null
       if (!session) { router.replace("/login"); return }
       setUserEmail(session.user.email ?? "")
       setAuthed(true)
@@ -169,17 +176,21 @@ export default function SettingsPage() {
         .eq("user_id", session.user.id)
         .single()
 
+      if(!live)return
       if (!error && data) {
         setSettings(data as ClientSettings)
         setIsPro(data.plan === "group" || data.plan === "pro" || data.plan === "enterprise" || data.plan === "admin" || data.is_admin === true)
       }
       setLoading(false)
     })
+    return ()=>{live=false;subscription.unsubscribe()}
   }, [router])
 
   async function handleSave() {
     if (!settings) return
     setSaving(true)
+    const {data:{user}}=await supabase.auth.getUser()
+    if(!user){setSaving(false);return}
     const { error } = await supabase
       .from("clients")
       .update({
@@ -236,6 +247,8 @@ export default function SettingsPage() {
         company_tagline: settings.company_tagline,
       })
       .eq("id", settings.id)
+      .eq("user_id", user.id)
+      .select("id").single()
 
     if (!error) {
       setSaved(true)
@@ -1025,6 +1038,8 @@ export default function SettingsPage() {
             </div>
           </div>
         </div>
+
+        <AccountSecurity />
 
         {/* ── Plan & Billing (hidden for admin/founder) ─────────────────── */}
         {settings.plan !== "admin" && (
