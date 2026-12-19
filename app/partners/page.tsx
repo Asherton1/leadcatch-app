@@ -138,6 +138,14 @@ export default function PartnersPage() {
       {/* The Offer */}
       <section className="partners-rows">
         <div className="partners-row">
+          <div className="partners-row-head"><p className="partners-row-name">Agency Console</p></div>
+          <div className="partners-row-divider" />
+          <p className="partners-row-desc">
+            Start with a summary of payment changes. Rank clients by growth, check tracking alerts and open the oldest inquiry waiting for follow-up. Invite new clients and verify their first visit from the same dashboard.{' '}
+            <Link href="/dashboard-tour#agency-tour" style={{color:'#ff8954',textDecoration:'underline',textUnderlineOffset:'4px'}}>Tour the agency console</Link>
+          </p>
+        </div>
+        <div className="partners-row">
           <div className="partners-row-head">
             <p className="partners-row-name">Rev Share</p>
           </div>
@@ -153,7 +161,7 @@ export default function PartnersPage() {
           </div>
           <div className="partners-row-divider" />
           <p className="partners-row-desc">
-            Your branding on the client dashboard. Your name on the recovery emails. Your domain on the portal. <strong>ReCapture stays invisible if you want it to.</strong> Available to partners with three or more active accounts.
+            Add your logo and colors to client reports. Export a PDF or share a snapshot with a separate passcode. Your branding on the client dashboard. Your name on the recovery emails. Your domain on the portal. <strong>ReCapture stays invisible if you want it to.</strong> Available to partners with three or more active accounts.
           </p>
         </div>
 
