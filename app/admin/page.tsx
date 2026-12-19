@@ -11,7 +11,7 @@ import Footer from '../components/Footer'
 import '../landing.css'
 
 interface DemoRequest { id: string; name: string; email: string; phone: string; service: string; message: string; created_at: string }
-interface Client { id: string; name: string | null; email: string | null; first_name: string | null; last_name: string | null; company_name: string | null; api_key: string; active: boolean; trial_ends_at: string | null; stripe_customer_id: string | null; stripe_subscription_id: string | null; billing_status?:string|null;billing_cancel_at?:string|null; plan: string | null; created_at: string }
+interface Client { id: string; name: string | null; email: string | null; first_name: string | null; last_name: string | null; company_name: string | null; active: boolean; trial_ends_at: string | null; stripe_customer_id: string | null; stripe_subscription_id: string | null; billing_status?:string|null;billing_cancel_at?:string|null; plan: string | null; created_at: string }
 type Tab = 'demos' | 'signups' | 'activity'
 
 function BillingRisk({clients}:{clients:Client[]}) {
@@ -63,25 +63,46 @@ export default function AdminPage() {
   const [search, setSearch] = useState('')
   const [expandedId, setExpandedId] = useState<string | null>(null)
 
+  const [accessError,setAccessError]=useState(false)
   useEffect(() => {
-    async function load() {
-      const { data: { session } } = await supabase.auth.getSession()
-      if (!session) { router.replace('/'); return }
-      // Check is_admin flag in clients table
-      const { data: meRow } = await supabase
-        .from('clients')
-        .select('is_admin')
-        .eq('user_id', session.user.id)
-        .single()
-      if (!meRow?.is_admin) { router.replace('/'); return }
-      setAuthorized(true)
-      const { data: demoData } = await supabase.from('demo_requests').select('*').order('created_at', { ascending: false })
-      const { data: clientData } = await supabase.from('clients').select('*').order('created_at', { ascending: false })
-      setDemos(demoData ?? [])
-      setClients(clientData ?? [])
-      setLoading(false)
+    let revision=0
+    function clear(){
+      revision++
+      setAuthorized(false)
+      setClients([])
+      setDemos([])
+      setExpandedId(null)
+      setSearch('')
     }
-    load()
+    async function load(){
+      const current=++revision
+      const {data,error}=await supabase.rpc('rc_admin_overview')
+      if(current!==revision)return
+      if(error||!data){
+        clear()
+        setAccessError(true)
+        return
+      }
+      setAccessError(false)
+      setDemos(data.demos)
+      setClients(data.clients)
+      setLoading(false)
+      setAuthorized(true)
+    }
+    const {data:{subscription}}=supabase.auth.onAuthStateChange(event=>{
+      if(event==='SIGNED_OUT'){clear();router.replace('/login')}
+      if(event==='SIGNED_IN'){clear();void Promise.resolve().then(load)}
+    })
+    const onVisibility=()=>{if(document.hidden)clear();else void load()}
+    document.addEventListener('visibilitychange',onVisibility)
+    const timer=window.setInterval(()=>{if(!document.hidden)void load()},120000)
+    void load()
+    return ()=>{
+      revision++
+      subscription.unsubscribe()
+      document.removeEventListener('visibilitychange',onVisibility)
+      window.clearInterval(timer)
+    }
   }, [router])
 
   // A client counts toward MRR only when Stripe says there is a subscription
@@ -102,7 +123,7 @@ export default function AdminPage() {
 
   function toggle(id: string) { setExpandedId(expandedId === id ? null : id) }
 
-  if (!authorized) return null
+  if (!authorized) return <main style={{padding:40,textAlign:"center"}}>{accessError?<p>Admin access could not be verified. <a href="/admin">Retry</a> or <a href="/login">sign in</a>.</p>:"Verifying admin access…"}</main>
 
   const sty = { stat: { background: '#111', border: '1px solid #1e1e1e', borderRadius: 12, padding: '1.25rem' } }
 
@@ -202,7 +223,6 @@ export default function AdminPage() {
                         <DetailRow label="Status" value={c.active ? 'Active' : 'Inactive'} />
                         <DetailRow label="Trial Ends" value={c.trial_ends_at ? formatDate(c.trial_ends_at) : 'None'} />
                         <DetailRow label="Stripe ID" value={c.stripe_customer_id || 'None'} copy mono />
-                        <DetailRow label="API Key" value={c.api_key} copy mono />
                         <DetailRow label="Signed Up" value={formatDate(c.created_at)} />
                       </div>
                       <div style={{ display: 'flex', gap: '0.5rem', marginTop: '1rem' }}>
@@ -268,7 +288,6 @@ export default function AdminPage() {
                         <DetailRow label="Name" value={cn} />
                         <DetailRow label="Email" value={c.email || 'None'} copy />
                         <DetailRow label="Company" value={c.company_name || 'None'} />
-                        <DetailRow label="API Key" value={c.api_key} copy mono />
                         <DetailRow label="Trial Ends" value={c.trial_ends_at ? formatDate(c.trial_ends_at) : 'None'} />
                         <DetailRow label="Stripe" value={c.stripe_customer_id || 'None'} copy mono />
                       </div>
