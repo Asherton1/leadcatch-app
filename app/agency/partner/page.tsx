@@ -309,7 +309,48 @@ function PartnerBoard({
     </main>
   )
 }
+function PartnerAccess() {
+  const [email,setEmail] = useState('')
+  const [busy,setBusy] = useState(false)
+  const [notice,setNotice] = useState('')
+  return <form style={{maxWidth:460}} onSubmit={async e=>{
+    e.preventDefault()
+    if(busy)return
+    setBusy(true)
+    try {
+      const {error}=await supabase.auth.signInWithOtp({
+        email:email.trim().toLowerCase(),
+        options:{emailRedirectTo:window.location.origin+'/agency/partner'}
+      })
+      if(error)throw error
+      setNotice('Check your inbox. Open the sign-in link to continue here.')
+    } catch {setNotice('Unable to send the link. Try again later or use your password.')}
+    finally {setBusy(false)}
+  }}>
+    <label htmlFor="partner-email">Use the email from your partner application.</label>
+    <input id="partner-email" type="email" autoComplete="email" required maxLength={254}
+      style={{margin:'12px 0'}} value={email} onChange={e=>setEmail(e.target.value)} />
+    <button disabled={busy} className="primary">{busy?'Sending…':'Email me a sign-in link'}</button>
+    <p role="status" className="note">{notice}</p>
+    <a href="/login?portal=partner">Sign in with a password</a>
+  </form>
+}
+
 export default function PartnerPage() {
+  const [busy,setBusy]=useState(false)
+  async function activate(){
+    if(busy)return
+    setBusy(true)
+    try {
+      const {data:status,error}=await supabase.rpc('rc_activate_partner')
+      if(error)throw error
+      if(status==='active'){window.location.reload();return}
+      setState(status==='pending'?'Your application is under review.':
+        status==='unverified'?'Verify your email to activate your profile.':
+        'This email has no approved application.')
+    } catch { setState('Partner activation is unavailable. Please try again later.') }
+    finally {setBusy(false)}
+  }
   const [data, setData] = useState<Data | null>(null)
   const [state, setState] = useState('Loading partner dashboard…')
   useEffect(() => {
@@ -327,7 +368,7 @@ export default function PartnerPage() {
         const result = await supabase.rpc('rc_partner_summary')
         if (!live) return
         if (result.error) throw result.error
-        if (!result.data) setState('This account has no partner profile.')
+        if (!result.data) setState('Approved partner? Activate your personal referral link with this account.')
         else setData(result.data as Data)
       } catch {
         if (live) setState('Partner data is unavailable. Please try again later.')
@@ -363,9 +404,12 @@ export default function PartnerPage() {
             {state}
           </p>
           {state.startsWith('Sign') ? (
-            <a className="primary" href="/login?portal=partner">
-              Sign in
-            </a>
+            <PartnerAccess />
+          ) : state.startsWith('Approved') ? (
+            <div>
+              <button disabled={busy} className="primary" onClick={activate}>{busy?'Checking…':'Activate partner profile'}</button>
+              <p className="note"><a href="/partners#apply">Apply to become a partner</a></p>
+            </div>
           ) : state.startsWith('This') ? (
             <a href="/partners#apply">Apply to become a partner</a>
           ) : state.startsWith('Partner') ? (
