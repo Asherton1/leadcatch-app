@@ -26,7 +26,7 @@ export default function LoginPage() {
       const meta = data.session.user.user_metadata ?? {}
       await ensureClient(data.session.user.id, data.session.user.email ?? email, meta.first_name as string | undefined, meta.last_name as string | undefined, meta.company_name as string | undefined)
     }
-    router.replace('/dashboard')
+    router.replace(new URLSearchParams(window.location.search).get('portal') === 'partner' ? '/agency/partner' : '/dashboard')
   }
 
   const [visible, setVisible] = useState(false)
