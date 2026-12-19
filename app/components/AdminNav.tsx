@@ -58,6 +58,7 @@ export default function AdminNav() {
     { href: '/dashboard', label: clientLabel, adminOnly: false },
     ...(isAgency ? [{ href: '/agency', label: 'Console', adminOnly: false }] : []),
     { href: '/admin', label: 'Admin', adminOnly: true },
+    { href: '/admin/partners', label: 'Partners', adminOnly: true },
     { href: '/dashboard/outreach', label: 'Outreach', adminOnly: true },
     { href: '/admin/sms-templates', label: 'SMS', adminOnly: true },
   ]

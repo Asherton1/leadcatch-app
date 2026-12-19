@@ -60,6 +60,7 @@ const PAGES: Entry[] = [
   // (/agency is deliberately absent: it is the signed-in agency portal.)
   { path: '/paid-media', priority: 0.7, changeFrequency: 'monthly', lastModified: '2026-12-09' },
 
+  { path: '/for-agencies', priority: 0.8, changeFrequency: 'monthly', lastModified: '2026-12-18' },
   { path: '/partners', priority: 0.6, changeFrequency: 'monthly', lastModified: '2026-05-27' },
   { path: '/docs/api', priority: 0.6, changeFrequency: 'monthly', lastModified: '2026-05-27' },
   { path: '/privacy', priority: 0.6, changeFrequency: 'monthly', lastModified: '2026-08-14' },

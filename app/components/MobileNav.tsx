@@ -215,6 +215,7 @@ export default function MobileNav() {
   const discover = [
     ['/why-us', 'Why ReCapture'],
     ['/dashboard-tour', 'Dashboard Tour'],
+    ['/for-agencies', 'For Agencies'],
     ['/integrations', 'Integrations'],
     ['/about', 'About Us'],
   ]

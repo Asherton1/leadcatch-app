@@ -452,7 +452,6 @@ const channels8 = ['Google Ads', 'Meta', 'Organic', 'Referral', 'Direct']
 const people8 = ['Sarah M.', 'Jordan L.', 'Alex R.']
 const score8 = [96, 92, 87]
 const value8 = [24000, 18000, 12000]
-const sites8 = ['Uptown', 'Preston Hollow', 'Oak Lawn']
 const dollars8 = (v: number) => '$' + v.toLocaleString('en-US')
 function Number8({ n, money = false }: { n: number; money?: boolean }) {
   const [v, put] = useState(n)
@@ -541,99 +540,385 @@ function Strip8({
     </div>
   )
 }
-function Lines8({ n }: { n: number }) {
-  const vals = Array.from(
-    { length: 17 },
-    (_, i) =>
-      12 + 4 * i + Math.sin(1.3 * i + n) * 11 + Math.cos(0.9 * i - n) * 8,
-  )
-  function line(f: number) {
-    return vals
-      .map((v, i) => {
-        const x = i * 42,
-          y = 202 - v * f
-        return i
-          ? 'C' +
-              (x - 23) +
-              ' ' +
-              (202 - vals[i - 1] * f) +
-              ' ' +
-              (x - 19) +
-              ' ' +
-              y +
-              ' ' +
-              x +
-              ' ' +
-              y
-          : 'M0 ' + y
-      })
-      .join(' ')
+const tourModes = ['Brief', 'Rankings', 'Alerts', 'Setup', 'Reports']
+const tourCopy = [
+  [
+    'Start with the change.',
+    'Compare logged payments for inquiries from the last 30 days with the previous 30. See which client moved the total and who needs a call.',
+  ],
+  [
+    'See who gained ground.',
+    'Rank clients by logged payments, dollar growth, inquiry volume or pending follow-up. Open a client to see the inquiries behind the numbers.',
+  ],
+  [
+    'Know when a site goes quiet.',
+    'The dashboard checks for visits while it’s open. Set a 24, 48 or 72-hour threshold and snooze individual alerts while you investigate.',
+  ],
+  [
+    'Confirm the first visit.',
+    'Invite a client to approve access. Share their installation instructions, then check for a visit on the right domain.',
+  ],
+  [
+    'Put your name on the report.',
+    'Eligible agencies can use their logo and colors on client reports. Break down payments by source, save a PDF or create a passcode-protected snapshot.',
+  ],
+]
+const tourClients = [
+  ['Aster Legal', 13200, -1800, 2],
+  ['Summit Planning', 6300, 0, 1],
+  ['Northgate Studio', 6250, 0, 2],
+  ['Beacon Property', 4590, 4590, 1],
+  ['Cedar Dental', 3460, 865, 1],
+] as const
+function ReportPicker({
+  index,
+  choose,
+  opened,
+}: {
+  index: number
+  choose: (i: number) => void
+  opened: (open: boolean) => void
+}) {
+  const [open, set] = useState(false)
+  const trigger = useRef<HTMLButtonElement>(null)
+  const box = useRef<HTMLDivElement>(null)
+  function display(value: boolean) {
+    set(value)
+    opened(value)
+  }
+  useEffect(() => {
+    if (!open) return
+    const outside = (e: PointerEvent) => {
+      if (!box.current?.contains(e.target as Node)) {
+        set(false)
+        opened(false)
+      }
+    }
+    document.addEventListener('pointerdown', outside)
+    return () => document.removeEventListener('pointerdown', outside)
+  }, [open, opened])
+  function focus(i: number) {
+    box.current
+      ?.querySelectorAll<HTMLButtonElement>('[role="option"]')
+      [(i + tourClients.length) % tourClients.length]?.focus()
   }
   return (
-    <svg
-      className="lines8"
-      viewBox="0 0 680 224"
-      role="img"
-      aria-label="Sample activity illustration"
+    <div
+      ref={box}
+      className="aqPicker"
+      onBlur={(e) => {
+        if (open && !e.currentTarget.contains(e.relatedTarget as Node | null)) display(false)
+      }}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape' && open) {
+          e.preventDefault()
+          display(false)
+          trigger.current?.focus()
+        }
+        if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return
+        e.preventDefault()
+        const current = Number((e.target as HTMLElement).dataset.index ?? index)
+        const target =
+          e.key === 'Home'
+            ? 0
+            : e.key === 'End'
+              ? tourClients.length - 1
+              : open
+                ? current + (e.key === 'ArrowUp' ? -1 : 1)
+                : index
+        if (!open) display(true)
+        requestAnimationFrame(() => focus(target))
+      }}
     >
-      <defs>
-        <linearGradient id="amber8" x1="0" y1="0" x2="0" y2="1">
-          <stop stopColor="#ff7736" stopOpacity=".52" />
-          <stop offset="1" stopColor="#ff6510" stopOpacity="0" />
-        </linearGradient>
-        <radialGradient id="pulse8">
-          <stop stopColor="#fff" />
-          <stop offset=".18" stopColor="#ffb573" />
-          <stop offset="1" stopColor="#f64c02" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      {[20, 65, 110, 155, 200].map((y) => (
-        <path
-          key={y}
-          d={'M0 ' + y + 'H672'}
-          stroke="#fff"
-          opacity=".1"
-          strokeDasharray="3 6"
-        />
-      ))}
-      <g key={n} className="fade8">
-        <path d={line(2.1) + ' L672 222H0Z'} fill="url(#amber8)" />
-        {Array.from({ length: 18 }, (_, j) => (
+      <button
+        type="button"
+        ref={trigger}
+        className="aqTrigger"
+        aria-expanded={open}
+        aria-haspopup="listbox"
+        aria-controls="aqClients"
+        onClick={() => {
+          display(!open)
+          if (!open) requestAnimationFrame(() => focus(index))
+        }}
+      >
+        <span>Client</span>
+        <b>{tourClients[index][0]}</b>
+        <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true">
           <path
-            key={j}
-            d={line(2.1 - j * 0.085)}
-            stroke={j ? '#ff934f' : '#ffaf70'}
-            strokeWidth={j ? 1 : 3}
-            strokeOpacity={j ? 0.29 : 1}
+            d="m4 7 6 6 6-6"
             fill="none"
-          />
-        ))}
-        {[0, 1, 2].map((j) => (
-          <path
-            key={j}
-            d={line(2.1 - j * 0.425)}
-            pathLength="100"
-            strokeDasharray="5 95"
-            stroke="#fff1d0"
+            stroke="currentColor"
+            strokeWidth="2"
             strokeLinecap="round"
-            strokeWidth={j ? 1.4 : 3.5}
-            fill="none"
-            className="race8"
-            style={{ animationDelay: -j * 1.6 + 's' }}
+            strokeLinejoin="round"
           />
+        </svg>
+      </button>
+      <div id="aqClients" role="listbox" aria-label="Sample client" hidden={!open}>
+        {tourClients.map(([name], i) => (
+          <button
+            type="button"
+            role="option"
+            tabIndex={i === index ? 0 : -1}
+            aria-selected={i === index}
+            data-index={i}
+            key={name}
+            onClick={() => {
+              choose(i)
+              display(false)
+              trigger.current?.focus()
+            }}
+          >
+            {name}
+            {i === index && (
+              <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true">
+                <path d="m3 10 5 5 9-10" fill="none" stroke="currentColor" strokeWidth="2" />
+              </svg>
+            )}
+          </button>
         ))}
-        <circle
-          cx="672"
-          cy={202 - vals[16] * 2.1}
-          r="25"
-          fill="url(#pulse8)"
-          className="beacon8"
-        />
-        <circle cx="672" cy={202 - vals[16] * 2.1} r="5" fill="white" />
-      </g>
-    </svg>
+      </div>
+    </div>
   )
 }
+
+function AgencyPreview() {
+  const ref = useRef<HTMLDivElement>(null)
+  const playing = useAutoplay(ref)
+  const [choosing, setChoosing] = useState(false)
+  const [mode, setMode] = useState(0)
+  const [cycle, restart] = useState(0)
+  const [sort, chooseSort] = useState(0)
+  const [client, setClient] = useState(0)
+  useEffect(() => {
+    if (!playing || choosing) return
+    const timer = setTimeout(
+      () => {
+        setMode((i) => (i + 1) % tourModes.length)
+        chooseSort(0)
+      },
+      cycle ? 8500 : 6100,
+    )
+    return () => clearTimeout(timer)
+  }, [mode, cycle, playing, choosing])
+  const dollars = (n: number) => '$' + n.toLocaleString('en-US')
+  const selected = tourClients[client]
+  const scores = tourClients
+    .map(([name, paid, change, waiting]) => ({ name, score: [paid, change, waiting][sort] }))
+    .sort((a, b) => b.score - a.score)
+  const sampleTotal = tourClients.reduce((v, r) => v + r[1], 0)
+  const sampleChange = tourClients.reduce((v, r) => v + r[2], 0)
+  return (
+    <section id="agency-tour" className="r5-wrap r5-part split8">
+      <div className="aqIntro">
+        <p className="r5-k">05 / Agency console</p>
+        <h2>
+          One portfolio.
+          <br />
+          <span>Where to focus next.</span>
+        </h2>
+        <p>Compare client performance, check tracking and share results from one agency dashboard.</p>
+      </div>
+      <div ref={ref} className="aqView" data-playing={playing}>
+        <div className="aqTabs" role="group" aria-label="Agency feature">
+          {tourModes.map((m, i) => (
+            <button
+              key={m}
+              aria-pressed={mode === i}
+              onClick={() => {
+                setChoosing(false)
+                setMode(i)
+                restart((n) => n + 1)
+              }}
+            >
+              {m}
+            </button>
+          ))}
+        </div>
+        <div className="aqScene" key={mode}>
+          <div className="aqTop">
+            <span>Sample portfolio</span>
+            <span>0{mode + 1} / 05</span>
+          </div>
+          {mode === 0 ? (
+            <>
+              <div className="aqBig">{dollars(sampleTotal)}</div>
+              <div className="aqSub">Logged payments · 30 days</div>
+              <div className="aqLine">
+                <span>Previous 30 days</span>
+                <b>{dollars(sampleTotal - sampleChange)}</b>
+              </div>
+              <div className="aqLine">
+                <span>Net change</span>
+                <b>+{dollars(sampleChange)}</b>
+              </div>
+              <div className="aqLine">
+                <span>Largest gain · Beacon Property</span>
+                <b>+$4,590</b>
+              </div>
+            </>
+          ) : mode === 1 ? (
+            <>
+              <div className="aqMetrics" role="group" aria-label="Sample ranking metric">
+                {['Payments', 'Growth', 'Follow-up'].map((m, i) => (
+                  <button
+                    key={m}
+                    type="button"
+                    aria-pressed={sort === i}
+                    onClick={() => {
+                      chooseSort(i)
+                      restart((n) => n + 1)
+                    }}
+                  >
+                    {m}
+                  </button>
+                ))}
+              </div>
+              {scores.map(({ name, score }, i) => (
+                <div className="aqRank" key={sort + name}>
+                  <div>
+                    <span>{name}</span>
+                    <b>
+                      {sort === 2
+                        ? score
+                        : (score < 0 ? '−' : sort === 1 && score > 0 ? '+' : '') + dollars(Math.abs(score))}
+                    </b>
+                  </div>
+                  <i
+                    style={{
+                      width: (Math.abs(score) / scores[0].score) * 100 + '%',
+                      animationDelay: i * 65 + 'ms',
+                      backgroundColor: score < 0 ? '#ffa3ae' : undefined,
+                    }}
+                  />
+                </div>
+              ))}
+            </>
+          ) : mode === 2 ? (
+            <>
+              <svg className="aqWave" viewBox="0 0 300 66" fill="none" aria-hidden="true">
+                <path
+                  stroke="#ff854f"
+                  strokeWidth="2"
+                  d="M0 37H56L64 26L73 45L85 6L96 58L105 37H175L183 26L192 45L204 6L215 58L224 37H300"
+                />
+              </svg>
+              <div className="aqLine">
+                <span>Aster Legal</span>
+                <b>Quiet for 34h</b>
+              </div>
+              <div className="aqLine">
+                <span>Cedar Dental</span>
+                <b>Key needed</b>
+              </div>
+              <div className="aqLine">
+                <span>Northgate Studio</span>
+                <b>Visit in 24h</b>
+              </div>
+            </>
+          ) : mode === 3 ? (
+            <>
+              <div className="aqTitle">Northgate Studio</div>
+              {['Access approved', 'Script published', 'Visit detected'].map((m, i) => (
+                <div className="aqLine aqStep" style={{ animationDelay: i * 450 + 'ms' }} key={m}>
+                  <span>
+                    0{i + 1} &nbsp; {m}
+                  </span>
+                  <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m4 12 5 5L20 6" fill="none" stroke="currentColor" strokeWidth="2" />
+                  </svg>
+                </div>
+              ))}
+            </>
+          ) : (
+            <>
+              <ReportPicker
+                index={client}
+                opened={setChoosing}
+                choose={(i) => {
+                  setClient(i)
+                  restart((n) => n + 1)
+                }}
+              />
+              <div className="aqSheet" key={client}>
+                <strong>AC Performance Marketing</strong>
+                <div className="aqTitle">{selected[0]}</div>
+                <div className="aqLine">
+                  <span>Logged payments</span>
+                  <b>{dollars(selected[1])}</b>
+                </div>
+                <div className="aqLine">
+                  <span>Prior period</span>
+                  <b>{dollars(selected[1] - selected[2])}</b>
+                </div>
+              </div>
+            </>
+          )}
+        </div>
+        <div className="aqCaption">
+          <strong>{tourCopy[mode][0]}</strong>
+          <p>{tourCopy[mode][1]}</p>
+        </div>
+      </div>
+      <style>{`
+ #agency-tour{scroll-margin-top:150px}
+ .aqView{border:1px solid #39393e;border-radius:22px;overflow:hidden;background:#101012;color:white;min-width:0;font-variant-numeric:tabular-nums}
+ .aqTabs{display:grid;grid-template-columns:repeat(5,1fr);gap:3px}
+ .aqTabs button{font:inherit;font-size:clamp(12px,1.15vw,14px);min-height:48px;cursor:pointer;color:#ccccd1;background:#18181b;border:0;border-bottom:2px solid #333339;padding:4px 2px;letter-spacing:-.02em}
+ .aqTabs button[aria-pressed=true]{color:#ffab79;border-color:#ff753e;background:linear-gradient(#241d19,#412619)}
+ .aqScene,.aqCaption{padding:22px clamp(16px,2vw,30px)}
+ .aqScene{min-height:353px;background:radial-gradient(ellipse at 15% 0%,#482819,transparent 65%),#141416;animation:aqIn .35s ease-out}
+ .aqTop,.aqLine,.aqRank div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+ .aqTop{font-size:11px;text-transform:uppercase;letter-spacing:.13em;color:#ffab79;margin-bottom:16px}
+ .aqBig{font-size:clamp(38px,4vw,56px);font-weight:700;line-height:1.1;letter-spacing:-.06em}
+ .aqSub{color:#ccc;font-size:14px;margin:4px 0 20px}
+ .aqLine{border-top:1px solid #ffffff20;min-height:51px;font-size:14px}
+ .aqLine b,.aqStep svg{color:#ffab79;white-space:nowrap}
+ .aqRank{font-size:13px;padding:8px 0}
+ .aqRank i{display:block;height:4px;background:#ff8248;margin-top:5px;transform-origin:left;animation:aqScale .55s both}
+ .aqMetrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:1px solid #ffffff21;margin:0 0 6px}
+ .aqMetrics button,.aqPicker button{box-sizing:border-box;appearance:none;background:transparent;color:#c9c9d0;font:inherit;font-size:14px;letter-spacing:-.015em;cursor:pointer;min-height:44px;margin:0;border:0;border-radius:0;padding:0}
+ .aqMetrics button{font-size:clamp(12px,1.3vw,14px);font-weight:550;border-bottom:2px solid transparent}
+ .aqMetrics button[aria-pressed=true]{border-color:#ff8248;background:linear-gradient(transparent,#ff762023);color:#ffb388}
+ .aqPicker{position:relative;z-index:2}
+ .aqPicker .aqTrigger,.aqPicker [role=option]{display:flex;align-items:center;justify-content:space-between;width:100%;gap:12px;text-align:left;padding:0 14px}
+ .aqPicker .aqTrigger{background:linear-gradient(125deg,#262425,#19191c);border:1px solid #ffffff38;border-radius:10px;min-height:48px;color:#fff}
+ .aqTrigger span{font-size:11px;letter-spacing:.1em;color:#ffab7a;text-transform:uppercase}
+ .aqTrigger b{flex:1;font-weight:600}
+ .aqPicker svg{flex-shrink:0;color:#ff935b;transition:transform .22s}
+ .aqTrigger[aria-expanded=true] svg{transform:rotate(180deg)}
+ #aqClients{position:absolute;inset:calc(100% + 5px) 0 auto;background:#19191c;box-shadow:0 12px 28px #0009;border:1px solid #514039;border-radius:10px;overflow:hidden}
+ #aqClients[hidden]{display:none}
+ #aqClients [aria-selected=true]{background:#3a251e;color:#ffb088}
+ .aqPicker button:hover,.aqMetrics button:hover{background-color:#ffffff10;color:white}
+ #agency-tour :is(.aqMetrics,.aqPicker,.aqTabs) button:focus-visible{outline:2px solid #ff935b;outline-offset:-3px}
+ @media(max-width:370px){.aqPicker .aqTrigger{gap:8px;padding:0 10px;font-size:13px}}
+.tour8 #overview8 select:where(:enabled,:disabled){appearance:none;-webkit-appearance:none;box-sizing:border-box;min-height:44px;cursor:pointer;color-scheme:dark;background-color:#19191c;background-image:linear-gradient(45deg,transparent 47%,#ff9862 49%,#ff9862 68%,transparent 70%),linear-gradient(135deg,transparent 47%,#ff9862 49%,#ff9862 68%,transparent 70%);background-repeat:no-repeat;background-position:right 20px center,right 14px center;background-size:7px 8px;padding-inline:13px 42px;border:1px solid #ffffff38;border-radius:9px}
+.tour8 #overview8 select:focus-visible{outline:2px solid #ff9155;outline-offset:2px}
+@media(forced-colors:active){.tour8 #overview8 select:where(:enabled,:disabled){appearance:auto;background-image:none;padding-right:10px}}
+
+ .aqWave{width:100%;height:85px;margin-bottom:14px;stroke-dasharray:540;animation:aqDraw 2.2s ease-out both}
+ .aqTitle{font-size:clamp(21px,2vw,28px);font-weight:650;letter-spacing:-.04em;margin:20px 0}
+ .aqStep,.aqSheet{animation:aqIn .45s both}
+ .aqSheet{padding:15px 16px;background:#222326;border-radius:12px;border-top:3px solid #89dbbf;margin-top:14px}
+ .aqSheet strong,.aqSheet b{color:#89dbbf;font-size:13px}
+ .aqSheet .aqTitle{margin:10px 0}
+ .aqSheet .aqLine{min-height:42px}
+ .aqCaption{min-height:166px;border-top:1px solid #ffffff18}
+ .aqCaption strong{font-size:20px;letter-spacing:-.035em}
+ #agency-tour .aqCaption p{margin:8px 0 0;font-size:14px;line-height:1.55;color:#bbbcc4}
+ @keyframes aqScale{from{transform:scaleX(0)}}
+ @keyframes aqDraw{from{stroke-dashoffset:540}to{stroke-dashoffset:0}}
+ @keyframes aqIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+ @media(max-width:760px){.aqIntro,.aqCaption{text-align:center}.aqView{width:100%}.aqTabs{grid-template-columns:repeat(5,auto)}.aqTabs button{font-size:clamp(10px,3.1vw,13px)}.aqCaption{min-height:204px}.aqLine{font-size:13px}.aqScene{text-align:left}.aqRank{line-height:1.4}}
+ .aqView[data-playing=false] *{animation:none}
+ @media(prefers-reduced-motion:reduce){.aqView *{animation:none!important}}
+ `}</style>
+    </section>
+  )
+}
+
 function useCycle9(n: number, delay: number) {
   const ref = useRef<HTMLDivElement>(null)
   const active = useAutoplay(ref)
@@ -1041,8 +1326,7 @@ export default function GuidedDashboard() {
   const [period, select] = useState(2),
     [metric, pick] = useState(1),
     [done, mark] = useState<number[]>([]),
-    [device, swap] = useState(0),
-    [office, location8] = useState(0)
+    [device, swap] = useState(0)
   const [report, choose, reportRef] = useCycle9(5, 7400)
   const [channel, source, channelRef] = useCycle9(5, 5300)
   const [focus9, , callsRef] = useCycle9(3, 4600)
@@ -1693,54 +1977,7 @@ export default function GuidedDashboard() {
           is worth $8,000 in this example.
         </p>
       </section>
-      <section id="agency-tour" className="r5-wrap r5-part split8">
-        <div>
-          <p className="r5-k">05 / Agency console</p>
-          <h2>
-            One view across <span>your accounts.</span>
-          </h2>
-          <p>
-            Start with the whole book of business. Switch to any client to see
-            who needs attention, how many inquiries came in and what the team
-            recovered.
-          </p>
-        </div>
-        <div className="glass8">
-          <div className="row8">
-            <strong>Sample clients</strong>
-            <select
-              aria-label="Sample client"
-              value={office}
-              onChange={(e) => location8(+e.target.value)}
-            >
-              {['All clients', ...sites8].map((x, i) => (
-                <option value={i} key={x}>
-                  {x}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="heroStats8">
-            <div>
-              <small>Leads captured</small>
-              <b>
-                <Number8 n={[127, 47, 54, 26][office]} />
-              </b>
-            </div>
-            <div>
-              <small>Recorded sales</small>
-              <b>
-                <Number8 n={[88000, 40000, 32000, 16000][office]} money />
-              </b>
-            </div>
-          </div>
-          <Lines8 n={office} />
-          <div className="row8">
-            <small>Awaiting contact</small>
-            <strong>{[9, 3, 5, 1][office]} inquiries</strong>
-          </div>
-        </div>
-      </section>
+      <AgencyPreview />
       <section className="r5-final">
         <p className="r5-k">Your dashboard</p>
         <h2>

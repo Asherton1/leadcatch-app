@@ -57,6 +57,7 @@ function SignupForm() {
   const [loading, setLoading] = useState(false)
   const [baaAccepted, setBaaAccepted] = useState(false)
   const searchParams = useSearchParams()
+  const partnerRef = /^[a-z0-9]{32}$/.test(searchParams.get('ref') || '') ? searchParams.get('ref') : null
   const [plan, setPlan] = useState<'pro' | 'group'>('pro')
 
   useEffect(() => {
@@ -104,7 +105,7 @@ function SignupForm() {
     if (!session) {
       const { data, error: authErr } = await supabase.auth.signUp({
         email, password,
-        options: { data: { first_name: firstName.trim(), last_name: lastName.trim(), company_name: companyName.trim() || null, onboarding_host: website } },
+        options: { data: { first_name: firstName.trim(), last_name: lastName.trim(), company_name: companyName.trim() || null, onboarding_host: website, partner_ref: partnerRef } },
       })
       if (authErr) { setError(authErr.message); setLoading(false); return }
       session = data.session
@@ -151,6 +152,7 @@ function SignupForm() {
         <button aria-label="Back" style={s.closeBtn} onClick={() => { if (typeof window !== 'undefined' && window.history.length > 1) router.back(); else router.push('/pricing') }}>✕</button>
         <div style={s.cardHeader}>
           <h1 style={s.title}>Start your {planName} trial</h1>
+          {partnerRef && <p>A referring partner may earn a commission on your subscription.</p>}
           <p style={s.subtitle}>7 days free, then ${planPrice}/month. Next, connect your website.</p>
         </div>
         <form onSubmit={handleSubmit} style={s.form}>
