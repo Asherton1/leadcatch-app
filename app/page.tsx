@@ -254,6 +254,12 @@ export default function LandingPage() {
         </div>
       </section>
 
+      <aside aria-label="For agencies" style={{padding:'2rem 1.25rem',textAlign:'center',borderBottom:'1px solid #ffffff18'}}>
+        <p className="dir-eyebrow" style={{marginBottom:'.75rem'}}>For agencies</p>
+        <p className="dir-lede" style={{margin:'0 auto 1rem',maxWidth:'44ch'}}>Rank clients by payments, spot quiet sites and share reports under your own brand.</p>
+        <Link href="/dashboard-tour#agency-tour" className="dir-ghost">Explore the agency console</Link>
+      </aside>
+
       {/* ---------- Proof ---------- */}
       <section className="dir-sec">
         <div className="dir-wrap">
