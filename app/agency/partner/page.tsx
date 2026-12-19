@@ -311,26 +311,40 @@ function PartnerBoard({
 }
 function PartnerAccess() {
   const [email,setEmail] = useState('')
+  const [code,setCode] = useState('')
+  const [sent,setSent] = useState(false)
   const [busy,setBusy] = useState(false)
   const [notice,setNotice] = useState('')
   return <form style={{maxWidth:460}} onSubmit={async e=>{
     e.preventDefault()
     if(busy)return
     setBusy(true)
+    const address=email.trim().toLowerCase()
     try {
-      const {error}=await supabase.auth.signInWithOtp({
-        email:email.trim().toLowerCase(),
-        options:{emailRedirectTo:window.location.origin+'/agency/partner'}
+      if(sent){
+        const {error}=await supabase.auth.verifyOtp({email:address,token:code.trim(),type:'email'})
+        if(error)throw error
+        window.location.reload()
+        return
+      }
+      const response=await fetch('/api/partners/access',{
+        method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:address})
       })
-      if(error)throw error
-      setNotice('Check your inbox. Open the sign-in link to continue here.')
-    } catch {setNotice('Unable to send the link. Try again later or use your password.')}
-    finally {setBusy(false)}
+      if(!response.ok)throw new Error('unavailable')
+      setSent(true)
+      setNotice('If your application is approved, check your inbox. Wait a minute before requesting another code.')
+    } catch {
+      setNotice(sent?'That code could not be verified. Check the latest email or request another code.':'Code delivery is unavailable. Try later or sign in with a password.')
+    } finally {setBusy(false)}
   }}>
     <label htmlFor="partner-email">Use the email from your partner application.</label>
-    <input id="partner-email" type="email" autoComplete="email" required maxLength={254}
+    <input id="partner-email" type="email" autoComplete="email" required maxLength={254} disabled={sent||busy}
       style={{margin:'12px 0'}} value={email} onChange={e=>setEmail(e.target.value)} />
-    <button disabled={busy} className="primary">{busy?'Sending…':'Email me a sign-in link'}</button>
+    {sent&&<><label htmlFor="partner-code">One-time code</label>
+      <input id="partner-code" autoComplete="one-time-code" inputMode="numeric" required minLength={6} maxLength={10}
+        style={{margin:'12px 0'}} value={code} onChange={e=>setCode(e.target.value.replace(/\D/g,''))} /></>}
+    <button disabled={busy} className="primary">{busy?'Please wait…':sent?'Verify code':'Email me a code'}</button>
+    {sent&&<button type="button" disabled={busy} onClick={()=>{setSent(false);setCode('');setNotice('')}}>Start over</button>}
     <p role="status" className="note">{notice}</p>
     <a href="/login?portal=partner">Sign in with a password</a>
   </form>
