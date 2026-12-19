@@ -40,7 +40,7 @@ export async function POST(req: NextRequest) {
     const resend = new Resend(RESEND_KEY)
 
     // Notify Ash
-    await resend.emails.send({
+    const application = await resend.emails.send({
       from: 'ReCapture Partners <hello@userecapture.com>',
       to: 'hello@userecapture.com',
       replyTo: email,
@@ -56,9 +56,13 @@ ${message ? `<tr><td style="padding:8px 0;color:#888;vertical-align:top;">Notes<
 </div>`,
     })
 
-    // Confirmation to applicant
+    if (application.error || !application.data?.id) {
+      return NextResponse.json({ error: 'Application not accepted' }, { status: 502 })
+    }
+
+    // Receipt failure must not prompt a duplicate application.
     const firstName = name.split(' ')[0]
-    await resend.emails.send({
+    const receipt = await resend.emails.send({
       from: 'Asherton at ReCapture <hello@userecapture.com>',
       to: email,
       replyTo: 'hello@userecapture.com',
@@ -85,7 +89,8 @@ ${message ? `<tr><td style="padding:8px 0;color:#888;vertical-align:top;">Notes<
 </td></tr>
 </table></td></tr></table>
 </body></html>`,
-    })
+    }).catch(() => null)
+    if (!receipt || receipt.error) console.warn('[partners/inquiry] confirmation unavailable')
 
     return NextResponse.json({ ok: true })
   } catch (err) {
