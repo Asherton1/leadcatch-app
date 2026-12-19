@@ -303,6 +303,77 @@ function rankClients(
     return { ...item, rank }
   })
 }
+function executiveBrief(report: ClientResult[], leads: LeadRow[], now: number, period: number) {
+  const growth = rankClients(report, leads, now, period, 'Growth')
+  const next = rankClients(report, leads, now, period, 'Follow-up')
+  const total = growth.reduce((n, r) => n + r.score, 0)
+  const before = growth.reduce((n, r) => n + r.previous, 0)
+  const best = growth[0],
+    worst = growth[growth.length - 1]
+  return {
+    total,
+    before,
+    best: period && best?.score > 0 ? best : null,
+    worst: period && worst?.score < 0 ? worst : null,
+    next: next[0],
+    waiting: next.reduce((n, r) => n + r.score, 0),
+  }
+}
+function ExecutiveBrief({
+  report,
+  leads,
+  period,
+  now,
+  detail,
+}: {
+  report: ClientResult[]
+  leads: LeadRow[]
+  period: number
+  now: number
+  detail: (id: string, lead?: string) => void
+}) {
+  const b = useMemo(() => executiveBrief(report, leads, now, period), [report, leads, now, period])
+  const label =
+    b.total === 0 ? 'No change' : money(Math.abs(b.total) / 100) + (b.total > 0 ? ' more' : ' less')
+  return (
+    <div className="execBrief">
+      <small>Executive summary</small>
+      <p>
+        {period
+          ? label +
+            ' in logged payments compared with the previous ' +
+            period +
+            ' days (' +
+            money(b.before / 100) +
+            ').'
+          : 'Choose a date range to compare payments.'}
+      </p>
+      {b.best && (
+        <button onClick={() => detail(b.best!.r.c.id)}>
+          <span>Largest gain · {b.best.r.name}</span>
+          <b>+{money(b.best.score / 100)}</b>
+        </button>
+      )}
+      {b.worst && (
+        <button onClick={() => detail(b.worst!.r.c.id)}>
+          <span>Largest drop · {b.worst.r.name}</span>
+          <b>{money(b.worst.score / 100)}</b>
+        </button>
+      )}
+      {b.next ? (
+        <button onClick={() => detail(b.next.r.c.id, b.next.r.waiting[0]?.id)}>
+          <span>Follow up · {b.next.r.name}</span>
+          <b>
+            {b.next.score} of {b.waiting} waiting
+          </b>
+        </button>
+      ) : (
+        <p>No pending follow-ups for active clients in the last 48 hours.</p>
+      )}
+    </div>
+  )
+}
+
 function Rankings({
   report,
   leads,
@@ -617,6 +688,7 @@ function Portfolio({
               {all.filter((l) => paidCents(l) > 0).length} paid inquiries ·{' '}
               {money(sumDollars(all, saleCents))} in recorded sales
             </p>
+            <ExecutiveBrief report={report} leads={leads} period={period} now={now} detail={detail} />
             <p className="bkNote">
               Grouped by inquiry date. Payments reflect the latest net total logged for each inquiry.
             </p>
@@ -1212,7 +1284,13 @@ function Heartbeats({
   )
 }
 
-const bookStyles = `.prBoard{border:1px solid var(--line);border-radius:18px;padding:26px 30px;background:radial-gradient(ellipse at top left,#362016,transparent 45%),#111114;font-variant-numeric:tabular-nums}
+const bookStyles = `
+.execBrief{margin:22px 0 10px;border-top:1px solid #ffffff24;padding-top:18px}
+.execBrief p{margin-bottom:12px}
+.book .execBrief button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;padding:10px 0;background:none;border:0;border-top:1px solid #ffffff18;text-align:left;border-radius:0;font-size:13px}
+.execBrief button b{color:#ffaf84;text-align:right}
+.book .execBrief button:hover{color:var(--accent)}
+.prBoard{border:1px solid var(--line);border-radius:18px;padding:26px 30px;background:radial-gradient(ellipse at top left,#362016,transparent 45%),#111114;font-variant-numeric:tabular-nums}
 .prBoard h2{margin:6px 0}
 .prModes{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:20px 0 14px}
 .prModes button{background:#ffffff04;border:0;border-bottom:2px solid #38383e;border-radius:8px 8px 0 0;color:#cbcad1}
