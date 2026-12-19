@@ -33,6 +33,7 @@ function fixture() {
     weeks: [],
   }
   const db = {
+    rpc: async name => ({ data: name === 'rc_guard_digest' ? f.digest : null }),
     from(table) {
       let patch,
         select,
@@ -157,7 +158,7 @@ function fixture() {
     })
   f.cron = (path, auth = true) =>
     load('app/api/cron/' + path + '/route').GET({
-      headers: new Headers(auth ? { authorization: 'Bearer fixture' } : {}),
+      headers: new Headers(auth ? { authorization: 'Bearer ' + (typeof auth === 'string' ? auth : 'fixture') } : {}),
       nextUrl: new URL('https://example.test'),
     })
   f.send = () => libs['@/lib/email'].sendEmailForLead(lead.id, true)
@@ -216,7 +217,7 @@ test('Automation never marks human contact and repeated sends skip', async () =>
   f.client.auto_mark_contacted = true
   f.due = [f.lead]
   assert.equal((await f.cron('response-guard', false)).http, 401)
-  assert.equal((await f.cron('response-guard')).queue.sent, 1)
+  assert.equal((await f.cron('send-emails')).sent, 1)
   assert.equal(f.lead.status, 'abandoned')
   assert.equal((await f.send()).skipped, true)
   assert.equal(f.events.length, 1)
@@ -317,4 +318,15 @@ test('Monday briefing counts a subscribed group account at its plan price', asyn
   f.weeks = [[f.lead], []]
   await f.cron('weekly-report')
   assert.match(f.reports[1].subject, /\$897\/mo estimated MRR/)
+})
+test('Scheduled guard authenticates only its own key and never drains delayed email', async () => {
+  const f = fixture()
+  const key = crypto.randomBytes(32).toString('hex')
+  f.digest = crypto.createHash('sha256').update(key).digest('hex')
+  f.due = [f.lead]
+  assert.equal((await f.cron('response-guard', '0'.repeat(64))).http, 401)
+  assert.equal((await f.cron('response-guard', key)).http, 200)
+  assert.equal(f.events.length, 0)
+  f.digest = null
+  assert.equal((await f.cron('response-guard', key)).http, 401)
 })

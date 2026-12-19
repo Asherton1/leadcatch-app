@@ -1,4 +1,4 @@
-import { processDueEmails } from '@/lib/email'
+import { createHash, timingSafeEqual } from 'crypto'
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin as supabase } from '@/lib/supabase-admin'
 
@@ -45,14 +45,23 @@ function minutesOpenSince(
   return open
 }
 
-export async function GET(request: NextRequest) {
+async function authorized(request: NextRequest) {
   const auth = request.headers.get('authorization')
-  if (!process.env.CRON_SECRET || auth !== `Bearer ${process.env.CRON_SECRET}`) {
+  if (!process.env.CRON_SECRET || !auth) return false
+  if (auth === `Bearer ${process.env.CRON_SECRET}`) return true
+
+  // Supabase's Response Guard runner has no access to any other scheduled task.
+  if (!/^Bearer [0-9a-f]{64}$/.test(auth)) return false
+  const { data, error } = await supabase.rpc('rc_guard_digest')
+  if (error || typeof data !== 'string' || !/^[0-9a-f]{64}$/.test(data)) return false
+  const digest = createHash('sha256').update(auth.slice(7)).digest()
+  return timingSafeEqual(digest, Buffer.from(data, 'hex'))
+}
+
+export async function GET(request: NextRequest) {
+  if (!(await authorized(request).catch(() => false))) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
-
-  const queue = await processDueEmails().catch(() => ({ failed: 1 }))
-  if (queue.failed) console.error('[guard] delayed delivery failures', queue.failed)
   const now = new Date()
   const cutoff = new Date(now.getTime() - 72 * 60 * 60 * 1000).toISOString()
 
@@ -69,7 +78,7 @@ export async function GET(request: NextRequest) {
     console.error('[guard] query failed:', error)
     return NextResponse.json({ ok: false }, { status: 500 })
   }
-  if (!leads?.length) return NextResponse.json({ ok: !queue.failed, queue, checked: 0 }, { status: queue.failed ? 503 : 200 })
+  if (!leads?.length) return NextResponse.json({ ok: true, checked: 0 })
 
   // Clear anything that has since been handled.
   const actionable = (l: (typeof leads)[number]) =>
@@ -95,11 +104,11 @@ export async function GET(request: NextRequest) {
   for (const [clientId, clientLeads] of byClient) {
     const { data: client } = await supabase
       .from('clients')
-      .select('id, name, company_name, sms_enabled, sms_phone, email_alert_address, timezone, ai_call_hours_start, ai_call_hours_end, response_guard_enabled')
+      .select('id, active, name, company_name, sms_enabled, sms_phone, email_alert_address, timezone, ai_call_hours_start, ai_call_hours_end, response_guard_enabled')
       .eq('id', clientId)
       .maybeSingle()
 
-    if (!client || client.response_guard_enabled === false) continue
+    if (!client?.active || client.response_guard_enabled === false) continue
 
     const tz = client.timezone ?? 'America/Chicago'
     const openHour = Number(client.ai_call_hours_start ?? 8)
@@ -163,5 +172,5 @@ export async function GET(request: NextRequest) {
     }
   }
 
-  return NextResponse.json({ ok: !queue.failed, queue, checked: leads.length, escalated }, { status: queue.failed ? 503 : 200 })
+  return NextResponse.json({ ok: true, checked: leads.length, escalated })
 }
