@@ -20,7 +20,7 @@ jobs:
           set -e
           report() {
             npm audit --json > /tmp/report.json || true
-            node -e "const a=require('/tmp/report.json'); console.log(a.metadata.vulnerabilities); for(const v of Object.values(a.vulnerabilities)) console.log(v.name,v.severity,v.range,JSON.stringify(v.fixAvailable),v.via.map(x=>x.url||x).join(' '))"
+            node -e "const a=require('/tmp/report.json'); console.log(a.metadata.vulnerabilities); for(const v of Object.values(a.vulnerabilities)) console.log(v.name,v.severity,v.range,JSON.stringify(v.fixAvailable),'')"
           }
           summary() {
             echo '~~~json'
@@ -33,7 +33,24 @@ jobs:
             echo '~~~'
           }
           report
+          npm pkg set 'dependencies.next=^15.5.31' 'devDependencies.sharp=0.35.6' 'overrides.next.sharp=$sharp' 'overrides.next.postcss=^8.5.23'
+          npm install --package-lock-only --ignore-scripts --no-fund --no-audit
           npm audit fix --package-lock-only --ignore-scripts --no-fund >/tmp/fix.log || true
           report
           git diff --stat
           summary >> "$GITHUB_STEP_SUMMARY"
+          npm ci --ignore-scripts --no-fund
+          npm audit --audit-level=low
+          npm audit --omit=dev --audit-level=low
+          npm ls next sharp postcss
+          node -e "const sharp=require('sharp');sharp({create:{width:32,height:32,channels:3,background:'orange'}}).resize(16).webp().toBuffer().then(async b=>{if((await sharp(b).metadata()).width!==16)throw Error('Resize failed');console.log('Image verified')})"
+          npm run check
+      - name: Production compile with fictional configuration
+        env:
+          NEXT_TELEMETRY_DISABLED: '1'
+          NEXT_PUBLIC_SUPABASE_URL: https://example.invalid
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: fixture
+          SUPABASE_SERVICE_ROLE_KEY: fixture
+          STRIPE_SECRET_KEY: sk_test_fixture
+          RESEND_API_KEY: re_fixture
+        run: npm run build
