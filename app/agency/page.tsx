@@ -1411,7 +1411,10 @@ const bookStyles = `
 .book input,.book select{font-size:16px;padding:9px}
 .book .bkTools select{max-width:55%}
 .book header .bkTools select{max-width:none}
-}`
+}.book.book select:where(:enabled,:disabled){appearance:none;-webkit-appearance:none;box-sizing:border-box;min-height:44px;cursor:pointer;color-scheme:dark;background-color:#19191c;background-image:linear-gradient(45deg,transparent 47%,#ff9862 49%,#ff9862 68%,transparent 70%),linear-gradient(135deg,transparent 47%,#ff9862 49%,#ff9862 68%,transparent 70%);background-repeat:no-repeat;background-position:right 20px center,right 14px center;background-size:7px 8px;padding-inline:13px 42px;border:1px solid #ffffff38;border-radius:9px}
+.book.book select:focus-visible{outline:2px solid #ff9155;outline-offset:2px}
+@media(forced-colors:active){.book.book select:where(:enabled,:disabled){appearance:auto;background-image:none;padding-right:10px}}
+`
 type Visit = {
   session_id: string
   utm_source: string | null
@@ -2518,4 +2521,7 @@ const reportStyles = `
  .rpPaper tr,.rpTotals{break-inside:avoid}
  .rpPaper small,.rpCustom.rpPaper small{color:#161619}
 }
+.rp.rp select:where(:enabled,:disabled){appearance:none;-webkit-appearance:none;box-sizing:border-box;min-height:44px;cursor:pointer;color-scheme:dark;background-color:#19191c;background-image:linear-gradient(45deg,transparent 47%,#ff9862 49%,#ff9862 68%,transparent 70%),linear-gradient(135deg,transparent 47%,#ff9862 49%,#ff9862 68%,transparent 70%);background-repeat:no-repeat;background-position:right 20px center,right 14px center;background-size:7px 8px;padding-inline:13px 42px;border:1px solid #ffffff38;border-radius:9px}
+.rp.rp select:focus-visible{outline:2px solid #ff9155;outline-offset:2px}
+@media(forced-colors:active){.rp.rp select:where(:enabled,:disabled){appearance:auto;background-image:none;padding-right:10px}}
 `
