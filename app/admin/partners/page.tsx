@@ -4,7 +4,7 @@ import { createElement as h, useEffect, useState, type ChangeEvent } from 'react
 import Logo from '../../components/Logo'
 import { supabase } from '@/lib/supabase'
 
-const labels = { pending:'Needs review', approved:'Ready for payout', paid:'Paid', excluded:'Excluded' }
+const labels = { pending:'Needs review', approved:'Approved unpaid', paid:'Paid', excluded:'Excluded' }
 type Status = keyof typeof labels
 type Entry = {
   id:string; owner:string; partner:string; account:string; basis:number; amount:number; at:string
@@ -93,7 +93,7 @@ function Review({rows,submit,sample=false}:{rows:Entry[];submit:(e:Entry,d:Decis
    h('div',{className:'ticket'},h('small',null,'Partner commission · 20%'),h('strong',null,usd(current.amount))),
    current.reviewed&&line('Reviewed',day(current.reviewed)),current.reason&&h('p',null,current.reason),
    current.settled&&line(current.method||'Paid',day(current.settled)),
-   status==='approved'&&h('p',null,'Awaiting settlement. This amount is included in the partner’s approved balance.'),
+   status==='approved'&&h('p',null,'This balance includes prepared batches. Open Payouts to see which invoices are available.'),
    status==='pending'&&(!decision?h('div',null,h('p',null,'Check the invoice and referral before approving. Approval does not send money.'),
      h('div',{className:'actions'},h('button',{disabled:busy,onClick:()=>choose('excluded')},'Exclude'),h('button',{disabled:busy,className:'primary',onClick:()=>choose('approved')},'Review approval'))):
      h('div',null,h('b',null,(decision==='approved'?'Approve ':'Exclude ')+usd(current.amount)+' for '+current.partner+'?'),
@@ -110,7 +110,7 @@ function Review({rows,submit,sample=false}:{rows:Entry[];submit:(e:Entry,d:Decis
      }},h('span',null,e.account,h('small',null,day(e.at)+' · '+e.id)),h('b',null,usd(e.amount)))))
  })
  return h('main',{className:'rc-review'},h('style',null,css),h('div',null,
-   h('header',null,h(Logo),sample?h('small',null,'Admin preview'):h('nav',{className:'row'},h('a',{href:'/admin/partners/performance'},'Performance'),h('a',{href:'/admin/partners/applications'},'Applications'),h('a',{href:'/admin'},'Back to admin'))),
+   h('header',null,h(Logo),sample?h('small',null,'Admin preview'):h('nav',{className:'row'},h('a',{href:'/admin/partners/payouts'},'Payouts'),h('a',{href:'/admin/partners/performance'},'Performance'),h('a',{href:'/admin/partners/applications'},'Applications'),h('a',{href:'/admin'},'Back to admin'))),
    h('div',{className:'intro'},h('p',{className:'label'},'Partner operations'),h('h1',null,'Commission review'),
      h('p',null,sample?'Fictional accounts · Changes last until you reload.':'All partners · USD · Dates shown in UTC')),
    h('div',{className:'totals'},totals),
