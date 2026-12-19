@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { createClient } from '@supabase/supabase-js'
 import { Resend } from 'resend'
 import { clientIp, isRateLimited } from '@/lib/rate-limit'
 
@@ -23,9 +24,14 @@ export async function POST(req: NextRequest) {
   }
   try {
     const body = await req.json()
-    const { name, agency, email, message } = body as Record<string, string>
-
-    if (!name || !agency || !email) {
+    const field = (v: unknown) => typeof v === 'string' ? v.trim() : ''
+    const name = field(body?.name)
+    const agency = field(body?.agency)
+    const email = field(body?.email).toLowerCase()
+    const message = field(body?.message)
+    if (!name || !agency || !email || name.length > 100 || agency.length > 100 ||
+        message.length > 3000 || email.length > 254 || !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(email) ||
+        /[\r\n]/.test(name + agency)) {
       return NextResponse.json(
         { error: 'Name, agency, and email are required.' },
         { status: 400 }
@@ -37,6 +43,14 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Email not configured' }, { status: 500 })
     }
 
+    const queue = process.env.PARTNER_ONBOARDING_ENABLED === 'true'
+    if (queue) {
+      const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!,
+        { auth: { persistSession: false, autoRefreshToken: false } })
+      const { error } = await db.from('rc_partner_applications').insert({ applicant: name, agency, email, message })
+      if (error?.code === '23505') return NextResponse.json({ ok: true })
+      if (error) return NextResponse.json({ error: 'Application unavailable' }, { status: 503 })
+    }
     const resend = new Resend(RESEND_KEY)
 
     // Notify Ash
@@ -54,9 +68,13 @@ export async function POST(req: NextRequest) {
 ${message ? `<tr><td style="padding:8px 0;color:#888;vertical-align:top;">Notes</td><td style="padding:8px 0;color:#fff;white-space:pre-wrap;">${escapeHtml(message)}</td></tr>` : ''}
 </table>
 </div>`,
-    })
+    }).catch(() => null)
 
-    if (application.error || !application.data?.id) {
+    if (!application || application.error || !application.data?.id) {
+      if (queue) {
+        console.warn('[partners/inquiry] Saved, admin notification unavailable')
+        return NextResponse.json({ ok: true })
+      }
       return NextResponse.json({ error: 'Application not accepted' }, { status: 502 })
     }
 
