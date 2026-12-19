@@ -39,16 +39,55 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: msg }, { status: 400 })
   }
 
+  // Re-read Stripe so delayed, duplicate and out-of-order events converge.
+  async function sync(id:string, customer:string, paidAt?:string, restart?:Stripe.Checkout.Session, failedInvoice?:string) {
+    const sub=await stripe.subscriptions.retrieve(id)
+    const owner=typeof sub.customer==='string'?sub.customer:sub.customer.id
+    if (owner!==customer || !sub.items.data.length) throw Error('Subscription mismatch')
+    const price=sub.items.data[0].price.id
+    const plan=price===process.env.STRIPE_PRICE_ID_GROUP?'group':
+      price===process.env.STRIPE_PRICE_ID?'pro':price===process.env.STRIPE_PRICE_ID_ESSENTIALS?'essentials':
+      ENTERPRISE_PRICE_MAP[price]?.tier
+    const iso=(value:number|null|undefined)=>value?new Date(value*1000).toISOString():null
+    const end=iso(sub.items.data[0].current_period_end)
+    const latest=typeof sub.latest_invoice==='string'?sub.latest_invoice:sub.latest_invoice?.id
+    const failed=failedInvoice && failedInvoice===latest && sub.status==='past_due'
+    const values={
+      active:!failed && (sub.status==='active'||sub.status==='trialing'),
+      billing_status:sub.status,
+      billing_cancel_at:iso(sub.cancel_at) || (sub.cancel_at_period_end?end:null),
+      billing_period_end:end,
+      trial_ends_at:sub.status==='trialing'?iso(sub.trial_end):null,
+      ...(plan?{plan}:{}),
+      ...(paidAt && sub.status==='active'?{last_payment_at:paidAt}:{}),
+    }
+    let update=supabase.from('clients').update({...values,stripe_subscription_id:id})
+      .eq('stripe_customer_id',customer)
+    if (restart) {
+      const meta=restart.metadata
+      if (!meta?.rc_restart || !meta.previous || !meta.supabase_user_id ||
+          restart.client_reference_id!==meta.rc_restart || sub.metadata.rc_restart!==meta.rc_restart ||
+          sub.metadata.supabase_user_id!==meta.supabase_user_id || sub.metadata.previous!==meta.previous ||
+          !plan || sub.status!=='active' || restart.payment_status!=='paid') return
+      update=update.eq('id',meta.rc_restart).eq('user_id',meta.supabase_user_id)
+      update=meta.previous==='none'?update.is('stripe_subscription_id',null):update.eq('stripe_subscription_id',meta.previous)
+    } else {
+      update=update.eq('stripe_subscription_id',id)
+    }
+    const result=await update
+    if (result.error) throw Error('Subscription write failed')
+  }
+
+  try {
   switch (event.type) {
     case 'invoice.payment_succeeded': {
       const invoice = event.data.object as Stripe.Invoice
       const customerId = typeof invoice.customer === 'string' ? invoice.customer : invoice.customer?.id
       if (customerId) {
-        await supabase
-          .from('clients')
-          .update({ active: true, last_payment_at: new Date().toISOString() })
-          .eq('stripe_customer_id', customerId)
-        console.log('[webhook] Payment succeeded for customer:', customerId)
+        const ref=invoice.parent?.subscription_details?.subscription
+        const id=typeof ref==='string'?ref:ref?.id
+        if (id) await sync(id,customerId,invoice.amount_paid>0 && invoice.status==='paid'
+          ?new Date((invoice.status_transitions.paid_at ?? event.created)*1000).toISOString():undefined)
         if (
           process.env.PARTNER_LEDGER_ENABLED === 'true' && event.livemode &&
           invoice.currency === 'usd' && invoice.amount_paid > 0 && invoice.status === 'paid' &&
@@ -72,45 +111,21 @@ export async function POST(req: NextRequest) {
     }
 
     case 'invoice.payment_failed': {
-      const invoice = event.data.object as Stripe.Invoice
-      const customerId = typeof invoice.customer === 'string' ? invoice.customer : invoice.customer?.id
-      if (customerId) {
-        await supabase
-          .from('clients')
-          .update({ active: false })
-          .eq('stripe_customer_id', customerId)
-        console.log('[webhook] Payment FAILED for customer:', customerId)
-      }
+      const invoice=event.data.object as Stripe.Invoice
+      const customer=typeof invoice.customer==='string'?invoice.customer:invoice.customer?.id
+      const ref=invoice.parent?.subscription_details?.subscription
+      const id=typeof ref==='string'?ref:ref?.id
+      if (customer && id) await sync(id,customer,undefined,undefined,invoice.id)
       break
     }
-
-    case 'customer.subscription.deleted': {
-      const subscription = event.data.object as Stripe.Subscription
-      const customerId = typeof subscription.customer === 'string' ? subscription.customer : subscription.customer?.id
-      if (customerId) {
-        await supabase
-          .from('clients')
-          .update({ active: false })
-          .eq('stripe_customer_id', customerId)
-        console.log('[webhook] Subscription canceled for customer:', customerId)
-      }
-      break
-    }
-
+    case 'customer.subscription.deleted':
     case 'customer.subscription.updated': {
-      const subscription = event.data.object as Stripe.Subscription
-      const customerId = typeof subscription.customer === 'string' ? subscription.customer : subscription.customer?.id
-      if (customerId) {
-        const isActive = subscription.status === 'active' || subscription.status === 'trialing'
-        await supabase
-          .from('clients')
-          .update({ active: isActive })
-          .eq('stripe_customer_id', customerId)
-        console.log('[webhook] Subscription updated for customer:', customerId, 'status:', subscription.status)
-      }
+      const sub=event.data.object as Stripe.Subscription
+      await sync(sub.id,typeof sub.customer==='string'?sub.customer:sub.customer.id)
       break
     }
 
+    case 'checkout.session.async_payment_succeeded':
     case 'checkout.session.completed': {
       const session = event.data.object as Stripe.Checkout.Session
 
@@ -120,6 +135,13 @@ export async function POST(req: NextRequest) {
         break
       }
 
+      if (session.metadata?.rc_restart) {
+        const owner=typeof session.customer==='string'?session.customer:session.customer?.id
+        const id=typeof session.subscription==='string'?session.subscription:session.subscription.id
+        if (owner && session.payment_status==='paid') await sync(id,owner,new Date(event.created*1000).toISOString(),session)
+        break
+      }
+      if (event.type==='checkout.session.async_payment_succeeded') break
       const subscription = await stripe.subscriptions.retrieve(session.subscription as string)
       const priceId = subscription.items.data[0]?.price.id
       const tierInfo = priceId ? ENTERPRISE_PRICE_MAP[priceId] : null
@@ -148,6 +170,7 @@ export async function POST(req: NextRequest) {
         .from('clients')
         .insert({
           stripe_customer_id: customerId,
+          stripe_subscription_id: subscription.id,
           email: customerEmail,
           name: customerName || customerEmail,
           company_name: customerName || customerEmail,
@@ -237,5 +260,6 @@ export async function POST(req: NextRequest) {
       console.log('[webhook] Unhandled event type:', event.type)
   }
 
+  } catch { return NextResponse.json({error:"Billing update unavailable"},{status:503}) }
   return NextResponse.json({ received: true })
 }
