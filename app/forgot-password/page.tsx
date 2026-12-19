@@ -20,19 +20,19 @@ export default function ForgotPasswordPage() {
     setError(null)
     setLoading(true)
 
-    const redirectTo =
-      typeof window !== 'undefined'
-        ? `${window.location.origin}/auth/reset`
-        : 'https://www.userecapture.com/auth/reset'
-
-    const { error: err } = await supabase.auth.resetPasswordForEmail(email, { redirectTo })
-
-    setLoading(false)
-    if (err) {
-      setError(err.message)
-      return
+    try {
+      const redirectTo='https://www.userecapture.com/auth/reset'
+      const {error}=await supabase.auth.resetPasswordForEmail(email.trim(),{redirectTo})
+      if(error?.status===429||error?.status===0||(error?.status??0)>=500){
+        setError('Please wait a minute and try again.')
+        return
+      }
+      setSent(true)
+    } catch {
+      setError('Check your connection and try again.')
+    } finally {
+      setLoading(false)
     }
-    setSent(true)
   }
 
   return (
@@ -79,7 +79,7 @@ export default function ForgotPasswordPage() {
             <div style={s.cardHeader}>
               <h1 style={s.title}>Check your email</h1>
               <p style={s.subtitle}>
-                We sent a reset link to <strong style={{ color: '#fff' }}>{email}</strong>. The link expires in 1 hour.
+                If an account matches this address, check your inbox and spam folder. Use the newest link and never share it.
               </p>
             </div>
             <p style={s.subtitle}>
