@@ -401,7 +401,7 @@ function Portfolio({
           <button onClick={refresh}>Refresh</button>
         </div>
       </header>
-      <Heartbeats clients={clients} setup={startSetup} />
+      <Heartbeats agencyId={agency.id} clients={clients} setup={startSetup} />
       <section className="bkHero">
         <div>
           <small>Logged payments</small>
@@ -657,7 +657,200 @@ function AgencyHeart({ recent }: { recent: boolean }) {
     </svg>
   )
 }
-function Heartbeats({ clients, setup }: { clients: ClientRow[]; setup: (id: string) => void }) {
+type PulseRow = { c: ClientRow; s: number; last?: string | null }
+type AlertPrefs = { hours: number; until: Record<string, number> }
+function readAlerts(key: string): AlertPrefs {
+  try {
+    const p = JSON.parse(localStorage.getItem(key) || 'null')
+    if (p && [24, 48, 72].includes(p.hours) && p.until && typeof p.until === 'object') return p
+  } catch {}
+  return { hours: 24, until: {} }
+}
+function alertList(rows: PulseRow[], stamp: number, prefs: AlertPrefs) {
+  return rows.flatMap(({ c, s, last }) => {
+    if (!stamp || s >= 4) return []
+    const elapsed = s === 3 && last ? stamp - Date.parse(last) : 0
+    if (s === 3 && elapsed <= prefs.hours * 3600000) return []
+    const key = JSON.stringify([c.id, s, s === 3 ? last : null])
+    const until = prefs.until[key]
+    const snoozed = Number.isFinite(until) && until > stamp
+    const title = [
+      'Missing tracking key',
+      'Check unavailable',
+      'No visit recorded',
+      Math.floor(elapsed / 3600000) + 'h since last visit',
+    ][s]
+    const message = [
+      'Ask ReCapture to provision a tracking key before installing the script.',
+      'Retry the check before changing the installation.',
+      'Confirm the script is published, then open a form page to check for a visit.',
+      'Compare this gap with normal traffic before checking the installation.',
+    ][s]
+    return [{ c, s, key, until, snoozed, title, message }]
+  })
+}
+function AgencyAlerts({
+  agencyId,
+  rows,
+  stamp,
+  setup,
+  recheck,
+  busy,
+}: {
+  agencyId: string
+  rows: PulseRow[]
+  stamp: number
+  setup: (id: string) => void
+  recheck: () => void
+  busy: boolean
+}) {
+  const key = 'recapture:agency-alerts:v1:' + agencyId
+  const [prefs, change] = useState(() => readAlerts(key))
+  const [open, toggle] = useState(false),
+    [later, viewLater] = useState(false),
+    [temporary, warn] = useState(false)
+  const alerts = alertList(rows, stamp, prefs)
+  const waiting = alerts.filter((a) => !a.snoozed)
+  const showing = alerts.filter((a) => a.snoozed === later)
+  function save(hours: number, id?: string, until?: number) {
+    const active = new Set(alerts.map((a) => a.key))
+    const next = {
+      hours,
+      until: Object.fromEntries(
+        Object.entries(prefs.until).filter(([k, v]) => v > Date.now() && active.has(k)),
+      ),
+    }
+    if (id) {
+      if (until) next.until[id] = until
+      else delete next.until[id]
+    }
+    change(next)
+    try {
+      localStorage.setItem(key, JSON.stringify(next))
+      warn(false)
+    } catch {
+      warn(true)
+    }
+  }
+  useEffect(() => {
+    if (stamp && Object.keys(prefs.until).length > alerts.filter((a) => a.snoozed).length) save(prefs.hours)
+  }, [stamp])
+  const preview = waiting[0]
+  return (
+    <div className="aa">
+      <button className="aaHead" aria-expanded={open} aria-controls="aaInbox" onClick={() => toggle(!open)}>
+        <svg
+          width="22"
+          height="22"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M5 10a7 7 0 0 1 14 0c0 5 2 5 2 7H3c0-2 2-2 2-7M10 20q2 3 4 0" />
+        </svg>
+        <b>Agency alerts</b>
+        <span className="aaCount" aria-live="polite">
+          {stamp ? waiting.length + ' open' : 'Checking'}
+        </span>
+        <span className="aaBrief">
+          {preview
+            ? nameOf(preview.c) + ' · ' + preview.title
+            : stamp
+              ? alerts.length
+                ? 'All current alerts snoozed'
+                : 'No open alerts'
+              : 'Waiting for heartbeats'}
+        </span>
+        <span>{open ? 'Hide' : 'View'}</span>
+      </button>
+      <div id="aaInbox" hidden={!open}>
+        <div className="aaBar">
+          <button aria-pressed={!later} onClick={() => viewLater(false)}>
+            Open ({waiting.length})
+          </button>
+          <button aria-pressed={later} onClick={() => viewLater(true)}>
+            Snoozed ({alerts.length - waiting.length})
+          </button>
+          <label>
+            Traffic quiet for{' '}
+            <select value={prefs.hours} onChange={(e) => save(Number(e.target.value))}>
+              {[24, 48, 72].map((h) => (
+                <option key={h} value={h}>
+                  {h} hours
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+        <div className="aaQueue">
+          {showing.map((a) => (
+            <div className="aaItem" key={a.key}>
+              <div>
+                <b>{nameOf(a.c)}</b>
+                <span data-s={a.s}>{a.title}</span>
+                <p>{later ? 'Snoozed until ' + new Date(a.until).toLocaleString() : a.message}</p>
+              </div>
+              <div className="aaButtons">
+                {later ? (
+                  <button onClick={() => save(prefs.hours, a.key)}>Restore</button>
+                ) : (
+                  <>
+                    {a.s === 1 ? (
+                      <button disabled={busy} onClick={recheck}>
+                        {busy ? 'Checking…' : 'Retry checks'}
+                      </button>
+                    ) : a.s === 0 ? (
+                      <a href="tel:+18886060630">Call ReCapture</a>
+                    ) : (
+                      <button
+                        onClick={() => {
+                          setup(a.c.id)
+                          window.scrollTo(0, 0)
+                        }}
+                      >
+                        Check site
+                      </button>
+                    )}
+                    <button
+                      aria-label={'Snooze ' + nameOf(a.c) + ' for 24 hours'}
+                      onClick={() => save(prefs.hours, a.key, Date.now() + day)}
+                    >
+                      Snooze 24h
+                    </button>
+                  </>
+                )}
+              </div>
+            </div>
+          ))}
+          {!showing.length && (
+            <p role="status">
+              {!stamp ? 'Checking clients…' : later ? 'No snoozed alerts.' : 'No open alerts.'}
+            </p>
+          )}
+        </div>
+        <p>
+          Checks run every two minutes while this dashboard is visible. Alerts clear when the issue clears.
+          The traffic threshold only affects sites with a previous visit. Preferences stay in this browser.
+        </p>
+        {temporary && <p role="alert">Storage unavailable. Changes last until you leave this screen.</p>}
+      </div>
+    </div>
+  )
+}
+
+function Heartbeats({
+  agencyId,
+  clients,
+  setup,
+}: {
+  agencyId: string
+  clients: ClientRow[]
+  setup: (id: string) => void
+}) {
   const active = useMemo(() => clients.filter((c) => c.active), [clients])
   const [expanded, toggle] = useState(false),
     [filter, pick] = useState(-1),
@@ -795,11 +988,39 @@ function Heartbeats({ clients, setup }: { clients: ClientRow[]; setup: (id: stri
           tracking stopped.
         </p>
       </div>
+      <AgencyAlerts
+        key={agencyId}
+        agencyId={agencyId}
+        rows={rows}
+        stamp={stamp}
+        busy={busy}
+        recheck={() => refresh((v) => v + 1)}
+        setup={setup}
+      />
     </section>
   )
 }
 
-const bookStyles = `.ph{margin:0 0 16px;background:linear-gradient(115deg,#211a17,#121215 50%);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+const bookStyles = `.aa{border-top:1px solid var(--line);background:#121214}
+.aa .aaHead{display:grid;grid-template-columns:auto auto auto minmax(0,1fr) auto;gap:12px;text-align:left;align-items:center;width:100%;background:none;border:0;padding:16px 20px}
+.aaHead svg,.aaCount,.aaHead span:last-child,.aaButtons a{color:var(--accent)}
+.aaHead b{font-size:16px}
+.aaCount{font-weight:650;font-variant-numeric:tabular-nums}
+.aaBrief{color:var(--muted);text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+#aaInbox{padding:0 20px 14px}
+.aaBar,.aaItem,.aaButtons{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.aaBar{padding:6px 0 14px}
+.aaBar label{margin-left:auto;color:var(--muted)}
+.aaBar button[aria-pressed=true]{background:#39231b;border-color:var(--accent)}
+.aaItem{border-top:1px solid var(--line);padding:16px 0;justify-content:space-between}
+.aaItem>div:first-child{flex:1 1 300px;min-width:0}
+.aaItem b{font-size:16px;margin-right:12px}
+.aaItem span{display:inline-block;font-weight:600}
+.aaButtons button,.aaButtons a{font-size:13px}
+.aaButtons a{display:flex;align-items:center;min-height:44px;padding:0 6px}
+.aaQueue{max-height:410px;overflow:auto;scrollbar-gutter:stable}
+@media(max-width:700px){.aa .aaHead{grid-template-columns:auto 1fr auto auto;padding:14px;gap:8px}.aaHead b{font-size:14px}.aaBrief{grid-column:1/-1;grid-row:2;font-size:13px}.aaBar label{display:flex;align-items:center;justify-content:space-between;width:100%;margin:6px 0 0}.aaBar button,.aaButtons>*{flex:1;padding-inline:6px}.aaButtons{width:100%}.aaItem b{display:block}.aaButtons a{justify-content:center}#aaInbox{padding-inline:14px}}
+.ph{margin:0 0 16px;background:linear-gradient(115deg,#211a17,#121215 50%);border:1px solid var(--line);border-radius:16px;overflow:hidden}
 .ph .phToggle,.phTools,.phName,.phRow span,.phFilters,.phStrip{display:flex;align-items:center;gap:10px}
 .ph .phToggle{background:none;border:0;width:100%;padding:17px 20px;text-align:left;justify-content:space-between;gap:18px;flex-wrap:wrap}
 .ph .phToggle:hover{background:#ffffff06}
