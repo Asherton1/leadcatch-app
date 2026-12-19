@@ -262,6 +262,196 @@ function AgencyWorkspace() {
     </div>
   )
 }
+type ClientResult = ReturnType<typeof summarize> & { c: ClientRow; name: string }
+function rankClients(
+  report: ClientResult[],
+  leads: LeadRow[],
+  now: number,
+  period: number,
+  metric: string,
+) {
+  const prior = new Map<string, number>()
+  if (period) {
+    const cut = now - period * day
+    for (const l of leads) {
+      const t = Date.parse(l.created_at)
+      if (t >= cut - period * day && t < cut)
+        prior.set(l.client_id, (prior.get(l.client_id) || 0) + paidCents(l))
+    }
+  }
+  const sorted = report
+    .map((r) => {
+      const previous = prior.get(r.c.id) || 0
+      const delta = Math.round(r.paid * 100) - previous
+      const score =
+        metric === 'Growth'
+          ? delta
+          : metric === 'Follow-up'
+            ? r.waiting.length
+            : metric === 'Inquiries'
+              ? r.rows.length
+              : Math.round(r.paid * 100)
+      return { r, previous, delta, score }
+    })
+    .filter((x) => metric !== 'Follow-up' || (x.r.c.active && x.score > 0))
+    .sort(
+      (a, b) => b.score - a.score || a.r.name.localeCompare(b.r.name) || a.r.c.id.localeCompare(b.r.c.id),
+    )
+  let rank = 0
+  return sorted.map((item, i) => {
+    if (!i || item.score !== sorted[i - 1].score) rank = i + 1
+    return { ...item, rank }
+  })
+}
+function Rankings({
+  report,
+  leads,
+  now,
+  period,
+  metric,
+  measure,
+  detail,
+  close,
+}: {
+  report: ClientResult[]
+  leads: LeadRow[]
+  now: number
+  period: number
+  metric: string
+  measure: (m: string) => void
+  detail: (id: string, leadId?: string) => void
+  close: () => void
+}) {
+  const [query, type] = useState(''),
+    [limit, more] = useState(10)
+  const ranked = useMemo(
+    () => rankClients(report, leads, now, period, metric),
+    [report, leads, now, period, metric],
+  )
+  const shown = ranked.filter((x) => x.r.name.toLowerCase().includes(query.trim().toLowerCase()))
+  const peak = ranked.reduce((n, x) => Math.max(n, Math.abs(x.score)), 1)
+  const signed = (n: number) => (n > 0 ? '+' : '') + money(n / 100)
+  const growth = metric === 'Growth',
+    follow = metric === 'Follow-up'
+  const value = (n: number) =>
+    growth ? signed(n) : metric === 'Payments' ? money(n / 100) : n.toLocaleString()
+  return (
+    <section className="prBoard" aria-label="Agency performance rankings">
+      <div className="bkLine">
+        <div>
+          <small>Agency performance</small>
+          <h2>Client rankings</h2>
+        </div>
+        <button onClick={close}>Overview</button>
+      </div>
+      <div className="prModes">
+        {['Payments', 'Growth', 'Inquiries', 'Follow-up'].map((m) => (
+          <button
+            key={m}
+            disabled={m === 'Growth' && !period}
+            aria-pressed={m === metric}
+            onClick={() => {
+              measure(m)
+              more(10)
+            }}
+          >
+            {m}
+          </button>
+        ))}
+      </div>
+      <p>
+        {follow
+          ? 'Active clients ranked by contactable inquiries awaiting follow-up in the last 48 hours. Select a client to see the oldest one first.'
+          : growth
+            ? 'Change in net payments logged for inquiries from the last ' +
+              period +
+              ' days versus the previous ' +
+              period +
+              ' days. Bars extend left for declines and right for gains.'
+            : metric === 'Payments'
+              ? 'Latest net payments grouped by inquiry date. Recorded sales and open estimates are excluded.'
+              : 'Eligible inquiries by client, including returning prospects.'}
+      </p>
+      {!period && !follow && <p>Choose 7, 30 or 90 days to compare payment growth.</p>}
+      <div className="prControls">
+        <input
+          type="search"
+          aria-label="Find ranked client"
+          placeholder="Find a client"
+          value={query}
+          onChange={(e) => {
+            type(e.target.value)
+            more(10)
+          }}
+        />
+        <p role="status">
+          {shown.length} of {ranked.length} clients ·{' '}
+          {follow ? 'Last 48 hours' : period ? 'Last ' + period + ' days' : 'All time'}
+        </p>
+      </div>
+      {shown.slice(0, limit).map(({ r, rank, score, previous, delta }) => (
+        <button
+          className="prRow"
+          key={r.c.id}
+          onClick={() => detail(r.c.id, follow ? r.waiting[0]?.id : undefined)}
+        >
+          <span className="prNum">{String(rank).padStart(2, '0')}</span>
+          <span className="prClient">
+            <b>{r.name}</b>
+            {!r.c.active && ' · Inactive'}
+            <span>
+              {follow
+                ? 'Oldest · ' + age(now, Date.parse(r.waiting[0].created_at))
+                : growth
+                  ? 'Prior ' + money(previous / 100) + ' · Current ' + money(r.paid)
+                  : metric === 'Payments'
+                    ? r.rows.length + ' inquiries'
+                    : money(r.paid) + ' logged'}
+            </span>
+          </span>
+          <span aria-hidden="true" className={growth ? 'prBar prMid' : 'prBar'}>
+            <i
+              style={{
+                width: ((growth ? 50 : 100) * Math.abs(score)) / peak + '%',
+                left: growth ? (score < 0 ? 50 - (50 * Math.abs(score)) / peak : 50) + '%' : '0',
+              }}
+              data-down={score < 0}
+            />
+          </span>
+          <span className="prAmount">
+            <b data-down={score < 0}>{value(score)}</b>
+            <span>
+              {follow
+                ? 'waiting'
+                : growth
+                  ? previous === 0 && delta > 0
+                    ? 'From zero'
+                    : delta === 0
+                      ? 'Unchanged'
+                      : 'vs. prior'
+                  : metric === 'Payments' && period
+                    ? signed(delta) + ' vs. prior'
+                    : metric === 'Inquiries'
+                      ? 'inquiries'
+                      : 'logged'}
+            </span>
+          </span>
+        </button>
+      ))}
+      {!shown.length && (
+        <p>
+          {query
+            ? 'No clients match your search.'
+            : follow
+              ? 'No active clients have inquiries awaiting follow-up.'
+              : 'No linked clients yet.'}
+        </p>
+      )}
+      {shown.length > limit && <button onClick={() => more(limit + 10)}>Show more clients</button>}
+    </section>
+  )
+}
+
 function Portfolio({
   agency,
   clients,
@@ -286,6 +476,7 @@ function Portfolio({
   const [view, select] = useState('Clients')
   const [priority, pin] = useState('')
   const [focus, choose] = useState('')
+  const [ranking, expandRanking] = useState(false)
   const [metric, measure] = useState('Payments')
   const [more, show] = useState(10)
   const [sort, order] = useState('Follow-up')
@@ -388,6 +579,7 @@ function Portfolio({
             aria-label="Reporting period"
             value={period}
             onChange={(e) => {
+              if (!Number(e.target.value) && metric === 'Growth') measure('Payments')
               range(Number(e.target.value))
               show(10)
             }}
@@ -402,47 +594,66 @@ function Portfolio({
         </div>
       </header>
       <Heartbeats agencyId={agency.id} clients={clients} setup={startSetup} />
-      <section className="bkHero">
-        <div>
-          <small>Logged payments</small>
-          <strong>{money(paid)}</strong>
-          <p>
-            {all.filter((l) => paidCents(l) > 0).length} paid inquiries ·{' '}
-            {money(sumDollars(all, saleCents))} in recorded sales
-          </p>
-          <p className="bkNote">
-            Grouped by inquiry date. Payments reflect the latest net total logged for each inquiry.
-          </p>
-        </div>
-        <div className="bkRank">
-          <div className="bkLine">
-            <b>Top clients</b>
-            <select aria-label="Rank clients by" value={metric} onChange={(e) => measure(e.target.value)}>
-              <option>Payments</option>
-              <option>Inquiries</option>
-            </select>
+      {ranking ? (
+        <Rankings
+          report={report}
+          leads={leads}
+          now={now}
+          period={period}
+          metric={metric}
+          measure={measure}
+          detail={detail}
+          close={() => {
+            expandRanking(false)
+            if (metric === 'Growth' || metric === 'Follow-up') measure('Payments')
+          }}
+        />
+      ) : (
+        <section className="bkHero">
+          <div>
+            <small>Logged payments</small>
+            <strong>{money(paid)}</strong>
+            <p>
+              {all.filter((l) => paidCents(l) > 0).length} paid inquiries ·{' '}
+              {money(sumDollars(all, saleCents))} in recorded sales
+            </p>
+            <p className="bkNote">
+              Grouped by inquiry date. Payments reflect the latest net total logged for each inquiry.
+            </p>
           </div>
-          {leaders.length ? (
-            leaders.map((r) => (
-              <button key={r.c.id + metric} onClick={() => detail(r.c.id)}>
-                <span className="bkLine">
-                  <span>{r.name}</span>
-                  <b>{format(amount(r))}</b>
-                </span>
-                <span className="bkTrack">
-                  <i
-                    style={{
-                      width: (100 * amount(r)) / amount(leaders[0]) + '%',
-                    }}
-                  />
-                </span>
-              </button>
-            ))
-          ) : (
-            <p>No {metric.toLowerCase()} in this period.</p>
-          )}
-        </div>
-      </section>
+          <div className="bkRank">
+            <div className="bkLine">
+              <b>Top clients</b>
+              <select aria-label="Rank clients by" value={metric} onChange={(e) => measure(e.target.value)}>
+                <option>Payments</option>
+                <option>Inquiries</option>
+              </select>
+            </div>
+            {leaders.length ? (
+              leaders.map((r) => (
+                <button key={r.c.id + metric} onClick={() => detail(r.c.id)}>
+                  <span className="bkLine">
+                    <span>{r.name}</span>
+                    <b>{format(amount(r))}</b>
+                  </span>
+                  <span className="bkTrack">
+                    <i
+                      style={{
+                        width: (100 * amount(r)) / amount(leaders[0]) + '%',
+                      }}
+                    />
+                  </span>
+                </button>
+              ))
+            ) : (
+              <p>No {metric.toLowerCase()} in this period.</p>
+            )}
+            <button className="prOpen" onClick={() => expandRanking(true)}>
+              View performance rankings
+            </button>
+          </div>
+        </section>
+      )}
       <div className="bkMetrics">
         {[
           ['Inquiries', all.length],
@@ -1001,7 +1212,27 @@ function Heartbeats({
   )
 }
 
-const bookStyles = `.aa{border-top:1px solid var(--line);background:#121214}
+const bookStyles = `.prBoard{border:1px solid var(--line);border-radius:18px;padding:26px 30px;background:radial-gradient(ellipse at top left,#362016,transparent 45%),#111114;font-variant-numeric:tabular-nums}
+.prBoard h2{margin:6px 0}
+.prModes{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:20px 0 14px}
+.prModes button{background:#ffffff04;border:0;border-bottom:2px solid #38383e;border-radius:8px 8px 0 0;color:#cbcad1}
+.prModes button[aria-pressed=true]{background:linear-gradient(transparent,#ff78332b);border-color:var(--accent);color:#ffad83;font-weight:650}
+.prModes button:disabled{opacity:.6;cursor:default}
+.prControls{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:18px 0 12px;flex-wrap:wrap}
+.book button.prRow{display:grid;grid-template-columns:38px minmax(0,1.2fr) minmax(0,1fr) minmax(135px,.65fr);align-items:center;gap:14px;text-align:left;width:100%;background:none;border:none;border-top:1px solid var(--line);border-radius:0;padding:17px 6px}
+.book button.prRow:hover{background:#ffffff06}
+.prNum{color:var(--accent);letter-spacing:.06em;font-size:13px}
+.prClient b,.prAmount b{font-size:16px;letter-spacing:-.02em}
+.prClient span,.prAmount span{display:block;color:var(--muted);font-size:13px;margin-top:3px}
+.prAmount{text-align:right}.prAmount b{font-size:19px}.prAmount b[data-down=true]{color:#ffa3ae}
+.prBar{height:8px;position:relative;background:#ffffff12;border-radius:2px}
+.prBar i{position:absolute;height:100%;background:linear-gradient(100deg,#fa6028,#ffb679);border-radius:2px;transition:width .36s ease,left .36s ease}
+.prBar i[data-down=true]{background:linear-gradient(90deg,#ffa6ac,#ce616a)}
+.prMid:after{content:'';position:absolute;left:50%;top:-5px;height:18px;width:1px;background:#dadade}
+.book .bkRank .prOpen{color:var(--accent);font-weight:650;border-top:1px solid var(--line);margin-top:10px;text-align:center}
+@media(prefers-reduced-motion:reduce){.prBar i{transition:none}}
+@media(max-width:720px){.prBoard{padding:18px 14px}.prModes{grid-template-columns:1fr 1fr}.prControls input{width:100%;font-size:16px}.book button.prRow{grid-template-columns:21px minmax(0,1fr) minmax(0,.8fr);gap:10px;padding:15px 0}.prAmount{grid-row:1;grid-column:3}.prBar{grid-row:2;grid-column:2/4;height:6px}.prClient b,.prAmount b{font-size:15px}.prClient span,.prAmount span{font-size:12px}.prBoard h2{font-size:22px}.prBoard .bkLine{flex-wrap:wrap}}
+.aa{border-top:1px solid var(--line);background:#121214}
 .aa .aaHead{display:grid;grid-template-columns:auto auto auto minmax(0,1fr) auto;gap:12px;text-align:left;align-items:center;width:100%;background:none;border:0;padding:16px 20px}
 .aaHead svg,.aaCount,.aaHead span:last-child,.aaButtons a{color:var(--accent)}
 .aaHead b{font-size:16px}
