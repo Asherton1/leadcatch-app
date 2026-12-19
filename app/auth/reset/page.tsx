@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { supabase } from '@/lib/supabase'
+import { createClient } from '@supabase/supabase-js'
 import Footer from '../../components/Footer'
 import '../../landing.css'
 import Logo from '../../components/Logo'
@@ -17,39 +17,36 @@ export default function ResetPasswordPage() {
   const [ready, setReady] = useState(false)
   const [linkInvalid, setLinkInvalid] = useState(false)
 
-  useEffect(() => {
-    const hash = typeof window !== 'undefined' ? window.location.hash : ''
-    if (!hash || !hash.includes('access_token')) {
-      setLinkInvalid(true)
-      return
+  const [recovery]=useState(()=>createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {auth:{storageKey:'rc-recovery',persistSession:false,detectSessionInUrl:false,autoRefreshToken:false}}
+  ))
+  const [updated,setUpdated]=useState(false)
+  const [identity,setIdentity]=useState('')
+  const [params]=useState(()=>new URLSearchParams(typeof window==='undefined'?'':window.location.hash.slice(1)))
+  useEffect(()=>{
+    let live=true
+    window.history.replaceState(window.history.state,'',window.location.pathname)
+    async function verify(){
+      const access_token=params.get('access_token')
+      const refresh_token=params.get('refresh_token')
+      if(params.get('type')!=='recovery'||!access_token||!refresh_token)throw Error()
+      const result=await recovery.auth.setSession({access_token,refresh_token})
+      if(result.error)throw Error()
+      const {data,error}=await recovery.auth.getUser()
+      if(error||!data.user?.email)throw Error()
+      if(live){setIdentity(data.user.email);setReady(true)}
     }
-
-    const params = new URLSearchParams(hash.replace(/^#/, ''))
-    const accessToken = params.get('access_token')
-    const refreshToken = params.get('refresh_token')
-    const type = params.get('type')
-
-    if (type !== 'recovery' || !accessToken || !refreshToken) {
-      setLinkInvalid(true)
-      return
-    }
-
-    supabase.auth.setSession({ access_token: accessToken, refresh_token: refreshToken })
-      .then(({ error: err }) => {
-        if (err) {
-          setLinkInvalid(true)
-        } else {
-          setReady(true)
-        }
-      })
-  }, [])
+    verify().catch(()=>{if(live)setLinkInvalid(true)})
+    return ()=>{live=false}
+  },[params,recovery])
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setError(null)
 
-    if (password.length < 8) {
-      setError('Password must be at least 8 characters.')
+    if (password.length < 12) {
+      setError('Password must be at least 12 characters.')
       return
     }
     if (password !== confirm) {
@@ -57,16 +54,22 @@ export default function ResetPasswordPage() {
       return
     }
 
+    if(!ready||loading||updated)return
     setLoading(true)
-    const { error: err } = await supabase.auth.updateUser({ password })
-    setLoading(false)
-
-    if (err) {
-      setError(err.message)
-      return
-    }
-
-    router.replace('/dashboard')
+    try{
+      const {data,error}=await recovery.auth.getUser()
+      if(error||!data.user||data.user.email!==identity){setLinkInvalid(true);return}
+      const result=await recovery.auth.updateUser({password})
+      if(result.error){
+        setError('Could not update your password. Try a different password or request a fresh link.')
+        return
+      }
+      setPassword('')
+      setConfirm('')
+      setUpdated(true)
+    }catch{
+      setError('Check your connection and try again.')
+    }finally{setLoading(false)}
   }
 
   return (
@@ -83,7 +86,7 @@ export default function ResetPasswordPage() {
       <div style={s.card}>
         <button style={s.closeBtn} onClick={() => router.push('/login')}>X</button>
 
-        {linkInvalid ? (
+        {updated ? <div style={{textAlign:"center"}}><h1 style={s.title}>Password updated</h1><Link style={s.inlineButton} href="/login">Sign in with your new password</Link></div> : linkInvalid ? (
           <>
             <div style={s.cardHeader}>
               <h1 style={s.title}>Link expired or invalid</h1>
@@ -102,15 +105,15 @@ export default function ResetPasswordPage() {
           <>
             <div style={s.cardHeader}>
               <h1 style={s.title}>Set a new password</h1>
-              <p style={s.subtitle}>Choose a strong password you have not used before.</p>
+              <p style={s.subtitle}>Choose a unique password for {identity}.</p>
             </div>
             <form onSubmit={handleSubmit} style={s.form}>
               <div style={s.field}>
                 <label style={s.label}>New Password</label>
                 <input
                   style={s.input}
-                  type="password"
-                  placeholder="At least 8 characters"
+                  type="password" autoComplete="new-password"
+                  placeholder="At least 12 characters"
                   value={password}
                   onChange={e => setPassword(e.target.value)}
                   required
@@ -121,7 +124,7 @@ export default function ResetPasswordPage() {
                 <label style={s.label}>Confirm Password</label>
                 <input
                   style={s.input}
-                  type="password"
+                  type="password" autoComplete="new-password"
                   placeholder="Re-enter password"
                   value={confirm}
                   onChange={e => setConfirm(e.target.value)}
