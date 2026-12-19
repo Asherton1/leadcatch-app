@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import Stripe from 'stripe'
 import { createClient } from '@supabase/supabase-js'
 import { Resend } from 'resend'
-import { ensureClient } from '@/lib/provision'
+import { randomBytes, randomUUID } from 'node:crypto'
 
 export const dynamic = 'force-dynamic'
 
@@ -40,89 +40,88 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: msg }, { status: 400 })
   }
 
-  const supabase = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL    ?? '',
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? '',
-  )
-
+  const fail = (error: string, status = 503) => NextResponse.json({ error }, { status })
+  const price = plan === 'group' ? process.env.STRIPE_PRICE_ID_GROUP : process.env.STRIPE_PRICE_ID
+  if (!price || !process.env.SUPABASE_SERVICE_ROLE_KEY) return fail('Checkout is unavailable.')
+  const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY,
+    { auth: { persistSession: false, autoRefreshToken: false } })
   const { data: { user }, error: authErr } = await supabase.auth.getUser(token)
-  if (authErr || !user) {
-    return NextResponse.json({ error: 'Invalid token' }, { status: 401 })
-  }
+  if (authErr || !user?.email || !user.email_confirmed_at) return fail('Verify your email first.', 401)
 
+  const clean = (v: unknown) => typeof v === 'string' ? v.trim().slice(0, 150) : ''
   const meta = user.user_metadata ?? {}
-  const first   = firstName   ?? meta.first_name   ?? ''
-  const last    = lastName    ?? meta.last_name    ?? ''
-  const company = companyName ?? meta.company_name ?? ''
-
-  await ensureClient(
-    user.id,
-    user.email ?? '',
-    first   || undefined,
-    last    || undefined,
-    company || undefined,
-  )
-
+  const first = clean(firstName ?? meta.first_name)
+  const last = clean(lastName ?? meta.last_name)
+  const company = clean(companyName ?? meta.company_name)
   const displayName = company || [first, last].filter(Boolean).join(' ') || user.email
-
-  let customer: Stripe.Customer
+  const retry = 'We could not confirm checkout. Retry with the same account and plan.'
+  const attempts = () => supabase.from('checkout_attempts')
+  const lease = randomUUID()
+  const { error: initError } = await attempts().upsert({ user_id: user.id, plan },
+    { onConflict: 'user_id', ignoreDuplicates: true })
+  if (initError) return fail(retry)
+  const { data: attempt, error: lockError } = await attempts()
+    .update({ lease, locked_until: new Date(Date.now() + 180000).toISOString() })
+    .eq('user_id', user.id).lt('locked_until', new Date().toISOString()).select('*').maybeSingle()
+  if (lockError) return fail(retry)
+  if (!attempt) return fail('Checkout is already processing. Please wait a moment.', 409)
   try {
-    customer = await stripe.customers.create({
-      email:            user.email,
-      name:             displayName,
-      payment_method:   paymentMethodId,
-      invoice_settings: { default_payment_method: paymentMethodId },
-      metadata:         { supabase_user_id: user.id },
-    })
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : 'Stripe customer creation failed'
-    console.error('[stripe/setup] customer create error:', msg)
-    return NextResponse.json({ error: msg }, { status: 500 })
-  }
+    const { data: current, error: readError } = await supabase.from('clients')
+      .select('id,stripe_customer_id,stripe_subscription_id,plan,trial_ends_at,api_key')
+      .eq('user_id', user.id).maybeSingle()
+    if (readError) return fail(retry)
+    const conflict = () => fail('This account already has a checkout or subscription. Review billing in Settings.', 409)
+    if (attempt.plan !== plan) return conflict()
+    if (current?.stripe_subscription_id) {
+      if (current.plan !== plan || !current.api_key || !current.stripe_customer_id) return conflict()
+      const prior = await stripe.subscriptions.retrieve(current.stripe_subscription_id)
+      if (prior.customer !== current.stripe_customer_id || !['active','trialing'].includes(prior.status) ||
+          prior.items.data[0]?.price.id !== price) return conflict()
+      return NextResponse.json({ customerId: current.stripe_customer_id, trialEndsAt: current.trial_ends_at })
+    }
+    if (current?.stripe_customer_id && attempt.customer_id && current.stripe_customer_id !== attempt.customer_id) return conflict()
+    const known = current?.stripe_customer_id || attempt.customer_id
+    const customer = known ? { id: String(known) } : await stripe.customers.create({
+      email: user.email, name: displayName, metadata: { supabase_user_id: user.id },
+    }, { idempotencyKey: 'rc-customer-' + attempt.id })
+    const persisted = await attempts().update({ customer_id: customer.id })
+      .eq('user_id', user.id).eq('lease', lease).select('id').single()
+    if (persisted.error || !persisted.data) return fail(retry)
 
-  // ── Create subscription with 7-day trial ──
-  let subscription: Stripe.Subscription
-  try {
-    subscription = await stripe.subscriptions.create({
-      customer: customer.id,
-      items: [{ price: plan === 'group' ? process.env.STRIPE_PRICE_ID_GROUP! : process.env.STRIPE_PRICE_ID! }],
-      trial_period_days: 7,
-      payment_settings: {
-        payment_method_types: ['card'],
-        save_default_payment_method: 'on_subscription',
-      },
-      metadata: { supabase_user_id: user.id },
-    })
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : 'Subscription creation failed'
-    console.error('[stripe/setup] subscription error:', msg)
-    return NextResponse.json({ error: msg }, { status: 500 })
-  }
-
-  const trialEndsAt = subscription.trial_end
-    ? new Date(subscription.trial_end * 1000).toISOString()
-    : new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString()
-
-  const { error: dbErr } = await supabase
-    .from('clients')
-    .update({
-      stripe_customer_id: customer.id,
-      stripe_subscription_id: subscription.id,
-      plan,
-      trial_ends_at: trialEndsAt,
-    })
-    .eq('user_id', user.id)
-
-  if (dbErr) console.error('[stripe/setup] DB update error:', dbErr.message)
-
-  // ── Get API key for onboarding email ──
-  const { data: clientRow } = await supabase
-    .from('clients')
-    .select('api_key')
-    .eq('user_id', user.id)
-    .single()
-
-  const apiKey = clientRow?.api_key ?? 'Check your dashboard'
+    // Reconcile a successful Stripe call even if its response or our subsequent write was lost.
+    const history = await stripe.subscriptions.list({ customer: customer.id, status: 'all', limit: 2 })
+    let subscription = history.data[0]
+    if (subscription) {
+      if (history.data.length !== 1 || subscription.metadata.checkout_id !== attempt.id ||
+          subscription.metadata.supabase_user_id !== user.id || subscription.items.data[0]?.price.id !== price ||
+          !['trialing','active'].includes(subscription.status)) return conflict()
+    } else {
+      await stripe.paymentMethods.attach(paymentMethodId, { customer: customer.id })
+      await stripe.customers.update(customer.id, { invoice_settings: { default_payment_method: paymentMethodId } })
+      subscription = await stripe.subscriptions.create({
+        customer: customer.id, items: [{ price }], trial_period_days: 7,
+        payment_settings: { payment_method_types: ['card'], save_default_payment_method: 'on_subscription' },
+        metadata: { supabase_user_id: user.id, checkout_id: attempt.id },
+      }, { idempotencyKey: 'rc-trial-' + attempt.id })
+    }
+    if (!subscription.trial_end || !['trialing','active'].includes(subscription.status)) return fail(retry)
+    const trialEndsAt = new Date(subscription.trial_end * 1000).toISOString()
+    const billing = { stripe_customer_id: customer.id, stripe_subscription_id: subscription.id,
+      plan, trial_ends_at: trialEndsAt }
+    const write = current
+      ? supabase.from('clients').update(billing).eq('id', current.id).eq('user_id', user.id).is('stripe_subscription_id', null)
+      : supabase.from('clients').insert({
+          ...billing, user_id: user.id, email: user.email, name: displayName,
+          first_name: first || null, last_name: last || null, company_name: company || null,
+          api_key: 'client_' + randomBytes(12).toString('hex'), avg_lead_value: 400,
+          auto_email_enabled: true, email_delay_minutes: 0, sender_name: 'ReCapture',
+          email_header: 'Revenue Recovery', active: true,
+        })
+    const saved = await write.select('api_key').single()
+    if (saved.error || !saved.data?.api_key) return fail(retry)
+    const apiKey = saved.data.api_key
+    const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    try {
   const trialEndDate = new Date(trialEndsAt)
     .toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
 
@@ -145,7 +144,7 @@ export async function POST(req: NextRequest) {
   </td></tr>
 
   <tr><td style="padding:0 0 12px 0;">
-    <h1 style="font-size:28px;font-weight:700;color:#ff6b35;margin:0;letter-spacing:-0.5px;">Welcome aboard, ${first || 'there'}.</h1>
+    <h1 style="font-size:28px;font-weight:700;color:#ff6b35;margin:0;letter-spacing:-0.5px;">Welcome aboard, ${escapeHtml(first) || 'there'}.</h1>
   </td></tr>
   <tr><td style="padding:0 0 32px 0;">
     <p style="font-size:16px;color:#999;line-height:1.75;margin:0;">Your account is live and ready to start capturing the leads your website has been losing. Below is everything you need to get set up.</p>
@@ -294,13 +293,21 @@ export async function POST(req: NextRequest) {
     subject: `New Signup: ${displayName}`,
     html: `
       <h2>New ReCapture Signup</h2>
-      <p><strong>Name:</strong> ${displayName}</p>
-      <p><strong>Email:</strong> ${user.email}</p>
-      <p><strong>Company:</strong> ${company || 'Not provided'}</p>
+      <p><strong>Name:</strong> ${escapeHtml(displayName)}</p>
+      <p><strong>Email:</strong> ${escapeHtml(user.email)}</p>
+      <p><strong>Company:</strong> ${escapeHtml(company) || 'Not provided'}</p>
       <p><strong>Trial ends:</strong> ${trialEndDate}</p>
       <p><strong>Stripe Customer:</strong> ${customer.id}</p>
     `,
   })
 
-  return NextResponse.json({ customerId: customer.id, trialEndsAt })
+    } catch { console.warn('[stripe/setup] onboarding message failed') }
+    return NextResponse.json({ customerId: customer.id, trialEndsAt })
+  } catch (err) {
+    if (err instanceof Stripe.errors.StripeCardError) return fail('Please check your card or use another card.', 402)
+    return fail(retry)
+  } finally {
+    await attempts().update({ lease: null, locked_until: new Date(0).toISOString() })
+      .eq('user_id', user.id).eq('lease', lease)
+  }
 }
