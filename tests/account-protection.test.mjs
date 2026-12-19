@@ -18,7 +18,7 @@ const render=(file,auth,hash='')=>{
     },useEffect(fn){if(!effects.length)effects.push(fn)},useCallback:f=>f},
     'react/jsx-runtime':{jsx:make,jsxs:make,Fragment:'fragment'},
     'next/navigation':{useRouter:()=>({})},'next/link':{default:'a'},
-    '@/lib/supabase':fake,'@supabase/supabase-js':{createClient:(url,key,opts)=>{calls.push(opts);return fake}}
+    '@/lib/supabase':{supabase:fake},'@supabase/supabase-js':{createClient:(url,key,opts)=>{calls.push(opts);return fake}}
   }
   const exports={}
   const window={location:{hash,pathname:'/auth/reset'},history:{replaceState(...args){calls.push(args[2])}},addEventListener(){},removeEventListener(){}}
