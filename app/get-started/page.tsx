@@ -165,7 +165,7 @@ export default function GetStartedPage() {
         .connectSite details details summary,.connectSite p + details summary,.connectSite button + details summary {font-size:16px;color:#ffad83;letter-spacing:0}
         .connectSite .pulse {display:flex;align-items:center;gap:12px;color:#ddd;min-height:50px;margin-bottom:10px}
         .connectSite svg {flex:none}
-        .connectSite .pulse svg {color:#77777e}
+        .connectSite .pulse svg {color:#b7b7bf}
         .connectSite .pulse .alive {color:#ff793f}
         .connectSite .success {border-color:#b15b31;background:linear-gradient(130deg,#301e16,#161618 80%);overflow-wrap:anywhere}
         .connectSite .hint,.connectSite footer p {font-size:14px;color:#b7b7bf}
@@ -243,7 +243,7 @@ export default function GetStartedPage() {
             </> : <>
               <p>{connected?'Your tracker is active. ':''}When a visitor leaves a form unfinished after entering an email or phone number, look here for confirmation.</p>
               <p className="hint">A page visit or a completed submission won’t count. Recovery messages may go out automatically, so avoid entering test contact details on a live form.</p>
-              <details><summary>Visits but no inquiries?</summary><p>Make sure the form is on this domain. If it’s embedded, check whether the script can run on the page hosting the form. For help, email <a href="mailto:hello@userecapture.com">hello@userecapture.com</a> with the page URL only.</p></details>
+              <details><summary>Visits but no inquiries?</summary><p>The tracker skips email addresses that match the page’s domain. A staff email alone won’t create an inquiry. Check that the form is on this domain. If it’s embedded, check whether the script can run on the page hosting the form. For help, email <a href="mailto:hello@userecapture.com">hello@userecapture.com</a> with the page URL only.</p></details>
             </>}
           </section>
           <footer>
