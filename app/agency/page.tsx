@@ -14,7 +14,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import Logo from '../components/Logo'
-import { inviteAgencyClient, reviewAgencyInvite, setupAgencyClient } from './onboarding'
+import { agencyHeartbeats, inviteAgencyClient, reviewAgencyInvite, setupAgencyClient } from './onboarding'
 import AdminNav from '../components/AdminNav'
 import '../dashboard/dashboard.css'
 import './agency.css'
@@ -401,6 +401,7 @@ function Portfolio({
           <button onClick={refresh}>Refresh</button>
         </div>
       </header>
+      <Heartbeats clients={clients} setup={startSetup} />
       <section className="bkHero">
         <div>
           <small>Logged payments</small>
@@ -637,7 +638,192 @@ function Portfolio({
     </main>
   )
 }
-const bookStyles = `.book{max-width:1160px;margin:auto;padding:36px 24px;--accent:#ff8954;--line:#323236;--muted:#b2b2bd;color:#fafafa;font:14px/1.5 var(--font-geist-sans,Geist),sans-serif;overflow-wrap:anywhere}
+type Reading = { id: string; last: string | null; state: 'ok' | 'missing' | 'error' }
+const signals = ['Setup needed', 'Unavailable', 'No visits yet', 'Quiet 24h', 'Visit in 24h', 'Checking']
+function signalFor(r: Reading | undefined, at: number) {
+  if (!r) return 5
+  if (r.state === 'missing') return 0
+  if (r.state === 'error') return 1
+  if (!r.last) return 2
+  const t = Date.parse(r.last)
+  if (!Number.isFinite(t) || t > at + 60000) return 1
+  return t >= at - day ? 4 : 3
+}
+function AgencyHeart({ recent }: { recent: boolean }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" className={recent ? 'phBeat' : ''}>
+      <path fill="currentColor" d="M12 22C9 19 1 14 1 8a6 6 0 0 1 11-3 6 6 0 0 1 11 3c0 6-8 11-11 14Z" />
+      <path fill="none" stroke="#151518" strokeWidth="1.8" d="M2 11h5l2-4 4 9 2-5h7" />
+    </svg>
+  )
+}
+function Heartbeats({ clients, setup }: { clients: ClientRow[]; setup: (id: string) => void }) {
+  const active = useMemo(() => clients.filter((c) => c.active), [clients])
+  const [expanded, toggle] = useState(false),
+    [filter, pick] = useState(-1),
+    [search, type] = useState('')
+  const [saved, save] = useState<Map<string, Reading>>(new Map()),
+    [stamp, time] = useState(0),
+    [busy, working] = useState(true),
+    [revision, refresh] = useState(0)
+  useEffect(() => {
+    let off = false,
+      timer = 0,
+      running = false
+    async function read() {
+      if (off || running || document.hidden || !active.length) return
+      running = true
+      working(true)
+      const next = new Map<string, Reading>()
+      try {
+        const token = await accessToken()
+        for (let i = 0; i < active.length && !off; i += 20) {
+          const ids = active.slice(i, i + 20).map((c) => c.id)
+          try {
+            const batch = await agencyHeartbeats(token, ids)
+            for (const row of batch) next.set(row.id, row)
+          } catch {
+            continue
+          }
+        }
+      } catch {
+        /* Missing readings are unavailable, never counted as quiet. */
+      }
+      if (off) return
+      for (const c of active) if (!next.has(c.id)) next.set(c.id, { id: c.id, state: 'error', last: null })
+      save(next)
+      time(Date.now())
+      working(false)
+      running = false
+      timer = window.setTimeout(read, 120000)
+    }
+    function visibility() {
+      clearTimeout(timer)
+      if (!document.hidden) void read()
+    }
+    void read()
+    document.addEventListener('visibilitychange', visibility)
+    return () => {
+      off = true
+      clearTimeout(timer)
+      document.removeEventListener('visibilitychange', visibility)
+    }
+  }, [active, revision])
+  if (!active.length) return null
+  const rows = active
+    .map((c) => ({ c, s: signalFor(saved.get(c.id), stamp), last: saved.get(c.id)?.last }))
+    .sort((a, b) => a.s - b.s || nameOf(a.c).localeCompare(nameOf(b.c)))
+  const counts = signals.map((_, i) => rows.filter((row) => row.s === i).length)
+  const visible = rows.filter(
+    ({ c, s }) =>
+      (filter === -1 || filter === s) && nameOf(c).toLowerCase().includes(search.trim().toLowerCase()),
+  )
+  return (
+    <section className="ph" aria-label="Client heartbeats">
+      <button
+        className="phToggle"
+        aria-expanded={expanded}
+        aria-controls="phPanel"
+        onClick={() => toggle(!expanded)}
+      >
+        <span className="phName">
+          <AgencyHeart recent={counts[4] > 0} />
+          Heartbeat
+        </span>
+        <span>
+          {!stamp
+            ? 'Checking sites…'
+            : counts[4] + ' of ' + rows.length + ' active clients with visits in 24h'}
+        </span>
+        <span className="phStrip" aria-hidden="true">
+          {rows.slice(0, 32).map(({ s, c }) => (
+            <i data-s={s} key={c.id} />
+          ))}
+        </span>
+        <span>{expanded ? 'Hide' : 'Review'}</span>
+      </button>
+      <div id="phPanel" hidden={!expanded}>
+        <div className="phFilters">
+          {[-1, 4, 3, 2, 0, 1].map((i) => (
+            <button key={i} aria-pressed={filter === i} onClick={() => pick(i)}>
+              {i === -1 ? 'All' : signals[i]} <b>{i === -1 ? rows.length : counts[i]}</b>
+            </button>
+          ))}
+        </div>
+        <div className="phTools">
+          <input
+            aria-label="Search active clients"
+            type="search"
+            value={search}
+            onChange={(e) => type(e.target.value)}
+            placeholder="Find a client"
+          />
+          <p role="status">{busy ? 'Checking…' : 'Checked ' + new Date(stamp).toLocaleTimeString()}</p>
+          <button disabled={busy} onClick={() => refresh((v) => v + 1)}>
+            Check now
+          </button>
+        </div>
+        <div className="phList">
+          {visible.map(({ c, s, last }) => (
+            <div className="phRow" key={c.id}>
+              <b>{nameOf(c)}</b>
+              <span data-s={s}>
+                <AgencyHeart recent={s === 4} />
+                {signals[s]}
+              </span>
+              <p>
+                {last && (s === 3 || s === 4)
+                  ? 'Last visit · ' + new Date(last).toLocaleString()
+                  : ['No tracking key', 'Check failed', 'No recorded activity', '', '', 'Checking…'][s]}
+              </p>
+              <button
+                onClick={() => {
+                  setup(c.id)
+                  window.scrollTo(0, 0)
+                }}
+                aria-label={'Tracking setup for ' + nameOf(c)}
+              >
+                Tracking setup
+              </button>
+            </div>
+          ))}
+          {!visible.length && <p>No clients match these filters.</p>}
+        </div>
+        <p>
+          Orange means a visit in the past 24 hours. Gold means the last visit was earlier. Gray means no
+          visit is visible. Pink flags missing keys or failed checks. A quiet day alone doesn’t mean
+          tracking stopped.
+        </p>
+      </div>
+    </section>
+  )
+}
+
+const bookStyles = `.ph{margin:0 0 16px;background:linear-gradient(115deg,#211a17,#121215 50%);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.ph .phToggle,.phTools,.phName,.phRow span,.phFilters,.phStrip{display:flex;align-items:center;gap:10px}
+.ph .phToggle{background:none;border:0;width:100%;padding:17px 20px;text-align:left;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.ph .phToggle:hover{background:#ffffff06}
+.phToggle span:nth-child(2){color:#cccbd1}
+.phName{font-weight:650;font-size:16px}
+.phName svg,.phToggle span:last-child,.ph [data-s="4"]{color:#ff8954}
+.phStrip{flex:1;gap:4px;justify-content:center}
+.phStrip i{height:18px;flex:1;max-width:28px;background:currentColor;border-radius:3px}
+.ph [data-s]{color:#aaaab3}
+.ph [data-s="0"],.ph [data-s="1"]{color:#ff9ca8}
+.ph [data-s="3"]{color:#efc172}
+#phPanel{padding:18px 20px;border-top:1px solid var(--line)}
+.phFilters,.phTools{flex-wrap:wrap;margin-bottom:14px}
+.phFilters button{font-size:13px;flex:1 0 auto}
+.phFilters button[aria-pressed=true]{background:#39231b;border-color:#fb8047}
+.phFilters b{margin-left:6px;color:#ffac83}
+.phTools input{flex:1;min-width:150px}
+.phList{max-height:420px;overflow:auto;margin-bottom:14px}
+.phRow{display:grid;align-items:center;grid-template-columns:1fr 1fr 1.45fr auto;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.phRow svg{flex:none}
+@media(prefers-reduced-motion:no-preference){.phBeat{animation:phBeat 2s ease-in-out infinite}}
+@keyframes phBeat{0%,28%,100%{transform:scale(1)}9%,20%{transform:scale(1.12)}14%{transform:scale(.97)}}
+@media(max-width:760px){.ph .phToggle{display:grid;grid-template-columns:1fr auto;gap:6px 12px;padding:15px}.phToggle span:nth-child(2){grid-row:2;grid-column:1/-1;font-size:13px}.phStrip{grid-row:3;grid-column:1/-1;justify-content:start;margin-top:6px}.phStrip i{height:5px;max-width:none}.phRow{grid-template-columns:minmax(0,1fr) auto;font-size:13px;gap:8px}.phRow button{padding:8px;font-size:12px}.phRow span{justify-self:end;gap:5px}.phRow svg{width:16px}#phPanel{padding:14px}.phTools input{flex-basis:100%}.phTools{justify-content:space-between}.phFilters{display:grid;grid-template-columns:1fr 1fr;gap:6px}.phFilters button{padding:7px 3px}}
+.book{max-width:1160px;margin:auto;padding:36px 24px;--accent:#ff8954;--line:#323236;--muted:#b2b2bd;color:#fafafa;font:14px/1.5 var(--font-geist-sans,Geist),sans-serif;overflow-wrap:anywhere}
 .book *{box-sizing:border-box}
 .book p{margin:6px 0;color:var(--muted);font-size:13px}
 .book :is(button,select,input){padding:10px 14px;min-height:44px;font:inherit;cursor:pointer;background:#17171a;color:inherit;border:1px solid var(--line);border-radius:9px;max-width:100%}
