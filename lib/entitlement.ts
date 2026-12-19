@@ -43,7 +43,8 @@ function comped(): Set<string> {
 export function isEntitled(client: EntitlementRow, now: number = Date.now()): boolean {
   const email = client.email?.trim().toLowerCase()
   if (email && comped().has(email)) return true
-  if (client.stripe_subscription_id) return true
+  // A paid webhook clears the trial deadline. A subscription ID can still describe an expired trial.
+  if (client.stripe_subscription_id && !client.trial_ends_at) return true
   if (!client.trial_ends_at) return false
   const ends = new Date(client.trial_ends_at).getTime()
   return Number.isFinite(ends) && ends > now
@@ -62,7 +63,7 @@ export function entitlementFailure(
   if (mode === 'off') return null
   if (isEntitled(client)) return null
 
-  if (mode === 'enforce') {
+  if (mode === 'enforce' || client.trial_ends_at) {
     return { status: 402, body: { error: 'Subscription required', code: 'subscription_required' } }
   }
   console.warn(`[${label}] entitlement: would reject`, {

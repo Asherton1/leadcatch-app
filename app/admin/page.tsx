@@ -11,8 +11,29 @@ import Footer from '../components/Footer'
 import '../landing.css'
 
 interface DemoRequest { id: string; name: string; email: string; phone: string; service: string; message: string; created_at: string }
-interface Client { id: string; name: string | null; email: string | null; first_name: string | null; last_name: string | null; company_name: string | null; api_key: string; active: boolean; trial_ends_at: string | null; stripe_customer_id: string | null; stripe_subscription_id: string | null; plan: string | null; created_at: string }
+interface Client { id: string; name: string | null; email: string | null; first_name: string | null; last_name: string | null; company_name: string | null; api_key: string; active: boolean; trial_ends_at: string | null; stripe_customer_id: string | null; stripe_subscription_id: string | null; billing_status?:string|null;billing_cancel_at?:string|null; plan: string | null; created_at: string }
 type Tab = 'demos' | 'signups' | 'activity'
+
+function BillingRisk({clients}:{clients:Client[]}) {
+  const now=Date.now()
+  const items=clients.flatMap(c=>{
+    const remaining=c.trial_ends_at?Date.parse(c.trial_ends_at)-now:Infinity
+    const status=c.billing_status||''
+    const reason=status==='canceled'?'Canceled':
+      ['unpaid','incomplete','past_due','paused'].includes(status)?'Payment needs attention':
+      c.billing_cancel_at?'Cancellation scheduled for '+new Date(c.billing_cancel_at).toLocaleDateString('en-US'):
+      remaining<=0?'Trial ended':remaining<=72*3600000?'Trial ends within 72 hours':''
+    return reason?[{c,reason}]:[]
+  })
+  return <section style={{padding:'1.25rem',border:'1px solid #8884',borderRadius:14,marginBottom:24,background:'linear-gradient(110deg,#ff6b3510,transparent)'}}>
+    <h2 style={{margin:0,fontSize:18}}>Subscription watch <span style={{color:'#ff814c'}}>{items.length}</span></h2>
+    <p style={{fontSize:14,lineHeight:1.5,marginBottom:items.length?14:0}}>Payment issues, cancellations and trials ending within 72 hours</p>
+    {items.map(({c,reason})=><div key={c.id} style={{display:'flex',justifyContent:'space-between',gap:10,flexWrap:'wrap',borderTop:'1px solid #8884',padding:'12px 0',fontSize:14}}>
+      <a href={'/dashboard?client='+encodeURIComponent(c.id)} style={{color:'inherit'}}>{c.company_name||c.name||c.id}</a>
+      <span>{reason}</span>
+    </div>)}
+  </section>
+}
 
 function formatDate(d: string) { return new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' }) }
 function timeAgo(d: string) { const mins = Math.floor((Date.now() - new Date(d).getTime()) / 60000); if (mins < 60) return `${mins}m ago`; const hrs = Math.floor(mins / 60); if (hrs < 24) return `${hrs}h ago`; return `${Math.floor(hrs / 24)}d ago` }
@@ -97,6 +118,7 @@ export default function AdminPage() {
 
       <div style={{ maxWidth: '1000px', margin: '0 auto', padding: '2rem 1.5rem' }}>
         {/* Stats */}
+        <BillingRisk clients={clients} />
         <div className="admin-stats" style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: '0.75rem', marginBottom: '2rem' }}>
           <div style={sty.stat}><div style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff' }}>{demos.length}</div><div style={{ fontSize: '0.65rem', color: '#85858d', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600 }}>Demo Requests</div></div>
           <div style={sty.stat}><div style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff' }}>{clients.length}</div><div style={{ fontSize: '0.65rem', color: '#85858d', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600 }}>Signups</div></div>
