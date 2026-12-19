@@ -570,15 +570,129 @@ const tourClients = [
   ['Beacon Property', 4590, 4590, 1],
   ['Cedar Dental', 3460, 865, 1],
 ] as const
+function ReportPicker({
+  index,
+  choose,
+  opened,
+}: {
+  index: number
+  choose: (i: number) => void
+  opened: (open: boolean) => void
+}) {
+  const [open, set] = useState(false)
+  const trigger = useRef<HTMLButtonElement>(null)
+  const box = useRef<HTMLDivElement>(null)
+  function display(value: boolean) {
+    set(value)
+    opened(value)
+  }
+  useEffect(() => {
+    if (!open) return
+    const outside = (e: PointerEvent) => {
+      if (!box.current?.contains(e.target as Node)) {
+        set(false)
+        opened(false)
+      }
+    }
+    document.addEventListener('pointerdown', outside)
+    return () => document.removeEventListener('pointerdown', outside)
+  }, [open, opened])
+  function focus(i: number) {
+    box.current
+      ?.querySelectorAll<HTMLButtonElement>('[role="option"]')
+      [(i + tourClients.length) % tourClients.length]?.focus()
+  }
+  return (
+    <div
+      ref={box}
+      className="aqPicker"
+      onBlur={(e) => {
+        if (open && !e.currentTarget.contains(e.relatedTarget as Node | null)) display(false)
+      }}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape' && open) {
+          e.preventDefault()
+          display(false)
+          trigger.current?.focus()
+        }
+        if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return
+        e.preventDefault()
+        const current = Number((e.target as HTMLElement).dataset.index ?? index)
+        const target =
+          e.key === 'Home'
+            ? 0
+            : e.key === 'End'
+              ? tourClients.length - 1
+              : open
+                ? current + (e.key === 'ArrowUp' ? -1 : 1)
+                : index
+        if (!open) display(true)
+        requestAnimationFrame(() => focus(target))
+      }}
+    >
+      <button
+        type="button"
+        ref={trigger}
+        className="aqTrigger"
+        aria-expanded={open}
+        aria-haspopup="listbox"
+        aria-controls="aqClients"
+        onClick={() => {
+          display(!open)
+          if (!open) requestAnimationFrame(() => focus(index))
+        }}
+      >
+        <span>Client</span>
+        <b>{tourClients[index][0]}</b>
+        <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true">
+          <path
+            d="m4 7 6 6 6-6"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </button>
+      <div id="aqClients" role="listbox" aria-label="Sample client" hidden={!open}>
+        {tourClients.map(([name], i) => (
+          <button
+            type="button"
+            role="option"
+            tabIndex={i === index ? 0 : -1}
+            aria-selected={i === index}
+            data-index={i}
+            key={name}
+            onClick={() => {
+              choose(i)
+              display(false)
+              trigger.current?.focus()
+            }}
+          >
+            {name}
+            {i === index && (
+              <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true">
+                <path d="m3 10 5 5 9-10" fill="none" stroke="currentColor" strokeWidth="2" />
+              </svg>
+            )}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 function AgencyPreview() {
   const ref = useRef<HTMLDivElement>(null)
   const playing = useAutoplay(ref)
+  const [choosing, setChoosing] = useState(false)
   const [mode, setMode] = useState(0)
   const [cycle, restart] = useState(0)
   const [sort, chooseSort] = useState(0)
   const [client, setClient] = useState(0)
   useEffect(() => {
-    if (!playing) return
+    if (!playing || choosing) return
     const timer = setTimeout(
       () => {
         setMode((i) => (i + 1) % tourModes.length)
@@ -587,14 +701,14 @@ function AgencyPreview() {
       cycle ? 8500 : 6100,
     )
     return () => clearTimeout(timer)
-  }, [mode, cycle, playing])
+  }, [mode, cycle, playing, choosing])
   const dollars = (n: number) => '$' + n.toLocaleString('en-US')
   const selected = tourClients[client]
   const scores = tourClients
     .map(([name, paid, change, waiting]) => ({ name, score: [paid, change, waiting][sort] }))
     .sort((a, b) => b.score - a.score)
   const sampleTotal = tourClients.reduce((v, r) => v + r[1], 0)
-  const sampleChange = tourClients.reduce((v,r)=>v+r[2],0)
+  const sampleChange = tourClients.reduce((v, r) => v + r[2], 0)
   return (
     <section id="agency-tour" className="r5-wrap r5-part split8">
       <div className="aqIntro">
@@ -613,6 +727,7 @@ function AgencyPreview() {
               key={m}
               aria-pressed={mode === i}
               onClick={() => {
+                setChoosing(false)
                 setMode(i)
                 restart((n) => n + 1)
               }}
@@ -632,7 +747,7 @@ function AgencyPreview() {
               <div className="aqSub">Logged payments · 30 days</div>
               <div className="aqLine">
                 <span>Previous 30 days</span>
-                <b>{dollars(sampleTotal-sampleChange)}</b>
+                <b>{dollars(sampleTotal - sampleChange)}</b>
               </div>
               <div className="aqLine">
                 <span>Net change</span>
@@ -645,20 +760,21 @@ function AgencyPreview() {
             </>
           ) : mode === 1 ? (
             <>
-              <select
-                aria-label="Sample ranking metric"
-                value={sort}
-                onChange={(e) => {
-                  chooseSort(+e.target.value)
-                  restart((n) => n + 1)
-                }}
-              >
+              <div className="aqMetrics" role="group" aria-label="Sample ranking metric">
                 {['Payments', 'Growth', 'Follow-up'].map((m, i) => (
-                  <option key={m} value={i}>
+                  <button
+                    key={m}
+                    type="button"
+                    aria-pressed={sort === i}
+                    onClick={() => {
+                      chooseSort(i)
+                      restart((n) => n + 1)
+                    }}
+                  >
                     {m}
-                  </option>
+                  </button>
                 ))}
-              </select>
+              </div>
               {scores.map(({ name, score }, i) => (
                 <div className="aqRank" key={sort + name}>
                   <div>
@@ -717,20 +833,14 @@ function AgencyPreview() {
             </>
           ) : (
             <>
-              <select
-                aria-label="Sample client"
-                value={client}
-                onChange={(e) => {
-                  setClient(+e.target.value)
+              <ReportPicker
+                index={client}
+                opened={setChoosing}
+                choose={(i) => {
+                  setClient(i)
                   restart((n) => n + 1)
                 }}
-              >
-                {tourClients.map(([name], i) => (
-                  <option key={name} value={i}>
-                    {name}
-                  </option>
-                ))}
-              </select>
+              />
               <div className="aqSheet" key={client}>
                 <strong>AC Performance Marketing</strong>
                 <div className="aqTitle">{selected[0]}</div>
@@ -755,7 +865,7 @@ function AgencyPreview() {
  #agency-tour{scroll-margin-top:150px}
  .aqView{border:1px solid #39393e;border-radius:22px;overflow:hidden;background:#101012;color:white;min-width:0;font-variant-numeric:tabular-nums}
  .aqTabs{display:grid;grid-template-columns:repeat(5,1fr);gap:3px}
- .aqTabs button,.aqScene select{font:inherit;font-size:clamp(12px,1.15vw,14px);min-height:48px;cursor:pointer;color:#ccccd1;background:#18181b;border:0;border-bottom:2px solid #333339;padding:4px 2px;letter-spacing:-.02em}
+ .aqTabs button{font:inherit;font-size:clamp(12px,1.15vw,14px);min-height:48px;cursor:pointer;color:#ccccd1;background:#18181b;border:0;border-bottom:2px solid #333339;padding:4px 2px;letter-spacing:-.02em}
  .aqTabs button[aria-pressed=true]{color:#ffab79;border-color:#ff753e;background:linear-gradient(#241d19,#412619)}
  .aqScene,.aqCaption{padding:22px clamp(16px,2vw,30px)}
  .aqScene{min-height:353px;background:radial-gradient(ellipse at 15% 0%,#482819,transparent 65%),#141416;animation:aqIn .35s ease-out}
@@ -767,7 +877,27 @@ function AgencyPreview() {
  .aqLine b,.aqStep svg{color:#ffab79;white-space:nowrap}
  .aqRank{font-size:13px;padding:8px 0}
  .aqRank i{display:block;height:4px;background:#ff8248;margin-top:5px;transform-origin:left;animation:aqScale .55s both}
- .aqScene select{padding:4px 12px;min-height:44px;border:1px solid #ffffff40;border-radius:8px;color:white}
+ .aqMetrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:1px solid #ffffff21;margin:0 0 6px}
+ .aqMetrics button,.aqPicker button{box-sizing:border-box;appearance:none;background:transparent;color:#c9c9d0;font:inherit;font-size:14px;letter-spacing:-.015em;cursor:pointer;min-height:44px;margin:0;border:0;border-radius:0;padding:0}
+ .aqMetrics button{font-size:clamp(12px,1.3vw,14px);font-weight:550;border-bottom:2px solid transparent}
+ .aqMetrics button[aria-pressed=true]{border-color:#ff8248;background:linear-gradient(transparent,#ff762023);color:#ffb388}
+ .aqPicker{position:relative;z-index:2}
+ .aqPicker .aqTrigger,.aqPicker [role=option]{display:flex;align-items:center;justify-content:space-between;width:100%;gap:12px;text-align:left;padding:0 14px}
+ .aqPicker .aqTrigger{background:linear-gradient(125deg,#262425,#19191c);border:1px solid #ffffff38;border-radius:10px;min-height:48px;color:#fff}
+ .aqTrigger span{font-size:11px;letter-spacing:.1em;color:#ffab7a;text-transform:uppercase}
+ .aqTrigger b{flex:1;font-weight:600}
+ .aqPicker svg{flex-shrink:0;color:#ff935b;transition:transform .22s}
+ .aqTrigger[aria-expanded=true] svg{transform:rotate(180deg)}
+ #aqClients{position:absolute;inset:calc(100% + 5px) 0 auto;background:#19191c;box-shadow:0 12px 28px #0009;border:1px solid #514039;border-radius:10px;overflow:hidden}
+ #aqClients[hidden]{display:none}
+ #aqClients [aria-selected=true]{background:#3a251e;color:#ffb088}
+ .aqPicker button:hover,.aqMetrics button:hover{background-color:#ffffff10;color:white}
+ #agency-tour :is(.aqMetrics,.aqPicker,.aqTabs) button:focus-visible{outline:2px solid #ff935b;outline-offset:-3px}
+ @media(max-width:370px){.aqPicker .aqTrigger{gap:8px;padding:0 10px;font-size:13px}}
+.tour8 #overview8 select:where(:enabled,:disabled){appearance:none;-webkit-appearance:none;box-sizing:border-box;min-height:44px;cursor:pointer;color-scheme:dark;background-color:#19191c;background-image:linear-gradient(45deg,transparent 47%,#ff9862 49%,#ff9862 68%,transparent 70%),linear-gradient(135deg,transparent 47%,#ff9862 49%,#ff9862 68%,transparent 70%);background-repeat:no-repeat;background-position:right 20px center,right 14px center;background-size:7px 8px;padding-inline:13px 42px;border:1px solid #ffffff38;border-radius:9px}
+.tour8 #overview8 select:focus-visible{outline:2px solid #ff9155;outline-offset:2px}
+@media(forced-colors:active){.tour8 #overview8 select:where(:enabled,:disabled){appearance:auto;background-image:none;padding-right:10px}}
+
  .aqWave{width:100%;height:85px;margin-bottom:14px;stroke-dasharray:540;animation:aqDraw 2.2s ease-out both}
  .aqTitle{font-size:clamp(21px,2vw,28px);font-weight:650;letter-spacing:-.04em;margin:20px 0}
  .aqStep,.aqSheet{animation:aqIn .45s both}
