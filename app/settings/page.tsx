@@ -1,5 +1,6 @@
 "use client"
 
+import Subscription from './Subscription'
 import Drop from '../Drop'
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
@@ -170,7 +171,7 @@ export default function SettingsPage() {
 
       if (!error && data) {
         setSettings(data as ClientSettings)
-        setIsPro(data.plan === "pro" || data.plan === "enterprise" || data.plan === "admin" || data.is_admin === true)
+        setIsPro(data.plan === "group" || data.plan === "pro" || data.plan === "enterprise" || data.plan === "admin" || data.is_admin === true)
       }
       setLoading(false)
     })
@@ -1038,22 +1039,7 @@ export default function SettingsPage() {
             </div>
           </div>
           <div className="settings-fields">
-            <div className="settings-plan-card">
-              <div className="settings-plan-info">
-                <div className="settings-plan-name">{(settings.plan ?? "essentials").charAt(0).toUpperCase() + (settings.plan ?? "essentials").slice(1)}</div>
-                <div className="settings-plan-price">
-                  {settings.plan === "group" ? "$897/mo" : settings.plan === "pro" ? "$397/mo" : "Custom pricing"}
-                </div>
-                {settings.trial_ends_at && (
-                  <div className="settings-plan-trial">
-                    Trial ends {new Date(settings.trial_ends_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
-                  </div>
-                )}
-              </div>
-              {settings.plan === "essentials" && (
-                <a href="/pricing" className="settings-upgrade-btn">Upgrade to Pro</a>
-              )}
-            </div>
+            <Subscription account={settings} />
           </div>
         </div>
         )}
