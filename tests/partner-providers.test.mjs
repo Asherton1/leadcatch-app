@@ -11,7 +11,7 @@ function handler(path,env,db,providers={}){
     '@/lib/rate-limit':{clientIp:()=> 'test',isRateLimited:()=>false},
     '@supabase/supabase-js':{createClient:()=>db},
     resend:{Resend:class{emails={send:providers.send}}},
-    stripe:{default:class{webhooks={constructEvent:providers.event}}}
+    stripe:{default:class{webhooks={constructEvent:providers.event};subscriptions={retrieve:async id=>({id,customer:"cus",status:"active",items:{data:[{price:{id:"mock"}}]}})}}}
   }
   const code=ts.transpileModule(readFileSync('app/api/'+path+'/route.ts','utf8'),
     {compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,esModuleInterop:false}}).outputText
@@ -54,7 +54,7 @@ test('Stripe partner capture requires a verified live USD subscription payment a
   const invoice={id:'inv',customer:'cus',currency:'usd',amount_paid:39700,status:'paid',
     billing_reason:'subscription_cycle',parent:{subscription_details:{subscription:'sub'}},status_transitions:{paid_at:1700000000}}
   const event={type:'invoice.payment_succeeded',livemode:true,data:{object:invoice}}
-  const db={from:()=>({update:()=>({eq:()=>({})})}),rpc:(key,args)=>{calls.push({key,args});return {error:failed}}}
+  const db={from:()=>({update:()=>({eq(){return this}})}),rpc:(key,args)=>{calls.push({key,args});return {error:failed}}}
   const env={PARTNER_LEDGER_ENABLED:'true'}
   const post=handler('stripe/webhook',env,db,{event:()=>{if(invalid)throw Error('invalid');return event}})
   const req={text:async()=>'',headers:{get:()=> 'mock'}}
