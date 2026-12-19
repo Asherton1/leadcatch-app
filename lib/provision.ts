@@ -69,8 +69,17 @@ export async function ensureClient(
     .eq('user_id', userId)
     .maybeSingle()
 
-  if (fetchErr) console.error('[provision] fetch error:', fetchErr.message)
+  if (fetchErr) return null
   if (existing) return existing as unknown as ClientRecord
+
+  // Verified trial applicants resume checkout before receiving a workspace.
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user || user.id !== userId) return null
+  const plan = user.user_metadata?.checkout_plan
+  if (plan === 'pro' || plan === 'group') {
+    if (typeof window !== 'undefined') window.location.replace('/signup?plan=' + plan)
+    return null
+  }
 
   // 2. Derive display name
   const first = firstName?.trim() || ''
